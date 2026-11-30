@@ -1,0 +1,10 @@
+IDEARE room catalogues r1
+Website root: C:\xampp\htdocs\IDEARE CREATION
+assets/js/designer.js: 3666225d828414789c439f8b513652ccdc84ef93
+Source checks passed. 3 file(s) to update.
+UPDATED AND VERIFIED: assets/js/designer.js
+UPDATED AND VERIFIED: assets/css/designer.css
+UPDATED AND VERIFIED: designer/index.php
+SUCCESS: 3 file(s) updated; 46 templates added, 0 already present.
+Backup: C:\xampp\htdocs\IDEARE-designer-backups\room-catalogue-20261130-034416-a98004
+Open the live designer, then Ctrl+Shift+R. Select Bedrooms & Walk-in Closets in Define space.
