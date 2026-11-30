@@ -52,11 +52,8 @@ $customerRoot = $customerRoot ?? (
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/phone.css" media="(max-width: 767px)">
 <?php if (in_array($idearePage, ['designer','home-configurator'], true)): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/design-studio-popups.css?v=20261127-popup1">
-<script defer src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/design-studio-popups.js?v=20261127-popup1"></script>
+<script defer src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/design-studio.js?v=20261201-phase2"></script>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/design-studio-spacing.css?v=20261127-cabinet-repair2">
-<?php endif; ?>
-<?php if ($idearePage === 'designer'): ?>
-<script defer src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/design-studio-compact.js?v=20261127-fullbar"></script>
 <?php endif; ?>
 <?php if ($idearePage === 'home'): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio-showcase.css">
@@ -67,7 +64,6 @@ $customerRoot = $customerRoot ?? (
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio-theme.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,550,50,1&amp;display=swap">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage-editorial-fix.css?v=20261124">
-<script defer src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/homepage-editorial-fix.js?v=20261124"></script>
 <?php endif; ?>
 <!-- Homepage presentation cleanup. These selectors also work when the site opens at /. -->
 <style id="ideare-home-cleanup">

@@ -2,6 +2,7 @@
 'use strict';
 const script=document.currentScript, app=document.getElementById('ci-app'), home=document.documentElement.dataset.idearePage==='home';
 if(!script?.src||(!home&&!app))return;
+if(home && /Firefox\//i.test(navigator.userAgent)) document.documentElement.classList.add('ci-is-firefox');
 const root=new URL('../../',script.src), url=p=>new URL(p,root).href;
 const css=document.createElement('link');css.rel='stylesheet';css.href=url('assets/css/inspiration-refined.css');document.head.append(css);
 const el=(tag,cls='',txt)=>{const n=document.createElement(tag);n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
@@ -22,10 +23,60 @@ function sleep(){if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(wakeTimer);
 function wake(){clearTimeout(wakeTimer);wakeTimer=0;if(!visible||document.hidden||raf)return;raf=requestAnimationFrame(tick);}
 function tick(t){raf=0;if(!visible||document.hidden){sleep();return;}const dt=last?Math.min(.05,(t-last)/1000):0;last=t;const auto=!drag&&playing&&!reduced.matches;if(auto&&t>until)target+=dt*.24;const delta=target-pos;if(Math.abs(delta)>.0001){pos+=reduced.matches?delta:delta*(1-Math.exp(-dt*13));draw();wake();return;}if(delta!==0){pos=target;draw();}if(auto&&t>=until){wake();return;}last=0;if(auto)wakeTimer=setTimeout(wake,Math.max(16,until-performance.now()+16));}
 function step(d){target=Math.round(target)+d;pause();}buttons[0].onclick=()=>step(-1);buttons[1].onclick=()=>step(1);buttons[2].onclick=()=>{playing=!playing;buttons[2].textContent=playing?'Ⅱ':'▶';buttons[2].setAttribute('aria-label',playing?'Pause rotation':'Resume rotation');pause();};
-frame.addEventListener('dragstart',e=>e.preventDefault());frame.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(!d)return;e.preventDefault();e.stopPropagation();target+=Math.sign(d)*Math.min(1,Math.max(.08,Math.abs(d)*(e.deltaMode===1?16:1)/350));pause();},{passive:false});
-frame.addEventListener('pointerdown',e=>{if(e.button!==0)return;blocked=false;drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:pos,moved:false};target=pos;pause();});
-frame.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&(Math.abs(dx)<7||Math.abs(dx)<Math.abs(dy)))return;if(!drag.moved){drag.moved=true;frame.setPointerCapture(e.pointerId);frame.classList.add('ci-dragging');}target=drag.start-dx/(cw+20);pause();});
-function end(e){if(!drag||drag.id!==e.pointerId)return;blocked=drag.moved;drag=null;frame.classList.remove('ci-dragging');if(blocked)target=Math.round(target);pause();}frame.addEventListener('pointerup',end);frame.addEventListener('pointercancel',end);frame.addEventListener('lostpointercapture',end);window.addEventListener('pointerup',end);frame.addEventListener('click',e=>{if(blocked){e.preventDefault();e.stopImmediatePropagation();blocked=false;}},true);frame.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);}});frame.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))pause();});
+// Native link/image drag prevention and carousel movement share one pointer owner.
+frame.addEventListener('dragstart', e => e.preventDefault(), true);
+frame.addEventListener('selectstart', e => e.preventDefault(), true);
+frame.addEventListener('wheel', e => {
+  if (e.ctrlKey || e.metaKey) return;
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if (!d) return;
+  e.preventDefault(); e.stopPropagation();
+  target += Math.sign(d) * Math.min(1, Math.max(.08, Math.abs(d) * (e.deltaMode === 1 ? 16 : 1) / 350));
+  pause();
+}, {passive:false});
+frame.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || e.isPrimary === false || drag || e.target.closest?.('button')) return;
+  blocked = false;
+  drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:pos, moved:false, mouse:e.pointerType !== 'touch'};
+  if (drag.mouse) frame.classList.add('ci-pointer-pressed');
+  target = pos; pause();
+});
+window.addEventListener('pointermove', e => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy))) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    try { frame.setPointerCapture(e.pointerId); } catch (_) {}
+    frame.classList.add('ci-dragging');
+    if (drag.mouse) frame.classList.add('ci-pointer-dragging');
+  }
+  target = drag.start - dx / (cw + 20); pause();
+});
+function end(e) {
+  if (!drag || drag.id !== e.pointerId) return;
+  blocked = drag.moved;
+  const id = drag.id;
+  drag = null;
+  frame.classList.remove('ci-dragging', 'ci-pointer-pressed', 'ci-pointer-dragging');
+  if (blocked) target = Math.round(target);
+  try { if (frame.hasPointerCapture(id)) frame.releasePointerCapture(id); } catch (_) {}
+  pause();
+}
+frame.addEventListener('pointerup', end);
+frame.addEventListener('pointercancel', end);
+frame.addEventListener('lostpointercapture', end);
+window.addEventListener('pointerup', end);
+window.addEventListener('pointercancel', end);
+window.addEventListener('blur', () => { if (drag) end({pointerId:drag.id}); });
+frame.addEventListener('click', e => {
+  if (blocked && e.detail !== 0) { e.preventDefault(); e.stopImmediatePropagation(); blocked = false; }
+}, true);
+frame.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && drag) { end({pointerId:drag.id}); return; }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
+});
+frame.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) pause(); });
 new ResizeObserver(size).observe(frame);new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)wake();else sleep();},{threshold:.05}).observe(frame);document.addEventListener('visibilitychange',()=>{if(document.hidden)sleep();else wake();});reduced.addEventListener('change',wake);size();wake();
 }
 function detail(styles){let current=styles.find(s=>s.id===new URLSearchParams(location.search).get('style'));if(!current){location.replace(url('index.php#inspiration'));return;}app.classList.add('ci-is-detail','ci-refined');let filter='All',page=0;const section=el('section','ci-detail'),wrap=el('div','ci-shell');section.append(wrap);app.replaceChildren(section);const dialog=el('dialog','ci-dialog');document.body.append(dialog);function open(item){dialog.replaceChildren();const inner=el('div','ci-dialog-inner'),close=el('button','ci-dialog-close','×'),media=el('div','ci-dialog-photo'),copy=el('div','ci-dialog-copy');close.type='button';close.setAttribute('aria-label','Close');close.onclick=()=>dialog.close();photo(media,item.src,item.title);copy.append(el('p','ci-dialog-kicker',current.name+' / '+item.room),el('h2','',item.title),link('ci-detail-consult','Discuss this concept ↗',appointment(current.name,item.title)));inner.append(close,media,copy);dialog.append(inner);dialog.showModal();}dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
