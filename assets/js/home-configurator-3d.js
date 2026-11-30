@@ -59,27 +59,104 @@ export function createHomeScene(host){
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=false;
   const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false,transparent:true,toneMapped:false}));
-  sprite.position.set(x,y+.16,z);parent.add(sprite);
-  labels.push({sprite,aspect:width/height,span:Math.min(w,d),selected});
+  sprite.position.set(x,y,z);sprite.visible=false;parent.add(sprite);
+  labels.push({sprite,aspect:width/height,w,d,selected});
  }
+ // Keep complete badges inside the projected room and away from structural geometry.
+ // All coordinates below are CSS pixels, independent of device pixel ratio.
  function updateLabels(){
-  const height=Math.max(1,host.clientHeight),width=Math.max(1,host.clientWidth);
-  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),view=new THREE.Vector3(),projected=new THREE.Vector3();
-  const occupied=[];
-  // The selected room takes priority if badges overlap at distant zoom levels.
-  for(const item of labels.slice().sort((a,b)=>Number(b.selected)-Number(a.selected))){
-   const {sprite,aspect,span}=item;
-   view.copy(sprite.position).applyMatrix4(camera.matrixWorldInverse);const depth=-view.z;
-   if(depth<=camera.near){sprite.visible=false;continue;}
-   const unitsPerPixel=depth*2*tan/height;
-   const h=unitsPerPixel*28;
-   const pxH=h/unitsPerPixel,pxW=pxH*aspect;
-   projected.copy(sprite.position).project(camera);
-   const x=(projected.x+1)*width/2,y=(1-projected.y)*height/2;
-   const bounds={left:x-pxW/2-3,right:x+pxW/2+3,top:y-pxH/2-3,bottom:y+pxH/2+3};
-   const overlaps=occupied.some(b=>bounds.left<b.right&&bounds.right>b.left&&bounds.top<b.bottom&&bounds.bottom>b.top);
-   sprite.visible=span/unitsPerPixel>=12&&projected.z>=-1&&projected.z<=1&&!overlaps&&bounds.right>=0&&bounds.left<=width&&bounds.bottom>=0&&bounds.top<=height;
-   if(sprite.visible){sprite.scale.set(h*aspect,h,1);occupied.push(bounds);}
+  const height=host.clientHeight,width=host.clientWidth;
+  for(const {sprite} of labels)sprite.visible=false;
+  if(!width||!height||!labels.length||model?.ghost)return;
+  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),view=new THREE.Vector3();
+  function screen(v){
+   view.copy(v).applyMatrix4(camera.matrixWorldInverse);
+   if(-view.z<=camera.near)return null;
+   const p=v.clone().project(camera);
+   if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.z>1)return null;
+   return {x:(p.x+1)*width/2,y:(1-p.y)*height/2};
+  }
+  const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+  function inside(poly,p){
+   let sign=0;
+   for(let i=0;i<poly.length;i++){
+    const n=cross(poly[i],poly[(i+1)%poly.length],p);
+    if(Math.abs(n)<.0001)continue;
+    if(sign&&Math.sign(n)!==sign)return false;
+    sign=Math.sign(n);
+   }
+   return sign!==0;
+  }
+  function hull(points){
+   const sorted=points.slice().sort((a,b)=>a.x-b.x||a.y-b.y),lo=[],hi=[];
+   for(const p of sorted){while(lo.length>1&&cross(lo.at(-2),lo.at(-1),p)<=0)lo.pop();lo.push(p);}
+   for(const p of sorted.slice().reverse()){while(hi.length>1&&cross(hi.at(-2),hi.at(-1),p)<=0)hi.pop();hi.push(p);}
+   return lo.slice(0,-1).concat(hi.slice(0,-1));
+  }
+  function rectPoints(r){return [{x:r.left,y:r.top},{x:r.right,y:r.top},{x:r.right,y:r.bottom},{x:r.left,y:r.bottom}];}
+  function intersects(a,b){
+   // Separating axis test for two convex polygons; touching also hides a badge.
+   for(const poly of [a,b])for(let i=0;i<poly.length;i++){
+    const p=poly[i],q=poly[(i+1)%poly.length],nx=-(q.y-p.y),ny=q.x-p.x;
+    if(Math.abs(nx)+Math.abs(ny)<.0001)continue;
+    const ap=a.map(v=>v.x*nx+v.y*ny),bp=b.map(v=>v.x*nx+v.y*ny);
+    if(Math.max(...ap)<Math.min(...bp)||Math.max(...bp)<Math.min(...ap))return false;
+   }
+   return true;
+  }
+  const occupied=[],candidates=[];
+  for(const item of labels){
+   const {sprite,aspect,w,d}=item,pos=sprite.position,span=Math.min(w,d);
+   view.copy(pos).applyMatrix4(camera.matrixWorldInverse);const depth=-view.z;
+   // No labels in the overview, even when a large display has spare pixels.
+   if(depth<=camera.near||camera.position.distanceTo(pos)>clamp(span*3.5,12,22))continue;
+   const unitsPerPixel=depth*2*tan/height,pxH=22,pxW=pxH*aspect;
+   if(span/unitsPerPixel<90)continue;
+   const center=screen(pos);if(!center)continue;
+   const r={left:center.x-pxW/2-5,right:center.x+pxW/2+5,top:center.y-pxH/2-5,bottom:center.y+pxH/2+5};
+   if(r.left<8||r.right>width-8||r.top<8||r.bottom>height-8)continue;
+   const quad=rectPoints(r),inset=Math.min(.30,span*.12),hw=w/2-inset,hd=d/2-inset;
+   // Project the inner floor rather than a billboard: no crossing room edges.
+   const floorY=pos.y-.14;
+   const room=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([dx,dz])=>screen(new THREE.Vector3(pos.x+dx,floorY,pos.z+dz)));
+   if(room.some(p=>!p)||!quad.every(p=>inside(room,p)))continue;
+   candidates.push({item,quad,h:unitsPerPixel*pxH,depth});
+  }
+  if(!candidates.length)return;
+  // Project the actual visible wall, roof and tall object geometry. A badge
+  // must not intersect even a small corner of a wall (not merely its centre).
+  content.updateMatrixWorld(true);
+  const obstacles=[],meshes=new Set();
+  function addGroup(g){if(g?.visible)g.traverseVisible(o=>{if(o.isMesh)meshes.add(o);});}
+  for(const wall of walls){addGroup(wall.group);addGroup(wall.baseGroup);addGroup(wall.cutGroup);}
+  for(const roof of roofs)addGroup(roof.group);
+  const f=model?.floors[model.level]||[];
+  for(const m of pick){
+   if(!['Stairs','Fence','Door','Window'].includes(f[m.userData.i]?.type))continue;
+   let visible=true;for(let p=m;p;p=p.parent)if(!p.visible){visible=false;break;}
+   if(visible)meshes.add(m);
+  }
+  for(const m of handles)if(m.visible)meshes.add(m);
+  for(const mesh of meshes){
+   if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+   const box=mesh.geometry.boundingBox;if(!box||box.isEmpty())continue;
+   const points=[];
+   for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){
+    const p=screen(new THREE.Vector3(x,y,z).applyMatrix4(mesh.matrixWorld));if(p)points.push(p);
+   }
+   if(points.length===8){const poly=hull(points);if(poly.length>=3)obstacles.push(poly);}
+   // A partly near-clipped obstruction cannot be projected safely; hide badges.
+   else if(points.length)return;
+  }
+  const hostRect=host.getBoundingClientRect();
+  for(const element of host.parentElement?.querySelectorAll('.hc-hud-center,.hc-hud-storeys,.hc-context,#hc-held,#hint')||[]){
+   if(element.hidden||!element.getClientRects().length)continue;
+   const r=element.getBoundingClientRect();obstacles.push(rectPoints({left:r.left-hostRect.left-4,right:r.right-hostRect.left+4,top:r.top-hostRect.top-4,bottom:r.bottom-hostRect.top+4}));
+  }
+  candidates.sort((a,b)=>Number(b.item.selected)-Number(a.item.selected)||a.depth-b.depth);
+  for(const {item,quad,h} of candidates){
+   if(obstacles.some(p=>intersects(quad,p))||occupied.some(p=>intersects(quad,p)))continue;
+   item.sprite.scale.set(h*item.aspect,h,1);item.sprite.visible=true;occupied.push(quad);
   }
  }
  function corners(o,i,y){if(model.tool!=='Select'||ROOM.has(o.type)||['Wall','Tiles','Foundation','Patio','Car porch'].includes(o.type))return;if(o.type==='Roof'){if(model.wallMode==='hidden')return;let z=o.y,x=o.x,w=o.w,d=o.h;for(const [px,pz,h,dx,dz] of [[x,z+d/2,'w',-1,0],[x+w,z+d/2,'e',1,0],[x+w/2,z,'n',0,-1],[x+w/2,z+d,'s',0,1]]){const a=new THREE.ArrowHelper(new THREE.Vector3(dx,0,dz),new THREE.Vector3(px,y+2.95,pz),.95,0xd3944d,.38,.40);a.traverse(child=>{if(child.material){child.material.depthTest=false;child.renderOrder=20}});content.add(a);const pickBox=box(content,px+dx*.55,y+2.95,pz+dz*.55,dx?.95:.48,.45,dz?.95:.48,0xffffff,0);pickBox.material.depthWrite=false;pickBox.userData={i,handle:h};handles.push(pickBox);}return}let points=['Wall','Fence'].includes(o.type)?[[o.x,o.y,'start'],[o.x+o.w,o.y+o.h,'end']]:[[o.x,o.y,'nw'],[o.x+o.w,o.y,'ne'],[o.x,o.y+o.h,'sw'],[o.x+o.w,o.y+o.h,'se']];for(const [x,z,handle] of points){let m=box(content,x,y+.15,z,.34,.28,.34,0xffffff);m.material=material(0xfff5e6);let e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xb47e42}));m.add(e);m.userData={i,handle};handles.push(m)}}
@@ -105,7 +182,7 @@ export function createHomeScene(host){
     add(a+.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(b-.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(mid,high-.035,len,.07,.20,o.frameColor||'#765b46');if(o.type==='Window'){add(mid,low+.035,len,.07,.20,o.frameColor||'#765b46');add(mid,low+hh/2,Math.max(.05,len-.12),Math.max(.05,hh-.12),.055,o.color||'#92c2d1',.55);add(mid,low+hh/2,.045,hh,.16,o.frameColor||'#765b46')}else{add(mid,low+hh/2,Math.max(.05,len-.13),Math.max(.05,hh-.09),.06,o.color||'#ad8261');add(b-.16,1.03,.07,.04,.13,'#c3ae8b');}
     walls.push({group:wg,x:center[0],z:center[1],axis,active,ghost,side:sideFor(nearWall,model.floors[Math.round(y/STOREY)]||[])});
    }
-  }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(o.type==='Tiles'||ROOM.has(o.type))grid(group,x,z,w,d,y+top+.008,.5,themeDark()?0x392f27:0x796b57,.28);if(active&&!ghost&&w>=2&&d>=1.5&&o.type!=='Tiles')label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected);}
+  }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(o.type==='Tiles'||ROOM.has(o.type))grid(group,x,z,w,d,y+top+.008,.5,themeDark()?0x392f27:0x796b57,.28);if(active&&!ghost&&ROOM.has(o.type)&&w>=2&&d>=1.5)label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected);}
   if(active&&i===model.selected&&!ghost){outline(content,x,z,w,d,y+.10,0xd3944d);corners(o,i,y)}
   if(ghost)outline(content,x,z,w,d,y+.12,model.ghostValid===false?0xd34b44:0xd3944d);
  }
@@ -156,13 +233,42 @@ export function createHomeScene(host){
  function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();schedule()}
  function fit(){if(!model)return;let [w,d]=model.bounds;target.set(w/2,model.level*STOREY*.5,d/2);let r=Math.hypot(w,d)/2;distance=Math.max(8,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*Math.max(1,1/camera.aspect));
   for(let i=0;i<6;i++){updateCamera();let edge=0;for(const x of [0,w])for(const z of [0,d])for(const y of [0,model.level*STOREY+WALL]){let p=new THREE.Vector3(x,y,z).project(camera);edge=Math.max(edge,Math.abs(p.x),Math.abs(p.y));}if(edge<=.89)break;distance*=Math.max(1.05,edge/.86);}updateCamera();}
+ // Recenter is a user action; retain the original plot fit for initial load.
+ function recenter(){
+  if(!model)return;
+  const displayed=model.floors.slice(0,model.level+1).flatMap((f,l)=>f.map(o=>({o,l})));
+  const building=displayed.filter(({o})=>!['Pool','Fence'].includes(o.type));
+  const objects=building.length?building:displayed;
+  let left=0,right=model.bounds[0],front=0,back=model.bounds[1],top=model.level*STOREY;
+  if(objects.length){
+   left=front=Infinity;right=back=-Infinity;
+   for(const {o,l} of objects){
+    const pad=o.type==='Roof'?.25:o.type==='Wall'?.10:o.type==='Fence'?.08:0;
+    left=Math.min(left,Math.min(o.x,o.x+o.w)-pad);
+    right=Math.max(right,Math.max(o.x,o.x+o.w)+pad);
+    front=Math.min(front,Math.min(o.y,o.y+o.h)-pad);
+    back=Math.max(back,Math.max(o.y,o.y+o.h)+pad);
+    const h=o.type==='Roof'?WALL+.04+(o.style==='gable'?Math.min(2.6,Math.max(.55,Math.min(o.w,o.h)*.30))+.15:.18):o.type==='Stairs'?STOREY:o.type==='Wall'?clamp(Number(o.height)||WALL,.5,WALL):o.type==='Fence'?1.1:o.type==='Door'||o.type==='Window'?WALL:.6;
+    top=Math.max(top,l*STOREY+h);
+   }
+  }
+  azimuth=0;elevation=Math.PI/2-.0001;
+  target.set((left+right)/2,model.level*STOREY,(front+back)/2);
+  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const hr=host.getBoundingClientRect(),hud=host.parentElement?.querySelector('.hc-hud');
+  const reserved=hud?Math.max(0,hud.getBoundingClientRect().bottom-hr.top)+12:0;
+  const vertical=clamp(1-2*reserved/Math.max(1,hr.height),.36,.80);
+  const halfWidth=Math.max(.5,(right-left)/2),halfDepth=Math.max(.5,(back-front)/2);
+  distance=Math.max(5,top-target.y+Math.max(halfWidth/(tan*Math.max(.01,camera.aspect)*.82),halfDepth/(tan*vertical)));
+  updateCamera();
+ }
  function setModel(next){
   // The editor resets ground-only tools after changing storeys. Do not render a stale preview.
   model=next.level>0&&GROUND_ONLY.has(next.tool)?{...next,tool:'Select',ghost:null}:next;let k=model.bounds.slice(0,2).join(':');if(lastLevel!==model.level&&lastLevel!==-1)target.y+=(model.level-lastLevel)*STOREY;lastLevel=model.level;if(k!==lotKey){lotKey=k;fit()}rebuild();updateCamera()}
  function setRay(ev){let r=renderer.domElement.getBoundingClientRect();if(!r.width||!r.height)return false;pointer.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);scene.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);return true}
  function point(ev,height=0){if(!model||!setRay(ev))return null;plane.constant=-(model.level*STOREY+height);let p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?{x:p.x,y:p.z}:null}
  function hit(ev,wallOnly=false){if(!setRay(ev))return null;if(!wallOnly){let h=ray.intersectObjects(handles,false)[0];if(h)return h.object.userData}let visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true};let meshes=pick.filter(m=>visible(m)&&(!wallOnly||model.floors[model.level][m.userData.i]?.type==='Wall'));let result=ray.intersectObjects(meshes,false)[0];if(result)return {...result.object.userData,point:{x:result.point.x,y:result.point.z}};if(wallOnly){let p=point(ev),best=null;if(p)model.floors[model.level].forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o),along=h.axis==='x'?p.x:p.y,across=h.axis==='x'?p.y:p.x,dist=Math.abs(across-h.coord);if(along>=h.a-.18&&along<=h.b+.18&&dist<.35&&(!best||dist<best.dist))best={i,dist}});return best}return null}
- function orbit(dx,dy){azimuth-=dx*.007;elevation=clamp(elevation+dy*.006,.30,1.45);updateCamera()}
+ function orbit(dx,dy){azimuth-=dx*.007;elevation=clamp(elevation+dy*.006,.30,Math.PI/2-.0001);updateCamera()}
  function pan(dx,dy){let m=distance*2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);let right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(Math.sin(azimuth),0,Math.cos(azimuth));target.addScaledVector(right,-dx*m);target.addScaledVector(forward,-dy*m/Math.max(.45,Math.sin(elevation)));updateCamera()}
  function walk(x,z,dt){const right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(-Math.sin(azimuth),0,-Math.cos(azimuth));let speed=clamp(distance*.45,2,32)*dt/Math.max(1,Math.hypot(x,z));target.addScaledVector(right,x*speed);target.addScaledVector(forward,z*speed);updateCamera()}
  function zoom(factor){distance=clamp(distance*factor,2.5,Math.max(160,Math.hypot(...(model?.bounds.slice(0,2)||[20,30]))*5));updateCamera()}
@@ -170,6 +276,6 @@ export function createHomeScene(host){
  // Ensure the canvas is ready before the browser's print snapshot.
  window.addEventListener('beforeprint',()=>{updateLabels();renderer.render(scene,camera)});
  // Diagnostic marker: only set after this renderer has initialized.
- host.dataset.hcRenderer='premium-v2';
- return {setModel,point,hit,orbit,pan,zoom,fit,walk};
+ host.dataset.hcRenderer='premium-v4';
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk};
 }

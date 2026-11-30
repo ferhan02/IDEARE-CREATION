@@ -75,3 +75,65 @@ html[data-ideare-page="home-configurator"] body:has(> #hc.hc-native-studio) > .s
   #hc.hc-native-studio .hc-head .hc-steps button{font-size:11px;padding:4px}
 }
 @media print{#hc.hc-native-studio .hc-stagebar{display:none!important}}
+
+/* Explicit grid placement: legacy immersive flex order otherwise sends steps
+   to the far right. Equal side tracks centre the phases on the viewport. */
+#hc.hc-native-studio .hc-head.hc-compact-bar{
+  grid-template-columns:minmax(0,1fr) minmax(290px,34%) minmax(0,1fr);
+  grid-template-areas:"brand phases actions";
+}
+#hc.hc-native-studio .hc-head.hc-compact-bar>.hc-studio-brand{grid-area:brand;order:0!important;justify-self:start}
+#hc.hc-native-studio .hc-head.hc-compact-bar>.hc-steps{grid-area:phases;order:0!important;justify-self:center;justify-content:center;flex:none;min-width:0;width:100%}
+#hc.hc-native-studio .hc-head.hc-compact-bar>.hc-head-actions{grid-area:actions;order:0!important;justify-self:end;max-width:100%;min-width:0}
+#hc.hc-native-studio .hc-head.hc-compact-bar>.hc-steps button{flex:1 1 0;min-width:0}
+#hc.hc-native-studio .hc-head-actions #status{flex:0 1 145px;min-width:0;overflow-wrap:anywhere}
+#hc.hc-native-studio #hc-rotate{width:32px;min-width:32px;padding:4px}
+@media(max-width:1500px){
+ #hc.hc-native-studio .hc-head-actions .hc-history-btn span{display:none}
+ #hc.hc-native-studio .hc-head-actions #status{max-width:95px}
+ #hc.hc-native-studio .hc-head-actions button{padding:5px 7px}
+}
+@media(max-width:1250px){
+ #hc.hc-native-studio .hc-head.hc-compact-bar{grid-template-columns:minmax(0,1fr) minmax(270px,34%) minmax(0,1fr)}
+ #hc.hc-native-studio .hc-head-actions #status{display:none}
+}
+@media(max-width:1050px){
+ #hc.hc-native-studio .hc-head.hc-compact-bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "phases phases";gap:4px 10px}
+ #hc.hc-native-studio .hc-head.hc-compact-bar>.hc-steps{max-width:560px}
+ #hc.hc-native-studio .hc-head-actions #status{display:inline;max-width:105px}
+}
+@media(max-width:600px){
+ #hc.hc-native-studio .hc-head.hc-compact-bar{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "actions" "phases";gap:4px}
+ #hc.hc-native-studio .hc-head.hc-compact-bar>.hc-head-actions{justify-self:stretch;justify-content:flex-start}
+ #hc.hc-native-studio .hc-head-actions #status{display:inline;max-width:none}
+ #hc.hc-native-studio .hc-head.hc-compact-bar>.hc-steps{max-width:100%}
+ #hc.hc-native-studio #hc-rotate{width:26px;min-width:26px;padding:3px}
+}
+/* Extra stage actions must never push the middle column off centre. */
+#hc.hc-native-studio .hc-head.hc-compact-bar>.hc-head-actions,
+#hc.hc-native-studio:not(.hc-partner)[data-stage="build"] .hc-head.hc-compact-bar>.hc-head-actions{flex-wrap:wrap;row-gap:4px}
+
+/* Single contextual hint follows the central tool console at every stage. */
+#hc.hc-native-studio .hc-hud-main{
+ grid-column:2;grid-row:1;justify-self:center;display:flex;flex-direction:column;
+ align-items:center;gap:5px;min-width:0;max-width:100%;pointer-events:none;
+}
+#hc.hc-native-studio .hc-hud-main .hc-hud-center{max-width:100%;flex-wrap:wrap;justify-content:center}
+#hc.hc-native-studio .hc-hud-storeys{grid-row:1}
+#hc.hc-native-studio .hc-hud-main #hint,
+#hc.hc-native-studio:not(.hc-partner)[data-stage="build"] .hc-hud-main #hint{
+ display:block;width:max-content;max-width:min(430px,100%);min-height:0;
+ margin:0;padding:5px 9px;text-align:center;font-size:11px;line-height:1.35;
+ color:var(--hc-text);background:var(--hc-panel);border:1px solid var(--hc-line);
+ border-radius:8px;box-shadow:0 3px 12px #0002;overflow-wrap:anywhere;pointer-events:none;
+}
+#hc.hc-native-studio .hc-hud-main #hint:empty{display:none}
+@container (max-width:1100px){
+ #hc.hc-native-studio .hc-hud{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:6px}
+ #hc.hc-native-studio .hc-hud-main{flex:0 1 auto;max-width:100%}
+}
+@container (max-width:600px){
+ #hc.hc-native-studio .hc-hud-main{flex-basis:100%}
+ #hc.hc-native-studio .hc-hud-main #hint{font-size:10px;padding:4px 7px}
+}
+@media print{#hc.hc-native-studio .hc-hud-main{display:none!important}}
