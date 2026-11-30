@@ -7,6 +7,8 @@ const OPENINGS=new Set(['Door','Window']);
 const LINE=new Set(['Wall','Fence']);
 const SLABS=new Set([...ROOMS,'Tiles','Patio','Car porch']);
 const GROUND=new Set(['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite']);
+const KNOWN=new Set([...SLABS,...OPENINGS,...LINE,...GROUND,'Roof','Stairs']);
+export const knownType=t=>KNOWN.has(t);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const horizontal=o=>Math.abs(o.w)>=Math.abs(o.h);
 const intersects=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c)>EPS;
@@ -15,7 +17,7 @@ export function footprint(o){let x=Math.min(o.x,o.x+o.w),r=Math.max(o.x,o.x+o.w)
 function height(o,l){let y=l*STOREY;switch(o.type){case 'Wall':return [y,y+clamp(Number(o.height)||2.8,.5,2.8)];case 'Fence':return [y,y+1.1];case 'Stairs':return [y,y+STOREY];case 'Roof':return [y+2.84,y+2.84+(o.style==='gable'?clamp(Math.min(o.w,o.h)*.3,.55,2.6)+.12:.18)];case 'Foundation':return [y-.02,y+clamp(Number(o.height)||.18,.1,.6)-.02];case 'Pool':return [y-1.5,y+.035];case 'Door':return [y,y+clamp(Number(o.height)||2.1,.4,2.7)];case 'Window':return [y+.9,y+.9+clamp(Number(o.height)||1.2,.4,1.85)];case 'Tiles':return [y+.04,y+.075];default:return [y-.135,y+.035];}}
 function hosts(w,o){if(w.type!=='Wall'||!OPENINGS.has(o.type))return false;const a=wallRange(w),h=horizontal(o),mid=h?o.x+o.w/2:o.y+o.h/2,c=h?o.y+o.h/2:o.x+o.w/2,half=(h?o.w:o.h)/2,top=(o.type==='Window'?.9:0)+clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85);return a.h===h&&Math.abs(a.coord-c)<.025&&mid-half>=a.a-EPS&&mid+half<=a.b+EPS&&top<=clamp(Number(w.height)||2.8,.5,2.8)+EPS;}
 export function openingSupported(o,floor){return !OPENINGS.has(o.type)||floor.some(w=>hosts(w,o));}
-export function geometryValid(o,l,bounds){if(!o||!['x','y','w','h'].every(k=>Number.isFinite(o[k])))return false;if(l>0&&GROUND.has(o.type))return false;const [w,d,s,e]=bounds;const x=Math.min(o.x,o.x+o.w),z=Math.min(o.y,o.y+o.h),r=Math.max(o.x,o.x+o.w),b=Math.max(o.y,o.y+o.h);if(x<s-EPS||z<e-EPS||r>w-s+EPS||b>d-e+EPS)return false;if(LINE.has(o.type))return Math.hypot(o.w,o.h)>=.15&&Math.min(Math.abs(o.w),Math.abs(o.h))<EPS;const min=['Pool','Stairs'].includes(o.type)?.5:.15;return o.w>=min&&o.h>=min;}
+export function geometryValid(o,l,bounds){if(!o||!knownType(o.type)||!['x','y','w','h'].every(k=>Number.isFinite(o[k])))return false;if(l>0&&GROUND.has(o.type))return false;const [w,d,s,e]=bounds;if(![w,d,s,e].every(Number.isFinite)||s<0||e<0||w<2*s||d<2*e)return false;const {x,z,r,b}=footprint(o);if(x<s-EPS||z<e-EPS||r>w-s+EPS||b>d-e+EPS)return false;if(LINE.has(o.type))return Math.hypot(o.w,o.h)>=.15&&Math.min(Math.abs(o.w),Math.abs(o.h))<EPS;const min=['Pool','Stairs'].includes(o.type)?.5:.15;return o.w>=min&&o.h>=min;}
 export function pairConflict(a,la,b,lb){const A=footprint(a),B=footprint(b);if(!intersects(A.x,A.r,B.x,B.r)||!intersects(A.z,A.b,B.z,B.b))return false;const same=la===lb,ta=a.type,tb=b.type;
  // Reserve the stair opening on the next floor, including any tiles or room slab.
  if((ta==='Stairs'&&lb===la+1&&(SLABS.has(tb)||tb==='Wall'))||(tb==='Stairs'&&la===lb+1&&(SLABS.has(ta)||ta==='Wall')))return true;

@@ -13,5 +13,5 @@ try {
   }
   $s=$pdo->prepare($sql);$like='%'.$q.'%';$s->execute([$like,$like]);
   $rows=$s->fetchAll(); foreach($rows as &$r) { $r['source']=$src; $r['image']=ltrim((string)($r['image']??''),'/'); }unset($r);
-  id3_json(['ok'=>true,'items'=>$rows]);
+  id3_json(['ok'=>true,'items'=>$rows,'message'=>$rows?null:'No matching materials. The supplier catalogue may not be populated yet.']);
 }catch(Throwable $e){error_log('IDEARE designer materials: '.$e->getMessage());id3_json(['ok'=>false,'error'=>'Catalogue could not be loaded.'],503);}

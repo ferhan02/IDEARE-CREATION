@@ -170,7 +170,7 @@ function catalogue_build_stone_base(PDO $pdo): string
             continue;
         }
 
-        $active = catalogue_pick_column($columns, ['is_active', 'active', 'status']);
+        $active = catalogue_pick_column($columns, ['is_active', 'available', 'active', 'status']);
         $where = '';
 
         if ($active) {
@@ -182,20 +182,20 @@ function catalogue_build_stone_base(PDO $pdo): string
         }
 
         $parts[] = 'SELECT '
-            . catalogue_expr($columns, ['id'], 'id', '0') . ', '
+            . catalogue_expr($columns, ['id', 'quartz_id'], 'id', '0') . ', '
             . catalogue_literal($table) . ' AS source_table, '
             . catalogue_literal($stoneType) . ' AS stone_type, '
             . catalogue_expr($columns, ['supplier', 'supplier_name'], 'supplier', catalogue_literal('Casero Stone')) . ', '
             . catalogue_expr($columns, ['brand', 'brand_name'], 'brand', catalogue_literal('Casero Stone')) . ', '
             . catalogue_expr($columns, ['product_code', 'code', 'stone_code', 'item_code', 'model_code', 'sku'], 'product_code', "''") . ', '
-            . catalogue_expr($columns, ['product_name', 'name', 'stone_name', 'design_name', 'model_name', 'product'], 'product_name', "''") . ', '
+            . catalogue_expr($columns, ['product_name', 'name', 'stone_name', 'design_name', 'model_name', 'product', 'quartz_name'], 'product_name', "''") . ', '
             . catalogue_expr($columns, ['surface', 'surface_finish', 'finish', 'finish_name', 'texture'], 'surface', "''") . ', '
-            . catalogue_expr($columns, ['thickness', 'thickness_mm', 'thicknesses'], 'thickness', "''") . ', '
-            . catalogue_expr($columns, ['slab_size', 'size', 'slab_dimensions', 'dimensions', 'sheet_size'], 'slab_size', "''") . ', '
-            . catalogue_expr($columns, ['series', 'collection'], 'series', "''") . ', '
+            . catalogue_expr($columns, ['thickness', 'thickness_mm', 'thicknesses', 'available_thickness'], 'thickness', "''") . ', '
+            . catalogue_expr($columns, ['slab_size', 'size', 'slab_dimensions', 'dimensions', 'sheet_size', 'slab_size_display'], 'slab_size', "''") . ', '
+            . catalogue_expr($columns, ['series', 'collection', 'series_name'], 'series', "''") . ', '
             . catalogue_expr($columns, ['category', 'type'], 'category', catalogue_literal($stoneType)) . ', '
             . catalogue_expr($columns, ['image_filename', 'filename', 'image_file'], 'image_filename', "''") . ', '
-            . catalogue_expr($columns, ['image_path', 'image_url', 'image', 'main_image', 'preview_image', 'zoom_image_path'], 'image_path', "''")
+            . catalogue_expr($columns, ['image_path', 'image_url', 'image', 'main_image', 'preview_image', 'zoom_image_path', 'primary_image', 'image_file', 'image_preview'], 'image_path', "''")
             . ' FROM ' . catalogue_identifier($table)
             . $where;
     }

@@ -190,7 +190,7 @@ require __DIR__ . '/includes/customer/header.php';
                 </div>
 
                 <?php if (!$products): ?>
-                    <div class="catalogue-empty"><div class="catalogue-empty-icon">◇</div><h2>No stone products found</h2><p>Try a different search term or clear the filters.</p><a class="btn primary" href="stone-catalogue.php">View all stone</a></div>
+                    <div class="catalogue-empty"><div class="catalogue-empty-icon">◇</div><h2>No stone products found</h2><p><?= $totalProducts === 0 ? 'The supplier catalogue has not been populated yet. Contact IDEARE for available stone finishes.' : 'Try a different search term or clear the filters.' ?></p><a class="btn primary" href="stone-catalogue.php">View all stone</a></div>
                 <?php else: ?>
                     <div class="material-grid">
                         <?php foreach ($products as $product): ?>
