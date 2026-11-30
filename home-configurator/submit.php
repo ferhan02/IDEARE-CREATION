@@ -1,14 +1,59 @@
 <?php
-header('Content-Type: application/json');
-function fail($message,$code=400){http_response_code($code);echo json_encode(['error'=>$message]);exit;}
-if($_SERVER['REQUEST_METHOD']!=='POST')fail('POST required',405);
+declare(strict_types=1);
+require_once __DIR__.'/../includes/security/request.php';
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+function fail(string $message,int $code=400): never {http_response_code($code);echo json_encode(['error'=>$message]);exit;}
+if(($_SERVER['REQUEST_METHOD']??'')!=='POST')fail('POST required',405);
+if(!ideare_same_origin($_SERVER))fail('Invalid request origin',403);
+if(!ideare_json_content_type($_SERVER))fail('JSON content type required',415);
 if((int)($_SERVER['CONTENT_LENGTH']??0)>500000)fail('Plan too large',413);
-$raw=file_get_contents('php://input',false,null,0,500001);if(strlen($raw)>500000)fail('Plan too large',413);
-$d=json_decode($raw,true);if(!is_array($d)||!is_array($d['contact']??null)||!is_array($d['plan']['floors']??null))fail('Invalid concept');
-$c=$d['contact'];foreach(['name'=>120,'phone'=>50,'location'=>200] as $k=>$max){if(!is_string($c[$k]??null)||trim($c[$k])===''||strlen($c[$k])>$max)fail('Invalid contact details');}if(($c['consent']??'')!=='on')fail('Consent required');
-// Store outside the web document root; set IDEARE_HOME_LEAD_DIR to a private writable folder in production.
-$dir=getenv('IDEARE_HOME_LEAD_DIR')?:dirname(rtrim($_SERVER['DOCUMENT_ROOT'],'/\\')).DIRECTORY_SEPARATOR.'ideare-home-leads';
-if(!is_dir($dir)&&!mkdir($dir,0700,true))fail('Lead storage unavailable',503);
+$raw=file_get_contents('php://input',false,null,0,500001);
+if($raw===false)fail('Unable to read plan');
+if(strlen($raw)>500000)fail('Plan too large',413);
+$d=json_decode($raw,true,128);
+if(!is_array($d)||!is_array($d['contact']??null)||!is_array($d['plan']??null))fail('Invalid concept',422);
+$c=$d['contact'];
+foreach(['name'=>120,'phone'=>50,'location'=>200] as $k=>$max){if(!is_string($c[$k]??null)||trim($c[$k])===''||strlen($c[$k])>$max)fail('Invalid contact details',422);}
+if(($c['consent']??'')!=='on')fail('Consent required',422);
+$plan=$d['plan'];$floors=$plan['floors']??null;
+if(!ideare_list($floors,8,1)||!is_array($plan['settings']??null))fail('Invalid floor plan',422);
+if(!in_array($plan['version']??null,[1,2],true))fail('Unsupported plan version',422);
+if(!is_int($plan['level']??null)||$plan['level']<0||$plan['level']>=count($floors))fail('Invalid floor selection',422);
+$allowed=['Room','Wet kitchen','Ground-floor suite','Door','Window','Wall','Fence','Tiles','Patio','Car porch','Pool','Foundation','Stairs','Roof'];
+$ground=['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite'];
+$count=0;
+foreach($floors as $level=>$floor){
+    if(!ideare_list($floor,1500))fail('Invalid floor objects',422);
+    foreach($floor as $o){
+        if(!is_array($o)||!in_array($o['type']??null,$allowed,true))fail('Invalid construction object',422);
+        if($level>0&&in_array($o['type'],$ground,true))fail('Ground-level object on upper floor',422);
+        foreach(['x','y','w','h'] as $k){$v=$o[$k]??null;if((!is_int($v)&&!is_float($v))||!is_finite((float)$v)||abs($v)>100)fail('Invalid construction geometry',422);}
+        if(in_array($o['type'],['Wall','Fence'],true)){
+            if(hypot($o['w'],$o['h'])<.15||min(abs($o['w']),abs($o['h']))>=.006)fail('Invalid wall or fence geometry',422);
+        }else{ $min=in_array($o['type'],['Pool','Stairs'],true)?.5:.15;if($o['w']<$min||$o['h']<$min)fail('Invalid construction size',422); }
+        $count++;
+    }
+}
+if($count===0)fail('Add at least one construction object before submitting',422);
+// Session-based throttling is a basic safeguard; production also needs edge/IP limits.
+if(session_status()!==PHP_SESSION_ACTIVE&&!session_start())fail('Session unavailable',503);
+$now=time();$recent=$_SESSION['ideare_home_lead_times']??[];
+$recent=is_array($recent)?array_values(array_filter($recent,fn($t)=>is_int($t)&&$t>$now-600)):[];
+if(count($recent)>=5||($recent&&$now-max($recent)<15)){header('Retry-After: 60');fail('Please wait before submitting again',429);}
+// Preserve existing private storage location and lead JSON format. Never trust estimate as a quotation.
+$docroot=realpath($_SERVER['DOCUMENT_ROOT']??'');
+if($docroot===false)fail('Lead storage unavailable',503);
+$dir=getenv('IDEARE_HOME_LEAD_DIR')?:dirname($docroot).DIRECTORY_SEPARATOR.'ideare-home-leads';
+if(!is_dir($dir)&&!@mkdir($dir,0700,true)&&!is_dir($dir))fail('Lead storage unavailable',503);
+$resolved=realpath($dir);if($resolved===false)fail('Lead storage unavailable',503);
+$norm=static fn($p)=>rtrim(str_replace('\\','/',$p),'/');
+$a=$norm($resolved);$b=$norm($docroot);if(PHP_OS_FAMILY==='Windows'){$a=strtolower($a);$b=strtolower($b);}
+if($a===$b||str_starts_with($a,$b.'/'))fail('Lead storage must be outside the public web root',503);
 $ref=bin2hex(random_bytes(12));$d['received_at']=gmdate('c');$d['reference']=$ref;
-if(file_put_contents($dir.DIRECTORY_SEPARATOR.$ref.'.json',json_encode($d,JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT),LOCK_EX)===false)fail('Unable to store concept',503);
+$json=json_encode($d,JSON_UNESCAPED_UNICODE|JSON_PRETTY_PRINT|JSON_INVALID_UTF8_SUBSTITUTE);
+$path=$resolved.DIRECTORY_SEPARATOR.$ref.'.json';
+if($json===false)fail('Invalid concept data',422);
+if(@file_put_contents($path,$json,LOCK_EX)!==strlen($json)){@unlink($path);fail('Unable to store concept',503);}
+$_SESSION['ideare_home_lead_times']=[...$recent,$now];session_write_close();
 echo json_encode(['reference'=>$ref]);

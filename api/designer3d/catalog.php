@@ -11,4 +11,4 @@ try {
   ];
   $data=[]; foreach($tables as $k=>$sql) $data[$k]=$pdo->query($sql)->fetchAll();
   id3_json(['ok'=>true]+$data);
-}catch(Throwable $e){ error_log('IDEARE designer3d catalog: '.$e->getMessage()); id3_json(['ok'=>false,'error'=>'Please import database/01_3d_configurator_schema.sql before using the 3D designer.'],503); }
+}catch(Throwable $e){ error_log('IDEARE designer3d catalog: '.$e->getMessage()); id3_json(['ok'=>false,'error'=>'Check the IDEARE database installation and required catalogue tables. See README.md.'],503); }

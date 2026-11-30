@@ -4,3 +4,18 @@
 *.log
 /vendor/
 /node_modules/
+# Local backups, private runtime data and audit utilities (tracked files must be removed separately).
+*.before-*
+*.bak
+*.backup
+*.tmp
+/private/*
+!/private/.htaccess
+/uploads/appointments/*
+!/uploads/appointments/.htaccess
+/uploads/tasks/*
+!/uploads/tasks/.htaccess
+/IDEARE_Audit.php
+/Run_IDEARE_Audit.bat
+/AUDIT_REPORT.md
+/IDEARE-audit-*.txt

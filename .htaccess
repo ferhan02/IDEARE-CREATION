@@ -1,0 +1,14 @@
+# IDEARE Phase 1 — Apache 2.4 / XAMPP.
+Options -Indexes
+# Protect installation data, backups, dotfiles, reports and local utilities.
+<FilesMatch "(?i)^(?:\..*|.*\.(?:sql(?:\..*)?|bak(?:\..*)?|backup(?:\..*)?|old|orig|save|log|ini|env|bat|cmd|ps1|sh|tmp|swp)|.*\.before-.*|.*~|IDEARE_Audit\.php|AUDIT_REPORT\.md|IDEARE-audit-.*\.txt|room-catalogue-patch\.json)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule "(^|/)(?:\.git|\.svn|\.hg|private|config|includes|ideare-home-leads|(?:backup|backups|ideare-[^/]*-backup[^/]*))(?:/|$)" - [F,NC]
+</IfModule>
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "no-referrer"
+</IfModule>

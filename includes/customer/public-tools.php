@@ -30,6 +30,13 @@ function db_rows(PDO $pdo, string $sql, array $args = []): array {
 function db_one(PDO $pdo, string $sql, array $args = []): ?array {
     $stmt = $pdo->prepare($sql); $stmt->execute($args); return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 }
+/** Check the current MySQL/MariaDB schema using a bound identifier value. */
+function db_table_exists(PDO $pdo, string $table): bool {
+    if (!preg_match('/^[A-Za-z0-9_]{1,64}$/D', $table)) return false;
+    $stmt = $pdo->prepare('SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1');
+    $stmt->execute([$table]);
+    return $stmt->fetchColumn() !== false;
+}
 function csrf_token(): string {
     if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     return $_SESSION['csrf_token'];
