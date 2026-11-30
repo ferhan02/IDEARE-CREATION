@@ -1,0 +1,77 @@
+/* Native Home Studio — same compact, flat navigation pattern as Cabinet Studio.
+   Scope this stylesheet to native Build Home; Planner 5D and public pages are untouched. */
+html[data-ideare-page="home-configurator"] body:has(> #hc.hc-native-studio) > .site-header{display:none!important}
+#hc.hc-native-studio{
+  --hc-native-gutter:clamp(12px,2vw,32px);
+  padding:0 var(--hc-native-gutter) 10px!important;
+}
+#hc.hc-native-studio .hc-stagebar{
+  display:block;flex:0 0 auto;min-width:0;
+  margin:0 calc(-1 * var(--hc-native-gutter)) 10px;
+}
+#hc.hc-native-studio .hc-head.hc-compact-bar{
+  display:grid!important;grid-template-columns:minmax(180px,1fr) minmax(300px,2.25fr) auto;
+  align-items:center;gap:clamp(6px,1vw,18px);min-height:62px;
+  width:100%;margin:0!important;padding:8px clamp(8px,1.3vw,20px);
+  border:0;border-bottom:1px solid var(--hc-line);border-radius:0;box-shadow:none;
+  background:var(--hc-panel);color:var(--hc-text);
+}
+#hc.hc-native-studio .hc-studio-brand{
+  display:flex!important;align-items:center;gap:10px;min-width:0;
+}
+#hc.hc-native-studio .hc-studio-brand a{display:flex;flex:none;align-items:center}
+#hc.hc-native-studio .hc-studio-brand img{display:block;width:clamp(48px,5vw,86px);height:32px;object-fit:contain}
+#hc.hc-native-studio .hc-studio-brand .eyebrow{font-size:9px;line-height:1.2;letter-spacing:.19em;margin:0 0 3px;color:var(--hc-accent);font-weight:800}
+#hc.hc-native-studio .hc-studio-brand h1{font-size:clamp(14px,1.25vw,20px);line-height:1.12;letter-spacing:-.025em;margin:0;white-space:nowrap}
+#hc.hc-native-studio .hc-head .hc-steps{
+  display:flex;align-items:stretch;justify-content:center;gap:2px;
+  width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none;
+}
+#hc.hc-native-studio .hc-head .hc-steps button{
+  flex:1 0 auto;min-width:0;min-height:40px;padding:6px 8px;
+  font-size:clamp(11px,.9vw,14px);white-space:nowrap;line-height:1.25;
+  border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:var(--ideare-theme-muted,var(--muted,var(--hc-text)))!important;
+}
+#hc.hc-native-studio .hc-head .hc-steps button:is(:hover,[aria-current="step"]){color:var(--hc-text)!important}
+#hc.hc-native-studio .hc-head .hc-steps button[aria-current="step"]{border-bottom-color:var(--hc-accent)!important;font-weight:750}
+#hc.hc-native-studio .hc-head .hc-steps button span{margin-right:4px;font-size:.85em;opacity:.8}
+#hc.hc-native-studio .hc-head-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:5px;min-width:0}
+#hc.hc-native-studio .hc-head-actions button{min-height:36px;padding:6px 10px;border-radius:9px;font-size:12px;white-space:nowrap}
+#hc.hc-native-studio .hc-head-actions #status{max-width:145px;min-width:0;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+#hc.hc-native-studio .hc-head-actions .hc-studio-exit{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:1px solid var(--hc-line);border-radius:7px;color:var(--hc-text);font-size:22px;text-decoration:none;order:5}
+#hc.hc-native-studio .hc-head-actions .hc-studio-exit:hover{background:var(--hc-accent);color:var(--hc-contrast)}
+#hc.hc-native-studio .hc-head a:focus-visible{outline:2px solid var(--hc-accent);outline-offset:2px}
+/* Preserve the native editor's immersive build layout, but use the same header in every stage. */
+#hc.hc-native-studio:not(.hc-partner)[data-stage="build"]{padding:0 0 6px!important;gap:6px}
+#hc.hc-native-studio:not(.hc-partner)[data-stage="build"] .hc-stagebar{display:block;margin:0;min-width:0}
+#hc.hc-native-studio:not(.hc-partner)[data-stage="build"] .hc-head.hc-compact-bar{width:100%;order:0}
+#hc.hc-native-studio:not(.hc-partner)[data-stage="build"] .hc-head>.hc-studio-brand{display:flex!important}
+#hc.hc-native-studio:not(.hc-partner)[data-stage="build"] .hc-layout{padding-inline:8px}
+#hc.hc-native-studio #hint{font-size:11px;line-height:1.4;min-height:0;padding:5px 8px;color:var(--ideare-theme-muted,var(--muted,var(--hc-text)))}
+/* At narrow sizes keep the controls accessible rather than forcing the desktop strip to overflow. */
+@media(max-width:1250px){
+  #hc.hc-native-studio .hc-head.hc-compact-bar{grid-template-columns:minmax(155px,1fr) minmax(255px,1.7fr) auto;gap:8px}
+  #hc.hc-native-studio .hc-head-actions button{padding:5px 7px}
+  #hc.hc-native-studio .hc-head-actions .hc-history-btn span{display:none}
+  #hc.hc-native-studio .hc-head-actions #status{max-width:105px}
+}
+@media(max-width:950px){
+  #hc.hc-native-studio .hc-head.hc-compact-bar{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:6px 10px}
+  #hc.hc-native-studio .hc-head .hc-steps{grid-column:1/-1;grid-row:2}
+  #hc.hc-native-studio .hc-head-actions,#hc.hc-native-studio:not(.hc-partner)[data-stage="build"] .hc-head-actions{grid-column:2;grid-row:1;flex-wrap:wrap}
+  #hc.hc-native-studio .hc-head .hc-steps button{min-height:34px}
+}
+@media(max-width:600px){
+  #hc.hc-native-studio .hc-head.hc-compact-bar{grid-template-columns:minmax(0,1fr);gap:4px}
+  #hc.hc-native-studio .hc-studio-brand{grid-row:1;grid-column:1}
+  #hc.hc-native-studio .hc-head-actions,#hc.hc-native-studio:not(.hc-partner)[data-stage="build"] .hc-head-actions{grid-column:1;grid-row:2;justify-content:flex-start;gap:4px}
+  #hc.hc-native-studio .hc-head .hc-steps{grid-row:3}
+  #hc.hc-native-studio .hc-head-actions #status{flex:1 1 85px;max-width:none;order:4}
+  #hc.hc-native-studio .hc-head-actions button,#hc.hc-native-studio .hc-head-actions .hc-studio-exit{min-height:30px;height:30px}
+  #hc.hc-native-studio .hc-head-actions .hc-studio-exit{width:30px;flex-basis:30px;margin-left:auto}
+  #hc.hc-native-studio .hc-head .hc-steps button{font-size:11px;padding:4px}
+}
+@media print{#hc.hc-native-studio .hc-stagebar{display:none!important}}
