@@ -1,0 +1,27 @@
+[
+    {
+        "product": 469624,
+        "url": "https://jubincantik.com/wp-content/uploads/2026/04/Ideas-2-2-\u672a\u547d\u540d-20260428-155632.jpg",
+        "error": "HTTP 0  https://jubincantik.com/wp-content/uploads/2026/04/Ideas-2-2-\u672a\u547d\u540d-20260428-155632.jpg"
+    },
+    {
+        "product": 466473,
+        "url": "https://jubincantik.com/wp-content/uploads/2025/07/SKINNY-RED-TERRA-2.jpg",
+        "error": "HTTP 0  https://jubincantik.com/wp-content/uploads/2025/07/SKINNY-RED-TERRA-2.jpg"
+    },
+    {
+        "product": 3066,
+        "url": "https://jubincantik.com/wp-content/uploads/2025/04/DSC8270.jpg",
+        "error": "HTTP 0 SSL connection timeout https://jubincantik.com/wp-content/uploads/2025/04/DSC8270.jpg"
+    },
+    {
+        "product": 3063,
+        "url": "https://jubincantik.com/wp-content/uploads/2025/04/MADRID-SAGE-GREEN-2-scaled.jpg",
+        "error": "HTTP 0 Recv failure: Connection was reset https://jubincantik.com/wp-content/uploads/2025/04/MADRID-SAGE-GREEN-2-scaled.jpg"
+    },
+    {
+        "product": 299,
+        "url": "https://jubincantik.com/wp-content/uploads/2025/04/Kit-Kat-Peacock-Green-Mosaic-7.jpg",
+        "error": "HTTP 0 Recv failure: Connection was reset https://jubincantik.com/wp-content/uploads/2025/04/Kit-Kat-Peacock-Green-Mosaic-7.jpg"
+    }
+]
