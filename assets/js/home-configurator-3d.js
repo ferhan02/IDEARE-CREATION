@@ -169,5 +169,7 @@ export function createHomeScene(host){
  new ResizeObserver(resize).observe(host);new MutationObserver(()=>rebuild()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});resize();
  // Ensure the canvas is ready before the browser's print snapshot.
  window.addEventListener('beforeprint',()=>{updateLabels();renderer.render(scene,camera)});
+ // Diagnostic marker: only set after this renderer has initialized.
+ host.dataset.hcRenderer='premium-v2';
  return {setModel,point,hit,orbit,pan,zoom,fit,walk};
 }

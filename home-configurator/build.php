@@ -23,7 +23,27 @@ require __DIR__.'/../includes/customer/header.php';
 </div>
 <dialog id="hc-lot-dialog" class="hc-tool-dialog" aria-labelledby="hc-lot-title"><div class="hc-dialog-head"><h2 id="hc-lot-title">Lot tools</h2><button id="hc-dialog-close" type="button" aria-label="Close">×</button></div><div id="hc-dialog-content"></div></dialog>
 </main>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js"}}</script>
+<?php
+// Fingerprint local modules so renderer changes invalidate their own URLs.
+$hcAssetUrl = static function (string $file): string {
+    $hash = hash_file('sha256', __DIR__.'/../assets/js/'.$file);
+    return '../assets/js/'.$file.'?v='.substr($hash, 0, 20);
+};
+$hcImports = ['three' => 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'];
+foreach ([
+    'home-configurator-3d.js' => 'pool-collision-1',
+    'home-configurator-collision.js' => '1',
+    'home-configurator-catalogue.js' => 'locked-build-2',
+    'home-configurator-units.js' => '1',
+] as $file => $legacyVersion) {
+    // Keys resolve relative to this page, matching controller imports.
+    $url = $hcAssetUrl($file);
+    $hcImports['../assets/js/'.$file.'?v='.$legacyVersion] = $url;
+    $hcImports['../assets/js/'.$file] = $url;
+}
+$hcEntryUrl = $hcAssetUrl('home-configurator.js');
+?>
+<script type="importmap"><?= json_encode(['imports' => $hcImports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
 <script>window.addEventListener("load",function(){var el=document.getElementById("hc-load");if(el&&!el.hidden&&el.textContent.indexOf("Loading")===0)el.textContent="3D assets could not load. Check your internet connection and reload.";});</script>
-<script type="module" src="../assets/js/home-configurator.js?v=<?= (int) filemtime(__DIR__.'/../assets/js/home-configurator.js') ?>"></script>
+<script type="module" src="<?= htmlspecialchars($hcEntryUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
 <?php require __DIR__.'/../includes/customer/footer.php'; ?>
