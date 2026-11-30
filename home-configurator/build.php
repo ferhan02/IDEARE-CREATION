@@ -41,7 +41,7 @@ $hcAssetUrl = static function (string $file): string {
 $hcImports = ['three' => 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'];
 foreach ([
     'home-configurator-3d.js' => 'pool-collision-1',
-    'home-configurator-collision.js' => '1',
+    'home-configurator-collision.js' => 'phase2',
     'home-configurator-catalogue.js' => 'locked-build-2',
     'home-configurator-units.js' => '1',
 ] as $file => $legacyVersion) {
