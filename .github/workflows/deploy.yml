@@ -2,10 +2,6 @@
 name: Deploy IDEARE to InfinityFree
 
 on:
-  push:
-    branches:
-      - main
-
   workflow_dispatch:
     inputs:
       dry_run:
@@ -44,7 +40,7 @@ jobs:
           server-dir: /htdocs/
           timeout: 120000
           security: strict
-          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          dry-run: ${{ inputs.dry_run }}
           dangerous-clean-slate: false
           exclude: |
             **/.git*
