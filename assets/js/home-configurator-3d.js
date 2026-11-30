@@ -4,12 +4,16 @@ import * as THREE from 'three';
 const STOREY = 3.2, WALL = 2.8, THICK = .18;
 const WALL_BASE_RATIO=.10;
 const PREVIEW_OK=0x72c9a2, PREVIEW_BAD=0xef6861;
+const MAJOR_GRID=.5, MINOR_GRID=.1;
+const ease=(dt,seconds)=>1-Math.exp(-dt/seconds);
+const near=(a,b,eps=.001)=>Math.abs(a-b)<=eps;
+const approach=(a,b,k)=>k>=1||near(a,b)?b:a+(b-a)*k;
 const GROUND_ONLY=new Set(['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite']);
 const ROOM = new Set(['Room','Ground-floor suite','Wet kitchen']);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const themeDark=()=>document.documentElement.dataset.theme==='dark';
 
-export function createHomeScene(host){
+export function createHomeScene(host,onCameraSettled){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -20,7 +24,21 @@ export function createHomeScene(host){
  scene.add(hemi,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
  const content=new THREE.Group();scene.add(content);
  const target=new THREE.Vector3(),ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
- let model=null,azimuth=Math.PI*.22,elevation=Math.PI*.34,distance=40,lastLevel=-1,lotKey='',walls=[],roofs=[],pick=[],handles=[],labels=[],frame=0,buildGuide=null;
+ let model=null,azimuth=Math.PI*.22,elevation=Math.PI*.34,distance=40,lastLevel=-1,lotKey='',walls=[],roofs=[],pick=[],handles=[],labels=[],frame=0,buildGuide=null,staticKey='',minorGrids=[],lastFrame=0;
+ const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
+ const viewTarget=new THREE.Vector3();
+ let viewAzimuth=azimuth,viewElevation=elevation,viewDistance=distance,cameraReady=false,cameraWasMoving=false;
+ // Persistent preview geometry is separate from the committed building, picks and history.
+ const previewGroup=new THREE.Group();scene.add(previewGroup);
+ const previewBoxGeometry=new THREE.BoxGeometry(1,1,1),previewEdgeGeometry=new THREE.EdgesGeometry(previewBoxGeometry);
+ const previewFill=new THREE.MeshBasicMaterial({color:PREVIEW_OK,transparent:true,opacity:.32,depthWrite:false});
+ const previewEdge=new THREE.LineBasicMaterial({color:PREVIEW_OK,transparent:true,opacity:.92,depthWrite:false});
+ const previewBoxes=Array.from({length:5},()=>{const m=new THREE.Mesh(previewBoxGeometry,previewFill);m.add(new THREE.LineSegments(previewEdgeGeometry,previewEdge));m.visible=false;m.renderOrder=8;previewGroup.add(m);return m;});
+ // A screen-aligned marker never leans with the perspective camera. Its foot follows the world grid.
+ const guide=document.createElement('div');guide.setAttribute('aria-hidden','true');
+ Object.assign(guide.style,{position:'absolute',left:'0',top:'0',width:'22px',height:'88px',pointerEvents:'none',zIndex:'3',display:'none',willChange:'transform',color:'#fff8eb'});
+ guide.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 88" width="22" height="88" style="display:block;overflow:visible;filter:drop-shadow(0 1px 2px #0008)"><path d="M11 13V78" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="11" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M7 76L11 82L15 76" fill="currentColor"/><circle cx="11" cy="84" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+ host.append(guide);
  const matCache=new Map();
  function material(color,opacity=1){let k=color+'|'+opacity;if(!matCache.has(k))matCache.set(k,new THREE.MeshStandardMaterial({color,roughness:.86,transparent:opacity<1,opacity}));return matCache.get(k)}
  // One reusable set of procedural, seamless ripple maps. No external textures.
@@ -38,10 +56,28 @@ export function createHomeScene(host){
   const env=new THREE.CanvasTexture(sky);env.colorSpace=THREE.SRGBColorSpace;env.mapping=THREE.EquirectangularReflectionMapping;waterMaps={colour,norm,env};return waterMaps;
  }
  function poolWaterMaterial(o,ghost){const color=o.catalogueId?o.color||'#76b5c7':'#76b5c7',key=[color,!!ghost].join('|');if(waterMaterials.has(key))return waterMaterials.get(key);const {colour,norm,env}=makeWaterMaps();const mat=new THREE.MeshPhysicalMaterial({color,map:colour,normalMap:norm,normalScale:new THREE.Vector2(.36,.36),envMap:env,envMapIntensity:1.05,roughness:.12,metalness:.06,clearcoat:1,clearcoatRoughness:.065,transparent:!!ghost,opacity:ghost?.55:1,depthWrite:!ghost});mat.userData.cached=true;waterMaterials.set(key,mat);return mat;}
- function disposeContent(){content.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.material.userData.cached){if(o.material.map)o.material.map.dispose();if(![...matCache.values()].includes(o.material))o.material.dispose()}});content.clear();walls=[];roofs=[];pick=[];handles=[];labels=[];buildGuide=null;for(const m of matCache.values())m.dispose();matCache.clear()}
+ function disposeContent(){content.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.material.userData.cached){if(o.material.map)o.material.map.dispose();if(![...matCache.values()].includes(o.material))o.material.dispose()}});content.clear();walls=[];roofs=[];pick=[];handles=[];labels=[];minorGrids=[];for(const m of matCache.values())m.dispose();matCache.clear()}
  function box(parent,x,y,z,w,h,d,color,opacity=1){const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.005,w),Math.max(.005,h),Math.max(.005,d)),material(color,opacity));m.position.set(x,y,z);m.castShadow=opacity===1;m.receiveShadow=true;parent.add(m);return m}
  function line(parent,pts,color,opacity=1){const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p)));const m=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity}));parent.add(m);return m}
- function grid(parent,x,z,w,d,y,step,color,opacity){let p=[];for(let a=0;a<=w+.001;a+=step)p.push(x+a,y,z,x+a,y,z+d);for(let b=0;b<=d+.001;b+=step)p.push(x,y,z+b,x+w,y,z+b);let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));parent.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity})));}
+ function grid(parent,x,z,w,d,y,step,color,opacity){let p=[];for(let i=Math.ceil((x-1e-6)/step);i*step<=x+w+1e-6;i++)p.push(i*step,y,z,i*step,y,z+d);for(let i=Math.ceil((z-1e-6)/step);i*step<=z+d+1e-6;i++)p.push(x,y,i*step,x+w,y,i*step);let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));parent.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity})));}
+ function fineGrid(parent,x,z,w,d,y,color){
+  const points=[];
+  for(let i=Math.ceil((x-1e-6)/MINOR_GRID);i*MINOR_GRID<=x+w+1e-6;i++)if(i%5!==0)points.push(i*MINOR_GRID,y,z,i*MINOR_GRID,y,z+d);
+  for(let i=Math.ceil((z-1e-6)/MINOR_GRID);i*MINOR_GRID<=z+d+1e-6;i++)if(i%5!==0)points.push(x,y,i*MINOR_GRID,x+w,y,i*MINOR_GRID);
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  const material=new THREE.LineBasicMaterial({color,transparent:true,opacity:0,depthWrite:false});
+  const mesh=new THREE.LineSegments(geometry,material);parent.add(mesh);minorGrids.push({mesh,x:x+w/2,z:z+d/2,y});
+ }
+ function updateFineGrids(){
+  const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),height=host.clientHeight;
+  const view=new THREE.Vector3();
+  for(const {mesh,x,z,y} of minorGrids){
+   // Fade using camera depth and the projected cell size; avoid dense aliasing at overview scale.
+   view.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);
+   const depth=Math.max(1,-view.z),pixels=MINOR_GRID*height/(2*tan*depth)*Math.max(.35,Math.sin(viewElevation));
+   mesh.material.opacity=.18*clamp((pixels-3)/5,0,1);mesh.visible=mesh.material.opacity>.005;
+  }
+ }
  function outline(parent,x,z,w,d,y,color){return line(parent,[[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],[x,y,z]],color)}
  function register(m,i,active){if(active){m.userData.i=i;pick.push(m)}return m}
  // Screen-aware badges stay legible without stretching a fixed canvas texture.
@@ -162,34 +198,58 @@ export function createHomeScene(host){
  }
  function corners(o,i,y){if(model.tool!=='Select'||ROOM.has(o.type)||['Wall','Tiles','Foundation','Patio','Car porch'].includes(o.type))return;if(o.type==='Roof'){if(model.wallMode==='hidden')return;let z=o.y,x=o.x,w=o.w,d=o.h;for(const [px,pz,h,dx,dz] of [[x,z+d/2,'w',-1,0],[x+w,z+d/2,'e',1,0],[x+w/2,z,'n',0,-1],[x+w/2,z+d,'s',0,1]]){const a=new THREE.ArrowHelper(new THREE.Vector3(dx,0,dz),new THREE.Vector3(px,y+2.95,pz),.95,0xd3944d,.38,.40);a.traverse(child=>{if(child.material){child.material.depthTest=false;child.renderOrder=20}});content.add(a);const pickBox=box(content,px+dx*.55,y+2.95,pz+dz*.55,dx?.95:.48,.45,dz?.95:.48,0xffffff,0);pickBox.material.depthWrite=false;pickBox.userData={i,handle:h};handles.push(pickBox);}return}let points=['Wall','Fence'].includes(o.type)?[[o.x,o.y,'start'],[o.x+o.w,o.y+o.h,'end']]:[[o.x,o.y,'nw'],[o.x+o.w,o.y,'ne'],[o.x,o.y+o.h,'sw'],[o.x+o.w,o.y+o.h,'se']];for(const [x,z,handle] of points){let m=box(content,x,y+.15,z,.34,.28,.34,0xffffff);m.material=material(0xfff5e6);let e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xb47e42}));m.add(e);m.userData={i,handle};handles.push(m)}}
  function guideColor(){return model.ghostValid===false?PREVIEW_BAD:PREVIEW_OK;}
- function createPlacementGuide(p,y){
-  if(!p)return;
-  const group=new THREE.Group();group.position.set(p.x,y+.09,p.y);content.add(group);
-  const color=p.draw?(p.valid?PREVIEW_OK:PREVIEW_BAD):0xfff8eb;
-  function part(geometry,col){const m=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:1,depthTest:false,depthWrite:false}));m.renderOrder=40;group.add(m);return m;}
-  const shaft=part(new THREE.CylinderGeometry(1,1,1,12),color);shaft.position.y=p.height/2;
-  const cap=part(new THREE.TorusGeometry(1,.20,8,28),color);cap.position.y=p.height;
-  const tip=part(new THREE.ConeGeometry(1,1,4),color);tip.rotation.z=Math.PI;
-  const foot=part(new THREE.TorusGeometry(1,.16,8,24),color);foot.rotation.x=-Math.PI/2;
-  let start=null;
-  if(p.anchor&&Math.hypot(p.anchor.x-p.x,p.anchor.y-p.y)>.01){
-   start=part(new THREE.TorusGeometry(1,.14,8,24),color);start.position.set(p.anchor.x-p.x,.01,p.anchor.y-p.y);start.rotation.x=-Math.PI/2;
-  }
-  buildGuide={group,shaft,cap,tip,foot,start,height:p.height};updatePlacementGuide();
+ function clearPlacement(){buildGuide=null;guide.style.display='none';for(const m of previewBoxes)m.visible=false;}
+ function setPlacement(p){
+  if(!p){clearPlacement();return;}
+  const o=model.ghost,anchor=p.anchor;
+  const axis=o.type==='Wall'?(Math.abs(o.w)>=Math.abs(o.h)?'x':'z'):'';
+  const key=[model.level,model.tool,p.draw,axis,anchor?.x,anchor?.y,anchor?'drag':'stamp'].join('|');
+  // Reset on new gesture, axis change or storey change; don't interpolate a diagonal wall.
+  const reset=!buildGuide||buildGuide.key!==key;
+  const previous=buildGuide;
+  const startX=anchor?.x??p.x,startZ=anchor?.y??p.y;
+  const fromX=reset?(anchor?startX:p.x):previous.x;
+  const fromZ=reset?(anchor?startZ:p.y):previous.z;
+  buildGuide={key,x:fromX,z:fromZ,p,o,axis,level:model.level};
+  if(axis==='x'&&anchor)buildGuide.z=anchor.y;
+  if(axis==='z'&&anchor)buildGuide.x=anchor.x;
+  previewFill.color.setHex(p.valid?PREVIEW_OK:PREVIEW_BAD);previewEdge.color.setHex(p.valid?PREVIEW_OK:PREVIEW_BAD);
+  guide.style.color=p.draw?(p.valid?'#e9fff0':'#ffb0aa'):'#fff8eb';
  }
- function updatePlacementGuide(){
-  if(!buildGuide)return;
-  const {group,shaft,cap,tip,foot,start,height:h}=buildGuide;
-  const view=group.position.clone().applyMatrix4(camera.matrixWorldInverse),depth=-view.z;
-  group.visible=depth>camera.near;if(!group.visible)return;
-  const upp=depth*2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);
-  // The pin stays readable on different monitors and at different zoom levels.
-  const unit=clamp(upp,.003,.18),radius=unit*1.6;
-  shaft.scale.set(radius,h,radius);cap.scale.setScalar(unit*5.5);cap.quaternion.copy(camera.quaternion);
-  tip.scale.set(unit*4,Math.min(.24,unit*9),unit*4);tip.position.y=tip.scale.y/2;
-  foot.scale.setScalar(unit*6);if(start)start.scale.setScalar(unit*5);
-  // At exact bird's-eye the shaft would project onto the ground marker.
-  shaft.visible=cap.visible=tip.visible=elevation<1.40;
+ function updatePlacementGuide(dt=1){
+  if(!buildGuide)return false;
+  const b=buildGuide,{p,o,axis}=b,k=reducedMotion()?1:ease(dt,.045),base=b.level*STOREY;
+  b.x=approach(b.x,p.x,k);b.z=approach(b.z,p.y,k);
+  const anchor=p.anchor;
+  if(anchor&&axis==='x')b.z=anchor.y;
+  if(anchor&&axis==='z')b.x=anchor.x;
+  for(const m of previewBoxes)m.visible=false;
+  function block(i,x,y,z,w,h,d){const m=previewBoxes[i];if(w<.005||h<.005||d<.005)return;m.visible=true;m.position.set(x,y,z);m.scale.set(w,h,d);}
+  if(p.draw){
+   // All geometry here is visual only. The controller's snapped ghost is the only construction candidate.
+   if(o.type==='Wall'){
+    const ax=anchor?.x??b.x-o.w/2,az=anchor?.y??b.z-o.h/2;
+    const ex=anchor?b.x:b.x+o.w/2,ez=anchor?b.z:b.z+o.h/2;
+    block(0,(ax+ex)/2,base+p.height/2,(az+ez)/2,axis==='x'?Math.abs(ex-ax):THICK,p.height,axis==='x'?THICK:Math.abs(ez-az));
+   }else{
+    const x=anchor?Math.min(anchor.x,b.x):b.x-o.w/2,z=anchor?Math.min(anchor.y,b.z):b.z-o.h/2;
+    const w=anchor?Math.abs(b.x-anchor.x):o.w,d=anchor?Math.abs(b.z-anchor.y):o.h;
+    const h=o.type==='Foundation'?clamp(Number(o.height)||.18,.1,.6):.035;
+    block(0,x+w/2,base+h/2+(o.type==='Tiles'?.058:.006),z+d/2,w,h,d);
+    if(ROOM.has(o.type)&&w>.01&&d>.01){
+     block(1,x+w/2,base+WALL/2,z,w,WALL,THICK);
+     block(2,x+w/2,base+WALL/2,z+d,w,WALL,THICK);
+     block(3,x,base+WALL/2,z+d/2,THICK,WALL,d);
+     block(4,x+w,base+WALL/2,z+d/2,THICK,WALL,d);
+    }
+   }
+  }
+  const world=new THREE.Vector3(b.x,base+.085,b.z),view=world.clone().applyMatrix4(camera.matrixWorldInverse),screen=world.project(camera);
+  const x=(screen.x+1)*host.clientWidth/2,y=(1-screen.y)*host.clientHeight/2;
+  const visible=-view.z>camera.near&&screen.z<=1&&x>=0&&x<=host.clientWidth&&y>=0&&y<=host.clientHeight;
+  guide.style.display=visible?'block':'none';
+  if(visible)guide.style.transform=`translate3d(${x-11}px,${y-84}px,0)`;
+  return b.x!==p.x||b.z!==p.y;
  }
  function floorObject(o,i,y,active,ghost=false){let x=o.x,z=o.y,w=o.w,d=o.h;
   if(o.type==='Fence'){let horizontal=Math.abs(w)>=Math.abs(d),len=Math.abs(horizontal?w:d),a=Math.min(horizontal?x:z,horizontal?x+w:z+d),coord=horizontal?z:x;if(len<.01)return;let group=new THREE.Group();content.add(group);let color=o.color||'#a98d70',opacity=ghost?.55:1;let n=Math.max(1,Math.ceil(len/1.2));for(let k=0;k<=n;k++){let at=a+len*k/n;register(box(group,horizontal?at:coord,y+.55,horizontal?coord:at,.12,1.1,.12,color,opacity),i,active&&!ghost)}for(let h of [.35,.85])register(box(group,horizontal?a+len/2:coord,y+h,horizontal?coord:a+len/2,horizontal?len:.09,.09,horizontal?.09:len,color,opacity),i,active&&!ghost);if(active&&i===model.selected&&!ghost)corners(o,i,y);return;}
@@ -213,7 +273,7 @@ export function createHomeScene(host){
     add(a+.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(b-.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(mid,high-.035,len,.07,.20,o.frameColor||'#765b46');if(o.type==='Window'){add(mid,low+.035,len,.07,.20,o.frameColor||'#765b46');add(mid,low+hh/2,Math.max(.05,len-.12),Math.max(.05,hh-.12),.055,o.color||'#92c2d1',.55);add(mid,low+hh/2,.045,hh,.16,o.frameColor||'#765b46')}else{add(mid,low+hh/2,Math.max(.05,len-.13),Math.max(.05,hh-.09),.06,o.color||'#ad8261');add(b-.16,1.03,.07,.04,.13,'#c3ae8b');}
     walls.push({group:wg,x:center[0],z:center[1],axis,active,ghost,side:sideFor(nearWall,model.floors[Math.round(y/STOREY)]||[])});
    }
-  }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(o.type==='Tiles'||ROOM.has(o.type))grid(group,x,z,w,d,y+top+.008,.5,themeDark()?0x392f27:0x796b57,.28);if(active&&!ghost&&ROOM.has(o.type)&&w>=2&&d>=1.5)label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected);}
+  }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(o.type==='Tiles'||ROOM.has(o.type)){grid(group,x,z,w,d,y+top+.009,MAJOR_GRID,themeDark()?0x392f27:0x796b57,.28);if(!ghost)fineGrid(group,x,z,w,d,y+top+.008,themeDark()?0x392f27:0x796b57);}if(active&&!ghost&&ROOM.has(o.type)&&w>=2&&d>=1.5)label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected);}
   if(active&&i===model.selected&&!ghost){outline(content,x,z,w,d,y+.10,0xd3944d);corners(o,i,y)}
   if(ghost)outline(content,x,z,w,d,y+(o.type==='Foundation'?clamp(Number(o.height)||.18,.1,.6)+.025:.12),model.placement?guideColor():model.ghostValid===false?0xd34b44:0xd3944d);
  }
@@ -242,33 +302,57 @@ export function createHomeScene(host){
  }
  function floorWalls(f,y,active){let groups=new Map(),openings=f.filter(q=>q.type==='Door'||q.type==='Window').map(q=>findOpening(q,f)).filter(Boolean);f.forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o);if(h.b-h.a<.015)return;let k=h.axis+':'+h.coord.toFixed(3);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({...h,o,i})});for(let arr of groups.values()){let cuts=arr.flatMap(h=>[h.a,h.b]);for(const op of openings)if(op.axis===arr[0].axis&&Math.abs(op.coord-arr[0].coord)<.01)cuts.push(op.a,op.b);cuts=[...new Set(cuts)].sort((a,b)=>a-b);for(let j=0;j<cuts.length-1;j++){let a=cuts[j],b=cuts[j+1],mid=(a+b)/2,cover=arr.filter(h=>h.a<=mid&&h.b>=mid);let h=cover.find(h=>h.i===model.selected)||cover.sort((a,b)=>(b.o.height||WALL)-(a.o.height||WALL))[0];if(h)wallPiece(h.o,h.i,y,active,false,a,b,f)}}if(model.wallMode!=='hidden'&&active&&f[model.selected]?.type==='Wall'){let o=f[model.selected];line(content,[[o.x,y+.24,o.y],[o.x+o.w,y+.24,o.y+o.h]],0xd3944d);corners(o,model.selected,y)}}
  function rebuild(){if(!model)return;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
-  box(content,w/2,-.23,d/2,w,.4,d,dark?'#575747':'#b8bd9c').castShadow=false;grid(content,0,0,w,d,.002,.5,dark?0xb5b6a2:0x747c60,.23);outline(content,0,0,w,d,.012,dark?0xd4c5ae:0x5b604d);if(w>2*s&&d>2*e)outline(content,s,e,w-2*s,d-2*e,.018,0xb88b55);
+  box(content,w/2,-.23,d/2,w,.4,d,dark?'#575747':'#b8bd9c').castShadow=false;grid(content,0,0,w,d,.004,MAJOR_GRID,dark?0xb5b6a2:0x747c60,.30);fineGrid(content,0,0,w,d,.003,dark?0xb5b6a2:0x747c60);outline(content,0,0,w,d,.012,dark?0xd4c5ae:0x5b604d);if(w>2*s&&d>2*e)outline(content,s,e,w-2*s,d-2*e,.018,0xb88b55);
   for(let l=0;l<=model.level;l++){let f=model.floors[l],y=l*STOREY,active=l===model.level;f.forEach((o,i)=>{if(o.type!=='Wall')floorObject(o,i,y,active)});floorWalls(f,y,active)}
-  if(model.level){let y=model.level*STOREY;grid(content,0,0,w,d,y+.005,1,dark?0xc2b39e:0x8f8373,.17);outline(content,0,0,w,d,y+.015,0xb88b55)}
-  if(model.ghost&&(!model.placement||model.placement.draw)){let o=model.ghost,y=model.level*STOREY;if(o.type==='Wall')wallPiece(o,-1,y,true,true,null,null,model.floors[model.level]);else{floorObject(o,-1,y,true,true);if(ROOM.has(o.type)){for(let [x,z,ww,dd] of [[o.x,o.y,o.w,0],[o.x+o.w,o.y,0,o.h],[o.x,o.y+o.h,o.w,0],[o.x,o.y,0,o.h]])wallPiece({type:'Wall',x,y:z,w:ww,h:dd},-1,y,true,true,null,null,model.floors[model.level])}}}
-  createPlacementGuide(model.placement,model.level*STOREY);
+  if(model.level){let y=model.level*STOREY;grid(content,0,0,w,d,y+.006,MAJOR_GRID,dark?0xc2b39e:0x8f8373,.24);fineGrid(content,0,0,w,d,y+.005,dark?0xc2b39e:0x8f8373);outline(content,0,0,w,d,y+.015,0xb88b55)}
+  if(model.ghost&&!model.placement){let o=model.ghost,y=model.level*STOREY;if(o.type==='Wall')wallPiece(o,-1,y,true,true,null,null,model.floors[model.level]);else{floorObject(o,-1,y,true,true);if(ROOM.has(o.type)){for(let [x,z,ww,dd] of [[o.x,o.y,o.w,0],[o.x+o.w,o.y,0,o.h],[o.x,o.y+o.h,o.w,0],[o.x,o.y,0,o.h]])wallPiece({type:'Wall',x,y:z,w:ww,h:dd},-1,y,true,true,null,null,model.floors[model.level])}}}
   let radius=Math.max(w,d,12);sun.position.set(w/2-radius*.65,radius*1.6,d/2-radius*.55);sun.target.position.set(w/2,0,d/2);Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,far:radius*5});sun.shadow.camera.updateProjectionMatrix();updateCutaway();schedule();
  }
  function updateCutaway(){
   if(!model)return;
-  const vx=camera.position.x-target.x,vz=camera.position.z-target.z;
+  const vx=camera.position.x-viewTarget.x,vz=camera.position.z-viewTarget.z;
   for(const wall of walls){
    const facing=(wall.axis==='x'?vz:vx)*wall.side;
    const mode=wall.ghost||model.wallMode==='full'?'full':model.wallMode==='hidden'?'base':
-    wall.side===0?'full':facing>distance*.08?'base':'full';
+    wall.side===0?'full':facing>viewDistance*.08?'base':'full';
    wall.group.visible=mode==='full';wall.group.scale.y=1;
    if(wall.baseGroup)wall.baseGroup.visible=mode==='base';
   }
   for(const roof of roofs)roof.group.visible=model.wallMode==='full'||roof.ghost||
    (roof.active&&(model.tool==='Roof'||(model.wallMode!=='hidden'&&roof.i===model.selected)));
  }
- function updateCamera(){camera.position.set(target.x+distance*Math.cos(elevation)*Math.sin(azimuth),target.y+distance*Math.sin(elevation),target.z+distance*Math.cos(elevation)*Math.cos(azimuth));camera.lookAt(target);camera.updateMatrixWorld();updateCutaway();schedule()}
- /* IDEARE_PHASE3_OPTIMIZATION */
- function schedule(){if(frame||document.hidden)return;frame=requestAnimationFrame(()=>{frame=0;if(document.hidden)return;updatePlacementGuide();updateLabels();renderer.render(scene,camera)})}
+ function applyCamera(){
+  camera.position.set(viewTarget.x+viewDistance*Math.cos(viewElevation)*Math.sin(viewAzimuth),viewTarget.y+viewDistance*Math.sin(viewElevation),viewTarget.z+viewDistance*Math.cos(viewElevation)*Math.cos(viewAzimuth));
+  camera.lookAt(viewTarget);camera.updateMatrixWorld();updateCutaway();
+ }
+ function updateCamera(immediate=false){
+  if(immediate||!cameraReady||reducedMotion()){
+   viewTarget.copy(target);viewAzimuth=azimuth;viewElevation=elevation;viewDistance=distance;cameraReady=true;applyCamera();
+  }
+  schedule();
+ }
+ function animateCamera(dt){
+  const k=reducedMotion()?1:ease(dt,.055);
+  viewTarget.set(approach(viewTarget.x,target.x,k),approach(viewTarget.y,target.y,k),approach(viewTarget.z,target.z,k));
+  viewAzimuth=approach(viewAzimuth,azimuth,k);viewElevation=approach(viewElevation,elevation,k);viewDistance=approach(viewDistance,distance,k);
+  applyCamera();
+  return viewTarget.distanceToSquared(target)>0||viewAzimuth!==azimuth||viewElevation!==elevation||viewDistance!==distance;
+ }
+ function stopCamera(){target.copy(viewTarget);azimuth=viewAzimuth;elevation=viewElevation;distance=viewDistance;}
+ /* Render only while something is changing; no continuous idle WebGL rendering. */
+ function schedule(){if(frame||document.hidden)return;frame=requestAnimationFrame(now=>{
+  frame=0;if(document.hidden){lastFrame=0;return;}
+  const dt=lastFrame?clamp((now-lastFrame)/1000,.001,.05):1/60;lastFrame=now;
+  const cameraMoving=animateCamera(dt),previewMoving=updatePlacementGuide(dt);
+  updateFineGrids();updateLabels();renderer.render(scene,camera);
+  const justSettled=cameraWasMoving&&!cameraMoving;cameraWasMoving=cameraMoving;
+  if(cameraMoving||previewMoving)schedule();else lastFrame=0;
+  if(justSettled)onCameraSettled?.();
+ })}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
  function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();schedule()}
  function fit(){if(!model)return;let [w,d]=model.bounds;target.set(w/2,model.level*STOREY*.5,d/2);let r=Math.hypot(w,d)/2;distance=Math.max(8,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*Math.max(1,1/camera.aspect));
-  for(let i=0;i<6;i++){updateCamera();let edge=0;for(const x of [0,w])for(const z of [0,d])for(const y of [0,model.level*STOREY+WALL]){let p=new THREE.Vector3(x,y,z).project(camera);edge=Math.max(edge,Math.abs(p.x),Math.abs(p.y));}if(edge<=.89)break;distance*=Math.max(1.05,edge/.86);}updateCamera();}
+  for(let i=0;i<6;i++){updateCamera(true);let edge=0;for(const x of [0,w])for(const z of [0,d])for(const y of [0,model.level*STOREY+WALL]){let p=new THREE.Vector3(x,y,z).project(camera);edge=Math.max(edge,Math.abs(p.x),Math.abs(p.y));}if(edge<=.89)break;distance*=Math.max(1.05,edge/.86);}updateCamera(true);}
  // Recenter is a user action; retain the original plot fit for initial load.
  function recenter(){
   if(!model)return;
@@ -288,7 +372,7 @@ export function createHomeScene(host){
     top=Math.max(top,l*STOREY+h);
    }
   }
-  azimuth=0;elevation=Math.PI/2-.0001;
+  azimuth=Math.round(viewAzimuth/(2*Math.PI))*2*Math.PI;elevation=Math.PI/2-.0001;
   target.set((left+right)/2,model.level*STOREY,(front+back)/2);
   const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   const hr=host.getBoundingClientRect(),hud=host.parentElement?.querySelector('.hc-hud');
@@ -300,7 +384,14 @@ export function createHomeScene(host){
  }
  function setModel(next){
   // The editor resets ground-only tools after changing storeys. Do not render a stale preview.
-  model=next.level>0&&GROUND_ONLY.has(next.tool)?{...next,tool:'Select',ghost:null,placement:null}:next;let k=model.bounds.slice(0,2).join(':');if(lastLevel!==model.level&&lastLevel!==-1)target.y+=(model.level-lastLevel)*STOREY;lastLevel=model.level;if(k!==lotKey){lotKey=k;fit()}rebuild();updateCamera()}
+  model=next.level>0&&GROUND_ONLY.has(next.tool)?{...next,tool:'Select',ghost:null,placement:null}:next;
+  const k=model.bounds.slice(0,2).join(':'),levelChanged=lastLevel!==model.level;
+  if(levelChanged&&lastLevel!==-1)target.y+=(model.level-lastLevel)*STOREY;
+  lastLevel=model.level;if(k!==lotKey){lotKey=k;fit();}
+  const key=JSON.stringify([model.bounds,model.level,model.selected,model.wallMode,model.tool,model.floors.slice(0,model.level+1),model.placement?null:model.ghost,model.placement||!model.ghost?null:model.ghostValid]);
+  if(key!==staticKey){staticKey=key;rebuild();}
+  setPlacement(model.placement);updateCamera(levelChanged);
+ }
  function setRay(ev){let r=renderer.domElement.getBoundingClientRect();if(!r.width||!r.height)return false;pointer.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);scene.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);return true}
  function point(ev,height=0){if(!model||!setRay(ev))return null;plane.constant=-(model.level*STOREY+height);let p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?{x:p.x,y:p.z}:null}
  function hit(ev,wallOnly=false){if(!setRay(ev))return null;if(!wallOnly){let h=ray.intersectObjects(handles,false)[0];if(h)return h.object.userData}let visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true};let meshes=pick.filter(m=>visible(m)&&(!wallOnly||model.floors[model.level][m.userData.i]?.type==='Wall'));let result=ray.intersectObjects(meshes,false)[0];if(result)return {...result.object.userData,point:{x:result.point.x,y:result.point.z}};if(wallOnly){let p=point(ev),best=null;if(p)model.floors[model.level].forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o),along=h.axis==='x'?p.x:p.y,across=h.axis==='x'?p.y:p.x,dist=Math.abs(across-h.coord);if(along>=h.a-.18&&along<=h.b+.18&&dist<.35&&(!best||dist<best.dist))best={i,dist}});return best}return null}
@@ -308,10 +399,10 @@ export function createHomeScene(host){
  function pan(dx,dy){let m=distance*2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);let right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(Math.sin(azimuth),0,Math.cos(azimuth));target.addScaledVector(right,-dx*m);target.addScaledVector(forward,-dy*m/Math.max(.45,Math.sin(elevation)));updateCamera()}
  function walk(x,z,dt){const right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(-Math.sin(azimuth),0,-Math.cos(azimuth));let speed=clamp(distance*.45,2,32)*dt/Math.max(1,Math.hypot(x,z));target.addScaledVector(right,x*speed);target.addScaledVector(forward,z*speed);updateCamera()}
  function zoom(factor){distance=clamp(distance*factor,2.5,Math.max(160,Math.hypot(...(model?.bounds.slice(0,2)||[20,30]))*5));updateCamera()}
- new ResizeObserver(resize).observe(host);new MutationObserver(()=>rebuild()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});resize();
+ new ResizeObserver(resize).observe(host);new MutationObserver(()=>{rebuild();schedule()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});resize();
  // Ensure the canvas is ready before the browser's print snapshot.
- window.addEventListener('beforeprint',()=>{updatePlacementGuide();updateLabels();renderer.render(scene,camera)});
+ window.addEventListener('beforeprint',()=>{updateCamera(true);updatePlacementGuide(1);updateFineGrids();updateLabels();renderer.render(scene,camera)});
  // Diagnostic marker: only set after this renderer has initialized.
- host.dataset.hcRenderer='build-guide-v1';
- return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk};
+ host.dataset.hcRenderer='smooth-grid-v2';
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera};
 }
