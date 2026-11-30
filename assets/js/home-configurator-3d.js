@@ -10,7 +10,7 @@ const themeDark=()=>document.documentElement.dataset.theme==='dark';
 
 export function createHomeScene(host){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  host.append(renderer.domElement);
@@ -229,8 +229,10 @@ export function createHomeScene(host){
    (roof.active&&(model.tool==='Roof'||(model.wallMode!=='hidden'&&roof.i===model.selected)));
  }
  function updateCamera(){camera.position.set(target.x+distance*Math.cos(elevation)*Math.sin(azimuth),target.y+distance*Math.sin(elevation),target.z+distance*Math.cos(elevation)*Math.cos(azimuth));camera.lookAt(target);camera.updateMatrixWorld();updateCutaway();schedule()}
- function schedule(){if(frame)return;frame=requestAnimationFrame(()=>{frame=0;updateLabels();renderer.render(scene,camera)})}
- function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();schedule()}
+ /* IDEARE_PHASE3_OPTIMIZATION */
+ function schedule(){if(frame||document.hidden)return;frame=requestAnimationFrame(()=>{frame=0;if(document.hidden)return;updateLabels();renderer.render(scene,camera)})}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
+ function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();schedule()}
  function fit(){if(!model)return;let [w,d]=model.bounds;target.set(w/2,model.level*STOREY*.5,d/2);let r=Math.hypot(w,d)/2;distance=Math.max(8,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*Math.max(1,1/camera.aspect));
   for(let i=0;i<6;i++){updateCamera();let edge=0;for(const x of [0,w])for(const z of [0,d])for(const y of [0,model.level*STOREY+WALL]){let p=new THREE.Vector3(x,y,z).project(camera);edge=Math.max(edge,Math.abs(p.x),Math.abs(p.y));}if(edge<=.89)break;distance*=Math.max(1.05,edge/.86);}updateCamera();}
  // Recenter is a user action; retain the original plot fit for initial load.

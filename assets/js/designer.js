@@ -222,7 +222,7 @@ function init3D(){try{
  scene=new THREE.Scene();scene.background=new THREE.Color('#eceae5');
  camera=new THREE.PerspectiveCamera(48,1,.04,200);
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  scene.add(new THREE.AmbientLight(0xffffff,1.4));
  let sunlight=new THREE.DirectionalLight(0xfff0d9,2.0);sunlight.position.set(6,11,8);sunlight.castShadow=true;sunlight.shadow.mapSize.set(1024,1024);sunlight.shadow.camera.left=-15;sunlight.shadow.camera.right=15;sunlight.shadow.camera.top=15;sunlight.shadow.camera.bottom=-15;scene.add(sunlight);
  scene.add(worldGroup);raycaster=new THREE.Raycaster();ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
@@ -231,7 +231,12 @@ function init3D(){try{
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  window.addEventListener('resize',resize);const observer=new ResizeObserver(resize);observer.observe($('#canvas-wrap'));
  fitCamera();resize();drawScene();
- const loop=()=>{requestAnimationFrame(loop);if(!renderer||!camera)return;controls.update();if(!$('#canvas-wrap').offsetWidth)return;renderer.render(scene,camera)};loop();loaded=true;$('#canvas-loader').hidden=true;
+ /* IDEARE_PHASE3_OPTIMIZATION: keep interactive frames responsive, limit idle GPU work. */
+ const frameHost=$('#canvas-wrap');let activeUntil=performance.now()+1200,lastPaint=-Infinity;
+ const activity=()=>{activeUntil=performance.now()+1200;};
+ for(const event of ['pointerdown','pointermove','pointerup','wheel','keydown','input','change'])document.addEventListener(event,activity,{passive:true,capture:true});
+ document.addEventListener('visibilitychange',()=>{activity();lastPaint=-Infinity;});
+ const loop=(now=performance.now())=>{requestAnimationFrame(loop);if(!renderer||!camera||document.hidden||!frameHost.offsetWidth||!frameHost.offsetHeight)return;const moving=controls.update();if(moving)activeUntil=now+250;if(now>activeUntil&&now-lastPaint<32)return;lastPaint=now;renderer.render(scene,camera)};loop();loaded=true;$('#canvas-loader').hidden=true;
  }catch(e){console.error(e);$('#canvas-loader').textContent='3D viewer could not initialize. Your browser may not support WebGL.';notify('WebGL failed: '+e.message,true);}}
 function resize(){if(!renderer||!camera)return;const rect=$('#canvas-wrap').getBoundingClientRect();if(rect.width<5||rect.height<5)return;renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix();}
 function fitCamera(){if(!camera||!controls)return;const w=model.room.width/1000,d=model.room.depth/1000;const size=Math.max(w,d);let center=new THREE.Vector3(w/2,Math.min(model.room.height/1000,1.4),d/2);controls.target.copy(center);camera.position.set(w/2+size*.88,size*.95+2,d/2+size*1.10);controls.enableRotate=true;controls.enablePan=true;camera.lookAt(center);controls.update();}

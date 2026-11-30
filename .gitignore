@@ -19,3 +19,8 @@
 /Run_IDEARE_Audit.bat
 /AUDIT_REPORT.md
 /IDEARE-audit-*.txt
+
+# IDEARE_PHASE3_OPTIMIZATION
+/ideare-phase3-backup-*/
+/Apply_Phase_3.bat
+/apply-phase-3.php
