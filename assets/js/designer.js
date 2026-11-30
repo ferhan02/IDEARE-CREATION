@@ -635,7 +635,7 @@ requestAnimationFrame(hudFrame);
 function previewCab(t,button){if(!t)return;const c=standardCab(t);$('#studio-preview-name').textContent=c.name;$('#studio-preview-size').textContent=`${mm(c.width)} × ${mm(c.depth)} × ${mm(c.height)}`;preview.hidden=false;const br=button.getBoundingClientRect(),ar=app.getBoundingClientRect();preview.style.left=`${clamp(br.right-ar.left+8,8,app.clientWidth-225)}px`;preview.style.top=`${clamp(br.top-ar.top,100,app.clientHeight-220)}px`;
  try{if(!previewRenderer){previewRenderer=new THREE.WebGLRenderer({canvas:$('#studio-preview-canvas'),antialias:true,alpha:false});previewRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));previewRenderer.setSize(200,145,false);previewRenderer.outputColorSpace=THREE.SRGBColorSpace;previewScene=new THREE.Scene();previewScene.background=new THREE.Color('#e8e1d6');previewScene.add(new THREE.AmbientLight(0xffffff,1.7));const light=new THREE.DirectionalLight(0xffeed7,2.2);light.position.set(3,5,4);previewScene.add(light);previewCamera=new THREE.PerspectiveCamera(35,200/145,.01,100);}
  if(previewModel){previewScene.remove(previewModel);disposeGroup(previewModel);}previewModel=makeCabinet(c);previewModel.position.set(0,0,0);const h=c.height/1000,size=Math.max(c.width,c.depth,c.height)/1000;previewCamera.position.set(size*1.65,h/2+size*.8,size*2);previewCamera.lookAt(0,h/2,0);previewScene.add(previewModel);previewRenderer.render(previewScene,previewCamera);}catch(e){console.warn('Cabinet thumbnail unavailable',e);}}
-const baseOpenMenu=openMenu;openMenu=(menu,hover=false)=>{baseOpenMenu(menu,hover);if(menu!==1)return;$$('#catalog-menu [data-template]').forEach(b=>{if(b.dataset.studioReady)return;b.dataset.studioReady='1';b.draggable=true;const t=template(b.dataset.template);b.addEventListener('mouseenter',()=>previewCab(t,b));b.addEventListener('focus',()=>previewCab(t,b));b.addEventListener('mouseleave',()=>preview.hidden=true);b.addEventListener('blur',()=>preview.hidden=true);b.addEventListener('dragstart',e=>{dragTemplate=t;preview.hidden=true;e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',String(t.id));});b.addEventListener('dragend',()=>{dragTemplate=null;clearGhost();});});};
+const baseOpenMenu=openMenu;openMenu=(menu,hover=false)=>baseOpenMenu(menu,hover);
 const baseCloseMenu=closeMenu;closeMenu=()=>{baseCloseMenu();preview.hidden=true;};
 function clearGhost(){if(ghost){scene?.remove(ghost);disposeGroup(ghost);ghost=null;}}
 function ghostAt(c,valid){clearGhost();const r=rect(c),box=new THREE.BoxGeometry(r.w/1000,c.height/1000,r.d/1000),edges=new THREE.EdgesGeometry(box);box.dispose();ghost=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color:valid?0x348654:0xc44742,depthTest:false,transparent:true,opacity:.95}));ghost.position.set(c.x/1000,(low(c)+c.height/2)/1000,c.z/1000);ghost.renderOrder=99;scene.add(ghost);}
@@ -1357,7 +1357,25 @@ function noCollision(c,ignoreId=c.uid||c.id){
 }
 // A cabinet is wall-mounted only if the entire back is flush with a real,
 // solid wall segment (not an opening or an imaginary room boundary).
-window.IDEAREPlacementV4={valid:c=>noCollision(c)&&(!wallMounted(c)||hasWallSupport(c)),collisionFree:c=>noCollision(c),findOpenSpot};
+function idearePreviewCandidate(c,ray,plan=false){
+ const base=visibleHeight(c)[0],mid=(base+c.height/2)/1000;
+ const point=ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-(plan?0:mid)),new THREE.Vector3());
+ const raw=point?{...c,x:point.x*1000,z:point.z*1000}:null;
+ const nearRoom=raw&&raw.x>=-120&&raw.z>=-120&&raw.x<=model.room.width+120&&raw.z<=model.room.depth+120;
+ if(!wallMounted(c))return raw?{raw,q:nearRoom?snapNearby(c,raw.x,raw.z):null}:null;
+ // For uppers, use a ray-to-wall fallback in walkthrough mode, where a
+ // horizontal plane may be parallel to the camera. Only nearby solid walls
+ // qualify; never search the entire room for an unrelated empty position.
+ if(nearRoom){const q=attachToWall(c,raw.x,raw.z,Math.max(c.depth/2,c.width/2)+240,false);if(q)return {raw,q};}
+ if(!plan&&!nearRoom){const hits=[];for(const w of actualWalls()){
+  const normal=new THREE.Vector3(w.axis==='x'?1:0,0,w.axis==='z'?1:0),p=ray.intersectPlane(new THREE.Plane(normal,-w.v/1000),new THREE.Vector3());if(!p)continue;
+  const along=w.axis==='x'?p.z*1000:p.x*1000;if(along<w.min-2||along>w.max+2||p.y*1000<base-220||p.y*1000>base+c.height+220)continue;
+  hits.push({p,dist:p.distanceTo(ray.origin)});
+ }hits.sort((a,b)=>a.dist-b.dist);for(const {p} of hits){const r={...c,x:p.x*1000,z:p.z*1000},q=attachToWall(c,r.x,r.z,Math.max(c.width,c.depth)/2+240,false);if(q)return {raw:r,q};return {raw:r,q:null};}}
+ return raw?{raw,q:null}:null;
+}
+
+window.IDEAREPlacementV4={valid:c=>noCollision(c)&&(!wallMounted(c)||hasWallSupport(c)),collisionFree:c=>noCollision(c),findOpenSpot,previewCandidate:idearePreviewCandidate};
 function backFace(c){const r=measure(c),rot=((Math.round((Number(c.rotation)||0)/90)%4)+4)%4;return rot===0?{axis:'z',v:r.t}:rot===1?{axis:'x',v:r.r}:rot===2?{axis:'z',v:r.b}:{axis:'x',v:r.l};}
 function hasWallSupport(c){if(!wallMounted(c))return true;
  const r=measure(c),back=backFace(c),eps=3;
@@ -1425,7 +1443,7 @@ const addCabinetBeforeV4=commitNew;
 commitNew=c=>{
  if(mountedCab(c)){
   const replacement=window.__ideareReplaceSelected;
-  if(!replacement){const last=model.cabinets.at(-1);const base=last&&!mountedCab(last)&&last.category!=='tall-cabinets'&&actualWalls().some(w=>{const b=backFace(last);return w.axis===b.axis&&Math.abs(w.v-b.v)<180;})?last:null;const fitted=(base&&attachToWall({...c,rotation:base.rotation},base.x,base.z,500))||findOpenSpot(c);if(!fitted){notify('No free solid wall can support this cabinet. Move nearby items or change the room.',true);return;}c=fitted;}
+  if(!replacement&&!ideareExactPlacement){const last=model.cabinets.at(-1);const base=last&&!mountedCab(last)&&last.category!=='tall-cabinets'&&actualWalls().some(w=>{const b=backFace(last);return w.axis===b.axis&&Math.abs(w.v-b.v)<180;})?last:null;const fitted=(base&&attachToWall({...c,rotation:base.rotation},base.x,base.z,500))||findOpenSpot(c);if(!fitted){notify('No free solid wall can support this cabinet. Move nearby items or change the room.',true);return;}c=fitted;}
  }
  return addCabinetBeforeV4(c);
 };
@@ -1479,7 +1497,7 @@ function begin(e,c,hit=null){if(e.button!==0||model.step!==3||!camera||!controls
  canvas.classList.add('ideare-dragging-surface');selectedMove?.classList.add('ideare-direct-moving');$v('#studio-hover')?.setAttribute('hidden','');return true;
 }
 window.addEventListener('pointerdown',e=>{
- if(model.step!==3||action)return;
+ if(model.step!==3||action||idearePlacementActive)return;
  if(window.IDEAREV8?.pointerDown(e))return;
  if(e.target===canvas){const hit=locateHit(e);if(hit){if(hit.kind){e.preventDefault();e.stopImmediatePropagation();ideareSelectPart(hit.c,hit.kind);return;}begin(e,hit.c,hit.point);}}
  else if(e.target.closest?.('#object-move')){const c=model.extras.find(x=>x.id===model.selectedExtra)||model.cabinets.find(x=>x.uid===model.selected);
@@ -1703,6 +1721,17 @@ const ensureThumbnailRenderer=()=>{
   thumbCamera=new THREE.PerspectiveCamera(37,136/100,.01,90);return true;
  }catch(err){thumbFailed=true;console.warn('IDEARE model thumbnail renderer',err);return false;}
 };
+window.IDEAREPlacementV4.cabinetThumbnail=t=>{
+ if(!ensureThumbnailRenderer())return null;let g;
+ try{
+  // Neutral catalogue sample, using the actual current parametric model.
+  const c=standardCab(t);c.material=null;c.worktopMaterial=null;c.color='#b18d65';c.applianceColor=null;c.applianceColours={};
+  g=makeCabinet(c);g.position.set(0,0,0);g.rotation.set(0,0,0);g.traverse(o=>{if(o.isLineSegments)o.visible=false;});thumbScene.add(g);g.updateMatrixWorld(true);
+  const bb=new THREE.Box3().setFromObject(g),sz=bb.getSize(new THREE.Vector3()),center=bb.getCenter(new THREE.Vector3()),radius=Math.max(.08,sz.length()/2),dist=radius/Math.sin(37*Math.PI/360)*1.12;
+  thumbRenderer.setSize(352,264,false);thumbCamera.aspect=352/264;thumbCamera.position.copy(center).add(new THREE.Vector3(.72,.52,1).normalize().multiplyScalar(dist));thumbCamera.lookAt(center);thumbCamera.updateProjectionMatrix();thumbRenderer.render(thumbScene,thumbCamera);return thumbRenderer.domElement.toDataURL('image/png');
+ }catch(err){console.warn('IDEARE cabinet thumbnail',t.id,err);return null;}finally{if(g){thumbScene.remove(g);g.traverse(o=>o.geometry?.dispose());}thumbRenderer.setSize(136,100,false);thumbCamera.aspect=136/100;thumbCamera.updateProjectionMatrix();}
+};
+
 function renderThumbnail(p){if(thumbCache.has(p.id))return thumbCache.get(p.id);
  if(!ensureThumbnailRenderer()||!api?.realizeItem)return null;
  const item={id:'thumbnail_'+p.id,catalogId:p.id,kind:p.name,width:p.width,height:p.height,depth:p.depth,x:0,z:0,rotation:0};
@@ -2921,6 +2950,52 @@ function ideareSelectPart(c,kind=null){
  const observer=new MutationObserver(schedule);observer.observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','disabled','value']});new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class']});
  app.addEventListener('input',schedule);app.addEventListener('change',schedule);app.addEventListener('click',schedule);window.addEventListener('resize',schedule);window.addEventListener('scroll',e=>{if(active&&!panel.contains(e.target instanceof Node?e.target:null))position();},true);
  setup();
+})();
+
+/* IDEARE cabinet catalogue thumbnails and deliberate cursor placement */
+var idearePlacementActive=false,ideareExactPlacement=false;
+(()=>{
+ const app=$('#id3-app'),menu=$('#catalog-menu'),wrap=$('#canvas-wrap');if(!app||!menu||!wrap)return;
+ const cache=new Map(),queued=new Set();let raf=0,scanRaf=0,hover=null,active=null,moveRaf=0,latest=null,press=null;
+ const card=document.createElement('aside');card.className='ideare-cabinet-enlarged';card.hidden=true;card.setAttribute('aria-hidden','true');card.innerHTML='<img alt=""><strong></strong><small></small>';app.append(card);
+ const follower=document.createElement('div');follower.className='ideare-cabinet-follower';follower.hidden=true;follower.setAttribute('aria-hidden','true');follower.innerHTML='<img alt=""><small></small>';app.append(follower);
+ const hint=document.createElement('div');hint.className='ideare-placement-hint';hint.hidden=true;hint.innerHTML='<div><strong></strong><small role="status"></small></div><button type="button">Cancel</button>';wrap.append(hint);
+ const status=hint.querySelector('small'),image=card.querySelector('img');
+ const label=c=>`${Math.round(c.width)} × ${Math.round(c.height)} × ${Math.round(c.depth)} mm`;
+ function thumb(t){const k=String(t.id);if(cache.has(k))return cache.get(k);const url=window.IDEAREPlacementV4?.cabinetThumbnail?.(t);if(url)cache.set(k,url);return url||null;}
+ function runQueue(){raf=0;while(queued.size){const b=queued.values().next().value;queued.delete(b);if(!b.isConnected||b.hidden||menu.hidden)continue;const t=template(b.dataset.template);if(!t)continue;const art=b.querySelector('img'),url=thumb(t);if(url){art.src=url;art.hidden=false;b.classList.remove('ideare-thumb-pending');}else{b.classList.remove('ideare-thumb-pending');b.querySelector('.ideare-cabinet-art').classList.add('ideare-thumb-unavailable');}break;}if(queued.size)raf=requestAnimationFrame(runQueue);}
+ function scan(){scanRaf=0;if(menu.hidden){hideHover();queued.clear();return;}for(const b of menu.querySelectorAll('button[data-template]:not([hidden])')){if(b.closest('[hidden]'))continue;const t=template(b.dataset.template);if(!t)continue;if(!b.classList.contains('ideare-cabinet-card')){const name=document.createElement('span');name.className='ideare-cabinet-card-name';name.textContent=t.name;const art=document.createElement('span');art.className='ideare-cabinet-art';const img=document.createElement('img');img.alt='';img.hidden=true;img.draggable=false;art.append(img);const words=document.createElement('span');words.className='ideare-cabinet-words';const size=document.createElement('small');size.textContent=`${t.default_width||600} × ${t.default_height||850} × ${t.default_depth||600} mm`;words.append(name,size);b.replaceChildren(art,words);b.classList.add('ideare-cabinet-card','ideare-thumb-pending');b.draggable=false;}const img=b.querySelector('img'),url=cache.get(String(t.id));if(url){if(img.getAttribute('src')!==url)img.src=url;if(img.hidden)img.hidden=false;b.classList.remove('ideare-thumb-pending');}else if(b.classList.contains('ideare-thumb-pending'))queued.add(b);}
+ if(queued.size&&!raf)raf=requestAnimationFrame(runQueue);}
+ function schedule(){if(!scanRaf)scanRaf=requestAnimationFrame(scan);}
+ function hideHover(){hover=null;card.hidden=true;}
+ function positionHover(){if(!hover||!hover.isConnected||menu.hidden||hover.hidden){hideHover();return;}const r=hover.getBoundingClientRect(),m=menu.getBoundingClientRect(),vw=document.documentElement.clientWidth,vh=window.innerHeight;if(r.bottom<m.top||r.top>m.bottom){hideHover();return;}const desired=Math.min(310,Math.max(200,r.height*3.25),vw-16);card.style.width=desired+'px';const h=card.getBoundingClientRect().height;const right=m.right+10,left=m.left-desired-10;card.style.left=Math.round(right+desired<=vw-8?right:left>=8?left:Math.max(8,Math.min(r.right-desired,vw-desired-8)))+'px';card.style.top=Math.round(Math.max(8,Math.min(r.top,vh-h-8)))+'px';}
+ function showHover(b){if(active||menu.hidden)return;const t=template(b.dataset.template);if(!t)return;const url=thumb(t);if(!url)return;hover=b;image.src=url;card.querySelector('strong').textContent=t.name;card.querySelector('small').textContent=label(standardCab(t));card.hidden=false;positionHover();}
+ menu.addEventListener('pointerover',e=>{const b=e.target.closest('button[data-template]');if(b&&!b.contains(e.relatedTarget))showHover(b);});
+ menu.addEventListener('pointerout',e=>{if(hover&&!hover.contains(e.relatedTarget))hideHover();});menu.addEventListener('focusin',e=>{const b=e.target.closest('button[data-template]');if(b)showHover(b);});menu.addEventListener('focusout',e=>{if(hover&&!hover.contains(e.relatedTarget))hideHover();});menu.addEventListener('scroll',positionHover,{passive:true});
+ new MutationObserver(schedule).observe(menu,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ const oldClose=closeMenu;closeMenu=(...args)=>{hideHover();return oldClose(...args);};
+ function insideCanvas(e){const r=canvas.getBoundingClientRect();return r.width>0&&r.height>0&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;}
+ function destroyGhost(a){if(!a?.g)return;scene?.remove(a.g);const materials=new Set();a.g.traverse(o=>{o.geometry?.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])if(m)materials.add(m);});for(const m of materials)m.dispose();a.g=null;}
+ function makeGhost(c){const g=makeCabinet(c),mats=new Map();g.traverse(o=>{if(o.isLineSegments){o.visible=false;return;}if(!o.isMesh)return;const clone=m=>{if(!mats.has(m)){const x=m.clone();x.transparent=true;x.opacity=Math.min(x.opacity??1,.73);x.depthWrite=false;mats.set(m,x);}return mats.get(m);};if(o.material)o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);o.castShadow=false;o.receiveShadow=false;});const box=new THREE.BoxGeometry(c.width/1000+.014,c.height/1000+.014,c.depth/1000+.014);const line=new THREE.LineSegments(new THREE.EdgesGeometry(box),new THREE.LineBasicMaterial({color:0x479b6a,transparent:true,opacity:1,depthTest:false}));box.dispose();line.position.y=c.height/2000;line.renderOrder=100;g.add(line);g.visible=false;scene.add(g);return {g,line};}
+ function setStatus(text,state){if(status.textContent!==text)status.textContent=text;hint.dataset.state=state;}
+ function cancel(){const a=active;active=null;idearePlacementActive=false;press=null;latest=null;if(moveRaf){cancelAnimationFrame(moveRaf);moveRaf=0;}destroyGhost(a);follower.hidden=hint.hidden=true;app.classList.remove('ideare-placing-cabinet');ideareClearGuides();}
+ function follow(e,a){follower.style.left=Math.max(8,Math.min(e.clientX+16,document.documentElement.clientWidth-116))+'px';follower.style.top=Math.max(8,Math.min(e.clientY+14,window.innerHeight-114))+'px';follower.hidden=false;follower.querySelector('small').textContent=a.c.name;}
+ function update(e){const a=active;if(!a)return null;if(model.step!==3||!scene||!camera||!raycaster){cancel();return null;}a.q=null;ideareClearGuides();if(!insideCanvas(e)||document.elementFromPoint(e.clientX,e.clientY)!==canvas){a.g.visible=false;follow(e,a);setStatus('Move into the 3D preview to place','waiting');return null;}
+ const r=canvas.getBoundingClientRect();camera.updateMatrixWorld();raycaster.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),camera);
+ const p=window.IDEAREPlacementV4?.previewCandidate?.(a.c,raycaster.ray,model.camera==='plan');if(!p?.raw){a.g.visible=false;follow(e,a);setStatus('Aim at the room or a solid wall','blocked');return null;}
+ follower.hidden=true;const q=p.q&&window.IDEAREPlacementV4.valid(p.q)?p.q:null,pose=q||p.raw;a.q=q;a.g.visible=true;a.g.position.set(pose.x/1000,ideareMountBase(pose)/1000,pose.z/1000);a.g.rotation.y=-(Number(pose.rotation)||0)*Math.PI/180;a.line.material.color.set(q?0x479b6a:0xcf6252);if(q)ideareShowGuides(q,['x','z']);setStatus(q?'Click to place · Esc to cancel':'Position blocked · move to a free spot',q?'valid':'blocked');return q;}
+ function start(t,e){if(model.step!==3||!scene||!camera||!renderer){notify('The 3D viewer is not ready yet.',true);return;}if(model.cabinets.length>=100){notify('A design can contain up to 100 cabinets.',true);return;}cancel();hideHover();closeMenu();const c=standardCab(t);const ref=model.cabinets.filter(o=>o.category===c.category).at(-1);if(ref)for(const key of ['material','color','doorStyle','handle','worktopType','worktopMaterial','plinthHeight','carcass'])if(ref[key]!==undefined)c[key]=deep(ref[key]);c.thickness=18;v7Normalize(c);
+ try{select(null);const ghost=makeGhost(c);active={c,...ghost,q:null};idearePlacementActive=true;app.classList.add('ideare-placing-cabinet');hint.querySelector('strong').textContent=c.name;hint.hidden=false;const url=thumb(t);const img=follower.querySelector('img');img.hidden=!url;if(url)img.src=url;else img.removeAttribute('src');setStatus('Move into the 3D preview to place','waiting');if(e.detail!==0)update(e);else{const r=canvas.getBoundingClientRect();update({clientX:r.left+r.width/2,clientY:r.top+r.height/2});}}
+ catch(error){cancel();console.error('IDEARE placement preview',error);notify('Unable to create the cabinet preview. Please try again.',true);}}
+ function place(e){const q=update(e);if(!q)return;cancel();ideareExactPlacement=true;try{commitNew(q);}finally{ideareExactPlacement=false;}}
+ window.addEventListener('click',e=>{const b=e.target.closest?.('#catalog-menu button[data-template]');if(!b||b.hidden||menu.hidden)return;const t=template(b.dataset.template);if(!t)return;e.preventDefault();e.stopImmediatePropagation();if(window.__ideareReplaceSelected){cancel();hideHover();addCabinet(t);return;}start(t,e);},true);
+ window.addEventListener('pointermove',e=>{if(!active)return;if(e.target===canvas){e.stopImmediatePropagation();}latest={clientX:e.clientX,clientY:e.clientY};if(!moveRaf)moveRaf=requestAnimationFrame(()=>{moveRaf=0;if(latest)update(latest);});},true);
+ window.addEventListener('pointerdown',e=>{if(!active||e.target!==canvas)return;e.preventDefault();e.stopImmediatePropagation();if(e.button===0){press=e.pointerId;update(e);}},true);
+ window.addEventListener('pointerup',e=>{if(!active||press!==e.pointerId)return;press=null;e.preventDefault();e.stopImmediatePropagation();if(e.target===canvas)place(e);},true);
+ window.addEventListener('pointercancel',()=>{press=null;});window.addEventListener('blur',cancel);window.addEventListener('pagehide',cancel);
+ window.addEventListener('keydown',e=>{if(active&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancel();}},true);hint.querySelector('button').addEventListener('click',cancel);
+ const oldStep=showStep;showStep=i=>{cancel();hideHover();return oldStep(i);};const oldHistory=applyHistory;applyHistory=(...args)=>{cancel();return oldHistory(...args);};
+ window.addEventListener('resize',()=>{positionHover();if(active&&latest)update(latest);});schedule();
 })();
 
 Promise.resolve().then(()=>boot()).catch(ideareStartupError);
