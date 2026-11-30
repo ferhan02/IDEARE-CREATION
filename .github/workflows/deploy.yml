@@ -1,0 +1,61 @@
+
+name: Deploy IDEARE to InfinityFree
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Test deployment without uploading"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ideare-preview-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get latest IDEARE files
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Deploy to InfinityFree
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./
+          server-dir: /htdocs/
+          timeout: 120000
+          security: strict
+          dry-run: ${{ inputs.dry_run }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            **/.env*
+            **/*.sql
+            **/*.zip
+            **/*.log
+            README.md
+            config/db.php
+            config/databases.php
+            database/**
+            private/**
+            uploads/**
+            ideare-cabinet-update/**
+            ideare-popup-update/**
+            **/*backup*/**
