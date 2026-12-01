@@ -1,4 +1,11 @@
-import ideareJubinFinishes from './ideare-jubin-backsplash.js?v=307e3d8d6136f42c';
+/* IDEARE Phase 4: explicit, independently maintained modules. */
+import { safe, n, clamp, uuid, deep, roomShapes } from './designer-utils.js?v=3c2c84b21cb187e5';
+import { ideareRoomTypes, ideareRoomFamilies, ideareRoomRows, ideareRoomMeta, ideareNormalizeRoom, ideareRoomMenus, ideareRoomMenu, ideareRoomIcon } from './designer-room-catalogue.js?v=031f83577c035a46';
+import * as productCatalogue from './designer-product-catalogue.js?v=a4e855af067089c8';
+import { v6World, v6ConvexOverlap, ideareSolidWall, ideareWallPolygon, ideareMagnet } from './designer-geometry.js?v=4210d17805051d0c';
+import * as spaceGeometry from './designer-space-geometry.js?v=2055097102c2d795';
+import { createSpaceFinishes } from './designer-space-finishes.js?v=3eec0ea30d6640bf';
+import { v7Splash, ideareSplashPreview, v7Swatch, v7SplashMaterial } from './designer-backsplash.js?v=fe52179609973b5f';
 /* IDEARE CONSOLIDATED DESIGNER — v10.2
  * Source: repository snapshot 78aa856e. Keep the original extension order.
  * Three.js, OrbitControls, jsPDF and shared IDEARE alerts stay external.
@@ -21,12 +28,6 @@ window.addEventListener("unhandledrejection",event=>{if(document.querySelector("
 const $ = (s,root=document)=>root.querySelector(s);
 const $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const API=window.IDEARE_DESIGNER3D.api,ROOT=window.IDEARE_DESIGNER3D.root;
-const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const n=(v,def=0)=>Number.isFinite(Number(v))?Number(v):def;
-const clamp=(v,min,max)=>Math.min(max,Math.max(min,n(v,min)));
-const uuid=()=>crypto.randomUUID?crypto.randomUUID():`id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-const deep=v=>JSON.parse(JSON.stringify(v));
-const roomShapes={rectangle:'Rectangular',notch:'Notched',angled:'Angled',open:'Open plan',l_open:'L-shaped',u_open:'U-style open'};
 const model={step:1,room:{shape:'rectangle',width:4000,depth:4000,height:2700},roomType:'Wet kitchen',features:[],cabinets:[],extras:[],shared:[],selected:null,selectedExtra:null,camera:'orbit',activeMenu:0,doorsOpen:false,designCode:null,editToken:null,revision:0,contact:null};
 let catalog={categories:[],templates:[],doors:[],handles:[],finishes:[]},csrf='',undo=[],redo=[],busy=false,meshById=new Map(),textureCache=new Map(),loaded=false,needsRender=false,frameHandle=null,scene,renderer,camera,controls,raycaster,ground,highlight;
 const canvas=$('#designer-canvas');
@@ -378,14 +379,6 @@ function v6Local(c){
  return [[l,b],[r,b],[r,f],[l,f]];
 }
 function v6Pieces(c){const p=v6Local(c);return v6Kind(c)==='l'?[[p[0],p[1],p[2],[p[0][0],p[2][1]]],[[p[0][0],p[2][1]],p[3],p[4],p[5]]]:[p];}
-function v6World(c,poly){const a=(Number(c.rotation)||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a);return poly.map(([x,z])=>[c.x+x*co-z*si,c.z+x*si+z*co]);}
-function v6ConvexOverlap(a,b,eps=.01){
- for(const p of [a,b])for(let i=0;i<p.length;i++){
-  const u=p[i],v=p[(i+1)%p.length],dx=v[0]-u[0],dz=v[1]-u[1],len=Math.hypot(dx,dz);if(len<1e-7)continue;
-  const proj=q=>q.map(([x,z])=>(-dz*x+dx*z)/len),aa=proj(a),bb=proj(b);
-  if(Math.min(Math.max(...aa),Math.max(...bb))-Math.max(Math.min(...aa),Math.min(...bb))<=eps)return false;
- }return true;
-}
 function v6Overlap(a,b,eps=.01){return v6Pieces(a).some(p=>v6Pieces(b).some(q=>v6ConvexOverlap(v6World(a,p),v6World(b,q),eps)));}
 function v6Fits(c,poly=roomVertices()){
  const shape=v6World(c,v6Local(c));
@@ -478,17 +471,8 @@ function v6Hood(c,make){
 ;
 let commitNew;
 /* IDEARE room catalogue module scope r2 */
-const ideareRoomTypes=['Kitchen','Bedrooms & Walk-in Closets','Bathrooms','Living Room','Dining Room','Home Office','Laundry Room','Entryway / Mudroom','Garage / Utility Room','Hallways'];
-const ideareRoomFamilies=['kitchen','wardrobe','bathroom','living','dining','office','laundry','entry','garage','hall'];
-const ideareRoomRows=[{"slug":"ideare-room-wardrobe-hinged-2","name":"Two-door hinged wardrobe","family":"wardrobe","group":"freestanding","category":"tall-cabinets","width":1000,"height":2000,"depth":600,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-hinged-3","name":"Three-door hinged wardrobe","family":"wardrobe","group":"freestanding","category":"tall-cabinets","width":1500,"height":2100,"depth":600,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":["With Drawers"],"layout":"standard","doors":3,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-mirror-slide","name":"Mirrored sliding wardrobe","family":"wardrobe","group":"freestanding","category":"tall-cabinets","width":1600,"height":2200,"depth":650,"door":"Sliding","shape":"Straight","surface":"Mirrored","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-louver","name":"Louvered four-door wardrobe","family":"wardrobe","group":"freestanding","category":"tall-cabinets","width":2000,"height":2200,"depth":600,"door":"Hinged","shape":"Straight","surface":"Louvered / Slatted","extras":[],"layout":"standard","doors":4,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-modular","name":"Modular wardrobe section","family":"wardrobe","group":"modular","category":"tall-cabinets","width":800,"height":2200,"depth":600,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":["With Drawers"],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-bifold","name":"Bifold modular wardrobe","family":"wardrobe","group":"modular","category":"tall-cabinets","width":1200,"height":2200,"depth":600,"door":"Bifold","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-glass","name":"Fluted glass modular wardrobe","family":"wardrobe","group":"modular","category":"tall-cabinets","width":1000,"height":2200,"depth":600,"door":"Hinged","shape":"Straight","surface":"Glass / Fluted Glass","extras":["With LED Lighting"],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-fitted","name":"Fitted wardrobe with loft","family":"wardrobe","group":"fitted","category":"tall-cabinets","width":1800,"height":2500,"depth":600,"door":"Hinged","shape":"Floor-to-Ceiling (With Loft)","surface":"Wood / Laminate","extras":[],"layout":"loft","doors":4,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-corner","name":"L-shaped corner wardrobe","family":"wardrobe","group":"fitted","category":"tall-cabinets","width":1200,"height":2200,"depth":1200,"door":"Hinged","shape":"Corner / L-Shaped","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"l_corner"},{"slug":"ideare-room-wardrobe-bridge","name":"Over-bed bridge wardrobe","family":"wardrobe","group":"fitted","category":"tall-cabinets","width":2600,"height":2300,"depth":600,"door":"Hinged","shape":"Over-Bed Bridge","surface":"Wood / Laminate","extras":[],"layout":"bridge","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-vanity","name":"Wardrobe with dressing vanity","family":"wardrobe","group":"fitted","category":"tall-cabinets","width":2000,"height":2200,"depth":600,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":["With Dressing Table / Vanity","With Drawers"],"layout":"vanity","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-desk","name":"Wardrobe with study desk","family":"wardrobe","group":"fitted","category":"tall-cabinets","width":2000,"height":2200,"depth":600,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":["With Study Desk"],"layout":"desk","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-gloss","name":"High-gloss fitted sliding wardrobe","family":"wardrobe","group":"fitted","category":"tall-cabinets","width":1800,"height":2300,"depth":650,"door":"Sliding","shape":"Straight","surface":"High-Gloss","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-open","name":"Open walk-in hanging unit","family":"wardrobe","group":"walkin","category":"tall-cabinets","width":1000,"height":2200,"depth":600,"door":"Open / No Doors","shape":"Straight","surface":"Wood / Laminate","extras":["With LED Lighting"],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-shelf","name":"Open walk-in shelving tower","family":"wardrobe","group":"walkin","category":"tall-cabinets","width":600,"height":2200,"depth":450,"door":"Open / No Doors","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"shelves","doors":1,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-island","name":"Walk-in drawer island","family":"wardrobe","group":"walkin","category":"base-cabinets","width":1100,"height":900,"depth":600,"door":"Open / No Doors","shape":"Straight","surface":"Wood / Laminate","extras":["With Drawers"],"layout":"island","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-fabric","name":"Portable fabric wardrobe","family":"wardrobe","group":"portable","category":"tall-cabinets","width":1000,"height":1750,"depth":500,"door":"Hinged","shape":"Straight","surface":"Fabric","extras":[],"layout":"fabric","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-wardrobe-rack","name":"Portable open clothes rack","family":"wardrobe","group":"portable","category":"tall-cabinets","width":900,"height":1700,"depth":450,"door":"Open / No Doors","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"rack","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-bath-vanity","name":"Floor standing sink vanity","family":"bathroom","group":"bathroom","category":"base-cabinets","width":900,"height":850,"depth":500,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"basin","doors":2,"worktop":true,"geometry":"rectangular"},{"slug":"ideare-room-bath-vanity-drawers","name":"Bathroom sink drawer vanity","family":"bathroom","group":"bathroom","category":"base-cabinets","width":800,"height":850,"depth":500,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":["With Drawers"],"layout":"basin","doors":2,"worktop":true,"geometry":"rectangular"},{"slug":"ideare-room-bath-mirror","name":"Mirrored medicine cabinet","family":"bathroom","group":"bathroom","category":"wall-cabinets","width":700,"height":650,"depth":180,"door":"Hinged","shape":"Straight","surface":"Mirrored","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-bath-linen","name":"Tall linen cabinet","family":"bathroom","group":"bathroom","category":"tall-cabinets","width":450,"height":1900,"depth":400,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-bath-wall","name":"Bathroom wall storage","family":"bathroom","group":"bathroom","category":"wall-cabinets","width":600,"height":650,"depth":280,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-tv-console","name":"Low TV console","family":"living","group":"tv","category":"base-cabinets","width":1800,"height":450,"depth":400,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-tv-floating","name":"Floating TV console","family":"living","group":"tv","category":"wall-cabinets","width":1600,"height":350,"depth":400,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-tv-display","name":"Glass display tower","family":"living","group":"tv","category":"tall-cabinets","width":600,"height":2000,"depth":400,"door":"Hinged","shape":"Straight","surface":"Glass / Fluted Glass","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-tv-open","name":"Open media shelving","family":"living","group":"tv","category":"base-cabinets","width":1200,"height":600,"depth":400,"door":"Open / No Doors","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-tv-wall","name":"TV feature storage wall","family":"living","group":"tv","category":"tall-cabinets","width":2400,"height":2200,"depth":450,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"media","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-dining-sideboard","name":"Dining sideboard","family":"dining","group":"dining","category":"base-cabinets","width":1500,"height":850,"depth":450,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-dining-display","name":"Dining display cabinet","family":"dining","group":"dining","category":"tall-cabinets","width":900,"height":2000,"depth":400,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-dining-buffet","name":"Buffet drawer cabinet","family":"dining","group":"dining","category":"base-cabinets","width":1200,"height":850,"depth":450,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":["With Drawers"],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-office-books","name":"Office bookcase","family":"office","group":"office","category":"tall-cabinets","width":800,"height":2000,"depth":350,"door":"Open / No Doors","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-office-files","name":"File drawer cabinet","family":"office","group":"office","category":"base-cabinets","width":600,"height":750,"depth":500,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":["With Drawers"],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-office-wall","name":"Office overhead cabinet","family":"office","group":"office","category":"wall-cabinets","width":1000,"height":500,"depth":350,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-laundry-base","name":"Laundry sink cabinet","family":"laundry","group":"laundry","category":"base-cabinets","width":900,"height":850,"depth":600,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":true,"geometry":"rectangular"},{"slug":"ideare-room-laundry-wall","name":"Laundry overhead cabinet","family":"laundry","group":"laundry","category":"wall-cabinets","width":800,"height":700,"depth":350,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-laundry-tall","name":"Laundry linen tower","family":"laundry","group":"laundry","category":"tall-cabinets","width":600,"height":2100,"depth":550,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-entry-shoe","name":"Shoe storage cabinet","family":"entry","group":"entry","category":"base-cabinets","width":1000,"height":1000,"depth":350,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-entry-bench","name":"Entryway storage bench","family":"entry","group":"entry","category":"base-cabinets","width":1200,"height":450,"depth":450,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-entry-coat","name":"Coat storage tower","family":"entry","group":"entry","category":"tall-cabinets","width":800,"height":2100,"depth":550,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-garage-tool","name":"Tool drawer cabinet","family":"garage","group":"garage","category":"base-cabinets","width":900,"height":900,"depth":600,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":["With Drawers"],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-garage-utility","name":"Utility tall cabinet","family":"garage","group":"garage","category":"tall-cabinets","width":900,"height":2100,"depth":600,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-garage-wall","name":"Garage wall storage","family":"garage","group":"garage","category":"wall-cabinets","width":900,"height":700,"depth":400,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-hall-slim","name":"Slim hallway cabinet","family":"hall","group":"hall","category":"tall-cabinets","width":800,"height":2000,"depth":300,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-hall-console","name":"Hallway console cabinet","family":"hall","group":"hall","category":"base-cabinets","width":1000,"height":850,"depth":350,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"},{"slug":"ideare-room-hall-wall","name":"Hallway floating storage","family":"hall","group":"hall","category":"wall-cabinets","width":900,"height":400,"depth":300,"door":"Hinged","shape":"Straight","surface":"Wood / Laminate","extras":[],"layout":"standard","doors":2,"worktop":false,"geometry":"rectangular"}];
-var ideareRoomLookup=new Map(ideareRoomRows.map(r=>[r.slug,r]));
-function ideareRoomMeta(t){return ideareRoomLookup?.get(t?.slug)||null;}
 function ideareRoomCabMeta(c){return c&&ideareRoomMeta(template(c.templateId));}
 function ideareRoomFamily(){return ideareRoomFamilies[ideareRoomTypes.indexOf(model.roomType)]||'kitchen';}
-function ideareNormalizeRoom(v){const s=String(v||'').trim().toLowerCase();return ideareRoomTypes.find(x=>x.toLowerCase()===s)||({'bedroom':'Bedrooms & Walk-in Closets','wardrobe':'Bedrooms & Walk-in Closets','bathroom':'Bathrooms','toilet':'Bathrooms','wet kitchen':'Kitchen','dry kitchen':'Kitchen','other':'Kitchen'}[s]||'Kitchen');}
-const ideareRoomMenus=[['wardrobes','Wardrobes','wardrobe'],['freestanding','Freestanding Wardrobes','wardrobe'],['modular','Modular & Custom Systems','wardrobe'],['fitted','Built-In / Fitted Wardrobes','wardrobe'],['walkin','Walk-In Closets','wardrobe'],['portable','Portable & Fabric Wardrobes','wardrobe'],['bathroom','Bathroom Cabinets','bathroom'],['tv','TV & Media Cabinets','living'],['dining','Dining Storage','dining'],['office','Office Cabinets','office'],['laundry','Laundry Cabinets','laundry'],['entry','Entryway Storage','entry'],['garage','Garage & Utility Cabinets','garage'],['hall','Hallway Storage','hall']];
-function ideareRoomMenu(key){return ideareRoomMenus.find(x=>x[0]===key);}
-function ideareRoomIcon(){return '<rect x="4" y="2" width="16" height="20" rx="1"/><path d="M12 2v20M9 10v4m6-4v4"/>';}
 function ideareRoomSyncMenu(){const fam=ideareRoomFamily(),bar=$('#catalog-bar');if(!bar)return;for(const b of bar.querySelectorAll('[data-category-v5]')){const m=ideareRoomMenu(b.dataset.categoryV5);b.hidden=m?m[2]!==fam:fam!=='kitchen';}const kind=$('#room-kind');if(kind&&kind.value!==model.roomType)kind.value=model.roomType;}
 
 /* IDEARE Design Studio: extension to the repository's existing Three.js module.
@@ -1004,92 +988,7 @@ const app=document.querySelector('#id3-app');
 if(!app)return;
 /* Styles are consolidated in designer.css. */
 
-// A curated, concept-level catalogue. All measurements are W x H x D in mm,
-// common planning STARTING sizes, not manufacturer specifications or constraints.
-const products=[
- ['Integrated in cabinet','integrated-fridge','Fridge & freezer',600,2000,600,'fridge'],
- ['Integrated in cabinet','integrated-hob','Hob',600,850,600,'hob-unit'],
- ['Integrated in cabinet','integrated-oven','Oven',600,850,600,'oven-unit'],
- ['Integrated in cabinet','integrated-hob-oven','Hob & oven',600,850,600,'range'],
- ['Integrated in cabinet','integrated-microwave','Microwave oven',600,600,600,'microwave-unit'],
- ['Integrated in cabinet','integrated-combi','Combi oven',600,850,600,'combi-unit'],
- ['Integrated in cabinet','integrated-oven-micro','Oven & microwave oven',600,2000,600,'tower-combi'],
- ['Integrated in cabinet','integrated-dishwasher','Dishwasher',600,820,600,'dishwasher'],
- ['Integrated in cabinet','integrated-hood','Extractor hood',600,550,500,'hood'],
- ['Freestanding','free-fridge','Fridge & freezer',700,1850,700,'fridge'],
- ['Freestanding','free-fridge-side','Side-by-side refrigerator',900,1800,750,'fridge'],
- ['Freestanding','free-hob','Hob with cooker',600,900,600,'range'],
- ['Freestanding','free-hood','Extractor hood',600,550,500,'hood'],
- ['Freestanding','free-microwave','Microwave oven',520,320,420,'microwave'],
- ['Freestanding','free-dishwasher','Dishwasher',600,850,600,'dishwasher'],
- ['Freestanding','free-fridge-french','French-door refrigerator',910,1820,760,'fridge'],
- ['Freestanding','free-fridge-four','Four-door refrigerator',910,1820,750,'fridge'],
- ['Freestanding','free-upright-freezer','Upright freezer',600,1750,650,'upright-freezer'],
- ['Freestanding','free-chest-freezer','Chest freezer',950,850,600,'chest-freezer'],
- ['Freestanding','free-wine-cooler','Wine cooler',595,820,570,'wine-cooler'],
- ['Freestanding','free-beverage-cooler','Beverage cooler',480,850,510,'wine-cooler'],
- ['Freestanding','free-compact-dishwasher','Slimline dishwasher',450,850,600,'dishwasher'],
- ['Freestanding','free-wide-range','900 mm range cooker',900,900,650,'range'],
- ['Freestanding','free-washer','Front-load washing machine',600,850,600,'washer'],
- ['Freestanding','free-dryer','Tumble dryer',600,850,650,'dryer'],
- ['Freestanding','free-water-dispenser','Water dispenser',330,1050,370,'dispenser'],
- ['Integrated in cabinet','integrated-steam-oven','Steam oven unit',600,850,600,'oven-unit'],
- ['Integrated in cabinet','integrated-coffee','Coffee machine tower',600,2050,600,'coffee-tower'],
- ['Tables','table-2','Up to 2 seats',800,750,800,'table'],
- ['Tables','table-4','Up to 4 seats',1200,750,800,'table'],
- ['Tables','table-6','Up to 6 seats',1600,750,850,'table'],
- ['Tables','table-8','Up to 8 seats',2200,750,900,'table'],
- ['Tables','wall-table','Wall-mounted table',1000,750,500,'wall-table'],
- ['Dining chairs','chair-padded','Upholstered chair',470,850,520,'chair-padded'],
- ['Dining chairs','chair-wood','Non-upholstered chair',450,850,500,'chair'],
- ['Dining chairs','chair-fold','Foldable chair',450,820,480,'chair'],
- ['Dining chairs','chair-stack','Stackable chair',460,800,480,'chair'],
- ['Dining chairs','chair-kids',"Children’s chair",360,650,380,'chair'],
- ['Bar furniture','bar-table','Bar table',1200,1050,550,'bar-table'],
- ['Bar furniture','bar-stool','Bar stool',420,750,420,'bar-stool'],
- ['Bar furniture','bar-fold','Foldable bar stool',420,740,420,'bar-stool'],
- ['Bar furniture','bar-adjust','Height-adjustable stool',420,720,420,'bar-stool'],
- ['Stools & benches','stool','Stool',420,450,420,'stool'],
- ['Stools & benches','bench','Bench',1200,450,420,'bench'],
- ['Stools & benches','step-stool','Step stool',420,400,420,'step'],
- ['Extras','trolley','Trolley',600,850,400,'trolley'],
- ['Extras','step-ladder','Step stool & ladder',480,1200,700,'ladder'],
- ['Extras','island','Kitchen island',1600,900,900,'island'],
- ['Extras','wall-shelf','Wall shelves',900,40,250,'wall-shelf'],
- ['Extras','accessory-rack','Kitchen accessories rack',600,320,180,'rack'],
- ['Extras','waste','Freestanding waste sorting',500,750,450,'waste'],
- ['Wall organisers','wall-organiser','Wall organiser',800,500,140,'organiser'],
- ['Wall organisers','wall-rail','Utensil rail',800,45,100,'rail'],
- ['Wall organisers','dish-rack','Dish drainer',650,260,300,'rack'],
- ['Complementary items','lighting','Under-cabinet lighting',900,30,80,'lighting'],
- ['Complementary items','storage','Interior organiser',550,150,450,'storage'],
- ['Complementary items','safety','Child safety latch',80,45,50,'safety']
-].map(([group,id,name,width,height,depth,shape])=>({group,id,name,width,height,depth,shape}));
-const productById=new Map(products.map(p=>[p.id,p]));
-const findProfile=item=>{
- if(item?.catalogId&&productById.has(item.catalogId))return productById.get(item.catalogId);
- const kind=String(item?.kind||item||'').toLowerCase();
- return products.find(p=>p.name.toLowerCase()===kind)||
-  (/fridge|freezer|refrigerator/.test(kind)?productById.get('free-fridge'):
-   /microwave/.test(kind)?productById.get('free-microwave'):
-   /dishwasher/.test(kind)?productById.get('free-dishwasher'):
-   /extractor|hood/.test(kind)?productById.get('free-hood'):
-   /oven/.test(kind)?productById.get('integrated-oven'):
-   /hob/.test(kind)?productById.get('integrated-hob'):
-   /island/.test(kind)?productById.get('island'):
-   /trolley/.test(kind)?productById.get('trolley'):
-   /bar stool|bar chair/.test(kind)?productById.get('bar-stool'):
-   /chair/.test(kind)?productById.get('chair-wood'):
-   /bench/.test(kind)?productById.get('bench'):
-   /stool/.test(kind)?productById.get('stool'):
-   /table/.test(kind)?productById.get('table-4'):
-   /rail/.test(kind)?productById.get('wall-rail'):
-   /lighting|led/.test(kind)?productById.get('lighting'):
-   /waste/.test(kind)?productById.get('waste'):
-   /rack/.test(kind)?productById.get('accessory-rack'):
-   /wall shel/.test(kind)?productById.get('wall-shelf'):
-   productById.get('storage'));
-};
+const {products,productById,findProfile}=productCatalogue;
 const escV3=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const dims=p=>`${Math.round(p.width)} × ${Math.round(p.height)} × ${Math.round(p.depth)} mm`;
 
@@ -2051,26 +1950,6 @@ function v7Microwave(c,make){const H=c.height/1000,w=c.width/1000,d=c.depth/1000
  const mw=Math.max(.04,Math.min(.59,w-2*t-.024)),mh=Math.max(.04,Math.min(.33,lower-t-.023)),md=Math.max(.035,Math.min(.39,d-t-.026)),cy=t+mh/2+.006,z=d/2-.012-md/2;
  const steel=new THREE.MeshStandardMaterial({color:0xaeb5b7,metalness:.75,roughness:.28}),black=mat('#181c20',.28),glass=new THREE.MeshStandardMaterial({color:0x202a30,metalness:.22,roughness:.12});addBox(g,mw,mh,md,0,cy,z,steel,'v7_microwave_body');addBox(g,mw*.98,mh*.96,.015,0,cy,z+md/2,black,'v7_microwave_face');addBox(g,mw*.70,mh*.73,.012,-mw*.12,cy,z+md/2+.010,glass,'v7_microwave_window');addBox(g,mw*.10,mh*.14,.008,mw*.34,cy+mh*.29,z+md/2+.012,new THREE.MeshStandardMaterial({color:0x5da9a3,emissive:0x236966,emissiveIntensity:.45}),'v7_microwave_display');for(let i=0;i<4;i++)addBox(g,mw*.08,mh*.055,.008,mw*.34,cy+mh*.10-i*mh*.12,z+md/2+.014,steel,'v7_microwave_button');addBox(g,.012,mh*.57,.017,mw*.20,cy,z+md/2+.025,steel,'v7_microwave_pull');
  const outline=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+.01,H+.01,d+.015)),new THREE.LineBasicMaterial({color:0xb3905c}));outline.position.y=H/2;outline.visible=model.selected===c.uid;g.add(outline);return g;}
-// Curated concept palette, independent of supplier inventory. Tile swatches
-// and the 3D model use the same generated canvas artwork.
-const v7Splash=[
- ['Plain & glass','plain-white','Warm white','#eee9e0','#d7d2c9','plain'],['Plain & glass','plain-ivory','Ivory','#e1d3bc','#c9bca6','plain'],['Plain & glass','plain-grey','Soft grey','#b9bdbb','#8e9899','plain'],['Plain & glass','plain-charcoal','Charcoal','#3e4142','#2b2d2e','plain'],['Plain & glass','glass-sage','Sage glass','#9cafa0','#c4d3c3','glass'],['Plain & glass','glass-blue','Smoky blue glass','#688591','#c5d4da','glass'],
- ['Subway & stacked tile','subway-white','White subway','#f2eee5','#a6a5a0','subway'],['Subway & stacked tile','subway-black','Black subway','#292c2d','#757979','subway'],['Subway & stacked tile','subway-sage','Sage subway','#9ead96','#e5e2d7','subway'],['Subway & stacked tile','subway-blue','Deep blue subway','#3a6575','#c1c8c8','subway'],['Subway & stacked tile','stacked-cream','Cream stacked tile','#dfd0b8','#aaa291','stack'],['Subway & stacked tile','stacked-terracotta','Terracotta stacked','#b97860','#ead7c1','stack'],
- ['Mosaic & herringbone','mosaic-white','Pearl mosaic','#e7e4db','#aaa9a3','mosaic'],['Mosaic & herringbone','mosaic-blue','Ocean mosaic','#597a86','#e1e1d8','mosaic'],['Mosaic & herringbone','mosaic-grey','Grey mosaic','#91989a','#d6d8d8','mosaic'],['Mosaic & herringbone','herringbone-white','White herringbone','#ebe9e1','#aaa69e','herringbone'],['Mosaic & herringbone','herringbone-green','Forest herringbone','#506a57','#c8cabc','herringbone'],['Mosaic & herringbone','herringbone-clay','Clay herringbone','#b98370','#ead5bd','herringbone'],
- ['Stone & marble','marble-white','Calacatta inspired','#f2efe9','#9c9489','marble'],['Stone & marble','marble-grey','Grey marble inspired','#a8a6a3','#e4e1da','marble'],['Stone & marble','marble-black','Black marble inspired','#292d31','#c9b18b','marble'],['Stone & marble','stone-travertine','Travertine inspired','#d5c0a4','#b19a7c','stone'],['Stone & marble','stone-concrete','Concrete inspired','#aaa9a5','#888984','stone'],['Stone & marble','stone-sand','Sandstone inspired','#d6c7ad','#baa785','stone'],
- ['Textured & metallic','fluted-white','White fluted','#eee9df','#a9a197','flute'],['Textured & metallic','fluted-sage','Sage fluted','#9cae9c','#5a705c','flute'],['Textured & metallic','steel','Brushed stainless','#afb5b6','#e0e4e3','metal'],['Textured & metallic','copper','Brushed copper','#a66e4d','#d7a783','metal']
-].map(([category,id,name,color,accent,style])=>({category,id,name,color,accent,style}));
-v7Splash.push(...ideareJubinFinishes);
-const v7SplashImages=new Map(),v7SplashTextures=new Map();
-function ideareSplashPreview(p){return p.image?new URL(p.image,import.meta.url).href:v7Swatch(p).toDataURL('image/png');}
-function v7Swatch(p){if(v7SplashImages.has(p.id))return v7SplashImages.get(p.id);const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle=p.color;ctx.fillRect(0,0,256,256);ctx.strokeStyle=p.accent;ctx.fillStyle=p.accent;let seed=97;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- if(['subway','stack','mosaic'].includes(p.style)){const tw=p.style==='mosaic'?32:128,th=p.style==='mosaic'?32:64;ctx.lineWidth=3;for(let y=0;y<256;y+=th){const off=p.style==='subway'?(y/th%2)*64:0;for(let x=-tw;x<256;x+=tw){ctx.strokeRect(x+off,y,tw,th);if(p.style==='mosaic'){ctx.save();ctx.globalAlpha=.05+rnd()*.15;ctx.fillRect(x+off+2,y+2,tw-4,th-4);ctx.restore();}}}}
- else if(p.style==='herringbone'){ctx.save();ctx.translate(128,128);ctx.rotate(-Math.PI/4);ctx.lineWidth=2.5;for(let y=-320;y<320;y+=64)for(let x=-320;x<320;x+=128){ctx.strokeRect(x,y,96,32);ctx.strokeRect(x+96,y,32,64);ctx.strokeRect(x,y+32,96,32);}ctx.restore();}
- else if(p.style==='marble'||p.style==='stone'){for(let i=0;i<55;i++){ctx.globalAlpha=p.style==='marble'?.06+rnd()*.20:.035+rnd()*.09;ctx.lineWidth=.4+rnd()*2.4;let x=rnd()*350-60,y=rnd()*256;ctx.beginPath();ctx.moveTo(x-70,y-120);ctx.bezierCurveTo(x+80,y-60,x-45,y+65,x+110,y+160);ctx.stroke();}ctx.globalAlpha=1;}
- else if(p.style==='flute'){for(let i=0;i<256;i+=18){const grad=ctx.createLinearGradient(i,0,i+18,0);grad.addColorStop(0,p.accent);grad.addColorStop(.35,p.color);grad.addColorStop(.8,p.color);grad.addColorStop(1,p.accent);ctx.fillStyle=grad;ctx.fillRect(i,0,18,256);}}
- else if(p.style==='metal'||p.style==='glass'){for(let y=0;y<256;y++){ctx.globalAlpha=p.style==='metal'?rnd()*.20:.04*Math.sin(y/256*Math.PI);ctx.fillRect(0,y,256,1);}ctx.globalAlpha=1;}
- v7SplashImages.set(p.id,c);return c;}
-function v7SplashMaterial(p){if(!v7SplashTextures.has(p.id)){const tex=p.image?new THREE.TextureLoader().load(new URL(p.image,import.meta.url).href):new THREE.CanvasTexture(v7Swatch(p));tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;v7SplashTextures.set(p.id,tex);}return new THREE.MeshStandardMaterial({color:0xffffff,map:v7SplashTextures.get(p.id),roughness:p.style==='glass'?.18:p.style==='metal'?.36:.62,metalness:p.style==='metal'?.65:0});}
 function v7BacksplashMesh(g,c){if(!c.backsplash||!v7Base(c))return;const p=v7Splash.find(x=>x.id===c.backsplashStyle)||v7Splash[0],w=c.width/1000,d=c.depth/1000,H=c.height/1000,base=H+.028;let ht=Math.min(.45,Math.max(0,model.room.height/1000-base));
  // Limit height to the underside of any upper cabinet overlapping this run.
  for(const o of model.cabinets){if(o.category!=='wall-cabinets'||!v6Overlap(c,o,.01))continue;ht=Math.min(ht,Math.max(0,ideareMountBase(o)/1000-base-.006));}if(ht<.02)return;
@@ -2312,38 +2191,16 @@ try {
 const section=$('[data-panel="2"]'), plan=$('#plan-svg'), tools=$('.studio-room-tools'), layout=section?.querySelector('.id3-room-layout');
 if(!section||!plan||!tools||!layout)return;
 /* Styles are consolidated in designer.css. */
-const MIN=1200,MAX=20000,EDGE=250,round=(x)=>Math.round(x/10)*10,limit=(x,a,b)=>Math.max(a,Math.min(b,x));
+const {MIN,MAX,EDGE,round,limit,area,cross,validPoly,intersect,moveEdge,bounds,candidate}=spaceGeometry;
 const preset=roomVertices;
 function vertices(r=model.room){const saved=r.customOutline;if(saved?.shape===r.shape&&Array.isArray(saved.points)&&saved.points.length>=4&&saved.points.length<=6&&saved.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.x>=0&&p.x<=1&&p.z>=0&&p.z<=1))return saved.points.map(p=>({x:p.x*r.width,z:p.z*r.depth}));if(r===model.room)return preset();const prev=model.room;try{model.room=r;return preset();}finally{model.room=prev;}}
 // The combined PHP loader now supplies custom room outlines directly.
 // Do not reassign the original roomVertices binding.
-const area=p=>p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a.x*b.z-b.x*a.z;},0)/2;
-const cross=(a,b,c)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
-function validPoly(p){if(p.some(v=>!Number.isFinite(v.x)||!Number.isFinite(v.z)))return false;if(area(p)<MIN*MIN*.2)return false;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(b.x-a.x,b.z-a.z)<EDGE)return false;for(let j=i+2;j<p.length;j++){if(i===0&&j===p.length-1)continue;const c=p[j],d=p[(j+1)%p.length];if(cross(a,b,c)*cross(a,b,d)<=0&&cross(c,d,a)*cross(c,d,b)<=0&&Math.max(Math.min(a.x,b.x),Math.min(c.x,d.x))<=Math.min(Math.max(a.x,b.x),Math.max(c.x,d.x))+.001&&Math.max(Math.min(a.z,b.z),Math.min(c.z,d.z))<=Math.min(Math.max(a.z,b.z),Math.max(c.z,d.z))+.001)return false;}}return true;}
-function intersect(a,b,c,d){const x=b.x-a.x,z=b.z-a.z,u=d.x-c.x,v=d.z-c.z,det=x*v-z*u;if(Math.abs(det)<1e-8)return null;const t=((c.x-a.x)*v-(c.z-a.z)*u)/det;return{x:a.x+x*t,z:a.z+z*t};}
-function moveEdge(p,i,dx,dz){const n=p.length,a=p[i],b=p[(i+1)%n],len=Math.hypot(b.x-a.x,b.z-a.z),nx=-(b.z-a.z)/len,nz=(b.x-a.x)/len,t=round(dx*nx+dz*nz),A={x:a.x+nx*t,z:a.z+nz*t},B={x:b.x+nx*t,z:b.z+nz*t};const first=intersect(p[(i+n-1)%n],a,A,B),last=intersect(A,B,b,p[(i+2)%n]);if(!first||!last)return null;const q=p.map(v=>({...v}));q[i]=first;q[(i+1)%n]=last;return q;}
-function bounds(p){return {l:Math.min(...p.map(v=>v.x)),r:Math.max(...p.map(v=>v.x)),t:Math.min(...p.map(v=>v.z)),b:Math.max(...p.map(v=>v.z))};}
-function candidate(p,r){if(!p||!validPoly(p))return null;const b=bounds(p),w=Math.round(b.r-b.l),d=Math.round(b.b-b.t);if(w<MIN||d<MIN||w>MAX||d>MAX)return null;return {room:{...r,width:w,depth:d,customOutline:{shape:r.shape,points:p.map(v=>({x:limit((v.x-b.l)/(b.r-b.l),0,1),z:limit((v.z-b.t)/(b.b-b.t),0,1)}))}},dx:-b.l,dz:-b.t,raw:p};}
 function contentsFit(r,dx=0,dz=0){const old=model.room,all=[...model.cabinets,...model.extras],pos=all.map(o=>[o.x,o.z]);try{model.room=r;for(const o of all){o.x+=dx;o.z+=dz;}return validPoly(vertices())&&ideareDoorsValid()&&all.every(o=>window.IDEAREPlacementV4?.valid?window.IDEAREPlacementV4.valid(o):cabinetFitsPolygon(o))&&(!window.IDEAREV8||window.IDEAREV8.roomValid());}catch(e){console.warn('IDEARE room validation',e);return false;}finally{model.room=old;all.forEach((o,i)=>{[o.x,o.z]=pos[i];});}}
 window.IDEARESpaceV10={roomValid:()=>contentsFit(model.room),test:{validPoly,moveEdge,candidate}};
 function solid(i,r=model.room){return !((['open','u_open'].includes(r.shape)&&i===2));}
 // Curated concept finishes. Every catalogue entry has a deterministic material swatch.
-const floors=[],wallFinishes=[];
-function group(list,category,style,items,rough=.65,scale=1.2){for(const [name,color] of items){list.push({id:(list===floors?'f':'w')+'-'+list.length,category,style,name,color,rough,scale});}}
-const timber=[['Natural oak','#b8996b'],['Whitewashed oak','#d5c6a9'],['Honey oak','#bf9055'],['Smoked oak','#776049'],['American walnut','#70513b'],['Dark walnut','#47382f'],['Ash grey','#9e9a8e'],['Maple','#e0bd88'],['Teak','#a66e43'],['Black oak','#4b4640']];
-const neutral=[['Ivory','#e9e3d7'],['Sand beige','#c9b69c'],['Greige','#b5ab9e'],['Warm grey','#92938e'],['Charcoal','#505254'],['Chalk white','#f2efea']];
-const tiles=[['Carrara white','#e8e6e1'],['Calacatta gold','#e6ddca'],['Travertine beige','#cbb398'],['Concrete grey','#9a9b96'],['Graphite','#4b4e50'],['Sage green','#91a18b'],['Terracotta','#b77558'],['Midnight blue','#46576c']];
-group(floors,'Porcelain & ceramic tiles','tile',neutral,.48,1.2);group(floors,'Porcelain & ceramic tiles','marble-tile',tiles.slice(0,3),.33,1.2);group(floors,'Porcelain & ceramic tiles','pattern-tile',tiles.slice(3),.62,1.2);group(floors,'Porcelain & ceramic tiles','terrazzo',[['Cream terrazzo','#d8ceba'],['Grey terrazzo','#a5a5a0'],['Pink terrazzo','#d1a59b']],.5,1.2);
-group(floors,'SPC flooring','plank',timber,.62,1.2);group(floors,'SPC flooring','herringbone',timber.slice(0,5).map(([n,c])=>[n+' herringbone',c]),.62,1.2);group(floors,'SPC flooring','tile',neutral.slice(0,4).map(([n,c])=>[n+' stone SPC',c]));
-group(floors,'Vinyl (LVP / LVT)','plank',timber.slice(0,8),.58);group(floors,'Vinyl (LVP / LVT)','tile',neutral);group(floors,'Laminate flooring','plank',timber,.58);group(floors,'Laminate flooring','herringbone',timber.slice(0,4),.58);
-group(floors,'Engineered wood / solid timber','plank',timber,.5);group(floors,'Engineered wood / solid timber','herringbone',timber.slice(0,5),.5);group(floors,'Engineered wood / solid timber','parquet',timber.slice(0,4),.5);
-group(floors,'Natural stone','marble',[['Carrara','#e9e7e3'],['Calacatta gold','#e7d9bd'],['Statuario','#ecebe7'],['Nero Marquina','#353638'],['Emperador','#82654e'],['Green marble','#556e5e'],['Travertine','#c6ac8a']],.34,1.2);group(floors,'Natural stone','granite',[['Salt & pepper','#a8a8a2'],['Absolute black','#383a3b'],['Rose granite','#b58e85'],['Steel grey','#6c7375']],.4,.8);
-group(floors,'Cement render / microcement','cement',[...neutral,['Clay','#bd9782'],['Olive grey','#8d9380'],['Industrial grey','#747773']],.9,1.5);
-group(floors,'Carpet / carpet tiles','carpet',[...neutral,['Oatmeal','#b7a88c'],['Dusty blue','#8297a8'],['Forest green','#576e61'],['Burgundy','#88545b']],1,.65);group(floors,'Carpet / carpet tiles','carpet-tile',[['Graphite modular','#53565a'],['Grey modular','#8b8d8e'],['Sand modular','#b9a88e'],['Blue modular','#607987']],1,1);
-const paint=[...neutral,['Pure white','#f9f8f4'],['Warm white','#f2eee6'],['Linen','#d8cebc'],['Taupe','#a89988'],['Sage','#a6afa0'],['Olive','#8c937e'],['Forest','#4b6956'],['Dusty blue','#9baeb7'],['Navy','#465463'],['Sky blue','#a9c7d6'],['Teal','#467e80'],['Soft clay','#c7a493'],['Terracotta','#b87a62'],['Blush','#d9b5b4'],['Rose','#b57f88'],['Ochre','#c4a052'],['Butter yellow','#e9d7a3'],['Lavender','#b2a6c3'],['Plum','#6f536a'],['Black','#333333']];
-group(wallFinishes,'Paint · matte','paint',paint,.95);group(wallFinishes,'Paint · satin','paint',paint,.48);group(wallFinishes,'Paint · gloss','paint',paint,.25);group(wallFinishes,'Textured plaster & limewash','cement',[...neutral,['Clay','#b98e7b'],['Olive','#88937e'],['Dusty blue','#8b9eaa']],.95,1.2);group(wallFinishes,'Textured plaster & limewash','stucco',[...neutral,['Venetian rose','#c2a39a'],['Travertine','#bba88c']],.68,1.2);group(wallFinishes,'Wallpaper & fabric','linen',[...neutral,['Dusty blue','#8595a0'],['Sage','#899b89']],.95,.5);group(wallFinishes,'Wallpaper & fabric','pattern-tile',[['Art deco gold','#9c865d'],['Botanical sage','#859781'],['Geometric greige','#b0a496'],['Midnight motif','#465263']],.9,.6);group(wallFinishes,'Wood & decorative panels','slat',timber,.68,.6);group(wallFinishes,'Wood & decorative panels','wainscot',[...neutral,['Sage','#92a18a'],['Navy','#465463']],.55,1.2);group(wallFinishes,'Wood & decorative panels','plank',timber.slice(0,6),.6,1.2);group(wallFinishes,'Stone, brick & wall tiles','marble',tiles.slice(0,3),.38);group(wallFinishes,'Stone, brick & wall tiles','brick',[['White brick','#e4dfd6'],['Red brick','#ad6b55'],['Grey brick','#99978f'],['Dark brick','#575352']],.85);group(wallFinishes,'Stone, brick & wall tiles','tile',tiles,.5);group(wallFinishes,'Stone, brick & wall tiles','granite',[['Grey granite','#9c9c96'],['Black granite','#484a4b']],.45);
-const all=[...floors,...wallFinishes],byId=new Map(all.map(p=>[p.id,p]));
-const legacyFloor={oak:'Natural oak',walnut:'American walnut',ash:'Whitewashed oak',marble:'Calacatta gold',terrazzo:'Cream terrazzo',concrete:'Industrial grey',slate:'Graphite',sand:'Travertine beige',ivory:'Ivory',charcoal:'Charcoal'};
+const {floors,wallFinishes,all,byId,legacyFloor}=createSpaceFinishes();
 const oldPalette=()=>{try{const p=JSON.parse(localStorage.getItem('ideare_designer_environment_v2')||'{}');return p&&typeof p==='object'?p:{};}catch(_){return {};}};
 function selectedFinish(kind,r=model.room){const id=r.spaceFinishes?.[kind],list=kind==='floor'?floors:wallFinishes;if(kind==='wall'&&id==='custom'&&/^#[0-9a-f]{6}$/i.test(r.spaceFinishes?.customWall||''))return{id:'custom-'+r.spaceFinishes.customWall,name:'Custom paint',color:r.spaceFinishes.customWall,style:'paint',rough:.9,scale:1};if(byId.has(id)&&list.includes(byId.get(id)))return byId.get(id);const old=oldPalette();if(kind==='floor'){const name=legacyFloor[old.floor]||'Natural oak';return list.find(p=>p.name===name&&p.category==='SPC flooring')||list.find(p=>p.name===name)||list[0];}const name=(typeof old.wall==='string'?old.wall:'warm-white').replaceAll('-',' ');return list.find(p=>p.name.toLowerCase()===name)||list.find(p=>p.name==='Warm white')||list[0];}
 // Real-scale procedural texture maps. Measurement grids are independent of material joints.
@@ -2546,18 +2403,6 @@ function ideareCabinetInterior(c){if(!c.uid)return true;if(ideareFridgeHousing(c
 })();
 ;
 /* IDEARE unified alignment and joined walls */
-function ideareSolidWall(i,r){return !((['open','u_open'].includes(r.shape)&&i===2));}
-// Vertices represent the finished inner faces. Intersect adjacent offset lines
-// to produce one continuous exterior corner, including angled and concave walls.
-function ideareWallPolygon(v,i,r,th=.075){
- const n=v.length,pt=j=>({x:v[(j+n)%n].x/1000,z:v[(j+n)%n].z/1000});
- let area=0;for(let j=0;j<n;j++){const a=pt(j),b=pt(j+1);area+=a.x*b.z-b.x*a.z;}
- const sign=area>=0?1:-1;
- const edge=j=>{const a=pt(j),b=pt(j+1),l=Math.hypot(b.x-a.x,b.z-a.z)||1;return {a,b,tx:(b.x-a.x)/l,tz:(b.z-a.z)/l,nx:sign*(b.z-a.z)/l,nz:-sign*(b.x-a.x)/l};};
- const e=edge(i),prev=(i+n-1)%n,next=(i+1)%n;
- const joint=(p,other,enabled)=>{const a={x:p.x+e.nx*th,z:p.z+e.nz*th};if(!enabled)return a;const b={x:p.x+other.nx*th,z:p.z+other.nz*th},den=e.tx*other.tz-e.tz*other.tx;if(Math.abs(den)<1e-7)return a;const t=((b.x-a.x)*other.tz-(b.z-a.z)*other.tx)/den;if(Math.abs(t)>th*8)return a;return {x:a.x+e.tx*t,z:a.z+e.tz*t};};
- return [e.a,e.b,joint(e.b,edge(next),ideareSolidWall(next,r)),joint(e.a,edge(prev),ideareSolidWall(prev,r))];
-}
 function ideareJoinedWall(group,v,i,r,h,material,name){
  const p=ideareWallPolygon(v,i,r),a=p[0],b=p[1],cx=(a.x+b.x)/2,cz=(a.z+b.z)/2,angle=Math.atan2(b.z-a.z,b.x-a.x),co=Math.cos(angle),si=Math.sin(angle),len=Math.hypot(b.x-a.x,b.z-a.z);
  const poly=p.map(q=>({u:(q.x-cx)*co+(q.z-cz)*si,z:-(q.x-cx)*si+(q.z-cz)*co}));
@@ -2574,8 +2419,6 @@ function ideareJoinedWall(group,v,i,r,h,material,name){
  }return m;
 }
 
-// Magnetic targets: a short exact-snap plateau and a continuous release band.
-function ideareMagnet(raw,target,enter=30,release=75){const d=raw-target,a=Math.abs(d);if(a>=release)return raw;if(a<=enter)return target;const t=(a-enter)/(release-enter),smooth=t*t*(3-2*t);return target+d*smooth;}
 let ideareSnapSuppressed=false;
 function ideareNearest(raw,targets,enter=30,release=75){if(ideareSnapSuppressed)return raw;let best=null,dist=release;for(const t of targets){const d=Math.abs(t-raw);if(d<dist){best=t;dist=d;}}return best===null?(ideareGridActive()?Math.round(raw/STEP)*STEP:raw):ideareMagnet(raw,best,enter,release);}
 function ideareGuideHeight(c){if(c.ideareGuidePanel)return [c.bottom,c.bottom+c.height];if(c.uid){const y=ideareMountBase(c);return [y,y+c.height];}const shape=window.IDEAREDesignerCatalogV3?.findProfile(c)?.shape;if(shape==='hood')return [Math.max(1400,Math.min(model.room.height-140,1950))-140,model.room.height];if(['wall-shelf','rack','organiser','rail','lighting','safety','wall-table'].includes(shape)){const y=Math.min(Math.max(1100,model.room.height*.57),2000);return [Math.max(0,y-c.height/2),Math.min(model.room.height,y+c.height/2)];}return [0,c.height];}
