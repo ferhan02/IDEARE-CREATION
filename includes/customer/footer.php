@@ -159,7 +159,7 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <?php if (($idearePage ?? '') === 'home'): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/home-gallery-navigation.css?v=20261124">
 <!-- Full-viewport homepage chapters: after compact and device-specific rules. -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/homepage-viewport.css?v=20261201-phase51">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/homepage-viewport.css?v=20261201-anchor2">
 <script>
 (() => {
   const header = document.querySelector('.site-header');
@@ -179,6 +179,7 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <!-- Project exhibition: loaded after existing modal and theme styles; homepage carousel untouched. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-exhibition.css?v=20261124-exhibition-2">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/designer-anchor.js?v=20261201-anchor2"></script>
 <?php endif; ?>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/pages/visit-layout.css?v=20261201">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/pages/visit-layout.css?v=20261201-map2">
 </body></html>

@@ -104,3 +104,33 @@ html[data-ideare-page="home"] .contact-grid > * { min-width: 0; }
 
 /* IDEARE designer navigation anchor */
 html[data-ideare-page="home"] #cabinet-designer { scroll-margin-top: var(--ideare-measured-header, 70px); }
+
+/* IDEARE FOLLOWUP DESIGNER ANCHOR BEGIN */
+/* IDEARE: single header offset for the shared Home/Cabinet Designer anchor.
+   The root already has scroll-padding in responsive/base.css. */
+html[data-ideare-page="home"] #cabinet-designer {
+  scroll-margin-top: calc(var(--ideare-measured-header, var(--ideare-nav-height, 70px)) - var(--ideare-nav-height, 70px) - 12px);
+}
+@media (min-width: 768px) {
+  html[data-ideare-page="home"] body main > #cabinet-designer.home-designer {
+    padding-block: clamp(16px, 3vh, 32px);
+  }
+  html[data-ideare-page="home"] #cabinet-designer .hc-home-card {
+    padding: clamp(18px, 3vh, 32px);
+    gap: clamp(9px, 1.5vh, 14px);
+  }
+  html[data-ideare-page="home"] #cabinet-designer .hc-home-art {
+    height: clamp(76px, 16vh, 160px);
+  }
+}
+@media (min-width: 768px) and (max-height: 700px) {
+  html[data-ideare-page="home"] #cabinet-designer .hc-home-card h3 {
+    font-size: clamp(23px, 2.5vw, 34px);
+    line-height: 1.12;
+  }
+  html[data-ideare-page="home"] #cabinet-designer .hc-home-card > p:not(.eyebrow) {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+}
+/* IDEARE FOLLOWUP DESIGNER ANCHOR END */

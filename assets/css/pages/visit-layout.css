@@ -36,3 +36,26 @@ html[data-ideare-page="location"] body a.ideare-whatsapp-float{width:44px;height
  html[data-ideare-page="location"] .visit-map{min-height:180px}
 }
 /* No clipping: exceptionally short viewports and enlarged text may scroll. */
+
+/* IDEARE FOLLOWUP MAP HEIGHT BEGIN */
+/* IDEARE: preferred map-card height from the screenshot, with a viewport cap.
+   Keep the mobile and short landscape layout from the original stylesheet. */
+@media (min-width: 768px) and (min-height: 561px) {
+  html[data-ideare-page="location"] body {
+    height: 100vh;
+    height: 100dvh;
+  }
+  html[data-ideare-page="location"] body > .visit-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(min-content, 1fr);
+    align-items: center;
+    padding-block: clamp(8px, 1.5vh, 16px);
+  }
+  html[data-ideare-page="location"] .visit-map {
+    height: min(700px, 100%);
+    min-height: 240px;
+    align-self: center;
+  }
+}
+/* IDEARE FOLLOWUP MAP HEIGHT END */
