@@ -199,10 +199,6 @@
     line-height: 1.85;
 }
 
-.portfolio-modal-note {
-    display: none;
-}
-
 .portfolio-modal-gallery {
     flex: 0 0 auto;
     display: grid;

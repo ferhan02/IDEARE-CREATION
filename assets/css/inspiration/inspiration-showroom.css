@@ -1,8 +1,7 @@
 /* IDEARE / Hybrid cabinet inspiration showroom
    Shared imagery & content with purpose-built responsive CSS layouts.
    Warm editorial light mode; charcoal-champagne dark mode. */
-.ic-showroom,
-.ic-page {
+.ic-showroom {
   --ic-bg: #f0ece4;
   --ic-paper: #faf8f3;
   --ic-ink: #241f19;
@@ -17,8 +16,7 @@
   color: var(--ic-ink);
   color-scheme: light;
 }
-html[data-theme="dark"] .ic-showroom,
-html[data-theme="dark"] .ic-page {
+html[data-theme="dark"] .ic-showroom {
   --ic-bg: #171613;
   --ic-paper: #24221e;
   --ic-ink: #f3eee5;
@@ -110,17 +108,6 @@ html[data-theme="dark"] .ic-page {
 .ic-empty h3 {font-size:clamp(34px,4.4vw,62px);letter-spacing:-.045em;line-height:1.06;margin:10px 0 21px;}
 .ic-empty p:not(.ic-eyebrow) {color:var(--ic-muted);font-size:15px;line-height:1.8;max-width:540px;}
 .ic-empty .ic-button {margin-top:16px;}
-.ic-page {min-height:calc(100svh - 160px);padding:70px 0 0;}
-.ic-page .ic-page-context {margin-bottom:10px;}
-.ic-page .ic-breadcrumb {display:inline-block;margin-bottom:42px;font-size:12px;color:var(--ic-muted);}
-.ic-page .ic-breadcrumb:hover {color:var(--ic-accent);}
-.ic-page-eyebrow {font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--ic-accent);}
-.ic-page .ic-page-context h1 {font-size:clamp(40px,6.5vw,84px);line-height:1.05;letter-spacing:-.06em;margin:12px 0 20px;max-width:920px;}
-.ic-page .ic-page-context > p:last-child {max-width:740px;color:var(--ic-muted);font-size:16px;line-height:1.8;}
-.ic-page .ic-showroom {padding-top:25px;}
-.ic-page .ic-showroom .ic-intro {display:none;}
-.ic-page .ic-loading-message {font-size:16px;color:var(--ic-muted);}
-.ic-page .ic-loading-wrap {padding:40px 0 100px;}
 .ic-collection {margin-top:clamp(70px,8vw,114px);}
 .ic-collection-head {display:flex;align-items:end;justify-content:space-between;gap:20px;border-bottom:1px solid var(--ic-line);padding-bottom:20px;margin-bottom:24px;}
 .ic-collection-head h3 {font-size:clamp(28px,3vw,45px);letter-spacing:-.045em;margin:0;line-height:1.12;}
@@ -141,7 +128,7 @@ html[data-theme="dark"] .ic-page {
 /* Detail popup: scroll entire panel, not just image area. */
 .ic-dialog {--ic-bg:#f0ece4;--ic-paper:#faf8f3;--ic-ink:#241f19;--ic-muted:#6c6256;--ic-accent:#8d6a43;--ic-line:rgba(61,47,31,.16);position:fixed;z-index:10020;inset:0;display:grid;place-items:center;padding:clamp(8px,2.1vw,26px);color:var(--ic-ink);}
 html[data-theme="dark"] .ic-dialog {--ic-bg:#171613;--ic-paper:#24221e;--ic-ink:#f3eee5;--ic-muted:#b9b0a3;--ic-accent:#c8aa83;--ic-line:rgba(240,227,207,.15);}
-.ic-dialog[hidden],.ic-dialog [hidden],.ic-showroom [hidden],.ic-page [hidden] {display:none !important;}
+.ic-dialog[hidden],.ic-dialog [hidden],.ic-showroom [hidden] {display:none !important;}
 .ic-dialog-backdrop {position:absolute;inset:0;background:rgba(12,12,12,.82);backdrop-filter:blur(12px) grayscale(.65);-webkit-backdrop-filter:blur(12px) grayscale(.65);}
 .ic-dialog-panel {position:relative;display:flex;flex-direction:column;width:min(1180px,calc(100vw - 28px));max-height:94svh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:var(--ic-paper);border:1px solid var(--ic-line);border-radius:13px;box-shadow:0 42px 110px rgba(0,0,0,.45);}
 .ic-dialog-close {position:sticky;z-index:3;top:13px;align-self:flex-end;display:grid;place-items:center;width:40px;height:40px;min-height:40px;margin:12px 14px -52px auto;border:1px solid var(--ic-line);border-radius:50%;background:var(--ic-paper);color:var(--ic-ink);font-size:28px;line-height:1;}

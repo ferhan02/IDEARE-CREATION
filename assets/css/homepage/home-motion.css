@@ -61,35 +61,8 @@
 }
 
 /* ───────────────────── 03 / What We Do: kinetic chapter titles + image wipes ───────────────────── */
-.service-story-opening.is-motion-visible h2 {
-    animation: ideare-title-mask .92s cubic-bezier(.19, 1, .22, 1) .08s both;
-}
-
-.service-story-opening.is-motion-visible .service-story-opening-line {
-    transform-origin: left;
-    animation: ideare-line-draw .8s cubic-bezier(.19, 1, .22, 1) .18s both;
-}
-
-.service-story.is-enhanced .service-story-stage[aria-hidden="false"] .service-story-photo {
-    animation: ideare-stage-image-wipe .92s cubic-bezier(.19, 1, .22, 1) both;
-}
-
-.service-story.is-enhanced .service-story-stage[aria-hidden="false"] .service-story-copy h3 {
-    animation: ideare-title-mask .76s cubic-bezier(.19, 1, .22, 1) .08s both;
-}
 
 /* Phone keeps its native vertical scroll and reveals each chapter as it enters view. */
-.service-story.is-phone-story .service-story-stage.is-in-view .service-story-photo {
-    animation: ideare-phone-image-wipe .88s cubic-bezier(.19, 1, .22, 1) both;
-}
-
-.service-story.is-phone-story .service-story-stage.is-in-view .service-story-copy h3 {
-    animation: ideare-title-mask .72s cubic-bezier(.19, 1, .22, 1) .08s both;
-}
-
-.service-story-outro.is-motion-visible h3 {
-    animation: ideare-title-mask .88s cubic-bezier(.19, 1, .22, 1) .08s both;
-}
 
 /* ───────────────────── 04 / Portfolio: image-first reveal, existing gallery motion retained ───────────────────── */
 #portfolio.portfolio-motion-ready .portfolio-intro.is-motion-visible {
@@ -175,9 +148,6 @@
 @media (min-width: 1200px) {
     .home-hero-copy::before { left: -27px; }
     .home-studio .studio-photo { transform: translate3d(0, var(--studio-parallax-y, 0px), 0) scale(1.045); }
-    .service-story.is-enhanced .service-story-stage[aria-hidden="false"] .service-story-photo {
-        animation-duration: 1.02s;
-    }
 }
 
 @media (min-width: 768px) and (max-width: 1199px) {
@@ -190,9 +160,6 @@
 
     .home-hero-copy::before { left: -16px; height: 125px; }
     .home-studio .studio-photo { transform: translate3d(0, var(--studio-parallax-y, 0px), 0) scale(1.025); }
-    .service-story.is-enhanced .service-story-stage[aria-hidden="false"] .service-story-photo {
-        animation-duration: .82s;
-    }
 }
 
 @media (max-width: 767px) {
@@ -225,10 +192,6 @@
         animation-duration: .95s;
     }
 
-    .service-story.is-phone-story .service-story-stage.is-in-view .service-story-photo {
-        animation-duration: .72s;
-    }
-
     #portfolio.portfolio-motion-ready .portfolio-project.is-motion-visible .portfolio-project-image,
     #portfolio.portfolio-motion-ready [data-portfolio-card].is-motion-visible .portfolio-exhibit-image {
         animation-duration: .72s;
@@ -247,13 +210,6 @@
     .home-studio.is-motion-visible .studio-story h2,
     .home-studio.is-motion-visible .studio-established strong,
     .home-studio.is-motion-visible .studio-established-rule,
-    .service-story-opening.is-motion-visible h2,
-    .service-story-opening.is-motion-visible .service-story-opening-line,
-    .service-story.is-enhanced .service-story-stage[aria-hidden="false"] .service-story-photo,
-    .service-story.is-enhanced .service-story-stage[aria-hidden="false"] .service-story-copy h3,
-    .service-story.is-phone-story .service-story-stage.is-in-view .service-story-photo,
-    .service-story.is-phone-story .service-story-stage.is-in-view .service-story-copy h3,
-    .service-story-outro.is-motion-visible h3,
     #portfolio.portfolio-motion-ready .portfolio-intro.is-motion-visible,
     #portfolio.portfolio-motion-ready .portfolio-intro-side.is-motion-visible,
     #portfolio.portfolio-motion-ready .portfolio-intro.is-motion-visible .portfolio-heading,

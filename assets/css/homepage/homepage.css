@@ -300,10 +300,6 @@ html.home-motion-ready .studio-established.home-reveal { transition-delay: .16s;
 .home-materials p:last-child { color: var(--muted); font-size: 16px; max-width: 610px; margin: 0; }
 .home-materials .btn { align-items: center; gap: 12px; }
 .home-designer { padding-block: clamp(90px, 10vw, 145px); }
-.home-designer-grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(280px,.8fr); gap: clamp(30px,6vw,75px); align-items: center; }
-.home-designer-copy h2 { font-size: clamp(39px,5.5vw,75px); line-height: 1.03; letter-spacing: -.055em; margin: 12px 0 25px; }
-.home-designer-copy .lead { max-width: 650px; line-height: 1.72; }
-.home-designer .home-designer-card { display: grid; min-height: 385px; }
 
 /* ─────────────────── 04 / Responsive & motion preferences ─────────────────── */
 @media (max-width: 950px) {
@@ -311,8 +307,6 @@ html.home-motion-ready .studio-established.home-reveal { transition-delay: .16s;
     .home-studio { padding: 170px 0 95px; min-height: 920px; }
     .studio-established { justify-self: start; max-width: 315px; }
     .studio-photo { background-position: center center; }
-    .home-designer-grid { grid-template-columns: 1fr; }
-    .home-designer-card { max-width: 530px; }
 }
 @media (max-width: 800px) {
     .home-hero { min-height: max(620px, calc(100svh - 70px)); background-position: center, center, 65% center; }
@@ -336,7 +330,6 @@ html.home-motion-ready .studio-established.home-reveal { transition-delay: .16s;
     .studio-image-wash { background: rgba(247,237,225,.31); }
     html[data-theme="dark"] .studio-image-wash { background: rgba(6,5,5,.32); }
     .home-materials-grid { grid-template-columns: 1fr; gap: 26px; }
-    .home-designer-copy h2 { font-size: clamp(38px,9.1vw,57px); }
 }
 @media (prefers-reduced-motion: reduce) {
     .home-hero-copy, .home-hero-scroll-line::after { animation: none !important; }
@@ -411,8 +404,6 @@ html[data-theme="dark"] .service-story {
   transition:max-height .65s cubic-bezier(.2,.8,.2,1),opacity .35s ease,transform .5s ease,margin .4s ease;
 }
 .service-story-grid .service-card.is-expanded p {max-height:240px;opacity:1;transform:translateY(0);margin-top:15px;}
-.service-story-grid .service-card-hint {display:block;font:700 10px/1.4 var(--font-mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:#e4c5a0;margin-top:17px;transition:opacity .25s ease;}
-.service-story-grid .service-card.is-expanded .service-card-hint {opacity:.6;}
 @media (hover:hover) and (pointer:fine) {
   .service-story-grid .service-card:hover:not(.is-expanded) {border-color:rgba(226,188,142,.65);}
 }

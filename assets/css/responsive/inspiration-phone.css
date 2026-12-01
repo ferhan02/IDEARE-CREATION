@@ -36,11 +36,6 @@
   .ic-empty > div:last-child {padding-top:28px;}
   .ic-empty h3 {font-size:34px;}
   .ic-empty p:not(.ic-eyebrow) {font-size:13px;}
-  .ic-page {padding-top:40px;}
-  .ic-page .ic-breadcrumb {margin-bottom:30px;}
-  .ic-page .ic-page-context h1 {font-size:clamp(39px,10.2vw,59px);}
-  .ic-page .ic-page-context > p:last-child {font-size:13px;}
-  .ic-page .ic-showroom {padding-top:10px;}
   .ic-collection {margin-top:50px;}
   .ic-collection-head {display:block;}
   .ic-collection-head h3 {font-size:30px;}

@@ -201,11 +201,6 @@ html[data-theme] :is(.ci-home-section,.ci-page) :is(.ci-kicker,.ci-active-count)
 html[data-theme] :is(.ci-home-section,.ci-page) :is(.ci-orbit-controls,.ci-landing-bottom) {
   border-color:var(--ci-line);color:var(--ci-muted);
 }
-html[data-theme] :is(.ci-home-section,.ci-page) .ci-orbit-track {
-  border-color:color-mix(in srgb,var(--ci-gold) 24%,transparent);
-  box-shadow:inset 0 0 55px color-mix(in srgb,var(--ci-gold) 8%,transparent);
-}
-html[data-theme="light"] :is(.ci-home-section,.ci-page) .ci-orbit-aura {opacity:.5}
 html[data-theme] :is(.ci-home-section,.ci-page) .ci-arrow {
   background:var(--paper)!important;color:var(--ink)!important;
   border-color:var(--line)!important;
@@ -233,8 +228,7 @@ html[data-theme] .sx-page {
   --sx-muted:var(--muted);--sx-accent:var(--accent);--sx-line:var(--line);
   background:var(--bg);color:var(--ink);
 }
-html[data-theme] .sx-page .sx-showcase,
-html[data-theme] .sx-page .sx-journey {border-color:var(--line)}
+html[data-theme] .sx-page .sx-showcase {border-color:var(--line)}
 /* Services hero and photographic process cards intentionally retain dark overlays. */
 html[data-theme] .sx-page .sx-service-tab.is-active {
   background:var(--accent);color:var(--ideare-theme-accent-contrast);

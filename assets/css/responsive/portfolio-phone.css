@@ -51,7 +51,6 @@
 .portfolio-modal-meta { max-width: calc(100% - 35px); margin-bottom: 8px; font-size: 8px; }
 .portfolio-modal-title { max-width: calc(100% - 25px); font-size: clamp(27px, 7.3vw, 37px); }
 .portfolio-modal-description { margin-top: 11px; font-size: 12px; line-height: 1.62; }
-.portfolio-modal-note { display: none; }
 .portfolio-modal-close { top: 12px; right: 12px; width: 36px; height: 36px; font-size: 24px; }
 .portfolio-modal-gallery { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; padding: 10px; }
 .portfolio-modal-photo.is-cover-photo { grid-column: auto; }

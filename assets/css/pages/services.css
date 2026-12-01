@@ -80,10 +80,6 @@ html[data-theme="dark"] .sx-page {
 .sx-service-aside .sx-mini-label {margin-top:clamp(20px,2.3vw,33px)}
 .sx-service-aside h3 {font-size:clamp(33px,3.15vw,53px);font-weight:650;line-height:1.04;letter-spacing:-.055em;margin-top:7px;overflow-wrap:break-word}
 .sx-service-description {color:var(--sx-muted);max-width:420px;line-height:1.7;font-size:clamp(13px,1vw,15px);margin-top:17px!important}
-.sx-service-note {color:var(--sx-muted);margin-top:14px!important;font-size:11px;line-height:1.55;border-left:1px solid var(--sx-accent);padding-left:12px}
-.sx-service-aside-footer {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:22px;font-size:10px;font-weight:750;white-space:nowrap;color:var(--sx-accent)}
-.sx-aside-track {height:2px;max-width:200px;width:100%;background:var(--sx-line);overflow:hidden}
-.sx-aside-track span {display:block;background:var(--sx-accent);height:100%;transition:width .42s ease}
 .sx-aside-link {display:inline-flex;align-items:center;justify-content:space-between;gap:12px;align-self:flex-start;min-width:205px;padding:12px 0 9px;margin-top:18px;border-bottom:1px solid var(--sx-accent);color:var(--sx-ink);font-size:12px;font-weight:750;text-decoration:none}
 .sx-aside-link:hover {color:var(--sx-accent)}
 .sx-process-area {min-width:0}
@@ -99,8 +95,6 @@ html[data-theme="dark"] .sx-page {
 .sx-card-top > span:last-child {font-size:17px;font-weight:400}
 .sx-card-bottom {position:absolute;inset:auto 14px 18px 17px;z-index:3;display:flex;flex-direction:column;gap:9px;pointer-events:none}
 .sx-card-bottom strong {font-size:clamp(22px,1.95vw,32px);font-weight:650;letter-spacing:-.045em;line-height:1.08;overflow-wrap:anywhere}
-.sx-card-brief {display:block;max-height:0;opacity:0;overflow:hidden;transform:translateY(9px);font-size:clamp(11px,.85vw,13px);line-height:1.55;transition:max-height .36s ease,opacity .36s ease,transform .36s ease}
-.sx-process-card.is-selected .sx-card-brief {max-height:150px;opacity:1;transform:none}
 .sx-image-pending {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;overflow:hidden;background:linear-gradient(135deg,#65584a,#373631 58%,#22221f);color:#e6d5be}
 .sx-placeholder-grid {position:absolute;inset:0;opacity:.24;background-image:linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(160deg,black,transparent 80%)}
 .sx-placeholder-arch {width:50%;aspect-ratio:4/5;border:1px solid rgba(230,205,171,.5);border-radius:140px 140px 0 0;position:relative;transform:rotate(-6deg)}
@@ -109,14 +103,12 @@ html[data-theme="dark"] .sx-page {
 .sx-image-pending small {max-width:88%;font-size:9px;letter-spacing:.02em;color:rgba(242,228,211,.75);overflow-wrap:anywhere}
 .sx-process-toolbar {display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;min-height:84px;border-bottom:1px solid var(--sx-line)}
 .sx-current-detail {display:flex;align-items:flex-start;gap:16px;min-width:0}
-.sx-current-marker {font-size:11px;color:var(--sx-accent);font-weight:800;line-height:1.65}
 .sx-current-detail strong {display:block;font-size:16px;line-height:1.25;font-weight:750}
 .sx-current-detail p {color:var(--sx-muted);font-size:12px;line-height:1.55;margin-top:4px}
 .sx-controls {display:flex;flex:0 0 auto;gap:7px}
 .sx-control {width:41px;min-width:41px;height:41px;min-height:41px!important;border-radius:50%!important;padding:0!important;font-size:20px!important;background:transparent;color:var(--sx-ink)}
 .sx-control:hover:not(:disabled) {background:var(--sx-ink);color:var(--sx-bg)}
 .sx-control:disabled {opacity:.34;cursor:not-allowed}
-.sx-section-foot {display:flex;justify-content:space-between;gap:14px;color:var(--sx-accent);font:700 9px/1.5 var(--font-mono,monospace);letter-spacing:.12em;margin-top:14px}
 /* Guided service choice is retained from the previous redesign, but condensed. */
 .sx-guidance {padding:clamp(50px,7svh,90px) 0;background:var(--sx-surface)}
 .sx-guidance-inner > header {max-width:1000px;margin-bottom:clamp(23px,4svh,43px)}
@@ -167,8 +159,6 @@ html[data-theme="dark"] .sx-page {
   .sx-service-aside .sx-mini-label {margin:0}
   .sx-service-aside h3 {margin-top:4px}
   .sx-service-description {margin-top:10px!important}
-  .sx-service-note {grid-column:2}
-  .sx-service-aside-footer {grid-column:1;grid-row:4;margin:0;padding-top:12px}
   .sx-aside-link {grid-column:2;grid-row:4;margin-top:8px;min-width:0;justify-self:start}
   .sx-process-card {max-height:385px;min-height:245px}
   .sx-guidance-grid {grid-template-columns:1fr}
@@ -197,20 +187,17 @@ html[data-theme="dark"] .sx-page {
   .sx-service-index span {font-size:10px}
   .sx-service-aside h3 {font-size:clamp(29px,7.2vw,39px)}
   .sx-service-description {font-size:13px;line-height:1.59}
-  .sx-service-aside-footer {display:none}
   .sx-aside-link {font-size:11px;margin-top:12px}
   .sx-process-cards {display:flex;gap:11px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:1px;scrollbar-width:none;padding:3px 3px 14px 1px;touch-action:pan-y;overscroll-behavior-x:contain}
   .sx-process-cards::-webkit-scrollbar {display:none}
   .sx-process-card {flex:0 0 min(75vw,315px);min-width:0;min-height:0;aspect-ratio:4/5;max-height:none;scroll-snap-align:center;border-radius:9px!important}
   .sx-card-bottom strong {font-size:clamp(24px,6.3vw,30px)}
-  .sx-card-brief {font-size:12px}
   .sx-process-toolbar {align-items:start;padding-top:13px;min-height:91px}
   .sx-current-detail {gap:10px}
   .sx-current-detail strong {font-size:14px}
   .sx-current-detail p {font-size:11px;line-height:1.45}
   .sx-controls {gap:6px}
   .sx-control {min-width:38px;width:38px;height:38px;min-height:38px!important}
-  .sx-section-foot span:last-child {display:none}
   .sx-guidance {padding:42px 0}
   .sx-guidance h2 {font-size:clamp(37px,8vw,51px)}
   .sx-choice-list {gap:7px;grid-template-columns:1fr 1fr}
@@ -237,7 +224,6 @@ html[data-theme="dark"] .sx-page {
   .sx-process-toolbar {min-height:63px;padding-top:10px}
   .sx-service-aside .sx-mini-label {margin-top:18px}
   .sx-service-description {font-size:13px;margin-top:10px!important}
-  .sx-section-foot {margin-top:9px}
 }
 @media (prefers-reduced-motion:reduce) {
   .sx-page *, .sx-page *::before,.sx-page *::after {scroll-behavior:auto!important;animation:none!important;transition-duration:.01ms!important}

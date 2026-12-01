@@ -1,0 +1,4 @@
+// Add one protected class or ID per line, with or without . or #.
+// Prefix* and *suffix are supported. Rerun CHECK after editing this file.
+// Runtime names from external packages and generic states are already protected.
+// Examples: id3-example, hc-example, external-widget-*
