@@ -101,3 +101,6 @@ html[data-ideare-page="home"] .contact-grid > * { min-width: 0; }
 @media (width < 1200px) {
   html[data-ideare-page="home"] .contact-grid { transform: none !important; }
 }
+
+/* IDEARE designer navigation anchor */
+html[data-ideare-page="home"] #cabinet-designer { scroll-margin-top: var(--ideare-measured-header, 70px); }

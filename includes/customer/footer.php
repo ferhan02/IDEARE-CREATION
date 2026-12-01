@@ -68,6 +68,9 @@ $pageScripts = $pageScripts ?? [];
   function nativeArea(target, dir) {
     let el = target instanceof Element ? target : target?.parentElement;
     while (el && el !== document.body && el !== document.documentElement) {
+      // The entire desktop portfolio participates in chapter wheel navigation.
+      // Dialogs and form controls still keep their own native scrolling.
+      if (el.closest('#portfolio') && !el.closest('[role="dialog"],dialog,.portfolio-modal,.portfolio-image-viewer,input,textarea,select,[contenteditable],.modal')) return false;
       if (el.matches(exclusions)) return true;
       const st = getComputedStyle(el);
       if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 5) {
@@ -177,4 +180,5 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-exhibition.css?v=20261124-exhibition-2">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
 <?php endif; ?>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/pages/visit-layout.css?v=20261201">
 </body></html>

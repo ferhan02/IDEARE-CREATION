@@ -121,7 +121,6 @@ require __DIR__ . '/includes/customer/header.php';
 
         <div class="site-wrap service-story-grid" aria-label="Our eight services">
             <article class="service-card">
-                <span class="service-card-number">1</span>
                 <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Consultation.png" alt="Client consultation" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>3D Design &amp; Consultation</h3>
@@ -129,7 +128,6 @@ require __DIR__ . '/includes/customer/header.php';
                 </div>
             </article>
             <article class="service-card">
-                <span class="service-card-number">2</span>
                 <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Construction.png" alt="Construction site" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Construction</h3>
@@ -137,7 +135,6 @@ require __DIR__ . '/includes/customer/header.php';
                 </div>
             </article>
             <article class="service-card">
-                <span class="service-card-number">3</span>
                 <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Cabinetry.png" alt="Custom cabinetry installation" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Custom Cabinetry</h3>
@@ -145,7 +142,6 @@ require __DIR__ . '/includes/customer/header.php';
                 </div>
             </article>
             <article class="service-card">
-                <span class="service-card-number">4</span>
                 <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Aluminium.png" alt="Aluminium, glass and metal fabrication" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Aluminium, Glass &amp; Metal</h3>
@@ -153,7 +149,6 @@ require __DIR__ . '/includes/customer/header.php';
                 </div>
             </article>
             <article class="service-card">
-                <span class="service-card-number">5</span>
                 <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Flooring.png" alt="Flooring materials and installation" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Flooring</h3>
@@ -161,7 +156,6 @@ require __DIR__ . '/includes/customer/header.php';
                 </div>
             </article>
             <article class="service-card">
-                <span class="service-card-number">6</span>
                 <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Interior.png" alt="Completed interior and wall finishes" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Wall Finishes</h3>
@@ -169,7 +163,6 @@ require __DIR__ . '/includes/customer/header.php';
                 </div>
             </article>
             <article class="service-card">
-                <span class="service-card-number">7</span>
                 <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Sofas.png" alt="Custom sofas and upholstery" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Sofas &amp; Upholstery</h3>
@@ -177,7 +170,6 @@ require __DIR__ . '/includes/customer/header.php';
                 </div>
             </article>
             <article class="service-card">
-                <span class="service-card-number">8</span>
                 <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Blinds.png" alt="Window blinds and curtains" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Blinds &amp; Curtains</h3>
