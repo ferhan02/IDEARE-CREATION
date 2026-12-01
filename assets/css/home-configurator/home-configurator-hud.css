@@ -1,0 +1,47 @@
+/* IDEARE HUD timing and camera controls. Scoped to the native home editor. */
+#hc.hc-native-studio .hc-hud-main #hint {
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+#hc.hc-native-studio .hc-hud-main #hint.hc-hint-fading { opacity: 0; }
+#hc.hc-native-studio .hc-hud-main #hint[hidden],
+#hc.hc-native-studio:not(.hc-partner)[data-stage="build"] .hc-hud-main #hint[hidden] { display: none !important; }
+#hc #hc-camera-guide {
+  position: absolute; left: 8px; bottom: 8px; z-index: 6;
+  display: flex; flex-direction: column; gap: 2px;
+  width: max-content; max-width: min(300px, calc(100% - 16px));
+  padding: 6px 9px; border: 1px solid var(--hc-line);
+  border-radius: 8px; background: var(--hc-panel); color: var(--hc-text);
+  font-size: 10px; line-height: 1.35; pointer-events: none;
+  box-shadow: 0 3px 12px #0001;
+}
+#hc #hc-camera-guide strong { font-size: 10px; font-weight: 700; }
+#hc #hc-camera-guide b { font-weight: 700; }
+#hc #hc-camera-guide .hc-camera-touch { display: none; }
+#hc .hc-stage:has(.hc-context:not([hidden])) #hc-camera-guide { max-width: calc(50% - 12px); }
+#hc #hc-hud-tooltip {
+  position: absolute; z-index: 15; width: max-content;
+  max-width: min(270px, calc(100% - 12px)); padding: 5px 9px;
+  border-radius: 7px; border: 1px solid var(--hc-line);
+  background: var(--hc-panel); color: var(--hc-text);
+  font-size: 11px; line-height: 1.35; font-weight: 700;
+  text-align: center; box-shadow: 0 3px 12px #0002;
+  overflow-wrap: anywhere; pointer-events: none;
+}
+#hc #hc-hud-tooltip[hidden] { display: none !important; }
+/* Keep the guide compact in small previews, including when selection details are visible. */
+@container (max-width: 620px) {
+  #hc #hc-camera-guide { padding: 4px 6px; font-size: 9px; gap: 1px; }
+  #hc #hc-camera-guide strong { font-size: 9px; }
+  #hc .hc-stage:has(.hc-context:not([hidden])) .hc-context { max-width: calc(50% - 12px); }
+}
+@media (hover: none) and (pointer: coarse) {
+  #hc #hc-camera-guide .hc-camera-mouse { display: none; }
+  #hc #hc-camera-guide .hc-camera-touch { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #hc.hc-native-studio .hc-hud-main #hint { transition: none; }
+}
+@media print {
+  #hc #hc-camera-guide, #hc #hc-hud-tooltip { display: none !important; }
+}

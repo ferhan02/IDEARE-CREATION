@@ -2,6 +2,7 @@
 require_once __DIR__.'/planner5d-config.php';
 if (($_GET['engine'] ?? '') !== 'native' && ideare_p5d_embed_url() !== null) { require __DIR__.'/planner5d-editor.php'; return; }
 $pageTitle='IDEARE | Home Configurator'; $customerRoot='../'; $pageStyles=['assets/css/home-configurator/home-configurator.css?v='.(int) filemtime(__DIR__.'/../assets/css/home-configurator/home-configurator.css'), 'assets/css/home-configurator/home-configurator-header.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-header.css'),0,20)];
+$pageStyles[]='assets/css/home-configurator/home-configurator-hud.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-hud.css'),0,20);
 require __DIR__.'/../includes/customer/header.php';
 ?>
 <main id="hc" class="hc-native-studio" data-stage="land">
@@ -55,4 +56,5 @@ $hcEntryUrl = $hcAssetUrl('home-configurator.js');
 <script type="importmap"><?= json_encode(['imports' => $hcImports], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_THROW_ON_ERROR) ?></script>
 <script>window.addEventListener("load",function(){var el=document.getElementById("hc-load");if(el&&!el.hidden&&el.textContent.indexOf("Loading")===0)el.textContent="3D assets could not load. Check your internet connection and reload.";});</script>
 <script type="module" src="<?= htmlspecialchars($hcEntryUrl, ENT_QUOTES, 'UTF-8') ?>"></script>
+<script defer src="<?= htmlspecialchars($hcAssetUrl('home-configurator-hud.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
 <?php require __DIR__.'/../includes/customer/footer.php'; ?>

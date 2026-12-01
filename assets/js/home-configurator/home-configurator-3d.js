@@ -186,7 +186,7 @@ export function createHomeScene(host,onCameraSettled){
    else if(points.length)return;
   }
   const hostRect=host.getBoundingClientRect();
-  for(const element of host.parentElement?.querySelectorAll('.hc-hud-center,.hc-hud-storeys,.hc-context,#hc-held,#hint')||[]){
+  for(const element of host.parentElement?.querySelectorAll('.hc-hud-center,.hc-hud-storeys,.hc-context,#hc-held,#hint,#hc-camera-guide,#hc-hud-tooltip')||[]){
    if(element.hidden||!element.getClientRects().length)continue;
    const r=element.getBoundingClientRect();obstacles.push(rectPoints({left:r.left-hostRect.left-4,right:r.right-hostRect.left+4,top:r.top-hostRect.top-4,bottom:r.bottom-hostRect.top+4}));
   }
