@@ -23,7 +23,7 @@ export function catalogueSpecs(item,unit='m') {
  const len=m=>formatLength(m,unit);
  switch(item.tool){
  case 'Door':return `${len(item.width||.9)} W × ${len(item.height||2.1)} H`;
- case 'Window':return `${len(item.width||1.2)} W × ${len(item.height||1.2)} H · sill ${len(item.width||.9)}`;
+ case 'Window':return `${len(item.width||1.2)} W × ${len(item.height||1.2)} H · sill ${len(.9)}`;
  case 'Wall':return `${len(item.height||2.8)} high · ${len(.18)} thick`;
  case 'Foundation':return `${len(item.height||.18)} high · custom footprint`;
  case 'Fence':return `${len(1.1)} high · custom length`;
