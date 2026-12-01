@@ -36,34 +36,34 @@ $customerRoot = $customerRoot ?? (
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
 <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('ideare-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})();</script>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/site.css">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/ui-polish.css">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/theme-icons.css">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/global-ui.css">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/logo-theme.css">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/where-we-are.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/site.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/ui-polish.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/theme-icons.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/global-ui.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/logo-theme.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/pages/where-we-are.css">
 <?php foreach ($pageStyles as $style): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot . ltrim($style, '/'), ENT_QUOTES, 'UTF-8') ?>">
 <?php endforeach; ?>
 <!-- Approach A: shared foundations, then ONLY the relevant layout stylesheet. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/base.css">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/desktop.css" media="(min-width: 1200px)">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/tablet.css" media="(min-width: 768px) and (max-width: 1199px)">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/phone.css" media="(max-width: 767px)">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/tablet.css" media="(min-width: 768px) and (width < 1200px)">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/phone.css" media="(width < 768px)">
 <?php if (in_array($idearePage, ['designer','home-configurator'], true)): ?>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/design-studio-popups.css?v=20261127-popup1">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/studio/design-studio-popups.css?v=20261127-popup1">
 <script defer src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/studio/design-studio.js?v=20261201-phase2"></script>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/design-studio-spacing.css?v=20261127-cabinet-repair2">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/studio/design-studio-spacing.css?v=20261127-cabinet-repair2">
 <?php endif; ?>
 <?php if ($idearePage === 'home'): ?>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio-showcase.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-showcase.css">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/portfolio-desktop.css" media="(min-width: 1200px)">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/portfolio-tablet.css" media="(min-width: 768px) and (max-width: 1199px)">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/portfolio-phone.css" media="(max-width: 767px)">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio-showcase-overrides.css">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio-theme.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/portfolio-tablet.css" media="(min-width: 768px) and (width < 1200px)">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/portfolio-phone.css" media="(width < 768px)">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-showcase-overrides.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-theme.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,550,50,1&amp;display=swap">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage-editorial-fix.css?v=20261124">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/homepage-editorial-fix.css?v=20261124">
 <?php endif; ?>
 <!-- Homepage presentation cleanup. These selectors also work when the site opens at /. -->
 <style id="ideare-home-cleanup">

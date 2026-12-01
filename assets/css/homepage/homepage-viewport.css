@@ -86,3 +86,21 @@ html[data-ideare-page="home"] body main > #cabinet-designer.home-designer {
 html[data-ideare-page="home"] body main > #cabinet-designer > .home-designer-grid {
   margin-inline: auto;
 }
+
+/* Phase 5.1: contain the contact entrance transform within its own chapter.
+   Clip only horizontal overflow; preserve the page's native vertical scroll,
+   portfolio scroller, sticky header, and fixed-position dialogs. */
+html[data-ideare-page="home"] body main > section {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-ideare-page="home"] .contact-section {
+  overflow-x: hidden;
+}
+@supports (overflow: clip) {
+  html[data-ideare-page="home"] .contact-section { overflow-x: clip; overflow-y: visible; }
+}
+html[data-ideare-page="home"] .contact-grid > * { min-width: 0; }
+@media (width < 1200px) {
+  html[data-ideare-page="home"] .contact-grid { transform: none !important; }
+}

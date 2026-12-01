@@ -1,7 +1,7 @@
 <?php
 if (!isset($_GET['style']) || !is_string($_GET['style']) || trim($_GET['style']) === '') {header('Location: ../index.php#inspiration', true, 302);exit;}
 $pageTitle = 'Interior Inspirations | IDEARE Creation';
-$pageStyles = ['assets/css/concept-orbit.css'];
+$pageStyles = ['assets/css/inspiration/concept-orbit.css'];
 $pageScripts = ['assets/js/inspiration/concept-orbit.js'];
 require __DIR__ . '/../includes/customer/header.php';
 ?>

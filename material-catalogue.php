@@ -27,7 +27,7 @@ try {
 
 require __DIR__ . '/includes/customer/header.php';
 ?>
-<link rel="stylesheet" href="assets/css/material-library.css">
+<link rel="stylesheet" href="assets/css/materials/material-library.css">
 
 <main class="material-library-page">
     <section class="material-library-hero">

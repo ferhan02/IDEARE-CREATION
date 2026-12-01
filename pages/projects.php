@@ -4,7 +4,7 @@ $rows = [];
 try { $rows = public_db()->query('SELECT * FROM project_gallery_entries WHERE is_published=1 ORDER BY is_featured DESC,sort_order,completion_date DESC')->fetchAll(PDO::FETCH_ASSOC); }
 catch (Throwable $e) { error_log('IDEARE public projects: '.$e->getMessage()); }
 $pageTitle = 'IDEARE | Our Projects';
-$pageStyles = ['assets/css/customer-projects.css'];
+$pageStyles = ['assets/css/pages/customer-projects.css'];
 $customerRoot = '../';
 require __DIR__.'/../includes/customer/header.php';
 ?>

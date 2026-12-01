@@ -14,23 +14,23 @@ $pageScripts = $pageScripts ?? [];
   </div>
 </footer>
 <!-- Shared palette loaded last for every customer page and the 3D Designer. -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/ideare-unified-theme.css?v=20261116">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/ideare-unified-theme.css?v=20261116">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/theme-icons.js"></script>
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/site.js"></script>
 <?php foreach ($pageScripts as $script): ?>
-<?php if ($script === 'assets/js/pages/homepage.js') $script .= '?v=20261201-phase2'; ?>
+<?php if ($script === 'assets/js/pages/homepage.js') $script .= '?v=20261201-phase51'; ?>
 <script src="<?= htmlspecialchars($customerRoot . ltrim($script, '/'), ENT_QUOTES, 'UTF-8') ?>"></script>
 <?php endforeach; ?>
 <?php if (($idearePage ?? '') === 'home'): ?>
 <!-- Shared circular 3D Cabinet Inspirations gallery; independent of staff-published records. -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/concept-orbit.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/inspiration/concept-orbit.css">
 <!-- Compact five-stage project journey, separate from the Services disciplines. -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/home-project-journey.css">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/home-project-journey.css">
 <!-- Homepage-only section sizing and spacing, loaded last to respect device CSS. -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage-compact.css">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/inspiration/concept-orbit.js?v=20261201-phase2"></script>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/homepage-compact.css">
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/inspiration/concept-orbit.js?v=20261201-phase5"></script>
 <!-- Orbit link-drag suppression and Firefox compositing optimizations. -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/orbit-browser-fix.css?v=20261117">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/inspiration/orbit-browser-fix.css?v=20261117">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/home-project-journey.js"></script>
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-showcase.js"></script>
 <!-- Homepage wheel navigation is inline so browser cache and missing asset paths cannot disable it. -->
@@ -39,7 +39,8 @@ $pageScripts = $pageScripts ?? [];
   'use strict';
   if (window.__ideareSectionWheelReady) return;
   window.__ideareSectionWheelReady = true;
-  const desktop = () => innerWidth >= 900;
+  const desktopLayout = window.matchMedia('(min-width: 1200px) and (hover: hover) and (pointer: fine)');
+  const desktop = () => desktopLayout.matches;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const exclusions = '.ci-orbit-frame,.ci-orbit-area,.portfolio-viewport,[role="dialog"],dialog,.portfolio-modal,.portfolio-image-viewer,input,textarea,select,[contenteditable],[data-scroll-native],.modal';
   const header = () => document.querySelector('.site-header')?.getBoundingClientRect().height || 70;
@@ -96,34 +97,41 @@ $pageScripts = $pageScripts ?? [];
     raf=requestAnimationFrame(tick);
   }
   window.addEventListener('wheel', event => {
-    if (!desktop() || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    // Touch-first layouts and reduced-motion users keep native scrolling.
+    if (!desktop() || reduce.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented || !event.cancelable) return;
     if (Math.abs(event.deltaX)>Math.abs(event.deltaY)*1.25 || !event.deltaY) return;
     if (document.body.style.overflow === 'hidden' || document.querySelector('dialog[open],.portfolio-modal[aria-hidden="false"]')) return;
     const dir=Math.sign(event.deltaY);
     if (nativeArea(event.target,dir)) return;
     const points=stops();
     if (points.length<2) return;
-    if (event.cancelable) event.preventDefault();
     const now=performance.now();
     if (now-lastInput>400) gesture=false;
     lastInput=now;
     clearTimeout(release);
     release=setTimeout(()=>{gesture=false;},460);
-    if (gesture || active) return;
+    if (gesture || active) { event.preventDefault(); return; }
     const current=window.scrollY;
     const next=dir>0 ? points.find(p=>p>current+16) : [...points].reverse().find(p=>p<current-16);
     if (next===undefined) return;
+    event.preventDefault();
     gesture=true;
     animate(next);
   },{capture:true,passive:false});
   document.addEventListener('click', e=>{if(e.target.closest?.('a[href*="#"]')){cancel();gesture=true;clearTimeout(release);release=setTimeout(()=>gesture=false,400);}},true);
   window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Home'||e.key==='End'){cancel();gesture=false;}});
-  window.addEventListener('pagehide',cancel);
+  const resetWheel = () => { cancel(); gesture=false; lastInput=0; clearTimeout(release); };
+  const onWheelModeChange = () => { if (!desktop() || reduce.matches) resetWheel(); };
+  for (const query of [desktopLayout, reduce]) {
+    if (query.addEventListener) query.addEventListener('change', onWheelModeChange);
+    else if (query.addListener) query.addListener(onWheelModeChange);
+  }
+  window.addEventListener('pagehide',resetWheel);
 })();
 </script>
 <?php endif; ?>
 <!-- This loader uses matchMedia, not user-agent strings or a paid detection API. -->
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/responsive/shared.js"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/responsive/shared.js?v=20261201-phase51"></script>
 <style id="ideare-whatsapp-style">
 html body a.ideare-whatsapp-float {
   position: fixed; right: max(24px, env(safe-area-inset-right, 0px));
@@ -146,9 +154,9 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.149-.67.149-.197.297-.767.966-.94 1.164-.174.198-.347.223-.644.074-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.496.1-.198.05-.372-.025-.521-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.693.625.712.226 1.36.194 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.377l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.248c.002-5.446 4.433-9.878 9.888-9.878 2.64.001 5.122 1.03 6.988 2.898a9.82 9.82 0 0 1 2.893 6.993c-.003 5.446-4.434 9.878-9.885 9.878M20.465 3.45A11.82 11.82 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.587 5.945L.057 24l6.305-1.654a11.9 11.9 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.478-8.451"/></svg>
 </a>
 <?php if (($idearePage ?? '') === 'home'): ?>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/home-gallery-navigation.css?v=20261124">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/home-gallery-navigation.css?v=20261124">
 <!-- Full-viewport homepage chapters: after compact and device-specific rules. -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage-viewport.css?v=20261124">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/homepage-viewport.css?v=20261201-phase51">
 <script>
 (() => {
   const header = document.querySelector('.site-header');
@@ -166,7 +174,7 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 })();
 </script>
 <!-- Project exhibition: loaded after existing modal and theme styles; homepage carousel untouched. -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio-exhibition.css?v=20261124-exhibition-2">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-exhibition.css?v=20261124-exhibition-2">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
 <?php endif; ?>
 </body></html>

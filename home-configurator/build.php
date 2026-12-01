@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__.'/planner5d-config.php';
 if (($_GET['engine'] ?? '') !== 'native' && ideare_p5d_embed_url() !== null) { require __DIR__.'/planner5d-editor.php'; return; }
-$pageTitle='IDEARE | Home Configurator'; $customerRoot='../'; $pageStyles=['assets/css/home-configurator.css?v='.(int) filemtime(__DIR__.'/../assets/css/home-configurator.css'), 'assets/css/home-configurator-header.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator-header.css'),0,20)];
+$pageTitle='IDEARE | Home Configurator'; $customerRoot='../'; $pageStyles=['assets/css/home-configurator/home-configurator.css?v='.(int) filemtime(__DIR__.'/../assets/css/home-configurator/home-configurator.css'), 'assets/css/home-configurator/home-configurator-header.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-header.css'),0,20)];
 require __DIR__.'/../includes/customer/header.php';
 ?>
 <main id="hc" class="hc-native-studio" data-stage="land">

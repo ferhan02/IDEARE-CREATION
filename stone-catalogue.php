@@ -99,8 +99,8 @@ $showingTo = min($filteredTotal, $page * $perPage);
 
 require __DIR__ . '/includes/customer/header.php';
 ?>
-<link rel="stylesheet" href="assets/css/material-catalogue.css">
-<link rel="stylesheet" href="assets/css/material-library.css">
+<link rel="stylesheet" href="assets/css/materials/material-catalogue.css">
+<link rel="stylesheet" href="assets/css/materials/material-library.css">
 
 <main class="material-catalogue-page stone-catalogue-page">
     <section class="catalogue-hero stone-catalogue-hero">

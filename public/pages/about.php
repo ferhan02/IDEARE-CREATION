@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'About Us | IDEARE Creation Design & Build';
-$pageStyles = ['assets/css/about.css'];
+$pageStyles = ['assets/css/pages/about.css'];
 require __DIR__ . '/../../includes/customer/header.php';
 ?>
 <main class="ideare-about-page">

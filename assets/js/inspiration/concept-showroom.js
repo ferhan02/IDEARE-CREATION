@@ -16,7 +16,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const styleSheet = document.createElement('link');
   styleSheet.rel = 'stylesheet';
-  styleSheet.href = new URL('../../css/concept-showroom.css', script.src).href;
+  styleSheet.href = new URL('../../css/inspiration/concept-showroom.css', script.src).href;
   styleSheet.dataset.conceptShowroom = 'styles';
   document.head.appendChild(styleSheet);
 

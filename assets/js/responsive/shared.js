@@ -8,7 +8,7 @@
   if (!script) return;
   const assetBase = new URL('./', script.src);
   const desktop = window.matchMedia('(min-width: 1200px)');
-  const tablet = window.matchMedia('(min-width: 768px) and (max-width: 1199px)');
+  const tablet = window.matchMedia('(min-width: 768px)');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.documentElement;
   let mode = '';
@@ -35,6 +35,8 @@
         ? module.mount({ root, page: root.dataset.idearePage || 'general', motion })
         : null;
     } catch (err) {
+      if (id !== epoch) return;
+      mode = ''; // Permit retry on resize/pageshow after a failed module load.
       console.error(`IDEARE ${next} layout controller failed; static content remains available.`, err);
     }
   };
@@ -44,5 +46,6 @@
   }
   // Cleanup if page is replaced by bfcache; restore on navigation back.
   window.addEventListener('pageshow', switchMode);
+  window.addEventListener('resize', switchMode, {passive:true});
   switchMode();
 })();

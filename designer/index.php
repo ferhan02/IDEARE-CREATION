@@ -1,14 +1,14 @@
 <?php
 $pageTitle='IDEARE | 3D Space & Cabinet Designer';
-$pageStyles=['assets/css/designer.css'];
-$ideareDesignerCssPath=__DIR__.'/../assets/css/designer.css';
+$pageStyles=['assets/css/cabinet-designer/designer.css'];
+$ideareDesignerCssPath=__DIR__.'/../assets/css/cabinet-designer/designer.css';
 $ideareDesignerCss=is_readable($ideareDesignerCssPath)?file_get_contents($ideareDesignerCssPath):false;
 $ideareDesignerCssParts=is_string($ideareDesignerCss)?explode('/* === IDEARE: LATE DESIGNER STYLES (KEEP THIS MARKER) === */',$ideareDesignerCss,2):[];
 ob_start();
 require __DIR__.'/../includes/customer/header.php';
 $ideareDesignerHeader=ob_get_clean();
 if(count($ideareDesignerCssParts)===2 && stripos($ideareDesignerCss,'</style')===false){
-    $ideareDesignerHead=preg_replace_callback('~<link rel="stylesheet" href="[^"<>]*assets/css/designer\.css">~',static function()use($ideareDesignerCssParts){return '<style id="ideare-designer-base">'.$ideareDesignerCssParts[0].'</style>';},$ideareDesignerHeader,1,$ideareDesignerBaseCount);
+    $ideareDesignerHead=preg_replace_callback('~<link rel="stylesheet" href="[^"<>]*assets/css/cabinet-designer/designer\.css">~',static function()use($ideareDesignerCssParts){return '<style id="ideare-designer-base">'.$ideareDesignerCssParts[0].'</style>';},$ideareDesignerHeader,1,$ideareDesignerBaseCount);
     if($ideareDesignerBaseCount===1){
         $ideareDesignerHead=preg_replace_callback('~</head>~i',static function()use($ideareDesignerCssParts){return '<style id="ideare-designer-extensions">'.$ideareDesignerCssParts[1].'</style>' . "\n</head>";},$ideareDesignerHead,1,$ideareDesignerLateCount);
         if($ideareDesignerLateCount===1)$ideareDesignerHeader=$ideareDesignerHead;

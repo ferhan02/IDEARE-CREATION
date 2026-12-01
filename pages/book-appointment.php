@@ -3,7 +3,7 @@ require_once __DIR__.'/../includes/customer/public-tools.php';
 require_once __DIR__.'/../includes/customer/appointment-functions.php';
 
 $pageTitle = 'Book a Consultation | IDEARE';
-$pageStyles = ['assets/css/booking.css'];
+$pageStyles = ['assets/css/pages/booking.css'];
 $pageScripts = ['assets/js/pages/booking.js'];
 $customerRoot = '../';
 $errors = [];

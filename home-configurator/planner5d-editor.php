@@ -3,7 +3,7 @@ require_once __DIR__.'/planner5d-config.php';
 $embed = ideare_p5d_embed_url();
 if ($embed === null) { header('Location: build.php?engine=native'); exit; }
 $pageTitle='IDEARE | Home Configurator'; $customerRoot='../';
-$pageStyles=['assets/css/home-configurator.css?v='.(int)filemtime(__DIR__.'/../assets/css/home-configurator.css')];
+$pageStyles=['assets/css/home-configurator/home-configurator.css?v='.(int)filemtime(__DIR__.'/../assets/css/home-configurator/home-configurator.css')];
 require __DIR__.'/../includes/customer/header.php';
 ?>
 <main id="hc" class="hc-partner" data-stage="land">

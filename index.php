@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'IDEARE | Architecture, Interior Design & Build';
-$pageStyles = ['assets/css/homepage.css', 'assets/css/home-services-story.css', 'assets/css/home-portfolio.css'];
-$pageScripts = ['assets/js/pages/homepage.js']; // The responsive device controllers manage the five-stage story.
+$pageStyles = ['assets/css/homepage/homepage.css'];
+$pageScripts = ['assets/js/pages/homepage.js']; // Service cards are rendered directly in PHP.
 require_once __DIR__ . '/includes/customer/public-tools.php';
 $featuredIdeas = [];
 // Project exhibition artwork is read from the named image folders below.
@@ -106,131 +106,90 @@ require __DIR__ . '/includes/customer/header.php';
         </div>
     </section>
 
-    <!-- SERVICES: A five-chapter architectural story driven by vertical scroll. -->
-    <section class="service-story home-section" id="services-overview" aria-labelledby="service-story-heading">
-        <div class="service-story-opening">
-            <div class="site-wrap service-story-opening-grid">
-                <div class="home-reveal">
-                    <p class="service-story-overline">What we do <span aria-hidden="true">/</span> The IDEARE approach</p>
-                    <h2 id="service-story-heading">One vision.<br><span>Five disciplines.</span></h2>
-                </div>
-                <div class="service-story-opening-side home-reveal">
-                    <span class="service-story-opening-line" aria-hidden="true"></span>
-                    <p>From the first conversation to the finishing touches, discover how our services come together to create a space that's uniquely yours.</p>
-                    <span class="service-story-opening-hint">Scroll to explore our expertise <span aria-hidden="true">↓</span></span>
-                </div>
+    <!-- SERVICES: Eight disciplines, presented as a native vertical grid. -->
+    <section class="service-story home-section" id="services-overview" data-services-cards aria-labelledby="service-story-heading">
+        <div class="site-wrap service-story-header">
+            <div>
+                <p class="service-story-eyebrow">What we do <span aria-hidden="true">/</span> Our expertise</p>
+                <h2 id="service-story-heading">Everything you need.<br><em>One team.</em></h2>
+            </div>
+            <div class="service-story-header-side">
+                <p>From a first design conversation to the final finishing detail, our expertise brings every part of your space together — thoughtfully and seamlessly.</p>
+                <span class="service-story-meta">Eight specialities · One coordinated vision</span>
             </div>
         </div>
 
-        <div class="service-story-runway" data-service-runway>
-            <div class="service-story-sticky" data-service-sticky>
-                <div class="service-story-backdrop" aria-hidden="true"></div>
-                <div class="service-story-topline" aria-hidden="true">
-                    <span>IDEARE <b>/</b> SERVICES</span>
-                    <span>DESIGN <b>·</b> BUILD <b>·</b> CREATE</span>
+        <div class="site-wrap service-story-grid" aria-label="Our eight services">
+            <article class="service-card">
+                <span class="service-card-number">1</span>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Consultation.png" alt="Client consultation" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>3D Design &amp; Consultation</h3>
+                    <p>Visual planning and design advice tailored to your layout, priorities and budget.</p>
                 </div>
-
-                <div class="service-story-stages" data-service-stages>
-                    <article class="service-story-stage" data-service-stage="0" aria-labelledby="service-title-01">
-                        <div class="service-story-stage-inner">
-                            <div class="service-story-copy">
-                                <span class="service-story-index">01 <small>/ 05</small></span>
-                                <p class="service-story-category"><span class="service-story-category-line"></span> Consultation</p>
-                                <h3 id="service-title-01">Every great space<br>begins with <em>a conversation.</em></h3>
-                                <p class="service-story-description">We listen before we design. Our consultation brings together your needs, priorities, budget and vision, so every decision has a clear purpose from day one.</p>
-                                <p class="service-story-keywords">Project briefing <span>·</span> Site understanding <span>·</span> Practical advice</p>
-                            </div>
-                            <figure class="service-story-photo">
-                                <img src="assets/images/home-services/consultation.webp" alt="IDEARE design consultation with clients reviewing kitchen plans and material samples" width="1254" height="1254" loading="eager" decoding="async">
-                                <figcaption><span>01 / DISCOVER</span><span>UNDERSTAND THE VISION</span></figcaption>
-                            </figure>
-                        </div>
-                    </article>
-
-                    <article class="service-story-stage" data-service-stage="1" aria-labelledby="service-title-02">
-                        <div class="service-story-stage-inner">
-                            <div class="service-story-copy">
-                                <span class="service-story-index">02 <small>/ 05</small></span>
-                                <p class="service-story-category"><span class="service-story-category-line"></span> 3D Design &amp; Visualisation</p>
-                                <h3 id="service-title-02">See your ideas<br><em>come to life.</em></h3>
-                                <p class="service-story-description">Our 3D design process helps you experience the layout, proportions, finishes and atmosphere before work begins. Refine the details with confidence, not guesswork.</p>
-                                <p class="service-story-keywords">3D visualisation <span>·</span> Layout exploration <span>·</span> Material selection</p>
-                            </div>
-                            <figure class="service-story-photo">
-                                <img src="assets/images/home-services/3d-design.webp" alt="IDEARE designer creating a detailed three-dimensional kitchen design on a computer" width="1254" height="1254" loading="eager" decoding="async">
-                                <figcaption><span>02 / VISUALISE</span><span>DESIGN BEFORE YOU BUILD</span></figcaption>
-                            </figure>
-                        </div>
-                    </article>
-
-                    <article class="service-story-stage" data-service-stage="2" aria-labelledby="service-title-03">
-                        <div class="service-story-stage-inner">
-                            <div class="service-story-copy">
-                                <span class="service-story-index">03 <small>/ 05</small></span>
-                                <p class="service-story-category"><span class="service-story-category-line"></span> Construction</p>
-                                <h3 id="service-title-03">From foundation<br>to <em>finishing.</em></h3>
-                                <p class="service-story-description">More than beautiful concepts, we deliver building work. From site preparation and structural works to coordinated installation and finishing, we manage the details that make a project real.</p>
-                                <p class="service-story-keywords">Building works <span>·</span> Project coordination <span>·</span> Quality workmanship</p>
-                            </div>
-                            <figure class="service-story-photo">
-                                <img src="assets/images/home-services/construction.webp" alt="IDEARE construction team working and reviewing drawings at an active building site" width="1254" height="1254" loading="eager" decoding="async">
-                                <figcaption><span>03 / BUILD</span><span>TURN IDEAS INTO REALITY</span></figcaption>
-                            </figure>
-                        </div>
-                    </article>
-
-                    <article class="service-story-stage" data-service-stage="3" aria-labelledby="service-title-04">
-                        <div class="service-story-stage-inner">
-                            <div class="service-story-copy">
-                                <span class="service-story-index">04 <small>/ 05</small></span>
-                                <p class="service-story-category"><span class="service-story-category-line"></span> Interior Design</p>
-                                <h3 id="service-title-04">Spaces that feel<br><em>like you.</em></h3>
-                                <p class="service-story-description">We bring form and function together through considered layouts, lighting, colours, textures and bespoke detailing. Every element has a place, and every space has a story.</p>
-                                <p class="service-story-keywords">Space planning <span>·</span> Interior finishes <span>·</span> Design detailing</p>
-                            </div>
-                            <figure class="service-story-photo">
-                                <img src="assets/images/home-services/interior-design.webp" alt="IDEARE interior design team reviewing a furnished residential space and architectural drawings" width="1254" height="1254" loading="eager" decoding="async">
-                                <figcaption><span>04 / REFINE</span><span>DESIGNED FOR LIVING</span></figcaption>
-                            </figure>
-                        </div>
-                    </article>
-
-                    <article class="service-story-stage" data-service-stage="4" aria-labelledby="service-title-05">
-                        <div class="service-story-stage-inner">
-                            <div class="service-story-copy">
-                                <span class="service-story-index">05 <small>/ 05</small></span>
-                                <p class="service-story-category"><span class="service-story-category-line"></span> Custom Cabinetry &amp; Furniture</p>
-                                <h3 id="service-title-05">Thoughtfully designed.<br><em>Made to fit.</em></h3>
-                                <p class="service-story-description">Our in-house manufacturing capabilities bring custom cabinetry and furniture into the same design-and-build journey. From made-to-measure storage to sofas, curtains and blinds, the final details are personal.</p>
-                                <p class="service-story-keywords">Custom cabinetry <span>·</span> Furniture <span>·</span> In-house production</p>
-                            </div>
-                            <figure class="service-story-photo">
-                                <img src="assets/images/home-services/custom-cabinetry.webp" alt="IDEARE cabinetry installers fitting custom kitchen cupboards at a residential project" width="1254" height="1254" loading="eager" decoding="async">
-                                <figcaption><span>05 / CRAFT</span><span>MADE FOR YOUR SPACE</span></figcaption>
-                            </figure>
-                        </div>
-                    </article>
+            </article>
+            <article class="service-card">
+                <span class="service-card-number">2</span>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Construction.png" alt="Construction site" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>Construction</h3>
+                    <p>Building and development works, from project preparation to practical completion.</p>
                 </div>
-
-                <nav class="service-story-nav" aria-label="Jump to a service stage" data-service-nav>
-                    <span class="service-story-nav-track" aria-hidden="true"><span class="service-story-nav-fill"></span></span>
-                    <button class="service-story-nav-item" type="button" data-service-jump="0" aria-label="Go to Consultation" aria-current="step"><span>01</span><span class="service-story-nav-name">Consultation</span></button>
-                    <button class="service-story-nav-item" type="button" data-service-jump="1" aria-label="Go to 3D Design"><span>02</span><span class="service-story-nav-name">3D Design</span></button>
-                    <button class="service-story-nav-item" type="button" data-service-jump="2" aria-label="Go to Construction"><span>03</span><span class="service-story-nav-name">Construction</span></button>
-                    <button class="service-story-nav-item" type="button" data-service-jump="3" aria-label="Go to Interior Design"><span>04</span><span class="service-story-nav-name">Interior Design</span></button>
-                    <button class="service-story-nav-item" type="button" data-service-jump="4" aria-label="Go to Custom Cabinetry and Furniture"><span>05</span><span class="service-story-nav-name">Cabinetry</span></button>
-                </nav>
-                <div class="service-story-scroll-note" aria-hidden="true"><span></span> SCROLL TO CONTINUE</div>
-            </div>
+            </article>
+            <article class="service-card">
+                <span class="service-card-number">3</span>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Cabinetry.png" alt="Custom cabinetry installation" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>Custom Cabinetry</h3>
+                    <p>Kitchen cabinets, built-in storage and made-to-measure furniture produced for each space.</p>
+                </div>
+            </article>
+            <article class="service-card">
+                <span class="service-card-number">4</span>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Aluminium.png" alt="Aluminium, glass and metal fabrication" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>Aluminium, Glass &amp; Metal</h3>
+                    <p>Aluminium and glass works alongside welding and related fabrication.</p>
+                </div>
+            </article>
+            <article class="service-card">
+                <span class="service-card-number">5</span>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Flooring.png" alt="Flooring materials and installation" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>Flooring</h3>
+                    <p>Timber-look and other flooring options selected to suit the use and character of each space.</p>
+                </div>
+            </article>
+            <article class="service-card">
+                <span class="service-card-number">6</span>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Interior.png" alt="Completed interior and wall finishes" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>Wall Finishes</h3>
+                    <p>Wallpaper and decorative wall treatments as part of a coordinated interior scheme.</p>
+                </div>
+            </article>
+            <article class="service-card">
+                <span class="service-card-number">7</span>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Sofas.png" alt="Custom sofas and upholstery" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>Sofas &amp; Upholstery</h3>
+                    <p>Custom sofa and seating design with a focus on comfort, function and interior coordination.</p>
+                </div>
+            </article>
+            <article class="service-card">
+                <span class="service-card-number">8</span>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Blinds.png" alt="Window blinds and curtains" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>Blinds &amp; Curtains</h3>
+                    <p>Roller and automated blinds, curtains and other window-covering solutions.</p>
+                </div>
+            </article>
         </div>
 
-        <div class="service-story-outro">
-            <div class="site-wrap service-story-outro-inner">
-                <div>
-                    <p class="service-story-outro-label">ONE TEAM, ONE JOURNEY</p>
-                    <h3>Ready to bring it all together?</h3>
-                </div>
-                <div class="service-story-outro-actions">
+        <div class="service-story-footer">
+            <div class="site-wrap service-story-footer-inner">
+                <p>Have a space in mind? Let's bring it to life.</p>
+                <div class="service-story-footer-actions">
                     <a class="btn primary" href="public/pages/services.php">Explore All Services <span aria-hidden="true">↗</span></a>
                     <a class="btn" href="pages/book-appointment.php">Book a Consultation</a>
                 </div>
@@ -333,7 +292,13 @@ require __DIR__ . '/includes/customer/header.php';
             <div class="card-grid">
                 <?php foreach ($featuredIdeas as $p): ?>
                     <article class="card portfolio-card">
-                        <?php if ($p['cover_image']): ?><img class="portfolio-image" src="<?= h(ideare_root_url($p['cover_image'])) ?>" alt=""><?php endif; ?>
+                        <?php
+                        $cover = ltrim(str_replace('\\', '/', (string)($p['cover_image'] ?? '')), '/');
+                        $coverFile = $cover !== '' ? realpath(__DIR__ . '/' . $cover) : false;
+                        $coverRoot = realpath(__DIR__);
+                        $coverInside = $coverFile !== false && $coverRoot !== false && str_starts_with(str_replace('\\', '/', $coverFile), rtrim(str_replace('\\', '/', $coverRoot), '/') . '/');
+                        if ($coverInside && is_file($coverFile) && preg_match('/\.(?:jpe?g|png|webp|gif|avif)$/iD', $cover)):
+                        ?><img class="portfolio-image" src="<?= h(ideare_root_url($cover)) ?>" alt=""><?php endif; ?>
                         <small><?= h(($p['style_name'] ?: 'IdeaRE') . ' · ' . ($p['room_type'] ?: '')) ?></small>
                         <h3><?= h($p['title']) ?></h3>
                         <p><?= h($p['description'] ?: '') ?></p>

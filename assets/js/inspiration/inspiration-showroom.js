@@ -21,7 +21,7 @@
   const desktop = window.matchMedia('(min-width: 1200px)');
   const tablet = window.matchMedia('(min-width: 768px) and (max-width: 1199px)');
   const cssFiles = [
-    ['../../css/inspiration-showroom.css', null],
+    ['../../css/inspiration/inspiration-showroom.css', null],
     ['../../css/responsive/inspiration-desktop.css', '(min-width: 1200px)'],
     ['../../css/responsive/inspiration-tablet.css', '(min-width: 768px) and (max-width: 1199px)'],
     ['../../css/responsive/inspiration-phone.css', '(max-width: 767px)']

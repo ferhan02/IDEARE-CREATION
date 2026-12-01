@@ -442,9 +442,9 @@ Operationally, review incoming appointment records, saved/submitted cabinet desi
 | Branding/navigation/footer | `includes/customer/`, shared CSS, branding images |
 | Homepage and services | `index.php`, `public/pages/services.php`, corresponding CSS/JS |
 | Portfolio and inspiration | `assets/images/Portfolio/`, `assets/images/Concepts/`, relevant gallery scripts and APIs |
-| Cabinet designer | `designer/index.php`, `assets/js/cabinet-designer/designer.js`, `assets/css/designer.css`, `api/designer3d/` |
+| Cabinet designer | `designer/index.php`, `assets/js/cabinet-designer/designer.js`, `assets/css/cabinet-designer/designer.css`, `api/designer3d/` |
 | Studio popups and previews | `assets/js/studio/design-studio.js`, `assets/js/cabinet-designer/designer-item-previews.js`, related studio CSS |
-| Home builder | `home-configurator/`, `assets/js/home-configurator/`, `assets/css/home-configurator.css` |
+| Home builder | `home-configurator/`, `assets/js/home-configurator/`, `assets/css/home-configurator/home-configurator.css` |
 | Materials | Catalogue PHP pages, `includes/catalogue/`, material API and supplier data |
 | Booking | `pages/book-appointment.php`, `includes/customer/appointment-functions.php`, booking CSS/JS |
 | Responsive layouts | `assets/css/responsive/`, `assets/js/responsive/` |
