@@ -20,8 +20,8 @@ $plan=$d['plan'];$floors=$plan['floors']??null;
 if(!ideare_list($floors,8,1)||!is_array($plan['settings']??null))fail('Invalid floor plan',422);
 if(!in_array($plan['version']??null,[1,2],true))fail('Unsupported plan version',422);
 if(!is_int($plan['level']??null)||$plan['level']<0||$plan['level']>=count($floors))fail('Invalid floor selection',422);
-$allowed=['Room','Wet kitchen','Ground-floor suite','Door','Window','Wall','Fence','Tiles','Patio','Car porch','Pool','Foundation','Stairs','Roof'];
-$ground=['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite'];
+$allowed=['Room','Wet kitchen','Ground-floor suite','Door','Window','Wall','Fence','Tiles','Patio','Car porch','Pool','Foundation','Stairs','Roof','Column','Plant'];
+$ground=['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant'];
 $count=0;
 foreach($floors as $level=>$floor){
     if(!ideare_list($floor,1500))fail('Invalid floor objects',422);
