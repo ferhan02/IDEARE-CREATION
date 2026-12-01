@@ -4,7 +4,6 @@
    This file deliberately does not touch the detail pages or staff area. */
 html[data-ideare-page="home"] {
   --home-page-inset: clamp(18px, 4vw, 72px);
-  --home-compact-gap: clamp(14px, 2vw, 30px);
 }
 html[data-ideare-page="home"] main > .home-section {
   scroll-margin-top: var(--ideare-nav-height, 70px);

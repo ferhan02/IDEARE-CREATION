@@ -7,7 +7,6 @@
   --ic-ink: #241f19;
   --ic-muted: #6c6256;
   --ic-accent: #8d6a43;
-  --ic-accent-strong: #765535;
   --ic-line: rgba(61, 47, 31, .16);
   --ic-chip: #e5ddd0;
   --ic-shadow: 0 30px 75px rgba(54, 39, 22, .1);
@@ -22,7 +21,6 @@ html[data-theme="dark"] .ic-showroom {
   --ic-ink: #f3eee5;
   --ic-muted: #b9b0a3;
   --ic-accent: #c8aa83;
-  --ic-accent-strong: #ebc69c;
   --ic-line: rgba(240, 227, 207, .15);
   --ic-chip: #302c25;
   --ic-shadow: 0 30px 75px rgba(0, 0, 0, .28);

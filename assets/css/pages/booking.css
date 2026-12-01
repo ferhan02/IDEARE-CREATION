@@ -1,5 +1,5 @@
 /* IDEARE | Customer appointment experience. Inherits the site's colours, three-font system and theme toggle. */
-.booking-page{--bk-soft:color-mix(in srgb,var(--paper) 87%,var(--accent) 13%);--bk-line:var(--line);--bk-dim:var(--muted);overflow:hidden}
+.booking-page{--bk-soft:color-mix(in srgb,var(--paper) 87%,var(--accent) 13%);--bk-line:var(--line);overflow:hidden}
 .booking-page *{box-sizing:border-box}.booking-page [hidden]{display:none!important}
 .booking-page h1,.booking-page h2,.booking-page h3{letter-spacing:-.048em}
 .booking-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--bk-line);background:color-mix(in srgb,var(--bg) 92%,var(--accent) 8%)}

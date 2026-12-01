@@ -159,8 +159,8 @@ html[data-theme="dark"][data-ideare-page="home"] .home-studio::before {
 }
 
 
-   All rules are homepage-only; legacy layouts, designer and staff stay untouched. */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,550,50,1&display=swap');
+   /* All rules are homepage-only; legacy layouts, designer and staff stay untouched. */
+/* Editorial Fraunces font is loaded by the shared homepage header. */
 
 html[data-ideare-page="home"] {
   --ideare-phrase-gold: #b17b49;

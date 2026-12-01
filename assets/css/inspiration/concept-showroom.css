@@ -7,7 +7,6 @@
   --cs-muted: #766e63;
   --cs-line: rgba(69, 51, 33, .18);
   --cs-gold: #927452;
-  --cs-gold-soft: #cfb99a;
   --cs-shadow: 0 20px 65px rgba(58, 39, 24, .11);
   color: var(--cs-ink);
   background: var(--cs-bg);
@@ -20,7 +19,6 @@ html[data-theme="dark"] .cs-home-section {
   --cs-muted: #b5aa9b;
   --cs-line: rgba(232, 217, 197, .16);
   --cs-gold: #d2b08a;
-  --cs-gold-soft: #8a6c4d;
   --cs-shadow: 0 20px 65px rgba(0, 0, 0, .34);
   color-scheme: dark;
 }
