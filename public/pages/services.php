@@ -2,7 +2,7 @@
 /** IDEARE | Services. Three process stages per service, with optional local photography. */
 $pageTitle = 'Services | IDEARE Creation';
 $pageStyles = ['assets/css/services.css'];
-$pageScripts = ['assets/js/services.js'];
+$pageScripts = ['assets/js/pages/services.js'];
 require __DIR__ . '/../../includes/customer/header.php';
 
 $siteRoot = dirname(__DIR__, 2);

@@ -15,10 +15,10 @@ $pageScripts = $pageScripts ?? [];
 </footer>
 <!-- Shared palette loaded last for every customer page and the 3D Designer. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/ideare-unified-theme.css?v=20261116">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/theme-icons.js"></script>
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/site.js"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/theme-icons.js"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/site.js"></script>
 <?php foreach ($pageScripts as $script): ?>
-<?php if ($script === 'assets/js/homepage.js') $script .= '?v=20261201-phase2'; ?>
+<?php if ($script === 'assets/js/pages/homepage.js') $script .= '?v=20261201-phase2'; ?>
 <script src="<?= htmlspecialchars($customerRoot . ltrim($script, '/'), ENT_QUOTES, 'UTF-8') ?>"></script>
 <?php endforeach; ?>
 <?php if (($idearePage ?? '') === 'home'): ?>
@@ -28,11 +28,11 @@ $pageScripts = $pageScripts ?? [];
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/home-project-journey.css">
 <!-- Homepage-only section sizing and spacing, loaded last to respect device CSS. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage-compact.css">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/concept-orbit.js?v=20261201-phase2"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/inspiration/concept-orbit.js?v=20261201-phase2"></script>
 <!-- Orbit link-drag suppression and Firefox compositing optimizations. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/orbit-browser-fix.css?v=20261117">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/home-project-journey.js"></script>
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio-showcase.js"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/home-project-journey.js"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-showcase.js"></script>
 <!-- Homepage wheel navigation is inline so browser cache and missing asset paths cannot disable it. -->
 <script>
 (() => {
@@ -167,6 +167,6 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 </script>
 <!-- Project exhibition: loaded after existing modal and theme styles; homepage carousel untouched. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio-exhibition.css?v=20261124-exhibition-2">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
 <?php endif; ?>
 </body></html>

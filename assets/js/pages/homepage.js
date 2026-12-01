@@ -2,7 +2,7 @@
 (() => {
     'use strict';
     const script = document.currentScript;
-    const assetBase = script?.src ? new URL('../', script.src) : new URL('assets/', document.baseURI);
+    const assetBase = script?.src ? new URL('../../', script.src) : new URL('assets/', document.baseURI);
     const motionStylesheet = new URL('css/home-motion.css', assetBase).href;
     if (!document.querySelector('link[data-ideare-home-motion]')) {
         const link = document.createElement('link');
@@ -108,9 +108,9 @@
     old.replaceWith(replacement);
     // Resolve the exact local Services PNG filenames relative to the site's assets folder.
     // This also works when the homepage is served with a query string or a different base URL.
-    const assetsURL = document.querySelector('script[src*="assets/js/homepage.js"]')?.src;
+    const assetsURL = document.querySelector('script[src*="assets/js/pages/homepage.js"]')?.src;
     const servicesImageBase = assetsURL
-      ? new URL('../images/Services/', assetsURL)
+      ? new URL('../../images/Services/', assetsURL)
       : new URL('assets/images/Services/', document.baseURI);
     replacement.querySelectorAll('.service-card-media img').forEach((img) => {
       const imageFile = img.getAttribute('src').split('/').pop();

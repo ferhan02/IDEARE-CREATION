@@ -1797,7 +1797,7 @@ window.addEventListener('pagehide',()=>{thumbRenderer?.dispose();thumbRenderer?.
 // No native browser alert/confirm/prompt is used by v4.
 const loadScriptV4=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');const timer=setTimeout(()=>{s.remove();reject(new Error('Timed out loading '+src));},5000);s.src=src;s.onload=()=>{clearTimeout(timer);resolve();};s.onerror=()=>{clearTimeout(timer);reject(new Error('Unable to load '+src));};document.head.append(s);});
 async function ensureAlerts(){if(!window.Swal?.fire){try{await loadScriptV4('https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js');}catch(err){console.warn('SweetAlert2 unavailable',err);return false;}}
- if(!window.IdeaREAlert){try{await loadScriptV4('../assets/js/ideare-alerts.js');}catch(err){console.warn('IDEARE alert theme unavailable',err);}}
+ if(!window.IdeaREAlert){try{await loadScriptV4('../assets/js/core/ideare-alerts.js');}catch(err){console.warn('IDEARE alert theme unavailable',err);}}
  return !!window.Swal?.fire;
 }
 // The original copy-link handler uses native prompt on clipboard failure;

@@ -280,5 +280,5 @@ require __DIR__ . '/includes/customer/header.php';
     </div>
 </dialog>
 
-<script src="assets/js/material-catalogue.js"></script>
+<script src="assets/js/pages/material-catalogue.js"></script>
 <?php require __DIR__ . '/includes/customer/footer.php'; ?>

@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'IDEARE | Architecture, Interior Design & Build';
 $pageStyles = ['assets/css/homepage.css', 'assets/css/home-services-story.css', 'assets/css/home-portfolio.css'];
-$pageScripts = ['assets/js/homepage.js']; // The responsive device controllers manage the five-stage story.
+$pageScripts = ['assets/js/pages/homepage.js']; // The responsive device controllers manage the five-stage story.
 require_once __DIR__ . '/includes/customer/public-tools.php';
 $featuredIdeas = [];
 // Project exhibition artwork is read from the named image folders below.

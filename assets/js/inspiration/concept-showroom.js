@@ -11,12 +11,12 @@
   const pageMount = document.querySelector('[data-inspiration-page="all"]');
   if (!homepage && !pageMount) return;
 
-  const rootUrl = new URL('../../', script.src);
+  const rootUrl = new URL('../../../', script.src);
   const siteUrl = path => new URL(path, rootUrl).href;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const styleSheet = document.createElement('link');
   styleSheet.rel = 'stylesheet';
-  styleSheet.href = new URL('../css/concept-showroom.css', script.src).href;
+  styleSheet.href = new URL('../../css/concept-showroom.css', script.src).href;
   styleSheet.dataset.conceptShowroom = 'styles';
   document.head.appendChild(styleSheet);
 

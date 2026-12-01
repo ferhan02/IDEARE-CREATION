@@ -3,7 +3,7 @@
 const script=document.currentScript, app=document.getElementById('ci-app'), home=document.documentElement.dataset.idearePage==='home';
 if(!script?.src||(!home&&!app))return;
 if(home && /Firefox\//i.test(navigator.userAgent)) document.documentElement.classList.add('ci-is-firefox');
-const root=new URL('../../',script.src), url=p=>new URL(p,root).href;
+const root=new URL('../../../',script.src), url=p=>new URL(p,root).href;
 const css=document.createElement('link');css.rel='stylesheet';css.href=url('assets/css/inspiration-refined.css');document.head.append(css);
 const el=(tag,cls='',txt)=>{const n=document.createElement(tag);n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const link=(cls,txt,href)=>{const n=el('a',cls,txt);n.href=href;return n;};

@@ -35,8 +35,8 @@ require __DIR__.'/../includes/customer/header.php';
 <?php
 // Fingerprint local modules so renderer changes invalidate their own URLs.
 $hcAssetUrl = static function (string $file): string {
-    $hash = hash_file('sha256', __DIR__.'/../assets/js/'.$file);
-    return '../assets/js/'.$file.'?v='.substr($hash, 0, 20);
+    $hash = hash_file('sha256', __DIR__.'/../assets/js/home-configurator/'.$file);
+    return '../assets/js/home-configurator/'.$file.'?v='.substr($hash, 0, 20);
 };
 $hcImports = ['three' => 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'];
 foreach ([
@@ -47,8 +47,8 @@ foreach ([
 ] as $file => $legacyVersion) {
     // Keys resolve relative to this page, matching controller imports.
     $url = $hcAssetUrl($file);
-    $hcImports['../assets/js/'.$file.'?v='.$legacyVersion] = $url;
-    $hcImports['../assets/js/'.$file] = $url;
+    $hcImports['../assets/js/home-configurator/'.$file.'?v='.$legacyVersion] = $url;
+    $hcImports['../assets/js/home-configurator/'.$file] = $url;
 }
 $hcEntryUrl = $hcAssetUrl('home-configurator.js');
 ?>

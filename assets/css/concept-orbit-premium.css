@@ -1,6 +1,6 @@
 /*
  * IDEARE / Premium Cabinet Inspiration Orbit
- * Source: assets/js/concept-orbit.js (the real orbit component).
+ * Source: assets/js/inspiration/concept-orbit.js (the real orbit component).
  * This layer intentionally changes no shared fonts, gallery data, or detail pages.
  * A single requestAnimationFrame now owns the moving card transforms.
  */

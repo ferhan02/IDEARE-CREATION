@@ -14,17 +14,17 @@
   const homePage = document.documentElement.dataset.idearePage === 'home';
   const pageTarget = document.querySelector('[data-inspiration-page="all"]');
   if (!homePage && !pageTarget) return;
-  const apiUrl = asset('../../api/inspiration.php');
-  const allUrl = asset('../../pages/inspiration.php');
-  const genericDesignerUrl = asset('../../designer/index.php');
+  const apiUrl = asset('../../../api/inspiration.php');
+  const allUrl = asset('../../../pages/inspiration.php');
+  const genericDesignerUrl = asset('../../../designer/index.php');
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = window.matchMedia('(min-width: 1200px)');
   const tablet = window.matchMedia('(min-width: 768px) and (max-width: 1199px)');
   const cssFiles = [
-    ['../css/inspiration-showroom.css', null],
-    ['../css/responsive/inspiration-desktop.css', '(min-width: 1200px)'],
-    ['../css/responsive/inspiration-tablet.css', '(min-width: 768px) and (max-width: 1199px)'],
-    ['../css/responsive/inspiration-phone.css', '(max-width: 767px)']
+    ['../../css/inspiration-showroom.css', null],
+    ['../../css/responsive/inspiration-desktop.css', '(min-width: 1200px)'],
+    ['../../css/responsive/inspiration-tablet.css', '(min-width: 768px) and (max-width: 1199px)'],
+    ['../../css/responsive/inspiration-phone.css', '(max-width: 767px)']
   ];
   for (const [file, media] of cssFiles) {
     if (document.querySelector(`link[data-ic-styles="${file}"]`)) continue;
@@ -129,7 +129,7 @@
       <a class="ic-button ic-button-primary" href="${genericDesignerUrl}">Open Cabinet Designer <span aria-hidden="true">↗</span></a></div>`;
     root.querySelector('.ic-shell').insertBefore(empty, root.querySelector('.ic-endline'));
     root.querySelector('.ic-browse-link').textContent = mode === 'home' ? 'Explore the gallery ↗' : 'Return to home ↗';
-    if (mode === 'all') root.querySelector('.ic-browse-link').href = asset('../../index.php');
+    if (mode === 'all') root.querySelector('.ic-browse-link').href = asset('../../../index.php');
   }
 
   function createPhoto(image, className, alt) {
@@ -335,7 +335,7 @@
       if (this.deviceCleanup) { this.deviceCleanup(); this.deviceCleanup = null; }
       this.root.dataset.icDevice = mode;
       try {
-        const module = await import(asset(`./responsive/inspiration-${mode}.js`));
+        const module = await import(asset(`../responsive/inspiration-${mode}.js`));
         if (epoch !== this.deviceEpoch || !this.root.isConnected) return;
         this.deviceCleanup = module.mount?.(this.root, this) || null;
       } catch (error) {
