@@ -51,7 +51,7 @@ await test('Homepage and current designer/inspiration anchors', async () => {
   has(s, /data-ideare-page=["']home["']/i, 'Expected homepage classification');
   has(s, /id=["']cabinet-designer["']/i, 'Missing existing designer selector anchor');
   has(s, /id=["']inspiration["']/i, 'Missing existing inspiration anchor');
-  has(s, /href=["'][^"']*designer\/index\.php(?:[?"'])/i, 'Missing current cabinet editor link');
+  has(s, /href=["'][^"']*cabinet-designer\/cabinet-designer\.php(?:[?"'])/i, 'Missing current cabinet editor link');
   has(s, /href=["'][^"']*home-configurator\//i, 'Missing home editor link');
 });
 if (failed) {
@@ -60,16 +60,18 @@ if (failed) {
 }
 await test('Legacy designer redirect preserves query string', async () => {
   const query = '?code=phase1-probe&token=dummy-not-a-real-token&design_id=123&extra=a%20b';
-  const r = await get('designer.php' + query);
+  for (const legacy of ['designer.php', 'designer/index.php']) {
+  const r = await get(legacy + query);
   assert.equal(r.status, 302, 'Expected legacy HTTP 302');
   const location = r.headers.get('location');
   assert.ok(location, 'Missing redirect location');
-  const target = new URL(location, at('designer.php'));
-  assert.ok(target.origin === base.origin && target.pathname === at('designer/index.php').pathname, 'Wrong legacy redirect destination');
+  const target = new URL(location, at(legacy));
+  assert.ok(target.origin === base.origin && target.pathname === at('cabinet-designer/cabinet-designer.php').pathname, 'Wrong legacy redirect destination');
   assert.ok(target.search === query, 'Legacy redirect changed query string');
+  }
 });
 await test('Cabinet editor markup and all four stages', async () => {
-  const s = await html('designer/index.php');
+  const s = await html('cabinet-designer/cabinet-designer.php');
   has(s, /data-ideare-page=["']designer["']/i, 'Expected editor classification');
   has(s, /id=["']id3-app["']/i, 'Missing editor root');
   for (let i = 1; i <= 4; i++) {

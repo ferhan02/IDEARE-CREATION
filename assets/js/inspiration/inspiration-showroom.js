@@ -16,7 +16,7 @@
   if (!homePage && !pageTarget) return;
   const apiUrl = asset('../../../api/inspiration.php');
   const allUrl = asset('../../../pages/inspiration.php');
-  const genericDesignerUrl = asset('../../../designer/index.php');
+  const genericDesignerUrl = asset('../../../cabinet-designer/cabinet-designer.php');
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = window.matchMedia('(min-width: 1200px)');
   const tablet = window.matchMedia('(min-width: 768px) and (max-width: 1199px)');

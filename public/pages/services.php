@@ -87,7 +87,7 @@ $stepQuery = filter_input(INPUT_GET, 'step', FILTER_VALIDATE_INT);
 $activeStep = max(0, min(2, ($stepQuery ?: 1) - 1));
 $h = static fn ($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $contactUrl = 'https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.';
-$designerUrl = $customerRoot . 'designer/index.php';
+$designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
 ?>
 <main class="sx-page" id="main-content">
   <section class="sx-hero" aria-labelledby="sx-title">

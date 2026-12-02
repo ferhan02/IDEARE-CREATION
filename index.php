@@ -291,7 +291,7 @@ require __DIR__ . '/includes/customer/header.php';
                         <small><?= h(($p['style_name'] ?: 'IdeaRE') . ' · ' . ($p['room_type'] ?: '')) ?></small>
                         <h3><?= h($p['title']) ?></h3>
                         <p><?= h($p['description'] ?: '') ?></p>
-                        <a class="btn" href="<?= h(ideare_root_url('designer/index.php' . ($p['base_design_id'] ? '?design_id=' . $p['base_design_id'] : ''))) ?>">Customize this design</a>
+                        <a class="btn" href="<?= h(ideare_root_url('cabinet-designer/cabinet-designer.php' . ($p['base_design_id'] ? '?design_id=' . $p['base_design_id'] : ''))) ?>">Customize this design</a>
                     </article>
                 <?php endforeach; ?>
             </div>

@@ -65,7 +65,7 @@ The inspiration experience includes an animated orbit/showroom presentation, bro
 
 ### 3. 3D Space & Cabinet Designer
 
-**Entry point:** [`designer/index.php`](designer/index.php)
+**Entry point:** [`cabinet-designer/cabinet-designer.php`](cabinet-designer/cabinet-designer.php)
 
 An interactive room and custom cabinetry planner with four stages: Room shape, Define space, Make it yours and Finalize. Unlike a standard fixed-size cabinet catalogue, this studio is designed around custom dimensions and professional verification.
 
@@ -150,7 +150,7 @@ The primary PHP pages run directly under Apache. No mandatory npm build or Compo
 IDEARE-CREATION/
 ├── index.php                     # Homepage
 ├── ideare_db.sql                 # Bundled database schema and data
-├── designer.php                  # Additional designer entry point
+├── designer.php                  # Legacy editor redirect
 ├── material-catalogue.php        # Catalogue landing page
 ├── hpl-catalogue.php              # HPL browser
 ├── stone-catalogue.php            # Stone browser
@@ -158,9 +158,10 @@ IDEARE-CREATION/
 ├── public/
 │   ├── pages/                    # Public page implementations
 │   └── uploads/materials/        # Material product images
-├── designer/
-│   ├── index.php                 # 3D cabinet design studio
-│   └── api/                      # Additional designer endpoints
+├── cabinet-designer/
+│   ├── cabinet-designer.php       # Four-stage 3D cabinet design studio
+│   └── api/                      # Older designer endpoints
+├── designer/                    # Compatibility redirects and API wrappers only
 ├── home-configurator/
 │   ├── index.php                 # Home studio entry
 │   ├── build.php                 # Native builder
@@ -338,7 +339,7 @@ Use the following pages to check the installation. All paths below are relative 
 | Portfolio | `pages/portfolio.php` |
 | Inspiration | `pages/inspiration.php` |
 | Completed projects | `pages/projects.php` |
-| Cabinet design studio | `designer/index.php` |
+| Cabinet design studio | `cabinet-designer/cabinet-designer.php` |
 | Home design studio | `home-configurator/index.php` |
 | Material catalogue | `material-catalogue.php` |
 | HPL catalogue | `hpl-catalogue.php` |
@@ -432,7 +433,7 @@ Operationally, review historical appointment records, saved/submitted cabinet de
 | Branding/navigation/footer | `includes/customer/`, shared CSS, branding images |
 | Homepage and services | `index.php`, `public/pages/services.php`, corresponding CSS/JS |
 | Portfolio and inspiration | `assets/images/Portfolio/`, `assets/images/Concepts/`, relevant gallery scripts and APIs |
-| Cabinet designer | `designer/index.php`, `assets/js/cabinet-designer/designer.js`, `assets/css/cabinet-designer/designer.css`, `api/designer3d/` |
+| Cabinet designer | `cabinet-designer/cabinet-designer.php`, `assets/js/cabinet-designer/designer.js`, `assets/css/cabinet-designer/designer.css`, `api/designer3d/` |
 | Studio popups and previews | `assets/js/studio/design-studio.js`, `assets/js/cabinet-designer/designer-item-previews.js`, related studio CSS |
 | Home builder | `home-configurator/`, `assets/js/home-configurator/`, `assets/css/home-configurator/home-configurator.css` |
 | Materials | Catalogue PHP pages, `includes/catalogue/`, material API and supplier data |
@@ -450,7 +451,7 @@ Operationally, review historical appointment records, saved/submitted cabinet de
 | `api/designer3d/upload-pdf.php` | Store a design PDF and document metadata |
 | `home-configurator/submit.php` | Validate a home concept submission and store a private JSON lead |
 | `api/concepts.php`, `api/inspiration.php`, `api/portfolio.php` | Public concept, inspiration and portfolio data |
-| `api/catalog.php`, `api/save.php`, `designer/api/` | Additional/older catalogue and design endpoints; check callers before removing |
+| `api/catalog.php`, `api/save.php`, `cabinet-designer/api/` | Additional/older catalogue and design endpoints; check callers before removing |
 
 ### Production checklist
 

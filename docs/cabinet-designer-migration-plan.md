@@ -1,19 +1,18 @@
-# Cabinet Designer separation
+# Cabinet Designer route rename
 
-Planning only; no executable website changes.
-Repository: https://github.com/ferhan02/IDEARE-CREATION
+The user clarified that the four-stage editor, not a new landing page, should have an unambiguous path. Phase 2 landing-page changes were reverted. The previous Phase 1 audit is retained as historical documentation.
 
-Proposed landing route: designer.php (verify existing behavior before changing); retain designer/index.php as the existing four-stage workspace. Keep Home Configurator unchanged and a homepage link to the cabinet landing page.
+- Homepage: `index.php`, including the original inspirations and Home/Cabinet selector.
+- Cabinet editor: `cabinet-designer/cabinet-designer.php` (all four stages in one PHP page).
+- Old `designer.php` and `designer/index.php`: HTTP 302 redirects preserving the complete query string.
+- Older catalogue and retired save endpoints live under `cabinet-designer/api/`; old paths include the same implementation for compatibility.
+- Home Configurator: `home-configurator/build.php`, unchanged.
+- Active API: `api/designer3d/`, unchanged. Storage keys, database schema, editor JS and CSS restored to the pre-landing baseline. The editor's internal `data-ideare-page=designer` identifier stays unchanged for shared styling and scripts.
 
-| Phase | Work | Acceptance gate | Suggested commit |
-|---|---|---|---|
-| 1 | Audit routes, includes, assets, database/API, storage and tests | Baseline documented; existing routes work | Audit designer dependencies |
-| 2 | Dedicated landing page, inspiration cards, start/continue links | New route works without removing old entry points | Add cabinet landing page |
-| 3 | Switch navigation, homepage sections and scroll snapping | All navigation and deep links work | Separate cabinet navigation |
-| 4 | Verify four stages, saved drafts, last stage, templates, materials, collisions and enquiries | Old and new drafts restore; submissions work; home designer unaffected | Verify designer functionality |
-| 5 | Theme, responsive layout, animations and asset isolation | Visual checks on devices and both themes; compare loading | Optimize cabinet experience |
-| 6 | Browser regression, XAMPP, cleanup and documentation | Tests pass; no obsolete references; rollback available | Finalize designer migration |
+## Local verification
 
-Commit and test each phase before starting the next. Preserve existing storage keys, API contracts, design IDs and query parameters. Avoid database migrations unless a concrete need is identified. Do not remove shared assets before confirming consumers. Keep a Git rollback point per phase.
+1. Run `tests/compatibility/RUN-CABINET-PHASE1.bat` (now checks the renamed editor and both legacy redirects).
+2. Run `tests/compatibility/RUN-BROWSER-TESTS.bat` (canonical editor route updated).
+3. Verify both themes, all four stages, same-origin local draft restore and a private saved-design link on a disposable local design. Check homepage inspirations, the combined selector and Home Configurator. Do not expose private access tokens.
 
-Verified: root contains designer.php and designer/; index.php links inspiration templates to designer/index.php with optional design_id; designer/index.php contains the four stages and uses shared header and cabinet CSS. Not verified: designer.php contents (connection timed out), complete dependency graph, browser behavior. No code changed or tests run.
+No SQL migration. The earlier suspected published template `design_id` issue is pre-existing and is not changed by this route-only rename.

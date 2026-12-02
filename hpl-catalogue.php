@@ -127,7 +127,7 @@ require __DIR__ . '/includes/customer/header.php';
                 <h1>HPL Catalogue</h1>
                 <p class="lead">Explore Topmix and DGtango HPL finishes without mixing them with countertop stone products.</p>
                 <div class="catalogue-hero-actions">
-                    <a class="btn primary" href="designer/index.php">Open Cabinet Designer</a>
+                    <a class="btn primary" href="cabinet-designer/cabinet-designer.php">Open Cabinet Designer</a>
                     <a class="btn" href="stone-catalogue.php">Browse Stone Catalogue</a>
                 </div>
                 <p class="catalogue-note">Screen colours can differ from physical laminate samples. Confirm the final finish before production.</p>

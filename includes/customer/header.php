@@ -10,8 +10,7 @@ $pageStyles = $pageStyles ?? [];
 $currentRoute = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? $_SERVER['PHP_SELF'] ?? '');
 $idearePage = match (true) {
     str_contains($currentRoute, '/home-configurator/') => 'home-configurator',
-    str_contains($currentRoute, '/designer/') => 'designer',
-    str_ends_with($currentRoute, '/cabinet-designer.php') => 'cabinet-landing',
+    str_contains($currentRoute, '/cabinet-designer/') => 'designer',
     str_contains($currentRoute, '/public/pages/about.php') => 'about',
     str_contains($currentRoute, '/public/pages/services.php') => 'services',
     str_contains($currentRoute, '/pages/where-we-are.php') => 'location',
@@ -26,7 +25,7 @@ $idearePage = match (true) {
 $currentScript = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? $_SERVER['PHP_SELF'] ?? '');
 $customerRoot = $customerRoot ?? (
     str_contains($currentScript, '/public/pages/') ? '../../' :
-    (str_contains($currentScript, '/designer/') || str_contains($currentScript, '/home-configurator/') || str_contains($currentScript, '/pages/') ? '../' : '')
+    (str_contains($currentScript, '/cabinet-designer/') || str_contains($currentScript, '/home-configurator/') || str_contains($currentScript, '/pages/') ? '../' : '')
 );
 ?>
 <!doctype html>

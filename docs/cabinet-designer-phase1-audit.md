@@ -1,5 +1,7 @@
 # Cabinet Designer separation — Phase 1 audit
 
+> Historical audit of the original routes. The proposed landing page was cancelled and reverted. See `cabinet-designer-migration-plan.md` for the final route-only decision. Existing storage and API contracts remain relevant.
+
 **Repository:** https://github.com/ferhan02/IDEARE-CREATION  
 **Inspected:** `main`, tree `24eb0262f52b62d835d1cf5afc37a5a628b0010a`, 2 December 2026.  
 **Status:** source audit completed; local browser/database baseline pending. This phase changes no production PHP, JavaScript, CSS, schema, data or routes. It adds a read-only baseline test and this document. The route decision below supersedes the tentative `designer.php` landing route in `docs/cabinet-designer-migration-plan.md`.

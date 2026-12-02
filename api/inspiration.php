@@ -117,7 +117,7 @@ try {
                 ? (function_exists('mb_substr') ? mb_substr($metadata['note'], 0, 500) : substr($metadata['note'], 0, 1500))
                 : '',
             'hasBaseDesign' => $linkedId > 0,
-            'designerUrl' => ideare_root_url('designer/index.php' . ($linkedId > 0 ? '?design_id=' . $linkedId : '')),
+            'designerUrl' => ideare_root_url('cabinet-designer/cabinet-designer.php' . ($linkedId > 0 ? '?design_id=' . $linkedId : '')),
         ];
     }
 

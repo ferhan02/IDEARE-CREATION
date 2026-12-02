@@ -329,7 +329,7 @@ html[data-theme="dark"] #cabinet-designer {
             </div>
             <div class="hc-panel-action"><span id="hc-home-action">Build your home</span><svg class="hc-panel-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
         </a>
-        <a class="hc-home-card hc-home-card--cabinet" href="designer/index.php" aria-labelledby="hc-cabinet-name hc-cabinet-action" aria-describedby="hc-cabinet-description">
+        <a class="hc-home-card hc-home-card--cabinet" href="cabinet-designer/cabinet-designer.php" aria-labelledby="hc-cabinet-name hc-cabinet-action" aria-describedby="hc-cabinet-description">
             <div class="hc-home-art" aria-hidden="true">
                 <svg viewBox="60 25 513 317" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" preserveAspectRatio="xMidYMid meet">
                     <polygon points="152.8,241.6 562.0,286.6 485.5,330.5 76.3,285.5" fill="var(--hc-art-line)" stroke="none" stroke-width="0.8" stroke-linejoin="round"  opacity=".1"/>
