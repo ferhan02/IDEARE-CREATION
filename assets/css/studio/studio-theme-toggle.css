@@ -1,0 +1,55 @@
+/* IDEARE studio toolbar theme switch: same icon, palette and controller as the site header. */
+html[data-theme] :is(#id3-app,#hc) .ideare-studio-utility-pair {
+  display:inline-flex; align-items:center; justify-content:flex-end;
+  gap:5px; flex:0 0 auto; white-space:nowrap;
+}
+html[data-theme] #hc.hc-native-studio .hc-head-actions .ideare-studio-utility-pair {
+  order:5; margin-left:auto;
+}
+html[data-theme] :is(#id3-app,#hc) button.ideare-studio-theme-toggle {
+  display:inline-grid!important; place-items:center; flex:0 0 40px;
+  width:40px!important; min-width:40px!important; max-width:40px;
+  height:40px!important; min-height:40px!important; padding:0!important;
+  border-radius:11px!important; border:1px solid var(--line)!important;
+  background:var(--ui-control-bg)!important; color:var(--accent)!important;
+  line-height:1; cursor:pointer; margin:0!important;
+}
+html[data-theme] :is(#id3-app,#hc) button.ideare-studio-theme-toggle:hover {
+  background:var(--ui-control-hover)!important; color:var(--accent)!important;
+}
+html[data-theme] :is(#id3-app,#hc) button.ideare-studio-theme-toggle svg {
+  display:block; width:18px; height:18px; fill:none; stroke:currentColor;
+  stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+}
+html[data-theme] :is(#id3-app,#hc) button.ideare-studio-theme-toggle:focus-visible {
+  outline:2px solid var(--accent); outline-offset:3px;
+}
+/* Keep the theme and exit controls together, including when Home Studio wraps. */
+html[data-theme] :is(#id3-app,#hc) .ideare-studio-utility-pair :is(.studio-exit,.hc-studio-exit) {
+  margin:0!important; flex:0 0 36px;
+}
+@media(max-width:700px) {
+  html[data-theme] #id3-app button.ideare-studio-theme-toggle {
+    flex-basis:36px; width:36px!important; min-width:36px!important;
+    height:36px!important; min-height:36px!important;
+  }
+  html[data-theme] #id3-app .ideare-studio-utility-pair { gap:4px; }
+  html[data-theme] #id3-app .ideare-studio-utility-pair .studio-exit { flex-basis:34px; }
+  /* The original cabinet brand and history controls remain on their first row. */
+  html[data-ideare-page="designer"] #id3-app .id3-compact-bar .studio-brand h1 {
+    overflow-wrap:anywhere;
+  }
+}
+@media(max-width:600px) {
+  html[data-theme] #hc button.ideare-studio-theme-toggle {
+    flex-basis:36px; width:36px!important; min-width:36px!important;
+    height:36px!important; min-height:36px!important;
+  }
+  html[data-theme] #hc .ideare-studio-utility-pair .hc-studio-exit { flex-basis:30px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-theme] :is(#id3-app,#hc) button.ideare-studio-theme-toggle { transition:none!important; }
+}
+@media print {
+  html[data-theme] :is(#id3-app,#hc) .ideare-studio-utility-pair { display:none!important; }
+}
