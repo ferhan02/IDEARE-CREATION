@@ -53,3 +53,13 @@ html[data-theme] :is(#id3-app,#hc) .ideare-studio-utility-pair :is(.studio-exit,
 @media print {
   html[data-theme] :is(#id3-app,#hc) .ideare-studio-utility-pair { display:none!important; }
 }
+
+/* IDEARE STUDIO RESUME 20261202 — use the same supplied light logo as the public header. */
+html[data-theme="light"] :is(#id3-app,#hc) img.ideare-studio-logo {
+    filter: invert(1) !important;
+    background: transparent !important;
+}
+html[data-theme="dark"] :is(#id3-app,#hc) img.ideare-studio-logo {
+    filter: none !important;
+    background: transparent !important;
+}

@@ -47,12 +47,39 @@ function history(){undo.push(JSON.stringify(sceneData()));if(undo.length>55)undo
 function refreshUndo(){$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;}
 function snapshot(){return JSON.stringify(sceneData());}
 function applyHistory(s){const a=JSON.parse(s);model.room=a.room;model.roomType=a.roomType;model.cabinets=a.cabinets||[];model.extras=a.extras||[];model.features=a.features||[];model.shared=a.shared||[];model.selected=null;model.selectedExtra=null;$('#room-width').value=model.room.width;$('#room-depth').value=model.room.depth;$('#room-height').value=model.room.height;$('#room-kind').value=model.roomType;$$('[data-shape]').forEach(b=>b.classList.toggle('selected',b.dataset.shape===model.room.shape));renderAll();}
-$('#undo').onclick=()=>{if(!undo.length)return;redo.push(snapshot());applyHistory(undo.pop());refreshUndo()};
-$('#redo').onclick=()=>{if(!redo.length)return;undo.push(snapshot());applyHistory(redo.pop());refreshUndo()};
-let autoTimer=null;
-function changed(record=true){if(record)history();clearTimeout(autoTimer);autoTimer=setTimeout(()=>{try{localStorage.setItem('ideare3d_draft_v1',JSON.stringify({scene:sceneData()}));$('#autosave-status').textContent='Draft backed up in this browser';}catch(e){$('#autosave-status').textContent='Local draft unavailable';}},600);}
-function sceneData(){return {schemaVersion:1,room:deep(model.room),roomType:model.roomType,vertices:roomVertices(),features:deep(model.features),cabinets:deep(model.cabinets),extras:deep(model.extras),shared:deep(model.shared)};}
-function showStep(i){i=clamp(i,1,4);model.step=i;$$('[data-panel]').forEach(p=>p.hidden=Number(p.dataset.panel)!==i);$$('[data-step]').forEach(b=>{const v=Number(b.dataset.step);b.classList.toggle('current',v===i);b.classList.toggle('done',v<i)});if(i===2){renderPlan();renderFeatures()}if(i===3){setTimeout(()=>{resize();drawScene();},30)}if(i===4)renderSummary();window.scrollTo({top:0,behavior:'smooth'});}
+$('#undo').onclick=()=>{if(!undo.length)return;redo.push(snapshot());applyHistory(undo.pop());refreshUndo();changed(false)};
+$('#redo').onclick=()=>{if(!redo.length)return;undo.push(snapshot());applyHistory(redo.pop());refreshUndo();changed(false)};
+// IDEARE STUDIO RESUME 20261202: phases belong to a design, not the global theme.
+let autoTimer=null,cabinetBootReady=false,cabinetDirty=false;
+function cabinetRestoreStep(data,fallback){
+ const step=data?.studioStep;
+ if(Number.isInteger(step)&&step>=1&&step<=4)return step;
+ if(fallback!==undefined)return fallback;
+ if(data?.cabinets?.length||data?.extras?.length||data?.shared?.length)return 3;
+ const room=data?.room;
+ return data?.features?.length||room?.customOutline||room?.shape&&room.shape!=='rectangle'||room&&(room.width!==4000||room.depth!==4000||room.height!==2700)?2:1;
+}
+function cabinetPhaseKey(code){return 'ideare3d_resume_phase_v1:'+code;}
+function rememberCabinetPhase(){
+ if(!model.designCode)return;
+ try{localStorage.setItem(cabinetPhaseKey(model.designCode),JSON.stringify({revision:Number(model.revision),step:model.step}));}catch(_){}
+}
+function cabinetServerStep(data,code,revision){
+ try{const saved=JSON.parse(localStorage.getItem(cabinetPhaseKey(code))||'null');if(saved&&saved.revision===Number(revision)&&Number.isInteger(saved.step)&&saved.step>=1&&saved.step<=4)return saved.step;}catch(_){}
+ return cabinetRestoreStep(data,3);
+}
+function flushCabinetDraft(){
+ clearTimeout(autoTimer);autoTimer=null;
+ if(!cabinetBootReady||!cabinetDirty)return;
+ rememberCabinetPhase();
+ try{localStorage.setItem('ideare3d_draft_v1',JSON.stringify({scene:sceneData()}));cabinetDirty=false;$('#autosave-status').textContent='Draft backed up in this browser';}
+ catch(e){$('#autosave-status').textContent='Local draft unavailable';}
+}
+function changed(record=true){if(record)history();if(!cabinetBootReady)return;cabinetDirty=true;clearTimeout(autoTimer);autoTimer=setTimeout(flushCabinetDraft,600);}
+window.addEventListener('pagehide',flushCabinetDraft);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushCabinetDraft();});
+function sceneData(){return {schemaVersion:1,studioStep:model.step,room:deep(model.room),roomType:model.roomType,vertices:roomVertices(),features:deep(model.features),cabinets:deep(model.cabinets),extras:deep(model.extras),shared:deep(model.shared)};}
+function showStep(i){i=clamp(i,1,4);model.step=i;$$('[data-panel]').forEach(p=>p.hidden=Number(p.dataset.panel)!==i);$$('[data-step]').forEach(b=>{const v=Number(b.dataset.step);b.classList.toggle('current',v===i);b.classList.toggle('done',v<i)});if(i===2){renderPlan();renderFeatures()}if(i===3){setTimeout(()=>{resize();drawScene();},30)}if(i===4)renderSummary();window.scrollTo({top:0,behavior:'smooth'});if(cabinetBootReady){cabinetDirty=true;flushCabinetDraft();}}
 $$('[data-step]').forEach(b=>b.addEventListener('click',()=>showStep(Number(b.dataset.step))));$$('[data-next]').forEach(b=>b.addEventListener('click',()=>showStep(Number(b.dataset.next))));
 $$('[data-shape]').forEach(b=>b.addEventListener('click',()=>{history();model.room.shape=b.dataset.shape;$$('[data-shape]').forEach(x=>x.classList.toggle('selected',x===b));renderPlan();drawScene();changed(false);}));
 for(const [id,k] of [['room-width','width'],['room-depth','depth'],['room-height','height']]){$('#'+id).addEventListener('change',e=>{const limits=k==='height'?[1800,8000]:[1200,20000];const v=clamp(e.target.value,...limits);history();model.room[k]=v;e.target.value=v;renderPlan();drawScene();changed(false);});}
@@ -334,7 +361,7 @@ async function save(mode){if(busy)return;const form=$('#customer-form');if(!form
  busy=true;$('#save-design').disabled=$('#submit-design').disabled=true;$('#save-result').textContent='Saving editable design…';
  try{
    const info=formContact();const result=await send('save.php',{scene:sceneData(),contact:info,mode,design_code:model.designCode,edit_token:model.editToken});
-   model.designCode=result.design_code;model.editToken=result.edit_token||model.editToken;model.revision=result.revision_no;
+   model.designCode=result.design_code;model.editToken=result.edit_token||model.editToken;model.revision=result.revision_no;rememberCabinetPhase();changed(false);
    const link=new URL(window.location.pathname,window.location.href);link.searchParams.set('code',model.designCode);link.searchParams.set('token',model.editToken);window.history.replaceState?.(null,'',link.toString());
    const editUrl=link.toString();$('#save-result').innerHTML=`<strong>${mode==='submit'?'Submitted to IDEARE':'Editable design saved'} · ${safe(model.designCode)}</strong><p class="id3-note">Keep this private edit link. Anyone with the link can edit your saved design.</p><a href="${safe(editUrl)}" target="_blank" rel="noopener">Open saved design</a> <button class="id3-tiny" id="copy-design-link" type="button">Copy link</button>`;
    $('#copy-design-link').onclick=async()=>{try{await navigator.clipboard.writeText(editUrl);notify('Private design link copied.')}catch(e){prompt('Copy your edit link:',editUrl);}};
@@ -351,8 +378,8 @@ async function boot(){try{
   let sec=await request('csrf.php');csrf=sec.csrf;
   const cat=await request('catalog.php');catalog=cat;
   const link=new URL(location.href),code=link.searchParams.get('code'),token=link.searchParams.get('token');
-  if(code&&token){const data=await request(`load.php?code=${encodeURIComponent(code)}&token=${encodeURIComponent(token)}`);applyHistory(JSON.stringify(data.scene));setContact(data.contact);model.designCode=code;model.editToken=token;model.revision=data.revision_no;showStep(3);notify(`Loaded ${code} · revision ${model.revision}.`);}
-  else{try{let local=localStorage.getItem('ideare3d_draft_v1');if(local&&confirm('Restore your locally saved unfinished 3D design?')){let draft=JSON.parse(local);applyHistory(JSON.stringify(draft.scene));notify('Local draft restored.');}}catch(e){}}
+  if(code&&token){const data=await request(`load.php?code=${encodeURIComponent(code)}&token=${encodeURIComponent(token)}`);applyHistory(JSON.stringify(data.scene));setContact(data.contact);model.designCode=code;model.editToken=token;model.revision=data.revision_no;showStep(cabinetServerStep(data.scene,code,data.revision_no));notify(`Loaded ${code} · revision ${model.revision}.`);}
+  else{try{let local=localStorage.getItem('ideare3d_draft_v1');if(local&&confirm('Restore your locally saved unfinished 3D design?')){let draft=JSON.parse(local);applyHistory(JSON.stringify(draft.scene));showStep(cabinetRestoreStep(draft.scene));notify('Local draft restored.');}}catch(e){}}
   renderAll();init3D();if(model.step===3)setTimeout(resize,60);
  }catch(e){console.error(e);$('#canvas-loader').textContent='Unable to start designer: '+e.message;notify(e.message,true);}
 }
@@ -969,11 +996,11 @@ deleteAction('#remove',true);deleteAction('#clear-scene',false);
 const bootBefore=boot;
 boot=async function(...args){
  const isLoadedProject=new URL(location.href).searchParams.has('code')||new URL(location.href).searchParams.has('staff_design');
- const stored=isLoadedProject?null:localStorage.getItem('ideare3d_draft_v1');
+ let stored=null;try{if(!isLoadedProject)stored=localStorage.getItem('ideare3d_draft_v1');}catch(_){}
  const originalConfirm=window.confirm;
  if(stored)window.confirm=()=>false;
  try{await bootBefore(...args);}finally{window.confirm=originalConfirm;}
- if(stored){const ok=await studioConfirm('Restore your saved design?','Continue where you left off in the cabinet designer.','Restore design');if(ok){try{const json=JSON.parse(stored);applyHistory(JSON.stringify(json.scene));notify('Your saved design has been restored.');}catch(err){console.warn('Unable to restore local design',err);}}}
+ if(stored){const ok=await studioConfirm('Restore your saved design?','Continue where you left off in the cabinet designer.','Restore design');if(ok){try{const json=JSON.parse(stored);applyHistory(JSON.stringify(json.scene));showStep(cabinetRestoreStep(json.scene));notify('Your saved design has been restored.');}catch(err){console.warn('Unable to restore local design',err);}}}
 };
 syncResizeUI();
 })();
@@ -2920,4 +2947,4 @@ renderInspector=(...args)=>{ideareRoomInspector(...args);const c=selected(),r=id
 function ideareRoomFridgeCards(){const block=$('#catalog-menu .ideare-fridge-catalog');if(!block)return;for(const b of block.querySelectorAll('[data-fridge-add]')){if(b.classList.contains('ideare-fridge-uniform'))continue;const wide=b.dataset.fridgeAdd==='wide',name=wide?'Side-by-side fridge surround':'Matching tall storage cabinet',r={width:wide?986:900,height:2200,depth:750,layout:wide?'fridge':'standard',doors:2,extras:[]};b.classList.add('ideare-fridge-uniform');b.innerHTML=`<span class="ideare-cabinet-art"><img alt="" src="${ideareRoomArt(r)}"></span><span class="ideare-cabinet-words"><b>${name}</b><small>${wide?'900 mm appliance · customizable':'Matches the latest surround dimensions'}</small></span>`;}}
 (()=>{const panel=$('#catalog-menu');if(panel)new MutationObserver(ideareRoomFridgeCards).observe(panel,{childList:true,subtree:true});const kind=$('#room-kind');if(kind){kind.replaceChildren(...ideareRoomTypes.map(v=>new Option(v,v)));kind.value=model.roomType;const old=kind.onchange;kind.onchange=e=>{closeMenu();old?.(e);ideareRoomSyncMenu();};}const oldStep=showStep;showStep=i=>{const res=oldStep(i);ideareRoomSyncMenu();return res;};const oldHistory=applyHistory;applyHistory=(...args)=>{const res=oldHistory(...args);closeMenu();ideareRoomSyncMenu();return res;};ideareRoomSyncMenu();})();
 
-Promise.resolve().then(()=>boot()).catch(ideareStartupError);
+Promise.resolve().then(async()=>{await boot();cabinetBootReady=loaded;}).catch(ideareStartupError);

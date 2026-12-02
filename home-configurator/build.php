@@ -5,12 +5,12 @@ if (($_GET['engine'] ?? '') !== 'native' && ideare_p5d_embed_url() !== null) { r
 $pageTitle='IDEARE | Home Configurator'; $customerRoot='../'; $pageStyles=['assets/css/home-configurator/home-configurator.css?v='.(int) filemtime(__DIR__.'/../assets/css/home-configurator/home-configurator.css'), 'assets/css/home-configurator/home-configurator-header.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-header.css'),0,20)];
 $pageStyles[]='assets/css/home-configurator/home-configurator-hud.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-hud.css'),0,20);
 $pageStyles[]='assets/css/home-configurator/home-configurator-sidebar.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-sidebar.css'),0,20);
-$pageStyles[]='assets/css/studio/studio-theme-toggle.css?v=20261202-studio-theme1';
+$pageStyles[]='assets/css/studio/studio-theme-toggle.css?v=20261202-studio-resume1'; // IDEARE STUDIO RESUME 20261202
 require __DIR__.'/../includes/customer/header.php';
 ?>
 <main id="hc" class="hc-native-studio" data-stage="land">
 <div class="hc-stagebar"><header class="hc-head hc-compact-bar">
-  <div class="hc-studio-brand"><a href="../index.php" aria-label="IDEARE homepage"><img class="site-brand-logo" src="../assets/images/ideare-logo.png" alt="IDEARE"></a><div><p class="eyebrow">DESIGN STUDIO</p><h1>Build your home</h1></div></div>
+  <div class="hc-studio-brand"><a href="../index.php" aria-label="IDEARE homepage"><img class="brand-logo-image site-brand-logo ideare-studio-logo" src="../assets/images/ideare-logo.png" alt="IDEARE"></a><div><p class="eyebrow">DESIGN STUDIO</p><h1>Build your home</h1></div></div>
   <nav class="hc-steps" aria-label="Home design stages"><button type="button" data-hc-stage="land" aria-current="step"><span>1</span> Define land</button><button type="button" data-hc-stage="build"><span>2</span> Build home</button><button type="button" data-hc-stage="finalize" id="finalize"><span>3</span> Finalize</button></nav>
   <div class="hc-head-actions">
     <button id="undo" type="button" class="hc-history-btn" aria-label="Undo (Ctrl / Cmd + Z)" title="Undo (Ctrl / Cmd + Z)" disabled>↶ <span>Undo</span></button><button id="redo" type="button" class="hc-history-btn" aria-label="Redo (Ctrl / Cmd + Y)" title="Redo (Ctrl / Cmd + Y)" disabled>↷ <span>Redo</span></button>
