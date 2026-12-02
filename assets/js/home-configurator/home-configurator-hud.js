@@ -11,8 +11,8 @@
   camera.id = 'hc-camera-guide';
   camera.setAttribute('aria-label', 'Camera controls');
   camera.innerHTML = '<strong>Camera controls</strong>' +
-    '<span class="hc-camera-mouse"><b>WASD</b> Move · <b>Right drag</b> Orbit</span>' +
-    '<span class="hc-camera-mouse"><b>Scroll</b> Zoom · <b>Middle drag</b> Pan</span>' +
+    '<span class="hc-camera-mouse"><b>Left drag</b> Pan · <b>Right drag</b> Orbit</span>' +
+    '<span class="hc-camera-mouse"><b>Scroll</b> Zoom · <b>WASD</b> Move</span>' +
     '<span class="hc-camera-touch"><b>Two fingers</b> Pan · <b>Pinch</b> Zoom</span>' +
     '<span class="hc-camera-mouse"><b>Esc</b> Cancel</span>';
   stage.append(camera);
@@ -90,3 +90,5 @@
   window.addEventListener('resize', position);
   window.addEventListener('scroll', dismiss, true);
 })();
+
+/* IDEARE JUNCTION HUD 20261202 */

@@ -75,3 +75,11 @@
 @media print{#hc #plan .hc-demolition-marquee,#hc #plan .hc-wall-clearances{display:none!important}}
 
 /* IDEARE WALL EDIT 20261202 */
+
+/* IDEARE: measurement witness lines and non-header editor notices. */
+#hc #plan .hc-wall-clearances line.hc-dimension-extension{stroke:#e1ae64;stroke-width:1.15;stroke-dasharray:none;opacity:.85;vector-effect:non-scaling-stroke}
+#hc .hc-stage .hc-editor-notice{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:18;max-width:min(390px,calc(100% - 24px));width:max-content;padding:8px 12px;background:var(--hc-panel);color:var(--hc-text);border:1px solid var(--hc-line);border-radius:9px;box-shadow:0 3px 14px #0002;font-size:11px;line-height:1.4;text-align:center;pointer-events:none;overflow-wrap:anywhere}
+#hc .hc-stage .hc-editor-notice[hidden]{display:none!important}
+@media print{#hc .hc-stage .hc-editor-notice{display:none!important}}
+
+/* IDEARE JUNCTION HUD 20261202 */

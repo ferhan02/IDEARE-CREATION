@@ -339,11 +339,49 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  function wallInfo(o){let axis=Math.abs(o.w)>=Math.abs(o.h)?'x':'z',start=axis==='x'?o.x:o.y,end=start+(axis==='x'?o.w:o.h);return {axis,coord:axis==='x'?o.y:o.x,a:Math.min(start,end),b:Math.max(start,end)}}
  function findOpening(o,f){let cx=o.x+o.w/2,cz=o.y+o.h/2,best=null;for(let wall of f){if(wall.type!=='Wall'||(wall.height||WALL)<2.1)continue;let {axis,coord,a,b}=wallInfo(wall),p=axis==='x'?cx:cz,dist=Math.abs((axis==='x'?cz:cx)-coord);if(dist>Math.max(.65,(axis==='x'?o.h:o.w)/2+.2)||p<a-.2||p>b+.2)continue;let span=Math.max(.15,axis==='x'?o.w:o.h),u=Math.max(a,p-span/2),v=Math.min(b,p+span/2);if(v-u<.4)continue;if(!best||dist<best.dist)best={axis,coord,a:u,b:v,dist,wall}}return best}
  function sideFor(o,f){let {axis,coord,a,b}=wallInfo(o),p=(a+b)/2,inside=(x,z)=>f.some(q=>ROOM.has(q.type)&&x>q.x+.005&&x<q.x+q.w-.005&&z>q.y+.005&&z<q.y+q.h-.005);let pos=axis==='x'?inside(p,coord+.08):inside(coord+.08,p),neg=axis==='x'?inside(p,coord-.08):inside(coord-.08,p);if(pos&&neg)return 0;if(pos)return -1;if(neg)return 1;let rooms=f.filter(q=>ROOM.has(q.type));let center=rooms.length?rooms.reduce((s,q)=>s+(axis==='x'?q.y+q.h/2:q.x+q.w/2),0)/rooms.length:(axis==='x'?model.bounds[1]:model.bounds[0])/2;return coord>=center?1:-1}
+ // IDEARE: close physical L/T/cross wall junctions without changing plan coordinates.
+ const junctionSolids=[],junctionParts=[];
+ function joinedWallSpan(info,a,b,f){
+  if(info.axis!=='x'||!f)return [a,b];
+  const eps=.006,half=THICK/2;
+  const spans=f.filter(o=>o.type==='Wall').map(wallInfo);
+  const meets=t=>spans.some(v=>v.axis==='z'&&Math.abs(v.coord-t)<=eps&&v.a<=info.coord+eps&&v.b>=info.coord-eps);
+  // Only extend a true end. A collinear continuation already fills that side.
+  const continues=(t,dir)=>spans.some(v=>v.axis==='x'&&Math.abs(v.coord-info.coord)<=eps&&v.a<=t+eps&&v.b>=t-eps&&(dir<0?v.a<t-eps:v.b>t+eps));
+  return [Math.abs(a-info.a)<=eps&&meets(a)&&!continues(a,-1)?a-half:a,
+   Math.abs(b-info.b)<=eps&&meets(b)&&!continues(b,1)?b+half:b];
+ }
+ // Divide vertical solids into disjoint pieces at intersections with horizontal
+ // solids. Only hide an overlap if its owning horizontal group is visible.
+ // This preserves both full walls and the existing dynamic cutaway/base modes.
+ function joinWallSolids(){
+  const eps=1e-7,overlap=(a,b)=>a[0]<b[1]-eps&&a[1]>b[0]+eps;
+  const horizontal=junctionSolids.filter(e=>e.axis==='x');
+  for(const e of junctionSolids.filter(e=>e.axis==='z')){
+   const {mesh,group,ranges}=e;
+   const blockers=horizontal.filter(h=>ranges.every((r,k)=>overlap(r,h.ranges[k])));
+   if(!blockers.length)continue;
+   const cuts=ranges.map((r,k)=>[...new Set([...r,...blockers.flatMap(h=>h.ranges[k]).filter(n=>n>r[0]+eps&&n<r[1]-eps)])].sort((a,b)=>a-b));
+   const pickIndex=pick.indexOf(mesh);if(pickIndex>=0)pick.splice(pickIndex,1);
+   group.remove(mesh);mesh.geometry.dispose();
+   for(let ix=0;ix<cuts[0].length-1;ix++)for(let iy=0;iy<cuts[1].length-1;iy++)for(let iz=0;iz<cuts[2].length-1;iz++){
+    const cell=[ix,iy,iz].map((i,k)=>[cuts[k][i],cuts[k][i+1]]),mid=cell.map(r=>(r[0]+r[1])/2),size=cell.map(r=>r[1]-r[0]);
+    if(size.some(n=>n<=eps))continue;
+    const part=new THREE.Mesh(new THREE.BoxGeometry(...size),mesh.material);part.position.set(...mid);part.castShadow=mesh.castShadow;part.receiveShadow=mesh.receiveShadow;group.add(part);
+    if(pickIndex>=0)register(part,mesh.userData.i,true);
+    const covering=blockers.filter(h=>h.ranges.every((r,k)=>mid[k]>=r[0]-eps&&mid[k]<=r[1]+eps)).map(h=>h.group);
+    if(covering.length)junctionParts.push({part,covering});
+   }
+  }
+  junctionSolids.length=0;
+ }
  function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=b??info.b;if(b-a<.015)return;let {axis,coord}=info,group=new THREE.Group();group.position.y=y;content.add(group);let opacity=ghost?(model.placement?.draw ? .35 : .55):1,color=ghost?(model.placement?guideColor():model.ghostValid===false?'#d34b44':'#c8ac85'):(o.color||'#d5c9b9');let opening=!ghost&&f?.filter(q=>q.type==='Door'||q.type==='Window').map(q=>({o:q,h:findOpening(q,f)})).find(q=>q.h&&q.h.axis===axis&&Math.abs(q.h.coord-coord)<.01&&q.h.a<(a+b)/2&&q.h.b>(a+b)/2);
   function segment(parent,low,high){
    if(high-low<.01)return;
-   const m=box(parent,axis==='x'?(a+b)/2:coord,(low+high)/2,axis==='x'?coord:(a+b)/2,axis==='x'?b-a:THICK,high-low,axis==='x'?THICK:b-a,color,opacity);
+   const [start,end]=ghost?[a,b]:joinedWallSpan(info,a,b,f);
+   const m=box(parent,axis==='x'?(start+end)/2:coord,(low+high)/2,axis==='x'?coord:(start+end)/2,axis==='x'?end-start:THICK,high-low,axis==='x'?THICK:end-start,color,opacity);
    register(m,i,active&&!ghost);
+   if(!ghost)junctionSolids.push({mesh:m,group:parent,axis,ranges:axis==='x'?[[start,end],[low,high],[coord-THICK/2,coord+THICK/2]]:[[coord-THICK/2,coord+THICK/2],[low,high],[start,end]]});
   }
   const wallHeight=clamp(Number(o.height)||WALL,.5,WALL);
   const intervals=opening&&wallHeight>=2.1?
@@ -367,7 +405,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   let side=sideFor({...o,x:axis==='x'?a:coord,y:axis==='x'?coord:a,w:axis==='x'?b-a:0,h:axis==='x'?0:b-a},f||[]);
   walls.push({group,baseGroup,x:axis==='x'?(a+b)/2:coord,z:axis==='x'?coord:(a+b)/2,axis,side,active,ghost});
  }
- function floorWalls(f,y,active){let groups=new Map(),openings=f.filter(q=>q.type==='Door'||q.type==='Window').map(q=>findOpening(q,f)).filter(Boolean);f.forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o);if(h.b-h.a<.015)return;let k=h.axis+':'+h.coord.toFixed(3);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({...h,o,i})});for(let arr of groups.values()){let cuts=arr.flatMap(h=>[h.a,h.b]);for(const op of openings)if(op.axis===arr[0].axis&&Math.abs(op.coord-arr[0].coord)<.01)cuts.push(op.a,op.b);cuts=[...new Set(cuts)].sort((a,b)=>a-b);for(let j=0;j<cuts.length-1;j++){let a=cuts[j],b=cuts[j+1],mid=(a+b)/2,cover=arr.filter(h=>h.a<=mid&&h.b>=mid);let h=(active?cover.find(h=>h.i===model.selected):null)||cover.sort((a,b)=>(b.o.height||WALL)-(a.o.height||WALL))[0];if(h)wallPiece(h.o,h.i,y,active,false,a,b,f)}}if(model.wallMode!=='hidden'&&active&&f[model.selected]?.type==='Wall'){let o=f[model.selected];line(content,[[o.x,y+.24,o.y],[o.x+o.w,y+.24,o.y+o.h]],0xd3944d);corners(o,model.selected,y)}}
+ function floorWalls(f,y,active){junctionSolids.length=0;let groups=new Map(),openings=f.filter(q=>q.type==='Door'||q.type==='Window').map(q=>findOpening(q,f)).filter(Boolean);f.forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o);if(h.b-h.a<.015)return;let k=h.axis+':'+h.coord.toFixed(3);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({...h,o,i})});for(let arr of groups.values()){let cuts=arr.flatMap(h=>[h.a,h.b]);for(const op of openings)if(op.axis===arr[0].axis&&Math.abs(op.coord-arr[0].coord)<.01)cuts.push(op.a,op.b);cuts=[...new Set(cuts)].sort((a,b)=>a-b);for(let j=0;j<cuts.length-1;j++){let a=cuts[j],b=cuts[j+1],mid=(a+b)/2,cover=arr.filter(h=>h.a<=mid&&h.b>=mid);let h=(active?cover.find(h=>h.i===model.selected):null)||cover.sort((a,b)=>(b.o.height||WALL)-(a.o.height||WALL))[0];if(h)wallPiece(h.o,h.i,y,active,false,a,b,f)}}joinWallSolids();if(model.wallMode!=='hidden'&&active&&f[model.selected]?.type==='Wall'){let o=f[model.selected];line(content,[[o.x,y+.24,o.y],[o.x+o.w,y+.24,o.y+o.h]],0xd3944d);corners(o,model.selected,y)}}
  // A cached ceiling is derived from committed walls and stairs, not stored as
  // hundreds of editable objects. Instanced tiles and batched seams keep it light.
  const ceilingCache=new Map();
@@ -407,7 +445,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   const minX=Math.min(...cells.map(c=>c[0])),maxX=Math.max(...cells.map(c=>c[0])),minZ=Math.min(...cells.map(c=>c[1])),maxZ=Math.max(...cells.map(c=>c[1]));
   minorGrids.push({mesh:minor,x:(minX+maxX+1)*MAJOR_GRID/2,z:(minZ+maxZ+1)*MAJOR_GRID/2,y});
  }
- function rebuild(){if(!model)return;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
+ function rebuild(){if(!model)return;junctionSolids.length=0;junctionParts.length=0;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
   box(content,w/2,-.23,d/2,w,.4,d,dark?'#575747':'#b8bd9c').castShadow=false;if(!model.roofView&&model.level===0){grid(content,0,0,w,d,.004,MAJOR_GRID,dark?0xb5b6a2:0x747c60,.30);fineGrid(content,0,0,w,d,.003,dark?0xb5b6a2:0x747c60);}outline(content,0,0,w,d,.012,dark?0xd4c5ae:0x5b604d);if(w>2*s&&d>2*e)outline(content,s,e,w-2*s,d-2*e,.018,0xb88b55);
   const last=model.roofView?model.floors.length-1:model.level;
   for(let l=0;l<=last;l++){let f=model.floors[l],y=l*STOREY,active=!model.roofView&&l===model.level;
@@ -429,6 +467,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    wall.group.visible=mode==='full';wall.group.scale.y=1;
    if(wall.baseGroup)wall.baseGroup.visible=mode==='base';
   }
+  for(const {part,covering} of junctionParts)part.visible=!covering.some(g=>g.visible);
   for(const roof of roofs)roof.group.visible=model.roofView;
  }
  function applyCamera(){
@@ -541,13 +580,21 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   const front=h.h?camera.position.z-h.coord:camera.position.x-h.coord,off=(front>=0?1:-1)*.135;
   const project=(a,y)=>{const v=new THREE.Vector3(h.h?a:h.coord+off,base+y,h.h?h.coord+off:a),view=v.clone().applyMatrix4(camera.matrixWorldInverse);if(view.z>=-camera.near)return null;v.project(camera);return [(v.x+1)*W/2,(1-v.y)*H/2];};
   const el=(name,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);measureLayer.append(n);return n;};
-  const measure=(a,b,len,side)=>{if(!a||!b||len<.001||Math.hypot(a[0]-b[0],a[1]-b[1])<8)return;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(mx<4||mx>W-4||my<4||my>H-4)return;
+  const extension=(a,b)=>{if(a&&b&&Math.hypot(a[0]-b[0],a[1]-b[1])>.5)el('line',{class:'hc-dimension-extension',x1:a[0],y1:a[1],x2:b[0],y2:b[1]});};
+  const measure=(a,b,len,side)=>{if(!a||!b||len<.001||Math.hypot(a[0]-b[0],a[1]-b[1])<.5)return;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(mx<4||mx>W-4||my<4||my>H-4)return;
    el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1]});for(const p of [a,b])el('circle',{cx:p[0],cy:p[1],r:2.4});
    const t=el('text',{x:Math.max(36,Math.min(W-36,mx+(side?12:0))),y:Math.max(12,Math.min(H-5,my-6)),'text-anchor':'middle'});t.textContent=model.formatLength?.(len)||len.toFixed(2)+' m';
   };
   const left=h.along-h.half,right=h.along+h.half,mid=h.sill+h.openingHeight/2;
+  // Witness lines extend to the actual wall ends and opening boundaries.
+  for(const end of [h.a,h.b])extension(project(end,0),project(end,h.height));
+  for(const end of [left,right])extension(project(end,h.sill),project(end,h.sill+h.openingHeight));
   measure(project(h.a,mid),project(left,mid),left-h.a,false);measure(project(right,mid),project(h.b,mid),h.b-right,false);
-  if(o.type==='Window'){const edge=right;measure(project(edge,0),project(edge,h.sill),h.sill,true);measure(project(edge,h.sill+h.openingHeight),project(edge,h.height),h.height-h.sill-h.openingHeight,true);}
+  if(o.type==='Window'){
+   const edge=right,offset=Math.min(.18,Math.max(0,h.b-right)),dim=edge+offset;
+   for(const height of [0,h.sill,h.sill+h.openingHeight,h.height])extension(project(edge,height),project(dim,height));
+   measure(project(dim,0),project(dim,h.sill),h.sill,true);measure(project(dim,h.sill+h.openingHeight),project(dim,h.height),h.height-h.sill-h.openingHeight,true);
+  }
  }
 
  function orbit(dx,dy){azimuth-=dx*.007;elevation=clamp(elevation+dy*.006,0,Math.PI/2-.0001);updateCamera()}
@@ -564,3 +611,5 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
 }
 
 /* IDEARE WALL EDIT 20261202 */
+
+/* IDEARE JUNCTION HUD 20261202 */
