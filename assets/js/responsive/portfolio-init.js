@@ -18,7 +18,10 @@ function mountGrid() {
   group.replaceChildren(...cards);
   root.querySelectorAll('.pov-controls,.portfolio-grid-controls').forEach(el => el.remove());
   root.dataset.portfolioLayout = 'uniform-grid';
-  group.style.setProperty('--portfolio-columns', Math.ceil(cards.length / 3));
+  const columns = Math.ceil(cards.length / 3);
+  group.style.setProperty('--portfolio-columns', columns);
+  // Reserve the stagger only if the middle row actually reaches the last column.
+  group.style.setProperty('--grid-tail-stagger', cards.length % 3 === 0 ? 'var(--grid-stagger)' : '0px');
   // Fill the final bottom-row slot before leaving an extra card in the middle.
   // With 20 projects the row counts become 7 / 6 / 7.
   cards.forEach((card, index) => {
@@ -30,7 +33,7 @@ function mountGrid() {
   });
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('../../css/portfolio/portfolio-pov.css?v=20261124-editorial-balanced-4', import.meta.url).href;
+  css.href = new URL('../../css/portfolio/portfolio-pov.css?v=20261202-centered-1', import.meta.url).href;
   document.head.append(css);
   const controls = document.createElement('div');
   controls.className = 'portfolio-grid-controls';
@@ -43,6 +46,7 @@ function mountGrid() {
   viewport.setAttribute('data-scroll-native','');
   cards.forEach(c => c.querySelectorAll('img').forEach(img => {img.draggable = false;}));
   let target = viewport.scrollLeft, raf = 0, last = 0, gesture = null, suppressUntil = 0;
+  let userNavigated = false;
   const limit = () => Math.max(0,viewport.scrollWidth-viewport.clientWidth);
   const step = () => (cards[0]?.offsetWidth || 200)+(parseFloat(getComputedStyle(group).columnGap)||0);
   function paint() {
@@ -62,11 +66,11 @@ function mountGrid() {
     paint(); raf=requestAnimationFrame(tick);
   }
   function moveTo(x){target=clamp(x,0,limit());if(!raf){last=0;raf=requestAnimationFrame(tick);}}
-  const advance=d=>moveTo((raf?target:viewport.scrollLeft)+d*step());
+  const advance=d=>{userNavigated=true;moveTo((raf?target:viewport.scrollLeft)+d*step());};
   prev.addEventListener('click',()=>advance(-1));next.addEventListener('click',()=>advance(1));
   viewport.addEventListener('scroll',paint,{passive:true});
   viewport.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();advance(e.key==='ArrowLeft'?-1:1);}});
-  viewport.addEventListener('focusin',e=>{if(e.target.matches('.portfolio-project:focus-visible')){stop();e.target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}});
+  viewport.addEventListener('focusin',e=>{if(e.target.matches('.portfolio-project:focus-visible')){userNavigated=true;stop();e.target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});}});
   viewport.addEventListener('dragstart',e=>e.preventDefault(),true);
   viewport.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
@@ -79,7 +83,7 @@ function mountGrid() {
     if(!g.drag){
       if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){gesture=null;return;}
       if(Math.abs(dx)<7||Math.abs(dx)<Math.abs(dy)*1.15)return;
-      g.drag=true;viewport.classList.add('is-gallery-dragging');
+      g.drag=true;userNavigated=true;viewport.classList.add('is-gallery-dragging');
       try{viewport.setPointerCapture(e.pointerId);}catch(_){}
     }
     if(e.cancelable)e.preventDefault();
@@ -104,15 +108,29 @@ function mountGrid() {
   // must scroll the page, not translate the portfolio horizontally.
   // Drag, arrow buttons, and keyboard navigation remain explicit controls.
   // A native wheel gesture cancels any outstanding drag/arrow momentum.
-  viewport.addEventListener('wheel',stop,{passive:true});
-  const measure=()=>{target=clamp(target,0,limit());paint();};
+  viewport.addEventListener('wheel',e=>{if(!e.ctrlKey && (Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey))userNavigated=true;stop();},{passive:true});
+  const measure=()=>{
+    if(!userNavigated&&!gesture&&viewport.clientWidth>0){
+      // Recalculate as the asynchronously loaded grid stylesheet and viewport settle.
+      // Never reset a position chosen by the visitor.
+      stop();
+      target=limit()/2;
+      viewport.scrollLeft=target;
+      target=viewport.scrollLeft;
+    }else{
+      target=clamp(target,0,limit());
+    }
+    paint();
+  };
   window.addEventListener('resize',measure);css.addEventListener('load',measure,{once:true});
   if('ResizeObserver'in window){const ro=new ResizeObserver(measure);ro.observe(viewport);ro.observe(group);}
   document.addEventListener('portfolio:modal-open',stop);window.addEventListener('pagehide',stop);
-  paint();requestAnimationFrame(measure);
+  measure();requestAnimationFrame(measure);
 }
 export function mountPortfolioWhenReady(_legacyMount){
   if(document.querySelector('#portfolio.portfolio-showcase'))mountGrid();
   else document.addEventListener('portfolio:ready',mountGrid,{once:true});
   return ()=>document.removeEventListener('portfolio:ready',mountGrid);
 }
+
+/* IDEARE PORTFOLIO CENTER 20261202 */
