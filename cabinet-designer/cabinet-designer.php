@@ -50,7 +50,7 @@ echo $ideareDesignerHeader;
           <div class="studio-hover" id="studio-hover" hidden></div>
           <div class="studio-canvas-bottom"><span id="selection-badge">No cabinet selected</span><div class="id3-viewport-modes"><button data-camera="orbit" class="active" type="button">3D orbit</button><button data-camera="plan" type="button">Floor plan</button><button data-camera="walk" type="button">Walkthrough</button></div><button id="recenter" type="button">⌗ Fit room</button></div>
           <div class="studio-zoom"><button id="studio-zoom-in" type="button" aria-label="Zoom in">+</button><button id="studio-zoom-out" type="button" aria-label="Zoom out">−</button></div>
-          <div class="studio-instructions">Click a cabinet to edit · Drag its move handle to position · Scroll to zoom</div>
+          <div class="studio-instructions">Left drag: pan or move cabinet · Right drag: orbit · Scroll: zoom</div>
         </div>
         <div class="studio-items" id="studio-items" hidden><div class="id3-list-header"><strong>Cabinets in design</strong><button id="clear-scene" class="id3-tiny" type="button">Clear cabinets</button></div><div id="cabinet-list" class="id3-cabinet-list"><p class="id3-muted">Add your first cabinet from the Cabinets menu.</p></div></div>
       </section>
