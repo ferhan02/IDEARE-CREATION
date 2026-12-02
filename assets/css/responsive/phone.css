@@ -51,10 +51,9 @@ html[data-ideare-page="home"] .studio-established {
 html[data-ideare-page="home"] .studio-established strong { font-size: 59px; }
 /* Phone deliberately does NOT use the desktop pinned/crossfade runway. */
 /* Vertical chapters animate into view, but remain in normal document flow. */
-html[data-ideare-page="home"] .home-section-heading,html[data-ideare-page="home"] .home-materials-grid,html[data-ideare-page="home"] .contact-grid { display: block; }
+html[data-ideare-page="home"] .home-section-heading,html[data-ideare-page="home"] .home-materials-grid { display: block; }
 html[data-ideare-page="home"] .home-materials-link-wrap { margin-top: 25px; }
 html[data-ideare-page="home"] .card-grid { display: grid; grid-template-columns: 1fr; }
-html[data-ideare-page="home"] .contact-card { margin-top: 25px; }
 html[data-ideare-page="home"] .portfolio-card .portfolio-image { height: min(60vw,300px); object-fit: cover; }
 html[data-ideare-page="about"] .ia-hero-layout,html[data-ideare-page="about"] .ia-split,html[data-ideare-page="about"] .ia-section-heading,html[data-ideare-page="about"] .ia-capability-grid,html[data-ideare-page="about"] .ia-commitment-grid { display: grid; grid-template-columns: 1fr; }
 html[data-ideare-page="about"] .ia-hero h1 { font-size: clamp(48px,11vw,75px); }

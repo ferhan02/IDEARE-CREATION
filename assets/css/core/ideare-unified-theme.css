@@ -100,7 +100,7 @@ html[data-theme] .site-footer .footer-location-link:hover {color:var(--accent);b
 }
 
 /* Neutral controls and content surfaces. Avoid photographic cards and alert statuses. */
-html[data-theme] :is(.card,.panel,.hero-card,.contact-card,.catalogue-filter-panel,
+html[data-theme] :is(.card,.panel,.hero-card,.catalogue-filter-panel,
  .catalogue-summary-card,.catalogue-browser,.material-card,.booking-card,.booking-panel,
  .location-info-card,.location-map-card) {
   border-color:var(--line);
@@ -150,8 +150,7 @@ html[data-theme="dark"] .pj-section {
   --pj-highlight-glow:rgba(239,190,133,.22);
 }
 html[data-theme] .home-materials,
-html[data-theme] .home-designer,
-html[data-theme] .contact-section {
+html[data-theme] .home-designer {
   border-color:var(--line);
 }
 

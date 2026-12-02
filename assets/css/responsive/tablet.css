@@ -31,7 +31,6 @@ html[data-ideare-page="home"] .studio-established { max-width: 270px; padding: 2
 html[data-ideare-page="home"] .studio-established strong { font-size: clamp(58px,7vw,83px); }
 /* A shorter sticky journey than desktop. */
 html[data-ideare-page="home"] .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-html[data-ideare-page="home"] .contact-grid { grid-template-columns: 1fr; }
 html[data-ideare-page="about"] .ia-hero-layout { grid-template-columns: minmax(0,1.1fr) minmax(230px,.75fr); gap: 30px; }
 html[data-ideare-page="about"] .ia-hero h1 { font-size: clamp(52px,6vw,77px); }
 html[data-ideare-page="about"] .ia-capability-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }

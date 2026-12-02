@@ -15,8 +15,8 @@ $pageScripts = $pageScripts ?? [];
 </footer>
 <!-- Shared palette loaded last for every customer page and the 3D Designer. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/ideare-unified-theme.css?v=20261116">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/theme-icons.js"></script>
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/site.js"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/theme-icons.js?v=20261202-cleanup"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/site.js?v=20261202-cleanup"></script>
 <?php foreach ($pageScripts as $script): ?>
 <?php if ($script === 'assets/js/pages/homepage.js') $script .= '?v=20261201-phase51'; ?>
 <script src="<?= htmlspecialchars($customerRoot . ltrim($script, '/'), ENT_QUOTES, 'UTF-8') ?>"></script>
@@ -189,11 +189,11 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
   }
 })();
 </script>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/contact-portfolio-alignment.css?v=20261202-contact-portfolio">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/portfolio-alignment.css?v=20261202-portfolio-only">
 <!-- Project exhibition: loaded after existing modal and theme styles; homepage carousel untouched. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-exhibition.css?v=20261124-exhibition-2">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/designer-anchor.js?v=20261202-contact-portfolio"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/designer-anchor.js?v=20261202-portfolio-only"></script>
 <?php endif; ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/pages/visit-layout.css?v=20261201-map2">
 </body></html>

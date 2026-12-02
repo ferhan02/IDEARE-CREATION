@@ -2,7 +2,7 @@
    A short correction window handles late-loading portfolio/layout content. */
 (() => {
   'use strict';
-  const sections = new Set(['#cabinet-designer', '#contact', '#portfolio']);
+  const sections = new Set(['#cabinet-designer', '#portfolio']);
   let section = null;
   const header = document.querySelector('.site-header');
   if (!header) return;

@@ -320,33 +320,5 @@ require __DIR__ . '/includes/customer/header.php';
     <!-- Former top hero content moved to the Cabinet Designer position. -->
     <?php require __DIR__ . '/home-configurator/homepage-section.php'; ?>
 
-    <section class="section home-section contact-section" id="contact">
-        <div class="site-wrap contact-grid">
-            <div class="contact-copy">
-                <p class="eyebrow">Contact us</p>
-                <h2>Tell us what you are planning.</h2>
-                <p class="lead">Share the room, the type of cabinet or interior work you have in mind, and where you are in the planning process.</p>
-                <div class="contact-points">
-                    <div><strong>Still exploring ideas?</strong><span>Use the Cabinet Designer first and bring your saved concept to the consultation.</span></div>
-                </div>
-                <div class="actions">
-                    <a class="btn primary" href="pages/book-appointment.php">Book Appointment</a>
-                    <a class="btn" href="designer/index.php">Open Cabinet Designer</a>
-                </div>
-            </div>
-            <section class="card contact-card" aria-labelledby="contact-form-title">
-                <h3 id="contact-form-title">Start the conversation</h3>
-                <form>
-                    <label>Name<input type="text" autocomplete="name"></label>
-                    <div class="two">
-                        <label>Email<input type="email" autocomplete="email"></label>
-                        <label>Phone<input type="text" autocomplete="tel"></label>
-                    </div>
-                    <label>Tell us about your project<textarea rows="6" placeholder="Kitchen, wardrobe, room size, preferred style, timeline..."></textarea></label>
-                    <button class="btn primary" type="button" disabled title="Enquiry submission is not available yet. Please book an appointment or use WhatsApp.">Send enquiry</button>
-                </form>
-            </section>
-        </div>
-    </section>
 </main>
 <?php require __DIR__ . '/includes/customer/footer.php'; ?>

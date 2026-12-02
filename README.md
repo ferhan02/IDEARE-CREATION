@@ -41,7 +41,7 @@ The intended customer journey is **Discover → Explore → Design → Select ma
 
 - Animated homepage presenting the company, services, project journey, portfolio, inspiration, design tools, material catalogues and contact options.
 - Scroll-driven service storytelling and section-based desktop navigation.
-- Dedicated About, Services, Portfolio, Inspiration, Contact and location pages.
+- Dedicated About, Services, Portfolio, Inspiration and location pages.
 - Interactive portfolio exhibition with project and photograph navigation, detailed project views and responsive gestures.
 - Local image collections for Design & Build and Property projects, including residential, commercial, hospitality, industrial and institutional work.
 - Additional database-driven completed-project gallery, displaying published entries with featured ordering.
@@ -348,7 +348,6 @@ Use the following pages to check the installation. All paths below are relative 
 | HPL catalogue | `hpl-catalogue.php` |
 | Stone catalogue | `stone-catalogue.php` |
 | Book consultation | `pages/book-appointment.php` |
-| Contact | `pages/contact.php` |
 | Location | `pages/where-we-are.php` |
 
 - Open the homepage and switch between light and dark modes.
@@ -502,7 +501,7 @@ Before deploying changes, test on desktop, tablet and phone, in both themes, and
 - This documentation describes the customer-facing repository on `main`, reviewed on 28 November 2026 (tree `fed2f1dcce7cf5b22307a3a58fc42282ddf6fa65`).
 - The SQL export is bundled as `ideare_db.sql`. The separate staff portal is not included. Review the export for sensitive records before distribution; some catalogues may need additional product data.
 - Some pages and historical update files coexist with newer implementations. Verify active references before deleting files.
-- The homepage includes an enquiry interface; do not assume every contact button has a working backend or automated notification. Use the verified booking and design submission handlers and test the live contact flow before release.
+- Use the verified booking and design submission handlers, WhatsApp and the location page for customer follow-up.
 - The website is a concept visualisation and lead-generation platform, not an e-commerce checkout, structural engineering system or automated manufacturing solution.
 - Feature descriptions are based on source inspection, not a completed live installation or end-to-end browser test.
 - No software licence file was present in the reviewed tree. Public repository visibility does not itself grant reuse rights; confirm permissions with the project owner.

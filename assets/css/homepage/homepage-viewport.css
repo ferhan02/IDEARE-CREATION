@@ -10,10 +10,10 @@ html[data-ideare-page="home"] {
   }
 }
 
-/* Direct chapters only: nested sections, dialogs, footer and Contact retain
+/* Direct chapters only: nested sections, dialogs, footer retain
    their existing dimensions. No display override here: previously hidden
    sections (including Materials) remain hidden. */
-html[data-ideare-page="home"] body main > section:not(#contact):not(.contact-section):not([hidden]) {
+html[data-ideare-page="home"] body main > section:not([hidden]) {
   box-sizing: border-box;
   min-height: var(--ideare-chapter-height);
 }
@@ -84,24 +84,11 @@ html[data-ideare-page="home"] body main > #cabinet-designer.home-designer {
   align-items: center;
 }
 
-/* Phase 5.1: contain the contact entrance transform within its own chapter.
-   Clip only horizontal overflow; preserve the page's native vertical scroll,
-   portfolio scroller, sticky header, and fixed-position dialogs. */
+/* Keep direct chapters within the available page width. */
 html[data-ideare-page="home"] body main > section {
   min-width: 0;
   max-width: 100%;
 }
-html[data-ideare-page="home"] .contact-section {
-  overflow-x: hidden;
-}
-@supports (overflow: clip) {
-  html[data-ideare-page="home"] .contact-section { overflow-x: clip; overflow-y: visible; }
-}
-html[data-ideare-page="home"] .contact-grid > * { min-width: 0; }
-@media (width < 1200px) {
-  html[data-ideare-page="home"] .contact-grid { transform: none !important; }
-}
-
 /* IDEARE designer navigation anchor */
 html[data-ideare-page="home"] #cabinet-designer { scroll-margin-top: var(--ideare-measured-header, 70px); }
 

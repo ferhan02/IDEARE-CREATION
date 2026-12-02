@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {ceilingCells} from './home-plan-ceilings.js?v=roof-level-1';
 
 // Coordinates are metres: plan x/y maps to world X/Z, with Y as height.
 const STOREY = 3.2, WALL = 2.8, THICK = .18;
@@ -25,6 +26,7 @@ export function createHomeScene(host,onCameraSettled){
  const content=new THREE.Group();scene.add(content);
  const target=new THREE.Vector3(),ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
  let model=null,azimuth=Math.PI*.22,elevation=Math.PI*.34,distance=40,lastLevel=-1,lotKey='',walls=[],roofs=[],pick=[],handles=[],labels=[],frame=0,buildGuide=null,staticKey='',minorGrids=[],lastFrame=0;
+ const viewLevel=()=>model.roofView?model.floors.length:model.level;
  const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
  const viewTarget=new THREE.Vector3();
  let viewAzimuth=azimuth,viewElevation=elevation,viewDistance=distance,cameraReady=false,cameraWasMoving=false;
@@ -56,7 +58,7 @@ export function createHomeScene(host,onCameraSettled){
   const env=new THREE.CanvasTexture(sky);env.colorSpace=THREE.SRGBColorSpace;env.mapping=THREE.EquirectangularReflectionMapping;waterMaps={colour,norm,env};return waterMaps;
  }
  function poolWaterMaterial(o,ghost){const color=o.catalogueId?o.color||'#76b5c7':'#76b5c7',key=[color,!!ghost].join('|');if(waterMaterials.has(key))return waterMaterials.get(key);const {colour,norm,env}=makeWaterMaps();const mat=new THREE.MeshPhysicalMaterial({color,map:colour,normalMap:norm,normalScale:new THREE.Vector2(.36,.36),envMap:env,envMapIntensity:1.05,roughness:.12,metalness:.06,clearcoat:1,clearcoatRoughness:.065,transparent:!!ghost,opacity:ghost?.55:1,depthWrite:!ghost});mat.userData.cached=true;waterMaterials.set(key,mat);return mat;}
- function disposeContent(){content.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.material.userData.cached){if(o.material.map)o.material.map.dispose();if(![...matCache.values()].includes(o.material))o.material.dispose()}});content.clear();walls=[];roofs=[];pick=[];handles=[];labels=[];minorGrids=[];for(const m of matCache.values())m.dispose();matCache.clear()}
+ function disposeContent(){content.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();if(o.material&&!o.material.userData.cached){if(o.material.map)o.material.map.dispose();if(![...matCache.values()].includes(o.material))o.material.dispose()}});content.clear();walls=[];roofs=[];pick=[];handles=[];labels=[];minorGrids=[];for(const m of matCache.values())m.dispose();matCache.clear()}
  function box(parent,x,y,z,w,h,d,color,opacity=1){const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.005,w),Math.max(.005,h),Math.max(.005,d)),material(color,opacity));m.position.set(x,y,z);m.castShadow=opacity===1;m.receiveShadow=true;parent.add(m);return m}
  function line(parent,pts,color,opacity=1){const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p)));const m=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity}));parent.add(m);return m}
  function grid(parent,x,z,w,d,y,step,color,opacity){let p=[];for(let i=Math.ceil((x-1e-6)/step);i*step<=x+w+1e-6;i++)p.push(i*step,y,z,i*step,y,z+d);for(let i=Math.ceil((z-1e-6)/step);i*step<=z+d+1e-6;i++)p.push(x,y,i*step,x+w,y,i*step);let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));parent.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity})));}
@@ -196,7 +198,7 @@ export function createHomeScene(host,onCameraSettled){
    item.sprite.scale.set(h*item.aspect,h,1);item.sprite.visible=true;occupied.push(quad);
   }
  }
- function corners(o,i,y){if(model.tool!=='Select'||ROOM.has(o.type)||['Wall','Tiles','Foundation','Patio','Car porch'].includes(o.type))return;if(o.type==='Roof'){if(model.roofVisible===false)return;let z=o.y,x=o.x,w=o.w,d=o.h;for(const [px,pz,h,dx,dz] of [[x,z+d/2,'w',-1,0],[x+w,z+d/2,'e',1,0],[x+w/2,z,'n',0,-1],[x+w/2,z+d,'s',0,1]]){const a=new THREE.ArrowHelper(new THREE.Vector3(dx,0,dz),new THREE.Vector3(px,y+2.95,pz),.95,0xd3944d,.38,.40);a.traverse(child=>{if(child.material){child.material.depthTest=false;child.renderOrder=20}});content.add(a);const pickBox=box(content,px+dx*.55,y+2.95,pz+dz*.55,dx?.95:.48,.45,dz?.95:.48,0xffffff,0);pickBox.material.depthWrite=false;pickBox.userData={i,handle:h};handles.push(pickBox);}return}let points=['Wall','Fence'].includes(o.type)?[[o.x,o.y,'start'],[o.x+o.w,o.y+o.h,'end']]:[[o.x,o.y,'nw'],[o.x+o.w,o.y,'ne'],[o.x,o.y+o.h,'sw'],[o.x+o.w,o.y+o.h,'se']];for(const [x,z,handle] of points){let m=box(content,x,y+.15,z,.34,.28,.34,0xffffff);m.material=material(0xfff5e6);let e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xb47e42}));m.add(e);m.userData={i,handle};handles.push(m)}}
+ function corners(o,i,y){if(model.tool!=='Select'||ROOM.has(o.type)||['Wall','Tiles','Foundation','Patio','Car porch'].includes(o.type))return;if(o.type==='Roof'){if(!model.roofView)return;let z=o.y,x=o.x,w=o.w,d=o.h;for(const [px,pz,h,dx,dz] of [[x,z+d/2,'w',-1,0],[x+w,z+d/2,'e',1,0],[x+w/2,z,'n',0,-1],[x+w/2,z+d,'s',0,1]]){const a=new THREE.ArrowHelper(new THREE.Vector3(dx,0,dz),new THREE.Vector3(px,y+2.95,pz),.95,0xd3944d,.38,.40);a.traverse(child=>{if(child.material){child.material.depthTest=false;child.renderOrder=20}});content.add(a);const pickBox=box(content,px+dx*.55,y+2.95,pz+dz*.55,dx?.95:.48,.45,dz?.95:.48,0xffffff,0);pickBox.material.depthWrite=false;pickBox.userData={i,handle:h};handles.push(pickBox);}return}let points=['Wall','Fence'].includes(o.type)?[[o.x,o.y,'start'],[o.x+o.w,o.y+o.h,'end']]:[[o.x,o.y,'nw'],[o.x+o.w,o.y,'ne'],[o.x,o.y+o.h,'sw'],[o.x+o.w,o.y+o.h,'se']];for(const [x,z,handle] of points){let m=box(content,x,y+.15,z,.34,.28,.34,0xffffff);m.material=material(0xfff5e6);let e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xb47e42}));m.add(e);m.userData={i,handle};handles.push(m)}}
  function guideColor(){return model.ghostValid===false?PREVIEW_BAD:PREVIEW_OK;}
  function clearPlacement(){buildGuide=null;guide.style.display='none';for(const m of previewBoxes)m.visible=false;}
  function setPlacement(p){
@@ -251,7 +253,7 @@ export function createHomeScene(host,onCameraSettled){
   if(visible)guide.style.transform=`translate3d(${x-11}px,${y-84}px,0)`;
   return b.x!==p.x||b.z!==p.y;
  }
- function floorObject(o,i,y,active,ghost=false){if(o.type==='Roof'&&!ghost&&model.roofVisible===false)return;let x=o.x,z=o.y,w=o.w,d=o.h;
+ function floorObject(o,i,y,active,ghost=false){if(o.type==='Roof'&&!model.roofView)return;let x=o.x,z=o.y,w=o.w,d=o.h;
   if(o.type==='Fence'){let horizontal=Math.abs(w)>=Math.abs(d),len=Math.abs(horizontal?w:d),a=Math.min(horizontal?x:z,horizontal?x+w:z+d),coord=horizontal?z:x;if(len<.01)return;let group=new THREE.Group();content.add(group);let color=o.color||'#a98d70',opacity=ghost?.55:1;let n=o.style==='gate'?Math.max(1,Math.ceil(len/.22)):Math.max(1,Math.ceil(len/1.2));for(let k=0;k<=n;k++){let at=a+len*k/n;register(box(group,horizontal?at:coord,y+.55,horizontal?coord:at,.12,1.1,.12,color,opacity),i,active&&!ghost)}for(let h of (o.style==='gate'?[.17,.96]:[.35,.85]))register(box(group,horizontal?a+len/2:coord,y+h,horizontal?coord:a+len/2,horizontal?len:.09,.09,horizontal?.09:len,color,opacity),i,active&&!ghost);if(active&&i===model.selected&&!ghost)corners(o,i,y);return;}
   if(w<.01||d<.01)return;let color=ghost&&model.placement?guideColor():(o.color||'#d9c7ac'),opacity=ghost?(model.placement ? .35 : .55):1,cx=x+w/2,cz=z+d/2;const group=new THREE.Group();content.add(group);
   if(o.type==='Column'){
@@ -289,8 +291,8 @@ export function createHomeScene(host,onCameraSettled){
     walls.push({group:wg,x:center[0],z:center[1],axis,active,ghost,side:sideFor(nearWall,model.floors[Math.round(y/STOREY)]||[])});
    }
   }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(o.type==='Tiles'||ROOM.has(o.type)){grid(group,x,z,w,d,y+top+.009,MAJOR_GRID,themeDark()?0x392f27:0x796b57,.28);if(!ghost)fineGrid(group,x,z,w,d,y+top+.008,themeDark()?0x392f27:0x796b57);}if(active&&!ghost&&ROOM.has(o.type)&&w>=2&&d>=1.5)label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected);}
-  if(active&&i===model.selected&&!ghost){outline(content,x,z,w,d,y+.10,0xd3944d);corners(o,i,y)}
-  if(ghost)outline(content,x,z,w,d,y+(o.type==='Foundation'?clamp(Number(o.height)||.18,.1,.6)+.025:.12),model.placement?guideColor():model.ghostValid===false?0xd34b44:0xd3944d);
+  if(active&&i===model.selected&&!ghost&&(o.type!=='Roof'||Math.round(y/STOREY)===model.level)){outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:.10),0xd3944d);corners(o,i,y)}
+  if(ghost)outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:o.type==='Foundation'?clamp(Number(o.height)||.18,.1,.6)+.025:.12),model.placement?guideColor():model.ghostValid===false?0xd34b44:0xd3944d);
  }
  function wallInfo(o){let axis=Math.abs(o.w)>=Math.abs(o.h)?'x':'z',start=axis==='x'?o.x:o.y,end=start+(axis==='x'?o.w:o.h);return {axis,coord:axis==='x'?o.y:o.x,a:Math.min(start,end),b:Math.max(start,end)}}
  function findOpening(o,f){let cx=o.x+o.w/2,cz=o.y+o.h/2,best=null;for(let wall of f){if(wall.type!=='Wall'||(wall.height||WALL)<2.1)continue;let {axis,coord,a,b}=wallInfo(wall),p=axis==='x'?cx:cz,dist=Math.abs((axis==='x'?cz:cx)-coord);if(dist>Math.max(.65,(axis==='x'?o.h:o.w)/2+.2)||p<a-.2||p>b+.2)continue;let span=Math.max(.15,axis==='x'?o.w:o.h),u=Math.max(a,p-span/2),v=Math.min(b,p+span/2);if(v-u<.4)continue;if(!best||dist<best.dist)best={axis,coord,a:u,b:v,dist,wall}}return best}
@@ -324,10 +326,28 @@ export function createHomeScene(host,onCameraSettled){
   walls.push({group,baseGroup,x:axis==='x'?(a+b)/2:coord,z:axis==='x'?coord:(a+b)/2,axis,side,active,ghost});
  }
  function floorWalls(f,y,active){let groups=new Map(),openings=f.filter(q=>q.type==='Door'||q.type==='Window').map(q=>findOpening(q,f)).filter(Boolean);f.forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o);if(h.b-h.a<.015)return;let k=h.axis+':'+h.coord.toFixed(3);if(!groups.has(k))groups.set(k,[]);groups.get(k).push({...h,o,i})});for(let arr of groups.values()){let cuts=arr.flatMap(h=>[h.a,h.b]);for(const op of openings)if(op.axis===arr[0].axis&&Math.abs(op.coord-arr[0].coord)<.01)cuts.push(op.a,op.b);cuts=[...new Set(cuts)].sort((a,b)=>a-b);for(let j=0;j<cuts.length-1;j++){let a=cuts[j],b=cuts[j+1],mid=(a+b)/2,cover=arr.filter(h=>h.a<=mid&&h.b>=mid);let h=cover.find(h=>h.i===model.selected)||cover.sort((a,b)=>(b.o.height||WALL)-(a.o.height||WALL))[0];if(h)wallPiece(h.o,h.i,y,active,false,a,b,f)}}if(model.wallMode!=='hidden'&&active&&f[model.selected]?.type==='Wall'){let o=f[model.selected];line(content,[[o.x,y+.24,o.y],[o.x+o.w,y+.24,o.y+o.h]],0xd3944d);corners(o,model.selected,y)}}
+ // A cached ceiling is derived from committed walls and stairs, not stored as
+ // hundreds of editable objects. Instanced tiles and batched seams keep it light.
+ const ceilingCache=new Map();
+ function drawAutomaticCeiling(f,y,dark,l){
+  const signature=JSON.stringify(f.filter(o=>o.type==='Wall'||o.type==='Stairs').map(o=>[o.type,o.x,o.y,o.w,o.h,o.height]));
+  let cached=ceilingCache.get(l);if(!cached||cached.signature!==signature){cached={signature,cells:ceilingCells(f)};ceilingCache.set(l,cached);}
+  const cells=cached.cells;if(!cells.length)return;
+  const geometry=new THREE.BoxGeometry(1,1,1),mat=material(dark?'#c2b9aa':'#eee7db');
+  const tiles=new THREE.InstancedMesh(geometry,mat,cells.length),matrix=new THREE.Matrix4(),lines=[];
+  for(let i=0;i<cells.length;i++){const {x,z,w,d}=cells[i];matrix.makeScale(w,.12,d);matrix.setPosition(x+w/2,y+WALL-.06,z+d/2);tiles.setMatrixAt(i,matrix);const t=y+WALL+.002;lines.push(x,t,z,x+w,t,z,x+w,t,z,x+w,t,z+d,x+w,t,z+d,x,t,z+d,x,t,z+d,x,t,z);}
+  tiles.instanceMatrix.needsUpdate=true;tiles.castShadow=true;tiles.receiveShadow=true;tiles.computeBoundingSphere();content.add(tiles);
+  const seams=new THREE.BufferGeometry();seams.setAttribute('position',new THREE.Float32BufferAttribute(lines,3));content.add(new THREE.LineSegments(seams,new THREE.LineBasicMaterial({color:dark?0x6d6358:0xb4a79a,transparent:true,opacity:.40})));
+ }
  function rebuild(){if(!model)return;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
   box(content,w/2,-.23,d/2,w,.4,d,dark?'#575747':'#b8bd9c').castShadow=false;grid(content,0,0,w,d,.004,MAJOR_GRID,dark?0xb5b6a2:0x747c60,.30);fineGrid(content,0,0,w,d,.003,dark?0xb5b6a2:0x747c60);outline(content,0,0,w,d,.012,dark?0xd4c5ae:0x5b604d);if(w>2*s&&d>2*e)outline(content,s,e,w-2*s,d-2*e,.018,0xb88b55);
-  for(let l=0;l<=model.level;l++){let f=model.floors[l],y=l*STOREY,active=l===model.level;f.forEach((o,i)=>{if(o.type!=='Wall')floorObject(o,i,y,active)});floorWalls(f,y,active)}
-  if(model.level){let y=model.level*STOREY;grid(content,0,0,w,d,y+.006,MAJOR_GRID,dark?0xc2b39e:0x8f8373,.24);fineGrid(content,0,0,w,d,y+.005,dark?0xc2b39e:0x8f8373);outline(content,0,0,w,d,y+.015,0xb88b55)}
+  const last=model.roofView?model.floors.length-1:model.level;
+  for(let l=0;l<=last;l++){let f=model.floors[l],y=l*STOREY,active=!model.roofView&&l===model.level;
+   f.forEach((o,i)=>{if(o.type==='Wall'||(o.type==='Roof'&&!model.roofView))return;const first=pick.length;floorObject(o,i,y,o.type==='Roof'?model.roofView:active);if(o.type==='Roof')for(let j=first;j<pick.length;j++)pick[j].userData.floor=l;});
+   floorWalls(f,y,active);
+   if(model.roofView||l<model.level)drawAutomaticCeiling(f,y,dark,l);
+  }
+  if(model.level||model.roofView){let y=model.level*STOREY+(model.roofView?WALL+.04:0);grid(content,0,0,w,d,y+.006,MAJOR_GRID,dark?0xc2b39e:0x8f8373,.24);fineGrid(content,0,0,w,d,y+.005,dark?0xc2b39e:0x8f8373);outline(content,0,0,w,d,y+.015,0xb88b55)}
   if(model.ghost&&!model.placement){let o=model.ghost,y=model.level*STOREY;if(o.type==='Wall')wallPiece(o,-1,y,true,true,null,null,model.floors[model.level]);else{floorObject(o,-1,y,true,true);if(ROOM.has(o.type)){for(let [x,z,ww,dd] of [[o.x,o.y,o.w,0],[o.x+o.w,o.y,0,o.h],[o.x,o.y+o.h,o.w,0],[o.x,o.y,0,o.h]])wallPiece({type:'Wall',x,y:z,w:ww,h:dd},-1,y,true,true,null,null,model.floors[model.level])}}}
   let radius=Math.max(w,d,12);sun.position.set(w/2-radius*.65,radius*1.6,d/2-radius*.55);sun.target.position.set(w/2,0,d/2);Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,far:radius*5});sun.shadow.camera.updateProjectionMatrix();updateCutaway();schedule();
  }
@@ -341,7 +361,7 @@ export function createHomeScene(host,onCameraSettled){
    wall.group.visible=mode==='full';wall.group.scale.y=1;
    if(wall.baseGroup)wall.baseGroup.visible=mode==='base';
   }
-  for(const roof of roofs)roof.group.visible=roof.ghost||model.roofVisible!==false;
+  for(const roof of roofs)roof.group.visible=model.roofView;
  }
  function applyCamera(){
   camera.position.set(viewTarget.x+viewDistance*Math.cos(viewElevation)*Math.sin(viewAzimuth),viewTarget.y+viewDistance*Math.sin(viewElevation),viewTarget.z+viewDistance*Math.cos(viewElevation)*Math.cos(viewAzimuth));
@@ -373,15 +393,15 @@ export function createHomeScene(host,onCameraSettled){
  })}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
  function resize(){let w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();schedule()}
- function fit(){if(!model)return;let [w,d]=model.bounds;target.set(w/2,model.level*STOREY*.5,d/2);let r=Math.hypot(w,d)/2;distance=Math.max(8,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*Math.max(1,1/camera.aspect));
-  for(let i=0;i<6;i++){updateCamera(true);let edge=0;for(const x of [0,w])for(const z of [0,d])for(const y of [0,model.level*STOREY+WALL]){let p=new THREE.Vector3(x,y,z).project(camera);edge=Math.max(edge,Math.abs(p.x),Math.abs(p.y));}if(edge<=.89)break;distance*=Math.max(1.05,edge/.86);}updateCamera(true);}
+ function fit(){if(!model)return;let [w,d]=model.bounds;target.set(w/2,viewLevel()*STOREY*.5,d/2);let r=Math.hypot(w,d)/2;distance=Math.max(8,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*Math.max(1,1/camera.aspect));
+  for(let i=0;i<6;i++){updateCamera(true);let edge=0;for(const x of [0,w])for(const z of [0,d])for(const y of [0,viewLevel()*STOREY+WALL]){let p=new THREE.Vector3(x,y,z).project(camera);edge=Math.max(edge,Math.abs(p.x),Math.abs(p.y));}if(edge<=.89)break;distance*=Math.max(1.05,edge/.86);}updateCamera(true);}
  // Recenter is a user action; retain the original plot fit for initial load.
  function recenter(){
   if(!model)return;
-  const displayed=model.floors.slice(0,model.level+1).flatMap((f,l)=>f.map(o=>({o,l})));
+  const displayed=model.floors.slice(0,model.roofView?model.floors.length:model.level+1).flatMap((f,l)=>f.filter(o=>model.roofView||o.type!=='Roof').map(o=>({o,l})));
   const building=displayed.filter(({o})=>!['Pool','Fence'].includes(o.type));
   const objects=building.length?building:displayed;
-  let left=0,right=model.bounds[0],front=0,back=model.bounds[1],top=model.level*STOREY;
+  let left=0,right=model.bounds[0],front=0,back=model.bounds[1],top=viewLevel()*STOREY;
   if(objects.length){
    left=front=Infinity;right=back=-Infinity;
    for(const {o,l} of objects){
@@ -395,7 +415,7 @@ export function createHomeScene(host,onCameraSettled){
    }
   }
   azimuth=Math.round(viewAzimuth/(2*Math.PI))*2*Math.PI;elevation=Math.PI/2-.0001;
-  target.set((left+right)/2,model.level*STOREY,(front+back)/2);
+  target.set((left+right)/2,viewLevel()*STOREY,(front+back)/2);
   const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
   const hr=host.getBoundingClientRect(),hud=host.parentElement?.querySelector('.hc-hud');
   const reserved=hud?Math.max(0,hud.getBoundingClientRect().bottom-hr.top)+12:0;
@@ -407,16 +427,16 @@ export function createHomeScene(host,onCameraSettled){
  function setModel(next){
   // The editor resets ground-only tools after changing storeys. Do not render a stale preview.
   model=next.level>0&&GROUND_ONLY.has(next.tool)?{...next,tool:'Select',ghost:null,placement:null}:next;
-  const k=model.bounds.slice(0,2).join(':'),levelChanged=lastLevel!==model.level;
-  if(levelChanged&&lastLevel!==-1)target.y+=(model.level-lastLevel)*STOREY;
-  lastLevel=model.level;if(k!==lotKey){lotKey=k;fit();}
-  const key=JSON.stringify([model.bounds,model.level,model.selected,model.wallMode,model.roofVisible,model.tool,model.floors.slice(0,model.level+1),model.placement?null:model.ghost,model.placement||!model.ghost?null:model.ghostValid]);
+  const k=model.bounds.slice(0,2).join(':'),levelChanged=lastLevel!==viewLevel();
+  if(levelChanged&&lastLevel!==-1)target.y+=(viewLevel()-lastLevel)*STOREY;
+  lastLevel=viewLevel();if(k!==lotKey){lotKey=k;fit();}
+  const key=JSON.stringify([model.bounds,model.level,model.selected,model.wallMode,model.roofView,model.tool,model.floors.slice(0,model.roofView?model.floors.length:model.level+1),model.placement?null:model.ghost,model.placement||!model.ghost?null:model.ghostValid]);
   if(key!==staticKey){staticKey=key;rebuild();}
   setPlacement(model.placement);updateCamera(levelChanged);
  }
  function setRay(ev){let r=renderer.domElement.getBoundingClientRect();if(!r.width||!r.height)return false;pointer.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);scene.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);return true}
- function point(ev,height=0){if(!model||!setRay(ev))return null;plane.constant=-(model.level*STOREY+height);let p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?{x:p.x,y:p.z}:null}
- function hit(ev,wallOnly=false){if(!setRay(ev))return null;if(!wallOnly){let h=ray.intersectObjects(handles,false)[0];if(h)return h.object.userData}let visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true};let meshes=pick.filter(m=>visible(m)&&(!wallOnly||model.floors[model.level][m.userData.i]?.type==='Wall'));let result=ray.intersectObjects(meshes,false)[0];if(result)return {...result.object.userData,point:{x:result.point.x,y:result.point.z}};if(wallOnly){let p=point(ev),best=null;if(p)model.floors[model.level].forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o),along=h.axis==='x'?p.x:p.y,across=h.axis==='x'?p.y:p.x,dist=Math.abs(across-h.coord);if(along>=h.a-.18&&along<=h.b+.18&&dist<.35&&(!best||dist<best.dist))best={i,dist}});return best}return null}
+ function point(ev,height=0){if(!model||!setRay(ev))return null;plane.constant=-(model.level*STOREY+(height||(model.roofView?WALL+.04:0)));let p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?{x:p.x,y:p.z}:null}
+ function hit(ev,wallOnly=false){if(model?.roofView&&wallOnly)return null;if(!setRay(ev))return null;if(!wallOnly){let h=ray.intersectObjects(handles,false)[0];if(h)return h.object.userData}let visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true};let meshes=pick.filter(m=>visible(m)&&(!wallOnly||model.floors[model.level][m.userData.i]?.type==='Wall'));let result=ray.intersectObjects(meshes,false)[0];if(result)return {...result.object.userData,point:{x:result.point.x,y:result.point.z}};if(wallOnly){let p=point(ev),best=null;if(p)model.floors[model.level].forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o),along=h.axis==='x'?p.x:p.y,across=h.axis==='x'?p.y:p.x,dist=Math.abs(across-h.coord);if(along>=h.a-.18&&along<=h.b+.18&&dist<.35&&(!best||dist<best.dist))best={i,dist}});return best}return null}
  function orbit(dx,dy){azimuth-=dx*.007;elevation=clamp(elevation+dy*.006,.30,Math.PI/2-.0001);updateCamera()}
  function pan(dx,dy){let m=distance*2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);let right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(Math.sin(azimuth),0,Math.cos(azimuth));target.addScaledVector(right,-dx*m);target.addScaledVector(forward,-dy*m/Math.max(.45,Math.sin(elevation)));updateCamera()}
  function walk(x,z,dt){const right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(-Math.sin(azimuth),0,-Math.cos(azimuth));let speed=clamp(distance*.45,2,32)*dt/Math.max(1,Math.hypot(x,z));target.addScaledVector(right,x*speed);target.addScaledVector(forward,z*speed);updateCamera()}
