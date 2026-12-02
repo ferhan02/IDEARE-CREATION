@@ -12,9 +12,9 @@
   camera.setAttribute('aria-label', 'Camera controls');
   camera.innerHTML = '<strong>Camera controls</strong>' +
     '<span class="hc-camera-mouse"><b>WASD</b> Move · <b>Right drag</b> Orbit</span>' +
-    '<span class="hc-camera-mouse"><b>Scroll</b> Zoom · <b>Space + drag</b> Pan</span>' +
+    '<span class="hc-camera-mouse"><b>Scroll</b> Zoom · <b>Middle drag</b> Pan</span>' +
     '<span class="hc-camera-touch"><b>Two fingers</b> Pan · <b>Pinch</b> Zoom</span>' +
-    '<span class="hc-camera-mouse"><b>Alt + drag</b> Orbit · <b>Esc</b> Cancel</span>';
+    '<span class="hc-camera-mouse"><b>Esc</b> Cancel</span>';
   stage.append(camera);
   hint.removeAttribute('title');
   let hintTimer = 0, fadeTimer = 0, lastMessage = null, lastStage = null;
