@@ -63,8 +63,7 @@ html[data-theme="dark"] #cabinet-designer {
     justify-content: space-between;
     gap: 16px 30px;
 }
-#cabinet-designer .hc-studio-kicker,
-#cabinet-designer .hc-panel-kicker {
+#cabinet-designer .hc-studio-kicker {
     color: var(--hc-accent);
     font: 600 11px/1.45 var(--font-mono, monospace) !important;
     letter-spacing: .16em;
@@ -104,7 +103,7 @@ html[data-theme="dark"] #cabinet-designer {
 #cabinet-designer .hc-home-card {
     position: relative;
     display: grid;
-    grid-template-rows: auto minmax(185px, 1fr) auto auto;
+    grid-template-rows: minmax(185px, 1fr) auto auto;
     gap: clamp(10px, 1.5vh, 18px);
     min-width: 0;
     padding: clamp(18px, 2.3vw, 40px);
@@ -117,8 +116,6 @@ html[data-theme="dark"] #cabinet-designer {
     transition: border-color .25s ease, background-color .25s ease;
 }
 #cabinet-designer .hc-home-card--cabinet { background: var(--hc-panel-cabinet); }
-#cabinet-designer .hc-panel-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-#cabinet-designer .hc-panel-index { font: 500 11px/1.4 var(--font-mono, monospace) !important; color: var(--hc-accent); letter-spacing: .12em; }
 #cabinet-designer .hc-home-art {
     position: relative;
     min-height: clamp(185px, 31vh, 360px);
@@ -188,7 +185,7 @@ html[data-theme="dark"] #cabinet-designer {
     #cabinet-designer .hc-home-title { font-size: clamp(34px, 8vw, 56px); }
     #cabinet-designer .hc-studio-note { text-align: left; margin-top: 10px; max-width: none; }
     #cabinet-designer .hc-home-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    #cabinet-designer .hc-home-card { padding: 20px; grid-template-rows: auto minmax(190px, 1fr) auto auto; }
+    #cabinet-designer .hc-home-card { padding: 20px; grid-template-rows: minmax(190px, 1fr) auto auto; }
     #cabinet-designer .hc-home-art { min-height: clamp(190px, 52vw, 290px); }
     #cabinet-designer .hc-panel-copy h3 { font-size: clamp(28px, 6.5vw, 40px); }
 }
@@ -197,6 +194,7 @@ html[data-theme="dark"] #cabinet-designer {
     #cabinet-designer .hc-home-card:hover .hc-home-art svg, #cabinet-designer .hc-home-card:hover .hc-panel-arrow { transform: none; }
 }
 </style>
+<!-- IDEARE LABEL CLEANUP 20261202 -->
 <div class="site-wrap hc-studio-wrap home-reveal">
     <header class="hc-studio-heading">
         <div>
@@ -207,7 +205,6 @@ html[data-theme="dark"] #cabinet-designer {
     </header>
     <div class="hc-home-grid">
         <a class="hc-home-card hc-home-card--home" href="home-configurator/build.php" aria-labelledby="hc-home-name hc-home-action" aria-describedby="hc-home-description">
-            <div class="hc-panel-top"><p class="eyebrow hc-panel-kicker">Architecture &amp; construction</p><span class="hc-panel-index" aria-hidden="true">01</span></div>
             <div class="hc-home-art" aria-hidden="true">
                 <!-- Original, lightweight architectural illustration; no external images or live 3D runtime. -->
                 <svg viewBox="0 -25 640 385" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" preserveAspectRatio="xMidYMid meet">
@@ -331,7 +328,6 @@ html[data-theme="dark"] #cabinet-designer {
             <div class="hc-panel-action"><span id="hc-home-action">Build your home</span><svg class="hc-panel-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
         </a>
         <a class="hc-home-card hc-home-card--cabinet" href="designer/index.php" aria-labelledby="hc-cabinet-name hc-cabinet-action" aria-describedby="hc-cabinet-description">
-            <div class="hc-panel-top"><p class="eyebrow hc-panel-kicker">Custom cabinetry</p><span class="hc-panel-index" aria-hidden="true">02</span></div>
             <div class="hc-home-art" aria-hidden="true">
                 <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" preserveAspectRatio="xMidYMid meet">
                     <polygon points="152.8,241.6 562.0,286.6 485.5,330.5 76.3,285.5" fill="var(--hc-art-line)" stroke="none" stroke-width="0.8" stroke-linejoin="round"  opacity=".1"/>

@@ -7,8 +7,8 @@ require __DIR__ . '/../../includes/customer/header.php';
     <section class="ia-hero" aria-labelledby="ia-title">
         <div class="site-wrap ia-hero-layout">
             <div class="ia-hero-copy">
-                <p class="eyebrow">Our company · Since 2007</p>
-                <h1 id="ia-title">Built on experience.<br><em>Driven by ideas.</em></h1>
+                <!-- IDEARE LABEL CLEANUP 20261202 -->
+<h1 id="ia-title">Built on experience.<br><em>Driven by ideas.</em></h1>
                 <p class="ia-lead">IDEARE Creation Design and Build is a construction and interior design company bringing design, manufacturing and project delivery together under one roof.</p>
                 <div class="ia-hero-actions">
                     <a class="btn primary" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>public/pages/services.php">Explore our services</a>

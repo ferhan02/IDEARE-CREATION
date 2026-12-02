@@ -51,7 +51,7 @@
   section.innerHTML = `
     <div class="site-wrap pj-shell">
       <header class="pj-heading">
-        <div class="pj-heading-main"><p class="pj-overline"><span class="pj-rule"></span> IDEARE / THE PROJECT JOURNEY</p>
+        <div class="pj-heading-main">
           <h2 id="pj-title">From first conversation <em>to final handover.</em></h2></div>
         <p class="pj-intro">A clear view of how a complete project may progress. Smaller projects can follow a simpler path based on the agreed scope.</p>
       </header>
@@ -131,3 +131,5 @@
   } else section.classList.add('pj-visible');
   select(0);
 })();
+
+/* IDEARE LABEL CLEANUP 20261202 */

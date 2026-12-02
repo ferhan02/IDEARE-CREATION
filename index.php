@@ -82,14 +82,14 @@ require __DIR__ . '/includes/customer/header.php';
         </div>
     </section>
 
-    <!-- ABOUT: Matched architectural photographs crossfade via the existing theme toggle. -->
+    <!-- IDEARE LABEL CLEANUP 20261202 -->
+<!-- ABOUT: Matched architectural photographs crossfade via the existing theme toggle. -->
     <section class="home-studio home-section" id="about" aria-labelledby="home-about-title">
         <div class="studio-photo studio-photo-light" aria-hidden="true"></div>
         <div class="studio-photo studio-photo-dark" aria-hidden="true"></div>
         <div class="studio-image-wash" aria-hidden="true"></div>
         <div class="site-wrap studio-content">
             <div class="studio-story home-reveal">
-                <p class="studio-eyebrow">Our company <span aria-hidden="true">·</span> Since 2007</p>
                 <h2 id="home-about-title">Built on<br>experience.<br><span>Driven by ideas.</span></h2>
                 <p class="studio-description">IDEARE Creation Design and Build brings construction, interior design and in-house manufacturing together under one roof — from the first concept to the finished space.</p>
                 <div class="actions studio-actions">
@@ -110,12 +110,10 @@ require __DIR__ . '/includes/customer/header.php';
     <section class="service-story home-section" id="services-overview" data-services-cards aria-labelledby="service-story-heading">
         <div class="site-wrap service-story-header">
             <div>
-                <p class="service-story-eyebrow">What we do <span aria-hidden="true">/</span> Our expertise</p>
                 <h2 id="service-story-heading">Everything you need.<br><em>One team.</em></h2>
             </div>
             <div class="service-story-header-side">
                 <p>From a first design conversation to the final finishing detail, our expertise brings every part of your space together — thoughtfully and seamlessly.</p>
-                <span class="service-story-meta">Eight specialities · One coordinated vision</span>
             </div>
         </div>
 
