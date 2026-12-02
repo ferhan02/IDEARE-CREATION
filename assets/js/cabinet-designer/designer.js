@@ -12,6 +12,46 @@ import { v7Splash, ideareSplashPreview, v7Swatch, v7SplashMaterial } from './des
  */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+// IDEARE CAMERA SMOOTHING 20261202
+// Both room views use the same navigation policy. Distances are in metres.
+const ideareCameraStates=new WeakMap();
+function ideareSetupCamera(c,element){
+ c.enableDamping=true;c.dampingFactor=.10;c.rotateSpeed=.65;c.panSpeed=.75;c.zoomSpeed=.35;
+ c.minPolarAngle=.001;c.maxPolarAngle=Math.PI/2;
+ // Ground-plane panning preserves target height instead of sliding under the floor.
+ c.screenSpacePanning=false;
+ const state={pending:0,last:0};ideareCameraStates.set(c,state);
+ // OrbitControls' native wheel dolly is immediate even with damping enabled.
+ // Capture only the wheel; touch pinch, mouse buttons and editing stay native.
+ element.addEventListener('wheel',e=>{
+  if(!c.enabled||!c.enableZoom)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const unit=e.deltaMode===1?16:e.deltaMode===2?100:1;
+  const amount=Math.max(-.12,Math.min(.12,e.deltaY*unit*.0006));
+  ideareQueueZoom(c,amount);
+ },{capture:true,passive:false});
+ element.addEventListener('pointerdown',()=>ideareResetZoom(c),{capture:true,passive:true});
+}
+function ideareResetZoom(c){const s=ideareCameraStates.get(c);if(s){s.pending=0;s.last=0;}}
+function ideareQueueZoom(c,amount){
+ const s=ideareCameraStates.get(c);if(!s||!c.enabled||!c.enableZoom||!Number.isFinite(amount))return;
+ const d=c.object.position.distanceTo(c.target);if(d<=0)return;
+ const desired=Math.max(c.minDistance,Math.min(c.maxDistance,d*Math.exp(Math.max(-.35,Math.min(.35,s.pending+amount)))));
+ s.pending=Math.log(desired/d);
+}
+function ideareCameraFrame(c,now=performance.now()){
+ const s=ideareCameraStates.get(c);if(!s)return c.update();
+ const dt=s.last?Math.max(0,Math.min(50,now-s.last)):16.67;s.last=now;
+ if(!c.enabled){s.pending=0;return false;}
+ if(Math.abs(s.pending)>0){
+  const step=Math.abs(s.pending)<.0005?s.pending:s.pending*(1-Math.exp(-dt/105));
+  const v=c.object.position.clone().sub(c.target),d=v.length();
+  if(d>0){const next=Math.max(c.minDistance,Math.min(c.maxDistance,d*Math.exp(step)));c.object.position.copy(c.target).add(v.setLength(next));}
+  s.pending-=step;if(Math.abs(s.pending)<1e-7)s.pending=0;
+ }
+ return c.update()||Math.abs(s.pending)>0;
+}
+
 /* IDEARE cabinet refinement v2: module-shared state */
 const STEP=50;
 let wallsVisible=true,gridVisible=true;
@@ -254,7 +294,7 @@ function init3D(){try{
  scene.add(new THREE.AmbientLight(0xffffff,1.4));
  let sunlight=new THREE.DirectionalLight(0xfff0d9,2.0);sunlight.position.set(6,11,8);sunlight.castShadow=true;sunlight.shadow.mapSize.set(1024,1024);sunlight.shadow.camera.left=-15;sunlight.shadow.camera.right=15;sunlight.shadow.camera.top=15;sunlight.shadow.camera.bottom=-15;scene.add(sunlight);
  scene.add(worldGroup);raycaster=new THREE.Raycaster();ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
- controls=new OrbitControls(camera,canvas);controls.mouseButtons.LEFT=THREE.MOUSE.PAN;controls.mouseButtons.MIDDLE=THREE.MOUSE.DOLLY;controls.mouseButtons.RIGHT=THREE.MOUSE.ROTATE;controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=Math.PI/2-.025;controls.minDistance=.5;controls.maxDistance=55;controls.target.set(2,1,2);
+ controls=new OrbitControls(camera,canvas);controls.mouseButtons.LEFT=THREE.MOUSE.PAN;controls.mouseButtons.MIDDLE=THREE.MOUSE.DOLLY;controls.mouseButtons.RIGHT=THREE.MOUSE.ROTATE;controls.minDistance=.5;controls.maxDistance=55;controls.target.set(2,1,2);ideareSetupCamera(controls,canvas);
  canvas.addEventListener('pointerdown',onPointerDown);window.addEventListener('pointermove',onPointerMove);window.addEventListener('pointerup',onPointerUp);
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
  window.addEventListener('resize',resize);const observer=new ResizeObserver(resize);observer.observe($('#canvas-wrap'));
@@ -264,12 +304,12 @@ function init3D(){try{
  const activity=()=>{activeUntil=performance.now()+1200;};
  for(const event of ['pointerdown','pointermove','pointerup','wheel','keydown','input','change'])document.addEventListener(event,activity,{passive:true,capture:true});
  document.addEventListener('visibilitychange',()=>{activity();lastPaint=-Infinity;});
- const loop=(now=performance.now())=>{requestAnimationFrame(loop);if(!renderer||!camera||document.hidden||!frameHost.offsetWidth||!frameHost.offsetHeight)return;const moving=controls.update();if(moving)activeUntil=now+250;if(now>activeUntil&&now-lastPaint<32)return;lastPaint=now;renderer.render(scene,camera)};loop();loaded=true;$('#canvas-loader').hidden=true;
+ const loop=(now=performance.now())=>{requestAnimationFrame(loop);if(!renderer||!camera||document.hidden||!frameHost.offsetWidth||!frameHost.offsetHeight)return;const moving=ideareCameraFrame(controls,now);if(moving)activeUntil=now+250;if(now>activeUntil&&now-lastPaint<32)return;lastPaint=now;renderer.render(scene,camera)};loop();loaded=true;$('#canvas-loader').hidden=true;
  }catch(e){console.error(e);$('#canvas-loader').textContent='3D viewer could not initialize. Your browser may not support WebGL.';notify('WebGL failed: '+e.message,true);}}
 function resize(){if(!renderer||!camera)return;const rect=$('#canvas-wrap').getBoundingClientRect();if(rect.width<5||rect.height<5)return;renderer.setSize(rect.width,rect.height,false);camera.aspect=rect.width/rect.height;camera.updateProjectionMatrix();}
-function fitCamera(){if(!camera||!controls)return;const w=model.room.width/1000,d=model.room.depth/1000;const size=Math.max(w,d);let center=new THREE.Vector3(w/2,Math.min(model.room.height/1000,1.4),d/2);controls.target.copy(center);camera.position.set(w/2+size*.88,size*.95+2,d/2+size*1.10);controls.enableRotate=true;controls.enablePan=true;camera.lookAt(center);controls.update();}
+function fitCamera(){if(!camera||!controls)return;ideareResetZoom(controls);const w=model.room.width/1000,d=model.room.depth/1000;const size=Math.max(w,d);let center=new THREE.Vector3(w/2,Math.min(model.room.height/1000,1.4),d/2);controls.target.copy(center);camera.position.set(w/2+size*.88,size*.95+2,d/2+size*1.10);controls.enableRotate=true;controls.enablePan=true;camera.lookAt(center);controls.update();}
 $('#recenter').onclick=fitCamera;
-$$('[data-camera]').forEach(b=>b.onclick=()=>{model.camera=b.dataset.camera;$$('[data-camera]').forEach(x=>x.classList.toggle('active',x===b));if(!camera)return;let w=model.room.width/1000,d=model.room.depth/1000,s=Math.max(w,d);if(model.camera==='plan'){controls.enableRotate=false;camera.position.set(w/2,Math.max(s*2,7),d/2+.001);controls.target.set(w/2,0,d/2);camera.lookAt(controls.target);}else if(model.camera==='walk'){controls.enableRotate=true;camera.position.set(Math.max(.35,w/2),1.6,Math.max(.35,d*.8));controls.target.set(w/2,1.55,Math.max(.1,d*.45));camera.lookAt(controls.target);}else fitCamera();controls.update();});
+$$('[data-camera]').forEach(b=>b.onclick=()=>{model.camera=b.dataset.camera;$$('[data-camera]').forEach(x=>x.classList.toggle('active',x===b));if(!camera)return;ideareResetZoom(controls);let w=model.room.width/1000,d=model.room.depth/1000,s=Math.max(w,d);if(model.camera==='plan'){controls.enableRotate=false;camera.position.set(w/2,Math.max(s*2,7),d/2+.001);controls.target.set(w/2,0,d/2);camera.lookAt(controls.target);}else if(model.camera==='walk'){controls.enableRotate=true;camera.position.set(Math.max(.35,w/2),1.6,Math.max(.35,d*.8));controls.target.set(w/2,1.55,Math.max(.1,d*.45));camera.lookAt(controls.target);}else fitCamera();controls.update();});
 function polygonFloor(vertices){let shape=new THREE.Shape();vertices.forEach((v,i)=>{let x=v.x/1000,z=-v.z/1000;i?shape.lineTo(x,z):shape.moveTo(x,z)});shape.closePath();return new THREE.ShapeGeometry(shape);}
 let floorTexture=null;function makeFloorTexture(){if(floorTexture){floorTexture.repeat.set(Math.max(1,model.room.width/850),Math.max(1,model.room.depth/850));return floorTexture;}const c=document.createElement('canvas');c.width=256;c.height=256;let ctx=c.getContext('2d');ctx.fillStyle='#d7bca0';ctx.fillRect(0,0,256,256);for(let r=0;r<8;r++){let y=r*32;for(let j=0;j<4;j++){let x=j*68+(r%2)*26;ctx.fillStyle=['#cbaa85','#dfc4a6','#d5b590','#d3ac83'][(r+j)%4];ctx.fillRect(x,y,69,31);ctx.strokeStyle='#a9866455';ctx.strokeRect(x+.5,y+.5,68,30);}}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.max(1,model.room.width/850),Math.max(1,model.room.depth/850));t.colorSpace=THREE.SRGBColorSpace;floorTexture=t;return t;}
 function disposeGroup(g){g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){let a=Array.isArray(o.material)?o.material:[o.material];a.forEach(m=>m.dispose());}});}
@@ -660,8 +700,8 @@ window.addEventListener('keydown',e=>{if(model.step!==3||e.target?.matches?.('in
 function setHover(uid){if(hoverUid===uid)return;hoverUid=uid;for(const [id,g] of meshById){const outline=g.children.find(o=>o.isLineSegments);if(outline){outline.visible=id===model.selected||id===uid;outline.material.color.set(id===model.selected?0xb3905c:0x786345);}}}
 canvas.addEventListener('pointermove',e=>{if(model.step!==3||move||pointerStart||dragTemplate||e.pointerType==='touch'||e.buttons)return;const hit=hitObject(e);idearePaintParts(hit);const c=hit?.c;canvas.style.cursor=c?'pointer':'grab';if(c){const active=hit.uid?model.selected===hit.uid&&ideareSelectedAppliance(c)===(hit.kind||null):model.selectedExtra===hit.extraId;if(!active){const name=hit.kind?idearePartNames[hit.kind]:c.name||c.kind,dim=hit.kind?idearePartSizeText(c,hit.kind):`${Math.round(c.width)} × ${Math.round(c.height)} × ${Math.round(c.depth)} mm`;hoverTip.textContent=dim?`${name} · ${dim}`:name;hoverTip.hidden=false;const r=wrap.getBoundingClientRect();hoverTip.style.left=Math.max(8,Math.min(r.width-235,e.clientX-r.left+15))+'px';hoverTip.style.top=Math.max(8,e.clientY-r.top+15)+'px';return;}}hoverTip.hidden=true;});
 canvas.addEventListener('pointerleave',()=>{idearePaintParts();hoverTip.hidden=true;});
-function zoom(f){if(!camera||!controls)return;const v=camera.position.clone().sub(controls.target);v.setLength(clamp(v.length()*f,controls.minDistance,controls.maxDistance));camera.position.copy(controls.target).add(v);controls.update();}
-$('#studio-zoom-in').onclick=()=>zoom(.8);$('#studio-zoom-out').onclick=()=>zoom(1.25);
+function zoom(f){if(!camera||!controls)return;ideareQueueZoom(controls,Math.log(f));}
+$('#studio-zoom-in').onclick=()=>zoom(.94);$('#studio-zoom-out').onclick=()=>zoom(1/.94);
 function hudFrame(){requestAnimationFrame(hudFrame);const c=selected()||extraSelected();if(model.step!==3||!c||!camera||!renderer){hud.hidden=true;return;}const isExtra=!c.uid,r=wrap.getBoundingClientRect();const p=new THREE.Vector3(c.x/1000,(isExtra?c.height:top(c))/1000,c.z/1000).project(camera);if(!move&&(p.z>1||p.z<-1||Math.abs(p.x)>1||Math.abs(p.y)>1)){hud.hidden=true;return;}hud.hidden=false;$('#object-rotate').hidden=isExtra;hud.style.left=`${clamp((p.x+1)*r.width/2,30,r.width-30)}px`;hud.style.top=`${clamp((1-p.y)*r.height/2,30,r.height-42)}px`;}
 requestAnimationFrame(hudFrame);
 // Render an actual model thumbnail from the same geometry as the room (not a stock image).
@@ -2270,9 +2310,12 @@ function loadVisibleSwatches(){observer?.disconnect();const imgs=gallery.querySe
 finishUI.addEventListener('click',e=>{const tab=e.target.closest('[data-v10-kind]'),b=e.target.closest('[data-finish]');if(tab){kind=tab.dataset.v10Kind;refreshCatalogue();}else if(b){setFinish(b.dataset.finish);}else if(e.target.closest('.v10-custom button'))setFinish('custom',custom.querySelector('input').value);});category.onchange=()=>{categories[kind]=category.value;refreshCatalogue(false);gallery.scrollTop=0;};query.oninput=()=>{searches[kind]=query.value;refreshCatalogue(false);gallery.scrollTop=0;};
 const preview=document.createElement('div');preview.className='v10-preview';preview.innerHTML='<div class="v10-pane-head"><div><strong>Live room preview</strong><small>Orbit to inspect walls and finishes</small></div><button type="button" data-v10-fit>Fit view</button></div><div class="v10-preview-canvas"><canvas aria-label="Live 3D room preview"></canvas><div class="v10-preview-status">Preparing room preview…</div></div><div class="v10-preview-foot"><span>Left drag: pan · Right drag: orbit · Scroll: zoom</span><span class="v10-preview-height"></span></div>';layout.append(preview);
 const pc=preview.querySelector('canvas'),pvStatus=preview.querySelector('.v10-preview-status'),pvWrap=preview.querySelector('.v10-preview-canvas');let pr=null,ps=null,cam=null,orbit=null,pg=null,pvFailed=false,pvFrame=0,pendingRoom=null,lastRoomKey='',wallMeshes=[];
-function initPreview(){if(pr||pvFailed)return !!pr;try{pr=new THREE.WebGLRenderer({canvas:pc,antialias:true,alpha:false});pr.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));pr.outputColorSpace=THREE.SRGBColorSpace;ps=new THREE.Scene();cam=new THREE.PerspectiveCamera(42,1,.04,120);orbit=new OrbitControls(cam,pc);orbit.mouseButtons.LEFT=THREE.MOUSE.PAN;orbit.mouseButtons.MIDDLE=THREE.MOUSE.DOLLY;orbit.mouseButtons.RIGHT=THREE.MOUSE.ROTATE;orbit.enableDamping=false;orbit.enablePan=true;orbit.minDistance=.6;orbit.maxDistance=55;orbit.maxPolarAngle=Math.PI/2-.015;orbit.addEventListener('change',paintPreview);ps.add(new THREE.HemisphereLight(0xfff7e9,0x777c85,2.3));const sun=new THREE.DirectionalLight(0xfff0d8,2);sun.position.set(5,9,3);ps.add(sun);const fill=new THREE.DirectionalLight(0xe8f1ff,.8);fill.position.set(-5,5,-4);ps.add(fill);pvStatus.hidden=true;return true;}catch(e){pvFailed=true;console.warn('IDEARE room preview',e);pvStatus.textContent='3D preview unavailable. The floor plan and main designer remain available.';return false;}}
+function initPreview(){if(pr||pvFailed)return !!pr;try{pr=new THREE.WebGLRenderer({canvas:pc,antialias:true,alpha:false});pr.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));pr.outputColorSpace=THREE.SRGBColorSpace;ps=new THREE.Scene();cam=new THREE.PerspectiveCamera(42,1,.04,120);orbit=new OrbitControls(cam,pc);orbit.mouseButtons.LEFT=THREE.MOUSE.PAN;orbit.mouseButtons.MIDDLE=THREE.MOUSE.DOLLY;orbit.mouseButtons.RIGHT=THREE.MOUSE.ROTATE;orbit.enablePan=true;orbit.minDistance=.6;orbit.maxDistance=55;ideareSetupCamera(orbit,pc);orbit.addEventListener('change',paintPreview);ps.add(new THREE.HemisphereLight(0xfff7e9,0x777c85,2.3));const sun=new THREE.DirectionalLight(0xfff0d8,2);sun.position.set(5,9,3);ps.add(sun);const fill=new THREE.DirectionalLight(0xe8f1ff,.8);fill.position.set(-5,5,-4);ps.add(fill);pvStatus.hidden=true;return true;}catch(e){pvFailed=true;console.warn('IDEARE room preview',e);pvStatus.textContent='3D preview unavailable. The floor plan and main designer remain available.';return false;}}
+// Damping and eased zoom require frames even after the last input event.
+let idearePreviewRaf=0;function idearePreviewFrame(now){idearePreviewRaf=requestAnimationFrame(idearePreviewFrame);if(orbit&&!section.hidden&&!document.hidden&&pvWrap.clientWidth)ideareCameraFrame(orbit,now);}
+idearePreviewRaf=requestAnimationFrame(idearePreviewFrame);
 function resizePreview(){if(!pr||!cam)return;const r=pvWrap.getBoundingClientRect();if(r.width<4||r.height<4)return;pr.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();}
-function fitPreview(r=pendingRoom||model.room){if(!cam||!orbit)return;const w=r.width/1000,d=r.depth/1000,h=r.height/1000,size=Math.max(w,d,h);orbit.target.set(w/2,Math.min(h*.45,1.6),d/2);cam.position.set(w/2+size*.9,h*.75+size*.75,d/2+size*1.05);cam.lookAt(orbit.target);orbit.update();}
+function fitPreview(r=pendingRoom||model.room){if(!cam||!orbit)return;ideareResetZoom(orbit);const w=r.width/1000,d=r.depth/1000,h=r.height/1000,size=Math.max(w,d,h);orbit.target.set(w/2,Math.min(h*.45,1.6),d/2);cam.position.set(w/2+size*.9,h*.75+size*.75,d/2+size*1.05);cam.lookAt(orbit.target);orbit.update();}
 function paintPreview(){if(!pr||!ps||!cam||section.hidden||!pvWrap.clientWidth)return;const dark=document.documentElement.dataset.theme==='dark';ps.background=new THREE.Color(dark?'#292b2e':'#eae7e1');const eye=cam.position,t=orbit.target;for(const {mesh,a,b} of wallMeshes){const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),side=(eye.x-a.x)*(-dz)+(eye.z-a.z)*dx,targetSide=(t.x-a.x)*(-dz)+(t.z-a.z)*dx;let blocked=false;if(side<-.0001&&targetSide>0){const s=side/(side-targetSide),x=eye.x+(t.x-eye.x)*s,z=eye.z+(t.z-eye.z)*s,y=eye.y+(t.y-eye.y)*s,u=((x-a.x)*dx+(z-a.z)*dz)/(len*len);blocked=u>=0&&u<=1&&y>=0&&y<=mesh.geometry.parameters.height;}mesh.visible=!blocked;}pr.render(ps,cam);}
 function buildPreview(r){if(section.hidden||!initPreview())return;const first=!pg;if(pg){ps.remove(pg);disposeGroup(pg);}pg=new THREE.Group();ps.add(pg);const vs=vertices(r),f=new THREE.Mesh(polygonFloor(vs),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7,side:THREE.DoubleSide}));f.rotation.x=-Math.PI/2;f.position.y=-.005;pg.add(f);materialize(f,selectedFinish('floor',r),true);wallMeshes=[];for(let i=0;i<vs.length;i++){if(!solid(i,r))continue;const v=vs[i],q=vs[(i+1)%vs.length],a={x:v.x/1000,z:v.z/1000},b={x:q.x/1000,z:q.z/1000},len=Math.hypot(b.x-a.x,b.z-a.z),h=r.height/1000;const m=ideareJoinedWall(pg,vs,i,r,h,new THREE.MeshStandardMaterial({color:0xffffff}),'preview-wall');materialize(m,selectedFinish('wall',r));wallMeshes.push({mesh:m,a,b});}preview.querySelector('.v10-preview-height').textContent=`Ceiling ${ideareCeilingLabel(r.height)}`;resizePreview();if(first)fitPreview(r);paintPreview();}
 function schedulePreview(r=model.room){pendingRoom=r;if(section.hidden)return;if(pvFrame)return;pvFrame=requestAnimationFrame(()=>{pvFrame=0;if(section.hidden)return;try{const r=pendingRoom,k=JSON.stringify([r.shape,r.width,r.depth,r.height,r.customOutline,r.spaceFinishes,model.features]);if(k!==lastRoomKey||!pg){lastRoomKey=k;buildPreview(r);}else{resizePreview();paintPreview();}}catch(error){console.error('IDEARE Define Space preview:',error);pvStatus.hidden=false;pvStatus.textContent='Room preview unavailable. The main designer remains available.';}});}
@@ -2312,7 +2355,7 @@ const prevHistory=applyHistory;applyHistory=s=>{prevHistory(s);if(model.step===2
 if(oldPaletteEl)oldPaletteEl.hidden=true;
 section.dataset.spaceEditor='10.2';
 if(model.step===2&&!section.hidden)queueMicrotask(refreshSpace);
-window.addEventListener('pagehide',()=>{observer?.disconnect();orbit?.dispose();pr?.dispose();for(const t of textures.values())t.dispose();});
+window.addEventListener('pagehide',()=>{cancelAnimationFrame(idearePreviewRaf);observer?.disconnect();orbit?.dispose();pr?.dispose();for(const t of textures.values())t.dispose();});
 })();
 
 } catch(error){console.error('IDEARE Define Space startup:',error);const old=document.querySelector('.ideare-environment');if(old)old.hidden=false;const section=document.querySelector('[data-panel="2"]');if(section){section.querySelector('.v10-finish-ui')?.remove();section.querySelector('.v10-preview')?.remove();const note=document.createElement('p');note.className='id3-note';note.textContent='Define Space upgrade failed: '+(error?.message||String(error));section.querySelector('.studio-room-tools')?.append(note);}try{notify('Define Space upgrade could not initialize. The main designer is still available. See browser console.',true);}catch(_){} }
