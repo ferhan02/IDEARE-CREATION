@@ -16,7 +16,7 @@ const ROOM = new Set(['Room','Ground-floor suite','Wet kitchen']);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const themeDark=()=>document.documentElement.dataset.theme==='dark';
 
-export function createHomeScene(host,onCameraSettled){
+export function createHomeScene(host,onCameraSettled,onSelectionAction){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -191,7 +191,7 @@ export function createHomeScene(host,onCameraSettled){
    else if(points.length)return;
   }
   const hostRect=host.getBoundingClientRect();
-  for(const element of host.parentElement?.querySelectorAll('.hc-hud-center,.hc-hud-storeys,.hc-context,#hc-held,#hint,#hc-camera-guide,#hc-hud-tooltip')||[]){
+  for(const element of host.parentElement?.querySelectorAll('.hc-hud-center,.hc-hud-storeys,.hc-context,#hc-held,#hint,#hc-camera-guide,#hc-hud-tooltip,.hc-object-actions')||[]){
    if(element.hidden||!element.getClientRects().length)continue;
    const r=element.getBoundingClientRect();obstacles.push(rectPoints({left:r.left-hostRect.left-4,right:r.right-hostRect.left+4,top:r.top-hostRect.top-4,bottom:r.bottom-hostRect.top+4}));
   }
@@ -201,7 +201,45 @@ export function createHomeScene(host,onCameraSettled){
    item.sprite.scale.set(h*item.aspect,h,1);item.sprite.visible=true;occupied.push(quad);
   }
  }
- function corners(o,i,y){if(model.tool!=='Select'||ROOM.has(o.type)||['Wall','Tiles','Foundation','Patio','Car porch'].includes(o.type))return;if(o.type==='Roof'){if(!model.roofView)return;let z=o.y,x=o.x,w=o.w,d=o.h;for(const [px,pz,h,dx,dz] of [[x,z+d/2,'w',-1,0],[x+w,z+d/2,'e',1,0],[x+w/2,z,'n',0,-1],[x+w/2,z+d,'s',0,1]]){const a=new THREE.ArrowHelper(new THREE.Vector3(dx,0,dz),new THREE.Vector3(px,y+2.95,pz),.95,0xd3944d,.38,.40);a.traverse(child=>{if(child.material){child.material.depthTest=false;child.renderOrder=20}});content.add(a);const pickBox=box(content,px+dx*.55,y+2.95,pz+dz*.55,dx?.95:.48,.45,dz?.95:.48,0xffffff,0);pickBox.material.depthWrite=false;pickBox.userData={i,handle:h};handles.push(pickBox);}return}let points=['Wall','Fence'].includes(o.type)?[[o.x,o.y,'start'],[o.x+o.w,o.y+o.h,'end']]:[[o.x,o.y,'nw'],[o.x+o.w,o.y,'ne'],[o.x,o.y+o.h,'sw'],[o.x+o.w,o.y+o.h,'se']];for(const [x,z,handle] of points){let m=box(content,x,y+.15,z,.34,.28,.34,0xffffff);m.material=material(0xfff5e6);let e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xb47e42}));m.add(e);m.userData={i,handle};handles.push(m)}}
+ function corners(o,i,y){if(['Door','Window'].includes(o.type)||model.tool!=='Select'||ROOM.has(o.type)||['Wall','Tiles','Foundation','Patio','Car porch'].includes(o.type))return;if(o.type==='Roof'){if(!model.roofView)return;let z=o.y,x=o.x,w=o.w,d=o.h;for(const [px,pz,h,dx,dz] of [[x,z+d/2,'w',-1,0],[x+w,z+d/2,'e',1,0],[x+w/2,z,'n',0,-1],[x+w/2,z+d,'s',0,1]]){const a=new THREE.ArrowHelper(new THREE.Vector3(dx,0,dz),new THREE.Vector3(px,y+2.95,pz),.95,0xd3944d,.38,.40);a.traverse(child=>{if(child.material){child.material.depthTest=false;child.renderOrder=20}});content.add(a);const pickBox=box(content,px+dx*.55,y+2.95,pz+dz*.55,dx?.95:.48,.45,dz?.95:.48,0xffffff,0);pickBox.material.depthWrite=false;pickBox.userData={i,handle:h};handles.push(pickBox);}return}let points=['Wall','Fence'].includes(o.type)?[[o.x,o.y,'start'],[o.x+o.w,o.y+o.h,'end']]:[[o.x,o.y,'nw'],[o.x+o.w,o.y,'ne'],[o.x,o.y+o.h,'sw'],[o.x+o.w,o.y+o.h,'se']];for(const [x,z,handle] of points){let m=box(content,x,y+.15,z,.34,.28,.34,0xffffff);m.material=material(0xfff5e6);let e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xb47e42}));m.add(e);m.userData={i,handle};handles.push(m)}}
+ /* IDEARE object selection: screen-space actions, no opaque corner blocks. */
+ const selectionBounds=new THREE.Box3();
+ const selectionWire=new THREE.Box3Helper(selectionBounds,0x2eaf83);
+ selectionWire.material.depthTest=true;selectionWire.material.depthWrite=false;selectionWire.renderOrder=30;selectionWire.visible=false;scene.add(selectionWire);
+ const actionMenu=document.createElement('div');actionMenu.className='hc-object-actions';actionMenu.hidden=true;actionMenu.setAttribute('role','group');actionMenu.setAttribute('aria-label','Selected object actions');
+ const actionIcons={
+  duplicate:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  colour:'<rect x="3" y="3" width="14" height="7" rx="2"/><path d="M17 6h3v6h-9v3M9 15h4v6H9z"/>',
+  focus:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
+  dimensions:'<path d="m3 16 13-13 5 5L8 21zM8 11l3 3m0-6 2 2m1-5 3 3"/>',
+  delete:'<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'
+ };
+ for(const [id,title] of [['duplicate','Duplicate'],['colour','Change colour'],['focus','Focus view'],['dimensions','Dimensions'],['delete','Delete']]){
+  const b=document.createElement('button');b.type='button';b.dataset.action=id;b.title=title;b.setAttribute('aria-label',title);b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${actionIcons[id]}</svg>`;
+  b.addEventListener('click',()=>onSelectionAction?.(id));actionMenu.append(b);
+ }
+ for(const event of ['pointerdown','pointermove','pointerup','pointercancel','click','dblclick','contextmenu','wheel'])actionMenu.addEventListener(event,e=>{e.stopPropagation();if(event==='contextmenu'||event==='wheel')e.preventDefault();},{passive:false});
+ host.append(actionMenu);
+ function selectedBounds(){
+  if(!model||model.selected<0||model.tool!=='Select'||!model.selectionMenu)return null;
+  content.updateMatrixWorld(true);const b=new THREE.Box3();
+  for(const m of pick){if(m.userData.i!==model.selected||(model.roofView&&m.userData.floor!==model.level))continue;let visible=true;for(let p=m;p;p=p.parent)if(!p.visible){visible=false;break;}if(!visible)continue;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();b.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld));}
+  return b.isEmpty()?null:b;
+ }
+ function updateObjectActions(){
+  const b=selectedBounds();if(!b){actionMenu.hidden=true;selectionWire.visible=false;return;}
+  const center=b.getCenter(new THREE.Vector3()),points=[];
+  for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){const v=new THREE.Vector3(x,y,z),view=v.clone().applyMatrix4(camera.matrixWorldInverse);if(view.z>=-camera.near)continue;v.project(camera);points.push([(v.x+1)*host.clientWidth/2,(1-v.y)*host.clientHeight/2]);}
+  const cp=center.clone().project(camera),W=host.clientWidth,H=host.clientHeight;
+  if(!points.length||points.every(p=>p[0]<0)||points.every(p=>p[0]>W)||points.every(p=>p[1]<0)||points.every(p=>p[1]>H)||cp.z>1){actionMenu.hidden=true;selectionWire.visible=false;return;}
+  selectionBounds.copy(b).expandByScalar(.012);selectionWire.visible=true;
+  actionMenu.hidden=false;const mw=actionMenu.offsetWidth,mh=actionMenu.offsetHeight,top=Math.min(...points.map(p=>p[1])),bottom=Math.max(...points.map(p=>p[1]));
+  const hud=host.parentElement?.querySelector('.hc-hud'),r=host.getBoundingClientRect(),safe=hud?Math.max(8,hud.getBoundingClientRect().bottom-r.top+6):8;
+  const x=clamp((cp.x+1)*W/2-mw/2,6,Math.max(6,W-mw-6));let y=top-mh-9;if(y<safe)y=bottom+9;y=clamp(y,Math.min(safe,Math.max(6,H-mh-6)),Math.max(6,H-mh-6));
+  actionMenu.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
+ }
+ function focusSelected(){const b=selectedBounds();if(!b)return;const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),r=Math.max(.65,size.length()/2);target.set(c.x,pivotY(),c.z);distance=Math.max(3,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.45*Math.max(1,1/camera.aspect));updateCamera();}
+
  function guideColor(){return model.ghostValid===false?PREVIEW_BAD:PREVIEW_OK;}
  function clearPlacement(){buildGuide=null;guide.style.display='none';for(const m of previewBoxes)m.visible=false;}
  function setPlacement(p){
@@ -294,7 +332,7 @@ export function createHomeScene(host,onCameraSettled){
     walls.push({group:wg,x:center[0],z:center[1],axis,active,ghost,side:sideFor(nearWall,model.floors[Math.round(y/STOREY)]||[])});
    }
   }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(active&&!ghost&&!model.roofView&&model.level===0&&(o.type==='Tiles'||ROOM.has(o.type))){grid(group,x,z,w,d,y+top+.009,MAJOR_GRID,themeDark()?0x392f27:0x796b57,.28);fineGrid(group,x,z,w,d,y+top+.008,themeDark()?0x392f27:0x796b57);}if(active&&!ghost&&ROOM.has(o.type)&&w>=2&&d>=1.5)label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected);}
-  if(active&&i===model.selected&&!ghost&&(o.type!=='Roof'||Math.round(y/STOREY)===model.level)){outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:.10),0xd3944d);corners(o,i,y)}
+  if(active&&i===model.selected&&!ghost&&(o.type!=='Roof'||Math.round(y/STOREY)===model.level)){if(!['Door','Window'].includes(o.type))outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:.10),0xd3944d);corners(o,i,y)}
   if(ghost)outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:o.type==='Foundation'?clamp(Number(o.height)||.18,.1,.6)+.025:.12),model.placement?guideColor():model.ghostValid===false?0xd34b44:0xd3944d);
  }
  function wallInfo(o){let axis=Math.abs(o.w)>=Math.abs(o.h)?'x':'z',start=axis==='x'?o.x:o.y,end=start+(axis==='x'?o.w:o.h);return {axis,coord:axis==='x'?o.y:o.x,a:Math.min(start,end),b:Math.max(start,end)}}
@@ -415,7 +453,7 @@ export function createHomeScene(host,onCameraSettled){
   frame=0;if(document.hidden){lastFrame=0;return;}
   const dt=lastFrame?clamp((now-lastFrame)/1000,.001,.05):1/60;lastFrame=now;
   const cameraMoving=animateCamera(dt),previewMoving=updatePlacementGuide(dt);
-  updateFineGrids();updateLabels();renderer.render(scene,camera);
+  updateFineGrids();updateObjectActions();updateLabels();renderer.render(scene,camera);
   const justSettled=cameraWasMoving&&!cameraMoving;cameraWasMoving=cameraMoving;
   if(cameraMoving||previewMoving)schedule();else lastFrame=0;
   if(justSettled)onCameraSettled?.();
@@ -472,8 +510,9 @@ export function createHomeScene(host,onCameraSettled){
  function zoom(factor){distance=clamp(distance*factor,2.5,Math.max(160,Math.hypot(...(model?.bounds.slice(0,2)||[20,30]))*5));updateCamera()}
  new ResizeObserver(resize).observe(host);new MutationObserver(()=>{rebuild();schedule()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});resize();
  // Ensure the canvas is ready before the browser's print snapshot.
- window.addEventListener('beforeprint',()=>{updateCamera(true);updatePlacementGuide(1);updateFineGrids();updateLabels();renderer.render(scene,camera)});
+ window.addEventListener('beforeprint',()=>{updateCamera(true);updatePlacementGuide(1);updateFineGrids();selectionWire.visible=false;actionMenu.hidden=true;updateLabels();renderer.render(scene,camera)});
+ window.addEventListener('afterprint',schedule);
  // Diagnostic marker: only set after this renderer has initialized.
  host.dataset.hcRenderer='smooth-grid-v2';
- return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera};
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected};
 }
