@@ -126,10 +126,12 @@ html[data-theme="dark"] #cabinet-designer {
 #cabinet-designer .hc-home-art svg {
     display: block;
     position: absolute;
-    width: 100%;
-    height: 100%;
-    max-width: 680px;
-    max-height: 420px;
+    inset: 0;
+    margin: auto;
+    width: 96%;
+    height: 94%;
+    max-width: none;
+    max-height: none;
     overflow: visible;
     transition: transform .45s cubic-bezier(.2,.8,.2,1);
 }
@@ -207,7 +209,7 @@ html[data-theme="dark"] #cabinet-designer {
         <a class="hc-home-card hc-home-card--home" href="home-configurator/build.php" aria-labelledby="hc-home-name hc-home-action" aria-describedby="hc-home-description">
             <div class="hc-home-art" aria-hidden="true">
                 <!-- Original, lightweight architectural illustration; no external images or live 3D runtime. -->
-                <svg viewBox="0 -25 640 385" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" preserveAspectRatio="xMidYMid meet">
+                <svg viewBox="0 -25 640 380" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" preserveAspectRatio="xMidYMid meet">
                     <polygon points="197.1,84.1 628.7,239.5 442.3,344.1 10.7,188.7" fill="var(--hc-art-line)" stroke="none" stroke-width="0.8" stroke-linejoin="round"  opacity=".10"/>
                     <polygon points="606.7,227.4 436.5,322.9 436.5,313.7 606.7,218.3" fill="var(--hc-art-wood)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="29.8,176.4 436.5,322.9 436.5,313.7 29.8,167.3" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
@@ -329,7 +331,7 @@ html[data-theme="dark"] #cabinet-designer {
         </a>
         <a class="hc-home-card hc-home-card--cabinet" href="designer/index.php" aria-labelledby="hc-cabinet-name hc-cabinet-action" aria-describedby="hc-cabinet-description">
             <div class="hc-home-art" aria-hidden="true">
-                <svg viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" preserveAspectRatio="xMidYMid meet">
+                <svg viewBox="60 25 513 317" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" preserveAspectRatio="xMidYMid meet">
                     <polygon points="152.8,241.6 562.0,286.6 485.5,330.5 76.3,285.5" fill="var(--hc-art-line)" stroke="none" stroke-width="0.8" stroke-linejoin="round"  opacity=".1"/>
                     <polygon points="553.9,280.0 483.1,320.6 483.1,313.2 553.9,272.5" fill="var(--hc-art-wood)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="83.2,276.6 483.1,320.6 483.1,313.2 83.2,269.2" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
