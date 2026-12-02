@@ -64,3 +64,14 @@
 #hc #plan .hc-object-actions button:nth-child(3){transform:translateY(-4px)}
 #hc #plan .hc-object-actions button[data-action="delete"]:focus-visible{outline-color:#a43e34}
 
+
+/* IDEARE wall-edit interaction overlays */
+#hc #plan .hc-demolition-marquee{position:absolute;z-index:12;pointer-events:none;border:1px solid #438ad5;background:rgba(69,145,219,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+#hc #plan .hc-demolition-marquee[hidden]{display:none!important}
+#hc #plan .hc-wall-clearances{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:hidden;color:#f9f4e9}
+#hc #plan .hc-wall-clearances line{stroke:#e1ae64;stroke-width:1.7;stroke-dasharray:4 2}
+#hc #plan .hc-wall-clearances circle{fill:#e1ae64;stroke:#493d2d;stroke-width:.7}
+#hc #plan .hc-wall-clearances text{font:700 12px system-ui,sans-serif;fill:#fff7e9;stroke:#302820;stroke-width:3.5;stroke-linejoin:round;paint-order:stroke fill}
+@media print{#hc #plan .hc-demolition-marquee,#hc #plan .hc-wall-clearances{display:none!important}}
+
+/* IDEARE WALL EDIT 20261202 */

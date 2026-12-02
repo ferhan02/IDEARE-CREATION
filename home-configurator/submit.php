@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+/* IDEARE WALL EDIT 20261202 */
 require_once __DIR__.'/../includes/security/request.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -32,6 +33,7 @@ foreach($floors as $level=>$floor){
         if(in_array($o['type'],['Wall','Fence'],true)){
             if(hypot($o['w'],$o['h'])<.15||min(abs($o['w']),abs($o['h']))>=.006)fail('Invalid wall or fence geometry',422);
         }else{ $min=in_array($o['type'],['Pool','Stairs'],true)?.5:.15;if($o['w']<$min||$o['h']<$min)fail('Invalid construction size',422); }
+        if(array_key_exists('sill',$o)){ $sill=$o['sill']; $height=$o['height']??1.2; if($o['type']!=='Window'||(!is_int($sill)&&!is_float($sill))||!is_finite((float)$sill)||$sill<0||(!is_int($height)&&!is_float($height))||!is_finite((float)$height)||$sill+max(.4,min(1.85,$height))>2.806)fail('Invalid window elevation',422); }
         $count++;
     }
 }

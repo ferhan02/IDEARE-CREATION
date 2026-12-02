@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {openingSill,openingHost} from './home-configurator-collision.js?v=phase2';
 import {ceilingCells} from './home-plan-ceilings.js?v=roof-level-1';
 import {upperGridCells,gridSegments} from './home-plan-active-grid.js?v=active-grid-1';
 /* IDEARE ACTIVE STOREY GRID 20261202 */
@@ -319,7 +320,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    const surface=new THREE.Mesh(new THREE.PlaneGeometry(innerW,innerD),poolWaterMaterial(o,ghost));const uv=surface.geometry.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*innerW/3,uv.getY(k)*innerD/3);uv.needsUpdate=true;surface.rotation.x=-Math.PI/2;surface.position.set(cx,y+.009,cz);surface.receiveShadow=true;group.add(surface);register(surface,i,active&&!ghost);
   }else if(o.type==='Stairs'){let n=12,along=d>=w;for(let k=0;k<n;k++){let h=(k+1)*STOREY/n;register(box(group,along?cx:x+(k+.5)*w/n,y+h/2,along?z+(k+.5)*d/n:cz,along?w:w/n,h,along?d/n:d,color,opacity),i,active&&!ghost)}if(/^#[0-9a-f]{6}$/i.test(o.railing||'')){for(const edge of [-1,1]){const side=along?cx+edge*(w/2-.06):cz+edge*(d/2-.06);for(let k=0;k<n;k+=2){const step=(k+1)*STOREY/n,top=Math.min(STOREY,step+.8),ph=Math.max(.04,top-step),xx=along?side:x+(k+.5)*w/n,zz=along?z+(k+.5)*d/n:side;register(box(group,xx,y+step+ph/2,zz,.07,ph,.07,o.railing,opacity),i,active&&!ghost);if(k+2<n){const step2=(k+3)*STOREY/n,top2=Math.min(STOREY,step2+.8),dx=along?0:2*w/n,dz=along?2*d/n:0,dy=top2-top;const rail=box(group,xx+dx/2,y+(top+top2)/2,zz+dz/2,along?.08:Math.hypot(dx,dy),.075,along?Math.hypot(dz,dy):.08,o.railing,opacity);if(along)rail.rotation.x=-Math.atan2(dy,dz);else rail.rotation.z=Math.atan2(dy,dx);register(rail,i,active&&!ghost);}}}}}else if(o.type==='Door'||o.type==='Window'){
    let near=findOpening(o,model.floors[Math.round(y/STOREY)]||[]);if(!near){register(box(group,cx,y+.05,cz,w,.1,d,o.type==='Door'?'#ad8261':'#8ab7c0',opacity),i,active&&!ghost)}
-   else{let {axis,coord,a,b}=near,len=b-a,mid=(a+b)/2,low=o.type==='Door'?0:.90,high=low+clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85),hh=high-low;const wg=new THREE.Group();wg.position.y=y;content.add(wg);let nearWall=near.wall;let center=axis==='x'?[mid,coord]:[coord,mid];const add=(along,vertical,width,height,dep,col,op=1)=>register(box(wg,axis==='x'?along:coord,vertical,axis==='x'?coord:along,axis==='x'?width:(ghost?Math.max(dep,.25):dep),height,axis==='x'?(ghost?Math.max(dep,.25):dep):width,col,op*opacity),i,active&&!ghost);
+   else{let {axis,coord,a,b}=near,len=b-a,mid=(a+b)/2,low=openingSill(o),high=low+clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85),hh=high-low;const wg=new THREE.Group();wg.position.y=y;content.add(wg);let nearWall=near.wall;let center=axis==='x'?[mid,coord]:[coord,mid];const add=(along,vertical,width,height,dep,col,op=1)=>register(box(wg,axis==='x'?along:coord,vertical,axis==='x'?coord:along,axis==='x'?width:(ghost?Math.max(dep,.25):dep),height,axis==='x'?(ghost?Math.max(dep,.25):dep):width,col,op*opacity),i,active&&!ghost);
     if(o.type==='Door'&&o.style==='arch'){
      const radius=Math.min(len/2,hh-.3),spring=high-radius,frame=o.frameColor||o.color||'#e7e2d9';
      add(a+.035,spring/2,.07,spring,.20,frame);add(b-.035,spring/2,.07,spring,.20,frame);
@@ -346,7 +347,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   }
   const wallHeight=clamp(Number(o.height)||WALL,.5,WALL);
   const intervals=opening&&wallHeight>=2.1?
-   [[0,opening.o.type==='Window'?.9:0],[(opening.o.type==='Window'?.9:0)+clamp(Number(opening.o.height)||(opening.o.type==='Door'?2.1:1.2),.4,opening.o.type==='Door'?2.7:1.85),wallHeight]]:
+   [[0,openingSill(opening.o)],[(openingSill(opening.o))+clamp(Number(opening.o.height)||(opening.o.type==='Door'?2.1:1.2),.4,opening.o.type==='Door'?2.7:1.85),wallHeight]]:
    [[0,wallHeight]];
   function fill(parent,limit){for(const [low,high] of intervals)segment(parent,low,Math.min(high,limit));}
   fill(group,wallHeight);
@@ -453,7 +454,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   frame=0;if(document.hidden){lastFrame=0;return;}
   const dt=lastFrame?clamp((now-lastFrame)/1000,.001,.05):1/60;lastFrame=now;
   const cameraMoving=animateCamera(dt),previewMoving=updatePlacementGuide(dt);
-  updateFineGrids();updateObjectActions();updateLabels();renderer.render(scene,camera);
+  updateFineGrids();updateObjectActions();updateWallClearances();updateLabels();renderer.render(scene,camera);
   const justSettled=cameraWasMoving&&!cameraMoving;cameraWasMoving=cameraMoving;
   if(cameraMoving||previewMoving)schedule();else lastFrame=0;
   if(justSettled)onCameraSettled?.();
@@ -503,7 +504,52 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  }
  function setRay(ev){let r=renderer.domElement.getBoundingClientRect();if(!r.width||!r.height)return false;pointer.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);scene.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);return true}
  function point(ev,height=0){if(!model||!setRay(ev))return null;plane.constant=-(model.level*STOREY+(height||(model.roofView?WALL+.04:0)));let p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?{x:p.x,y:p.z}:null}
- function hit(ev,wallOnly=false){if(model?.roofView&&wallOnly)return null;if(!setRay(ev))return null;if(!wallOnly){let h=ray.intersectObjects(handles,false)[0];if(h)return h.object.userData}let visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true};let meshes=pick.filter(m=>visible(m)&&(!wallOnly||model.floors[model.level][m.userData.i]?.type==='Wall'));let result=ray.intersectObjects(meshes,false)[0];if(result)return {...result.object.userData,point:{x:result.point.x,y:result.point.z}};if(wallOnly){let p=point(ev),best=null;if(p)model.floors[model.level].forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o),along=h.axis==='x'?p.x:p.y,across=h.axis==='x'?p.y:p.x,dist=Math.abs(across-h.coord);if(along>=h.a-.18&&along<=h.b+.18&&dist<.35&&(!best||dist<best.dist))best={i,dist}});return best}return null}
+ function hit(ev,wallOnly=false){if(model?.roofView&&wallOnly)return null;if(!setRay(ev))return null;if(!wallOnly){let h=ray.intersectObjects(handles,false)[0];if(h)return h.object.userData}let visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true};let meshes=pick.filter(m=>visible(m)&&(!wallOnly||model.floors[model.level][m.userData.i]?.type==='Wall'));let result=ray.intersectObjects(meshes,false)[0];if(result)return {...result.object.userData,point:{x:result.point.x,y:result.point.z},worldHeight:result.point.y};if(wallOnly){let p=point(ev),best=null;if(p)model.floors[model.level].forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o),along=h.axis==='x'?p.x:p.y,across=h.axis==='x'?p.y:p.x,dist=Math.abs(across-h.coord);if(along>=h.a-.18&&along<=h.b+.18&&dist<.35&&(!best||dist<best.dist))best={i,dist}});return best}return null}
+ // Wall-plane pointer coordinates; top-down fallback is horizontal only.
+ function wallDragPoint(ev,h,grab,mode){
+  if(!setRay(ev))return null;const normal=new THREE.Vector3(h.h?0:1,0,h.h?1:0);
+  const kind=mode||(Math.abs(ray.ray.direction.dot(normal))>.12?'wall':'flat');
+  const p=new THREE.Vector3(),surface=kind==='wall'?new THREE.Plane(normal,-h.coord):new THREE.Plane(new THREE.Vector3(0,1,0),-(model.level*STOREY+grab));
+  if(!ray.ray.intersectPlane(surface,p))return null;return {along:h.h?p.x:p.z,height:p.y-model.level*STOREY,mode:kind};
+ }
+ // Screen-space selection samples frontmost rendered surfaces, not hidden floors.
+ function marqueeHits(a,b){
+  const rect=renderer.domElement.getBoundingClientRect(),x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y),out=[];
+  if(!rect.width||!rect.height)return out;scene.updateMatrixWorld(true);
+  const meshes=pick.filter(m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true;});
+  const sample=(x,y)=>{if(x<x0||x>x1||y<y0||y>y1)return;pointer.set(x/rect.width*2-1,1-y/rect.height*2);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(meshes,false)[0];if(hit)out.push({...hit.object.userData,point:{x:hit.point.x,y:hit.point.z},worldHeight:hit.point.y});};
+  const step=Math.max(5,Math.sqrt((x1-x0)*(y1-y0)/1000)),nx=Math.max(1,Math.ceil((x1-x0)/step)),ny=Math.max(1,Math.ceil((y1-y0)/step));
+  for(let iy=0;iy<=ny;iy++)for(let ix=0;ix<=nx;ix++)sample(x0+(x1-x0)*ix/nx,y0+(y1-y0)*iy/ny);
+  // Also target each visible mesh and wall-cell centre, including narrow objects
+  // that fall between sampling points. The nearest ray hit still wins.
+  let budget=2400;
+  const target=v=>{if(budget<=0)return;const view=v.clone().applyMatrix4(camera.matrixWorldInverse);if(view.z>=-camera.near)return;v.project(camera);const x=(v.x+1)*rect.width/2,y=(1-v.y)*rect.height/2;if(x>=x0&&x<=x1&&y>=y0&&y<=y1){budget--;sample(x,y);}};
+  for(const m of meshes){if(budget<=0)break;if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld),c=b.getCenter(new THREE.Vector3()),o=model.floors[m.userData.floor??model.level]?.[m.userData.i];
+   if(o?.type!=='Wall'){target(c);continue;}
+   const horizontal=Math.abs(o.w)>=Math.abs(o.h),axis=horizontal?'x':'z';
+   for(let a=b.min[axis];a<b.max[axis]-1e-7&&budget>0;){const end=Math.min(b.max[axis],(Math.floor((a+1e-7)*2)+1)/2);const v=c.clone();v[axis]=(a+end)/2;target(v);a=end;}
+  }
+  return out;
+ }
+ const measureLayer=document.createElementNS('http://www.w3.org/2000/svg','svg');measureLayer.setAttribute('class','hc-wall-clearances');measureLayer.setAttribute('aria-hidden','true');host.append(measureLayer);
+ function updateWallClearances(){
+  measureLayer.replaceChildren();const o=model?.floors[model.level]?.[model.selected];if(!model?.showClearances||model.tool!=='Select'||!o||!['Door','Window'].includes(o.type))return;
+  const h=openingHost(o,model.floors[model.level]);if(!h)return;
+  if(!pick.some(m=>{if(m.userData.i!==model.selected)return false;for(let p=m;p;p=p.parent)if(!p.visible)return false;return true;}))return;
+  const W=host.clientWidth,H=host.clientHeight,base=model.level*STOREY;
+  measureLayer.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const front=h.h?camera.position.z-h.coord:camera.position.x-h.coord,off=(front>=0?1:-1)*.135;
+  const project=(a,y)=>{const v=new THREE.Vector3(h.h?a:h.coord+off,base+y,h.h?h.coord+off:a),view=v.clone().applyMatrix4(camera.matrixWorldInverse);if(view.z>=-camera.near)return null;v.project(camera);return [(v.x+1)*W/2,(1-v.y)*H/2];};
+  const el=(name,attrs)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);measureLayer.append(n);return n;};
+  const measure=(a,b,len,side)=>{if(!a||!b||len<.001||Math.hypot(a[0]-b[0],a[1]-b[1])<8)return;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(mx<4||mx>W-4||my<4||my>H-4)return;
+   el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1]});for(const p of [a,b])el('circle',{cx:p[0],cy:p[1],r:2.4});
+   const t=el('text',{x:Math.max(36,Math.min(W-36,mx+(side?12:0))),y:Math.max(12,Math.min(H-5,my-6)),'text-anchor':'middle'});t.textContent=model.formatLength?.(len)||len.toFixed(2)+' m';
+  };
+  const left=h.along-h.half,right=h.along+h.half,mid=h.sill+h.openingHeight/2;
+  measure(project(h.a,mid),project(left,mid),left-h.a,false);measure(project(right,mid),project(h.b,mid),h.b-right,false);
+  if(o.type==='Window'){const edge=right;measure(project(edge,0),project(edge,h.sill),h.sill,true);measure(project(edge,h.sill+h.openingHeight),project(edge,h.height),h.height-h.sill-h.openingHeight,true);}
+ }
+
  function orbit(dx,dy){azimuth-=dx*.007;elevation=clamp(elevation+dy*.006,0,Math.PI/2-.0001);updateCamera()}
  function pan(dx,dy){let m=distance*2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);let right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(Math.sin(azimuth),0,Math.cos(azimuth));target.addScaledVector(right,-dx*m);target.addScaledVector(forward,-dy*m/Math.max(.45,Math.sin(elevation)));updateCamera()}
  function walk(x,z,dt){const right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(-Math.sin(azimuth),0,-Math.cos(azimuth));let speed=clamp(distance*.45,2,32)*dt/Math.max(1,Math.hypot(x,z));target.addScaledVector(right,x*speed);target.addScaledVector(forward,z*speed);updateCamera()}
@@ -514,5 +560,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  window.addEventListener('afterprint',schedule);
  // Diagnostic marker: only set after this renderer has initialized.
  host.dataset.hcRenderer='smooth-grid-v2';
- return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected};
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits};
 }
+
+/* IDEARE WALL EDIT 20261202 */

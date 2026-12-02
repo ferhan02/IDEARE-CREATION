@@ -14,13 +14,48 @@ const horizontal=o=>Math.abs(o.w)>=Math.abs(o.h);
 const intersects=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c)>EPS;
 function wallRange(o){const h=horizontal(o),v=h?o.x:o.y,d=h?o.w:o.h;return {h,coord:h?o.y:o.x,a:Math.min(v,v+d),b:Math.max(v,v+d)};}
 export function footprint(o){let x=Math.min(o.x,o.x+o.w),r=Math.max(o.x,o.x+o.w),z=Math.min(o.y,o.y+o.h),b=Math.max(o.y,o.y+o.h);if(LINE.has(o.type)){const w=o.type==='Wall'?.09:.06;if(horizontal(o)){z-=w;b+=w;}else{x-=w;r+=w;}if(o.type==='Fence'){if(horizontal(o)){x-=w;r+=w;}else{z-=w;b+=w;}}}else if(o.type==='Roof'){x-=.125;r+=.125;z-=.125;b+=.125;}return {x,r,z,b};}
-function height(o,l){let y=l*STOREY;switch(o.type){case 'Column':case 'Plant':return [y,y+clamp(Number(o.height)||(o.type==='Column'?2.8:1),.15,3.2)];case 'Wall':return [y,y+clamp(Number(o.height)||2.8,.5,2.8)];case 'Fence':return [y,y+1.1];case 'Stairs':return [y,y+STOREY];case 'Roof':return [y+2.84,y+2.84+(o.style==='gable'?clamp(Math.min(o.w,o.h)*.3,.55,2.6)+.12:.18)];case 'Foundation':return [y-.02,y+clamp(Number(o.height)||.18,.1,.6)-.02];case 'Pool':return [y-1.5,y+.035];case 'Door':return [y,y+clamp(Number(o.height)||2.1,.4,2.7)];case 'Window':return [y+.9,y+.9+clamp(Number(o.height)||1.2,.4,1.85)];case 'Tiles':return [y+.04,y+.075];default:return [y-.135,y+.035];}}
-function hosts(w,o){if(w.type!=='Wall'||!OPENINGS.has(o.type))return false;const a=wallRange(w),h=horizontal(o),mid=h?o.x+o.w/2:o.y+o.h/2,c=h?o.y+o.h/2:o.x+o.w/2,half=(h?o.w:o.h)/2,top=(o.type==='Window'?.9:0)+clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85);return a.h===h&&Math.abs(a.coord-c)<.025&&mid-half>=a.a-EPS&&mid+half<=a.b+EPS&&top<=clamp(Number(w.height)||2.8,.5,2.8)+EPS;}
+// IDEARE wall editing: canonical opening sill and supporting wall geometry.
+export const openingSill=o=>o.type==='Window'?(Number.isFinite(o.sill)?o.sill:.9):0;
+export const openingHeight=o=>clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85);
+export function openingHost(o,floor){
+ if(!OPENINGS.has(o?.type))return null;
+ const h=horizontal(o),along=h?o.x+o.w/2:o.y+o.h/2,half=(h?o.w:o.h)/2;
+ const wall=floor.filter(w=>hosts(w,o)).sort((a,b)=>Math.hypot(b.w,b.h)-Math.hypot(a.w,a.h))[0];
+ if(!wall)return null;const range=wallRange(wall);
+ return {...range,along,half,height:clamp(Number(wall.height)||2.8,.5,2.8),sill:openingSill(o),openingHeight:openingHeight(o)};
+}
+// One major-grid segment; trim at wall ends rather than leaving tiny fragments.
+export function demolitionCell(w,along){
+ const {h,coord,a,b}=wallRange(w);const at=Math.max(a,Math.min(b-1e-7,along));
+ let lo=Math.max(a,Math.floor((at+1e-8)*2)/2),hi=Math.min(b,Math.floor((at+1e-8)*2)/2+.5);
+ if(lo-a<.15)lo=a;if(b-hi<.15)hi=b;
+ return {h,coord,a:lo,b:hi};
+}
+export function demolishSelection(floor,items){
+ const removed=new Set(items.filter(t=>!t.cut).map(t=>t.i));const cuts=items.filter(t=>t.cut).map(t=>t.cut);
+ const result=[];let wallPieces=0,objects=0;
+ floor.forEach((o,i)=>{
+  if(removed.has(i)){objects++;return;}
+  if(o.type!=='Wall'){result.push(o);return;}
+  const w=wallRange(o),relevant=cuts.filter(c=>c.h===w.h&&Math.abs(c.coord-w.coord)<.006&&c.b>w.a+1e-7&&c.a<w.b-1e-7).sort((a,b)=>a.a-b.a);
+  if(!relevant.length){result.push(o);return;}
+  wallPieces++;let cursor=w.a;
+  const emit=(a,b)=>{if(b-a>=.15-1e-7)result.push({...o,x:w.h?a:w.coord,y:w.h?w.coord:a,w:w.h?b-a:0,h:w.h?0:b-a});};
+  for(const cut of relevant){emit(cursor,Math.min(w.b,cut.a));cursor=Math.max(cursor,cut.b);if(cursor>=w.b)break;}
+  emit(cursor,w.b);
+ });
+ const kept=result.filter(o=>!OPENINGS.has(o.type)||openingSupported(o,result)||!openingSupported(o,floor));
+ return {floor:kept,wallPieces,objects,dependent:result.length-kept.length};
+}
+
+function height(o,l){let y=l*STOREY;switch(o.type){case 'Column':case 'Plant':return [y,y+clamp(Number(o.height)||(o.type==='Column'?2.8:1),.15,3.2)];case 'Wall':return [y,y+clamp(Number(o.height)||2.8,.5,2.8)];case 'Fence':return [y,y+1.1];case 'Stairs':return [y,y+STOREY];case 'Roof':return [y+2.84,y+2.84+(o.style==='gable'?clamp(Math.min(o.w,o.h)*.3,.55,2.6)+.12:.18)];case 'Foundation':return [y-.02,y+clamp(Number(o.height)||.18,.1,.6)-.02];case 'Pool':return [y-1.5,y+.035];case 'Door':return [y,y+clamp(Number(o.height)||2.1,.4,2.7)];case 'Window':return [y+openingSill(o),y+openingSill(o)+openingHeight(o)];case 'Tiles':return [y+.04,y+.075];default:return [y-.135,y+.035];}}
+function hosts(w,o){if(w.type!=='Wall'||!OPENINGS.has(o.type))return false;const a=wallRange(w),h=horizontal(o),mid=h?o.x+o.w/2:o.y+o.h/2,c=h?o.y+o.h/2:o.x+o.w/2,half=(h?o.w:o.h)/2,top=openingSill(o)+openingHeight(o);return a.h===h&&Math.abs(a.coord-c)<.025&&mid-half>=a.a-EPS&&mid+half<=a.b+EPS&&top<=clamp(Number(w.height)||2.8,.5,2.8)+EPS;}
 export function openingSupported(o,floor){return !OPENINGS.has(o.type)||floor.some(w=>hosts(w,o));}
-export function geometryValid(o,l,bounds){if(!o||!knownType(o.type)||!['x','y','w','h'].every(k=>Number.isFinite(o[k])))return false;if(l>0&&GROUND.has(o.type))return false;const [w,d,s,e]=bounds;if(![w,d,s,e].every(Number.isFinite)||s<0||e<0||w<2*s||d<2*e)return false;const {x,z,r,b}=footprint(o);if(x<s-EPS||z<e-EPS||r>w-s+EPS||b>d-e+EPS)return false;if(LINE.has(o.type))return Math.hypot(o.w,o.h)>=.15&&Math.min(Math.abs(o.w),Math.abs(o.h))<EPS;const min=['Pool','Stairs'].includes(o.type)?.5:.15;return o.w>=min&&o.h>=min;}
+export function geometryValid(o,l,bounds){if(!o||!knownType(o.type)||!['x','y','w','h'].every(k=>Number.isFinite(o[k])))return false;if(o.type==='Window'&&(!Number.isFinite(openingSill(o))||openingSill(o)<0||openingSill(o)+openingHeight(o)>2.8+EPS||(o.sill!=null&&!Number.isFinite(o.sill))))return false;if(l>0&&GROUND.has(o.type))return false;const [w,d,s,e]=bounds;if(![w,d,s,e].every(Number.isFinite)||s<0||e<0||w<2*s||d<2*e)return false;const {x,z,r,b}=footprint(o);if(x<s-EPS||z<e-EPS||r>w-s+EPS||b>d-e+EPS)return false;if(LINE.has(o.type))return Math.hypot(o.w,o.h)>=.15&&Math.min(Math.abs(o.w),Math.abs(o.h))<EPS;const min=['Pool','Stairs'].includes(o.type)?.5:.15;return o.w>=min&&o.h>=min;}
 export function pairConflict(a,la,b,lb){const A=footprint(a),B=footprint(b);if(!intersects(A.x,A.r,B.x,B.r)||!intersects(A.z,A.b,B.z,B.b))return false;const same=la===lb,ta=a.type,tb=b.type;
  // Reserve the stair opening on the next floor, including any tiles or room slab.
  if((ta==='Stairs'&&lb===la+1&&(SLABS.has(tb)||tb==='Wall'))||(tb==='Stairs'&&la===lb+1&&(SLABS.has(ta)||ta==='Wall')))return true;
+ if(same&&OPENINGS.has(ta)&&OPENINGS.has(tb))return true;
  const ha=height(a,la),hb=height(b,lb);if(!intersects(...ha,...hb))return false;
  if(!same)return true;
  if(ta==='Pool'||tb==='Pool')return true;
@@ -42,6 +77,8 @@ export function checkCandidate(o,l,floors,bounds,ignore=null){if(!geometryValid(
 // still be edited. Any changed relative geometry must be collision-free.
 export function checkTransition(before,after,bounds){const all=[];for(let l=0;l<after.length;l++){const f=after[l];for(let i=0;i<f.length;i++){const o=f[i],old=before[l]?.[i],changed=JSON.stringify(o)!==JSON.stringify(old);if(changed&&!geometryValid(o,l,bounds))return false;if(OPENINGS.has(o.type)&&!openingSupported(o,f)&&(changed||openingSupported(old||o,before[l]||[])))return false;all.push({o,old,l,changed});}}
  for(const a of all)if(a.changed)for(const b of all){if(a===b)continue; // moved pairs only
- if(a.old&&b.old&&a.o.w===a.old.w&&a.o.h===a.old.h&&b.o.w===b.old.w&&b.o.h===b.old.h&&a.o.height===a.old.height&&b.o.height===b.old.height&&a.o.style===a.old.style&&b.o.style===b.old.style&&Math.abs((a.o.x-a.old.x)-(b.o.x-b.old.x))<EPS&&Math.abs((a.o.y-a.old.y)-(b.o.y-b.old.y))<EPS)continue;
+ if(a.old&&b.old&&a.o.w===a.old.w&&a.o.h===a.old.h&&b.o.w===b.old.w&&b.o.h===b.old.h&&a.o.height===a.old.height&&b.o.height===b.old.height&&a.o.sill===a.old.sill&&b.o.sill===b.old.sill&&a.o.style===a.old.style&&b.o.style===b.old.style&&Math.abs((a.o.x-a.old.x)-(b.o.x-b.old.x))<EPS&&Math.abs((a.o.y-a.old.y)-(b.o.y-b.old.y))<EPS)continue;
  if(pairConflict(a.o,a.l,b.o,b.l))return false;}
  return true;}
+
+/* IDEARE WALL EDIT 20261202 */
