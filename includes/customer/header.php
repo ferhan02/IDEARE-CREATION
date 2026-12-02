@@ -11,6 +11,7 @@ $currentRoute = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? $_SERVER['PHP_
 $idearePage = match (true) {
     str_contains($currentRoute, '/home-configurator/') => 'home-configurator',
     str_contains($currentRoute, '/designer/') => 'designer',
+    str_ends_with($currentRoute, '/cabinet-designer.php') => 'cabinet-landing',
     str_contains($currentRoute, '/public/pages/about.php') => 'about',
     str_contains($currentRoute, '/public/pages/services.php') => 'services',
     str_contains($currentRoute, '/pages/where-we-are.php') => 'location',

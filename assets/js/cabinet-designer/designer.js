@@ -995,12 +995,27 @@ deleteAction('#remove',true);deleteAction('#clear-scene',false);
 // that single call and offer a themed restore dialog afterwards instead.
 const bootBefore=boot;
 boot=async function(...args){
- const isLoadedProject=new URL(location.href).searchParams.has('code')||new URL(location.href).searchParams.has('staff_design');
+ // Phase 2: explicit landing intent; saved private links retain precedence.
+ const entry=new URL(location.href),params=entry.searchParams;
+ const isLoadedProject=params.has('code')||params.has('staff_design');
+ const intent=(!isLoadedProject&&!params.has('token')&&['new','resume'].includes(params.get('intent')))?params.get('intent'):null;
  let stored=null;try{if(!isLoadedProject)stored=localStorage.getItem('ideare3d_draft_v1');}catch(_){}
  const originalConfirm=window.confirm;
  if(stored)window.confirm=()=>false;
  try{await bootBefore(...args);}finally{window.confirm=originalConfirm;}
- if(stored){const ok=await studioConfirm('Restore your saved design?','Continue where you left off in the cabinet designer.','Restore design');if(ok){try{const json=JSON.parse(stored);applyHistory(JSON.stringify(json.scene));showStep(cabinetRestoreStep(json.scene));notify('Your saved design has been restored.');}catch(err){console.warn('Unable to restore local design',err);}}}
+ if(intent&&!loaded)return; // Do not consume intent or change drafts on failed startup.
+ if(stored){
+   let restore;
+   if(intent==='resume')restore=true;
+   else if(intent==='new'){
+     // Never delete a draft on entry. Only confirmed new edits can replace it.
+     const start=await studioConfirm('Start a new design?','Your previous browser draft will be replaced when you edit this new design. Private saved-design links are not affected. Cancel to restore the previous draft.','Start new design');
+     restore=!start;
+   }else restore=await studioConfirm('Restore your saved design?','Continue where you left off in the cabinet designer.','Restore design');
+   if(restore){try{const json=JSON.parse(stored);applyHistory(JSON.stringify(json.scene));showStep(cabinetRestoreStep(json.scene));notify('Your saved design has been restored.');}catch(err){console.warn('Unable to restore local design',err);if(intent)notify('Could not restore the browser draft.',true);}}
+ }else if(intent==='resume')notify('No browser draft was found. Start a new design or reopen your private saved-design link.');
+ // Intent is one-shot. Refresh uses the regular draft restoration path.
+ if(intent){try{entry.searchParams.delete('intent');window.history.replaceState(window.history.state,'',entry.href);}catch(_){}}
 };
 syncResizeUI();
 })();
