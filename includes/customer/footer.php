@@ -43,7 +43,7 @@ $pageScripts = $pageScripts ?? [];
   const desktop = () => desktopLayout.matches;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const exclusions = '.ci-orbit-frame,.ci-orbit-area,.portfolio-viewport,[role="dialog"],dialog,.portfolio-modal,.portfolio-image-viewer,input,textarea,select,[contenteditable],[data-scroll-native],.modal';
-  const header = () => document.querySelector('.site-header')?.getBoundingClientRect().height || 70;
+  const header = () => Math.ceil(document.querySelector('.site-header')?.getBoundingClientRect().bottom || 70);
   const maxY = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
   const topY = el => el.getBoundingClientRect().top + window.scrollY;
   let gesture = false, lastInput = 0, release = 0, active = false, raf = 0, destination = null, token = 0;
@@ -58,12 +58,18 @@ $pageScripts = $pageScripts ?? [];
       const start = clamp(topY(section)-h, 0, lim);
       const end = clamp(topY(section)+section.getBoundingClientRect().height-innerHeight, start, lim);
       pos.push(start);
+      // Small overflow must not create a second, cropped chapter landing.
+      if (section.id === 'portfolio' && end-start <= Math.max(48, usable*.12)) continue;
       const segments = Math.ceil((end-start)/(usable*.85));
       for (let i=1;i<=segments;i++) pos.push(start+(end-start)*i/segments);
     }
     pos.push(lim);
     const sorted = pos.map(Math.round).sort((a,b)=>a-b);
-    return sorted.filter((v,i)=>!i || v-sorted[i-1]>12);
+    const portfolio = sections.find(section => section.id === 'portfolio');
+    const preferred = portfolio ? Math.round(clamp(topY(portfolio)-h, 0, lim)) : null;
+    const unique = sorted.filter((v,i)=>!i || v-sorted[i-1]>12);
+    if (preferred === null) return unique;
+    return [...unique.filter(v=>Math.abs(v-preferred)>12), preferred].sort((a,b)=>a-b);
   }
   function nativeArea(target, dir) {
     let el = target instanceof Element ? target : target?.parentElement;
@@ -115,7 +121,14 @@ $pageScripts = $pageScripts ?? [];
     release=setTimeout(()=>{gesture=false;},460);
     if (gesture || active) { event.preventDefault(); return; }
     const current=window.scrollY;
-    const next=dir>0 ? points.find(p=>p>current+16) : [...points].reverse().find(p=>p<current-16);
+    let next=dir>0 ? points.find(p=>p>current+16) : [...points].reverse().find(p=>p<current-16);
+    // Enter the portfolio at its heading when coming from the chapter below.
+    const portfolio = document.getElementById('portfolio');
+    if (dir < 0 && portfolio && next !== undefined) {
+      const start = clamp(topY(portfolio)-header(), 0, maxY());
+      const end = clamp(topY(portfolio)+portfolio.getBoundingClientRect().height-innerHeight, start, maxY());
+      if (current > end+16 && next >= start-2 && next <= end+2) next = start;
+    }
     if (next===undefined) return;
     event.preventDefault();
     gesture=true;
@@ -176,10 +189,11 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
   }
 })();
 </script>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/contact-portfolio-alignment.css?v=20261202-contact-portfolio">
 <!-- Project exhibition: loaded after existing modal and theme styles; homepage carousel untouched. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-exhibition.css?v=20261124-exhibition-2">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/designer-anchor.js?v=20261201-anchor2"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/designer-anchor.js?v=20261202-contact-portfolio"></script>
 <?php endif; ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/pages/visit-layout.css?v=20261201-map2">
 </body></html>

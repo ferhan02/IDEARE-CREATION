@@ -24,3 +24,6 @@
 /ideare-phase3-backup-*/
 /Apply_Phase_3.bat
 /apply-phase-3.php
+
+# Local IDEARE database connection settings (may contain a password).
+/config/database.local.php

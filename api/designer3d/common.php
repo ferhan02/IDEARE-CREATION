@@ -7,7 +7,7 @@ function id3_json(array $out, int $status=200): never {
   http_response_code($status); header('Content-Type: application/json; charset=utf-8');
   header('Cache-Control: no-store'); echo json_encode($out, JSON_INVALID_UTF8_SUBSTITUTE); exit;
 }
-function id3_db(): PDO { $pdo=db(); if(!$pdo) id3_json(['ok'=>false,'error'=>'Database unavailable. Check ideare_db and XAMPP.'],503); return $pdo; }
+function id3_db(): PDO { $pdo=db(); if(!$pdo) id3_json(['ok'=>false,'error'=>ideare_database_public_message()],503); return $pdo; }
 function id3_csrf(): void {
   if (!ideare_secure_token($_SESSION['id3_csrf']??null, $_SERVER['HTTP_X_CSRF_TOKEN']??null))
     id3_json(['ok'=>false,'error'=>'Session token expired. Reload the designer.'],419);

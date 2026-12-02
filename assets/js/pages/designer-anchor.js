@@ -2,14 +2,15 @@
    A short correction window handles late-loading portfolio/layout content. */
 (() => {
   'use strict';
-  const section = document.getElementById('cabinet-designer');
+  const sections = new Set(['#cabinet-designer', '#contact', '#portfolio']);
+  let section = null;
   const header = document.querySelector('.site-header');
-  if (!section || !header) return;
-  const hash = '#cabinet-designer';
+  if (!header) return;
+  let hash = null;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   let tracking = false, correction = 0, expiry = 0, notBefore = 0, observer;
   function align(behavior) {
-    const top = Math.max(0, window.scrollY + section.getBoundingClientRect().top - header.getBoundingClientRect().height);
+    const top = Math.max(0, window.scrollY + section.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
     if (Math.abs(window.scrollY - top) > 0.5) window.scrollTo({ top, behavior });
   }
   function stop() {
@@ -27,6 +28,9 @@
   }
   function begin(smooth) {
     stop();
+    hash = location.hash;
+    section = sections.has(hash) ? document.getElementById(hash.slice(1)) : null;
+    if (!section) return;
     tracking = true;
     const animate = smooth && !reduce.matches;
     notBefore = performance.now() + (animate ? 850 : 0);
@@ -42,14 +46,14 @@
     expiry = setTimeout(stop, 8000);
   }
   header.addEventListener('click', event => {
-    const link = event.target.closest?.('a[href$="#cabinet-designer"]');
-    if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const link = event.target.closest?.('a[href*="#"]');
+    if (!link || !sections.has(link.hash) || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
-    if (location.hash !== hash) history.pushState(null, '', hash);
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
     begin(true);
   });
   window.addEventListener('hashchange', () => {
-    if (location.hash === hash) begin(true); else stop();
+    if (sections.has(location.hash)) begin(true); else stop();
   });
   // Once the visitor deliberately navigates, never pull them back to this section.
   for (const type of ['wheel', 'touchstart', 'pointerdown']) window.addEventListener(type, stop, { capture: true, passive: true });
@@ -60,5 +64,5 @@
   document.addEventListener('portfolio:ready', schedule);
   document.fonts?.ready.then(schedule);
   window.addEventListener('pagehide', stop);
-  if (location.hash === hash) begin(false);
+  if (sections.has(location.hash)) begin(false);
 })();

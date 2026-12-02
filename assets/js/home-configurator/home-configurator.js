@@ -42,7 +42,7 @@ for(const id of measurementFields){
 }
 $('hc-units').addEventListener('change',()=>{measurementUnit=validUnit($('hc-units').value);try{localStorage.setItem('ideare-home-units',measurementUnit);}catch(_){}refreshMeasurements();catalogue?.refreshUnits();render();});
 const wallModes=['cutaway','full','hidden'];
-function syncRoofToggle(){const b=$('hc-roof-view');const label=roofVisible?'Hide roofs':'Show roofs';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(roofVisible));}
+function syncRoofToggle(){const b=$('hc-roof-view');const label=roofVisible?'Hide roofs':'Show roofs';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(roofVisible));$('roof-mode-label').textContent=roofVisible?'Show roofs':'Hide roofs';}
 function syncWallToggle(){const b=$('view'),labels={cutaway:'Cutaway mode',full:'Show all walls',hidden:'Hide all walls'},next=wallModes[(wallModes.indexOf(wallMode)+1)%wallModes.length];b.dataset.wallMode=wallMode;b.title=labels[wallMode]+' · Click for '+labels[next];b.setAttribute('aria-label',b.title);$('wall-mode-label').textContent=labels[wallMode];}
 let roomCounter=0;
 function addRoomWalls(f,o){
