@@ -47,7 +47,7 @@ function verify_csrf(): void {
     $token = $_POST['csrf_token'] ?? null;
     $expected = $_SESSION['csrf_token'] ?? null;
     if (!is_string($token) || !is_string($expected) || $expected === '' || !hash_equals($expected,$token)) {
-        http_response_code(403); exit('Invalid security token. Please reload the appointment form and try again.');
+        http_response_code(403); exit('Invalid security token. Please reload the page and try again.');
     }
 }
 function op_code(string $prefix): string {

@@ -2,7 +2,7 @@
 
 **Spaces that inspire. Built to belong.**
 
-A customer-facing construction, interior design and custom cabinetry website with interactive 3D design studios, project showcases, material catalogues and consultation booking. IDEARE connects inspiration and early project planning with professional design, construction and installation services in Malaysia.
+A customer-facing construction, interior design and custom cabinetry website with interactive 3D design studios, project showcases, material catalogues and WhatsApp contact. IDEARE connects inspiration and early project planning with professional design, construction and installation services in Malaysia.
 
 [Repository](https://github.com/ferhan02/IDEARE-CREATION) · PHP · MySQL/MariaDB · JavaScript · Three.js
 
@@ -113,13 +113,9 @@ An optional Planner 5D partner integration is present but guarded by configurati
 
 Customers can inspect product images and details, copy product codes and bring shortlisted finishes to a consultation. The cabinet designer also queries real catalogue products for material selections. Product availability, physical colour accuracy, pricing and suitability should be confirmed with IDEARE and actual samples.
 
-### 6. Consultation booking
+### 6. Customer contact
 
-**Entry point:** [`pages/book-appointment.php`](pages/book-appointment.php)
-
-The booking form collects project requirements, meeting preferences and contact details in stages. It supports project/property type, stage, focus, size, budget, location, appointment type, consultation method, preferred and alternative dates, notes, contact preference and reference attachments.
-
-The server validates submissions, checks consent, applies CSRF protection and basic repeat-submission controls, and records the request and attachment metadata in the database. Dates use the `Asia/Kuala_Lumpur` time zone and must be in the future, within 12 months. Site measurement requests require an on-site meeting. A submitted request is not a guarantee of confirmed availability; IDEARE must follow up.
+Customers can contact IDEARE through WhatsApp or the location page. Online appointment booking has been retired.
 
 ### 7. Responsive and visual experience
 
@@ -158,7 +154,7 @@ IDEARE-CREATION/
 ├── material-catalogue.php        # Catalogue landing page
 ├── hpl-catalogue.php              # HPL browser
 ├── stone-catalogue.php            # Stone browser
-├── pages/                        # Customer-facing pages and booking
+├── pages/                        # Customer-facing pages
 ├── public/
 │   ├── pages/                    # Public page implementations
 │   └── uploads/materials/        # Material product images
@@ -175,7 +171,7 @@ IDEARE-CREATION/
 │   └── *.php                     # Other public catalogue and content endpoints
 ├── config/                       # PDO database connection helpers
 ├── includes/
-│   ├── customer/                 # Shared layout, booking and public helpers
+│   ├── customer/                 # Shared layout and public helpers
 │   └── catalogue/                # Catalogue query helpers
 ├── assets/
 │   ├── css/                      # Themes, components and responsive layouts
@@ -202,7 +198,7 @@ The following table groups are referenced by the current source; this is a depen
 | Detailed configuration | `designer_components`, `designer_material_selections`, `designer_shared_elements`, `designer_shared_element_items` |
 | Revision, validation and access | `designer_revisions`, `designer_validation_findings`, `designer_access_tokens`, `designer_documents` |
 | Inspiration and gallery | `inspiration_designs`, `project_gallery_entries` |
-| Consultation booking | `customer_appointments`, `customer_appointment_details`, `customer_appointment_attachments` |
+| Historical appointment records (retained) | `customer_appointments`, `customer_appointment_details`, `customer_appointment_attachments` |
 | Material catalogues | Supplier-specific HPL tables and `casero_stone_sintered`, `casero_stone_quartz` |
 
 Cabinet saves persist the scene and related configuration records, including revisions and hashed access tokens. Home design leads are written separately as JSON files. Keep a consistent backup of database records and their corresponding uploaded images/documents.
@@ -297,7 +293,7 @@ The database name must match the website's PHP configuration. The bundled SQL fi
 6. Wait for phpMyAdmin to finish and check for a successful import message. If there is an error, resolve it before using database-dependent features.
 7. Expand `ideare_db` in the left sidebar. Tables such as `cabinet_templates`, `designs`, `topmix`, `dgtango`, `inspiration_designs` and `customer_appointments` should now appear. The reviewed export contains 36 tables; other releases may have a different count.
 
-You do not need to download a separate SQL file or manually create each table. A blank database without the SQL import is not enough to run the catalogue, saving and booking features.
+You do not need to download a separate SQL file or manually create each table. A blank database without the SQL import is not enough to run the catalogue and saving features.
 
 ### Step 7 — Check the database connection (normally no changes needed)
 
@@ -347,13 +343,12 @@ Use the following pages to check the installation. All paths below are relative 
 | Material catalogue | `material-catalogue.php` |
 | HPL catalogue | `hpl-catalogue.php` |
 | Stone catalogue | `stone-catalogue.php` |
-| Book consultation | `pages/book-appointment.php` |
 | Location | `pages/where-we-are.php` |
 
 - Open the homepage and switch between light and dark modes.
 - Open the HPL catalogue and confirm products are displayed; the stone catalogue needs separate product rows if the imported release contains only empty stone tables.
 - Launch the cabinet studio, choose a room shape and add a cabinet. Launch the home studio and confirm that its 3D viewport loads. Use a WebGL-capable browser with hardware acceleration and an internet connection for CDN libraries.
-- If testing submissions, use fictitious customer information. Check that save/booking operations return a confirmation; do not assume that a confirmation sends email or WhatsApp notifications.
+- If testing submissions, use fictitious customer information. Check that design submission operations return a confirmation; do not assume that a confirmation sends email or WhatsApp notifications.
 
 If something fails, see [Troubleshooting](#troubleshooting).
 
@@ -418,19 +413,15 @@ Configure variables in the server environment; merely creating a `.env` file doe
 5. Enter name, phone and land location, consent to submission and send the concept. Retain the returned reference.
 6. Arrange a consultation for site verification, design feasibility and a formal quotation.
 
-### Book a consultation
+### Contact IDEARE
 
-1. Open Book a Consultation.
-2. Provide the type of project, property details, budget and project requirements.
-3. Choose the appointment type, meeting method and preferred date; optionally provide an alternative date.
-4. Enter contact details, notes and relevant reference files; agree to contact consent.
-5. Submit the request and retain its confirmation/reference. Wait for IDEARE to confirm arrangements through the chosen contact channel.
+Use the WhatsApp button or the location page to discuss your project with IDEARE.
 
 ### For IDEARE staff and project owners
 
 The customer website collects enquiries and design concepts for professional follow-up. The separately maintained staff system, if available, must be installed/configured independently and checked for compatibility with the same database schema. The current Git tree does not include a staff portal.
 
-Operationally, review incoming appointment records, saved/submitted cabinet designs and private home lead JSON files through authorised internal tools; verify dimensions, materials, budget and site requirements before producing formal documents or quotations. Do not treat a customer concept as an approved manufacturing order.
+Operationally, review historical appointment records, saved/submitted cabinet designs and private home lead JSON files through authorised internal tools; verify dimensions, materials, budget and site requirements before producing formal documents or quotations. Do not treat a customer concept as an approved manufacturing order.
 
 ## Maintenance and deployment
 
@@ -445,7 +436,6 @@ Operationally, review incoming appointment records, saved/submitted cabinet desi
 | Studio popups and previews | `assets/js/studio/design-studio.js`, `assets/js/cabinet-designer/designer-item-previews.js`, related studio CSS |
 | Home builder | `home-configurator/`, `assets/js/home-configurator/`, `assets/css/home-configurator/home-configurator.css` |
 | Materials | Catalogue PHP pages, `includes/catalogue/`, material API and supplier data |
-| Booking | `pages/book-appointment.php`, `includes/customer/appointment-functions.php`, booking CSS/JS |
 | Responsive layouts | `assets/css/responsive/`, `assets/js/responsive/` |
 
 ### API overview
@@ -476,7 +466,7 @@ Operationally, review incoming appointment records, saved/submitted cabinet desi
 
 ### Regression testing
 
-Before deploying changes, test on desktop, tablet and phone, in both themes, and on Chrome/Edge and Firefox. Check navigation, scrolling, orbit drag/swipe behaviour, gallery popups, 3D rendering, cabinet/appliance selection, item previews, dimensions and finishes, undo/redo, local draft restore, server save/load, PDF export, home lead submission, catalogue search and appointment uploads. Use dummy customer records in development and confirm that private documents cannot be retrieved without authorisation.
+Before deploying changes, test on desktop, tablet and phone, in both themes, and on Chrome/Edge and Firefox. Check navigation, scrolling, orbit drag/swipe behaviour, gallery popups, 3D rendering, cabinet/appliance selection, item previews, dimensions and finishes, undo/redo, local draft restore, server save/load, PDF export, home lead submission, catalogue search and home lead uploads. Use dummy customer records in development and confirm that private documents cannot be retrieved without authorisation.
 
 ## Troubleshooting
 
@@ -493,7 +483,6 @@ Before deploying changes, test on desktop, tablet and phone, in both themes, and
 | Cannot save/load a cabinet design | Required contact fields, database schema, API response, access token/private link and session. |
 | PDF export fails | jsPDF CDN availability; for server storage check upload permissions and designer document tables. |
 | Home submission fails | Required contact fields, consent, payload size and private lead directory permissions. |
-| Booking submission fails | Date, required fields, consent, session/CSRF, upload restrictions and booking table schema. |
 | Planner 5D unavailable | Optional partner integration settings, HTTPS embed URL and partner permissions. |
 
 ## Current scope and limitations
@@ -501,7 +490,7 @@ Before deploying changes, test on desktop, tablet and phone, in both themes, and
 - This documentation describes the customer-facing repository on `main`, reviewed on 28 November 2026 (tree `fed2f1dcce7cf5b22307a3a58fc42282ddf6fa65`).
 - The SQL export is bundled as `ideare_db.sql`. The separate staff portal is not included. Review the export for sensitive records before distribution; some catalogues may need additional product data.
 - Some pages and historical update files coexist with newer implementations. Verify active references before deleting files.
-- Use the verified booking and design submission handlers, WhatsApp and the location page for customer follow-up.
+- Use the design submission handlers, WhatsApp and the location page for customer follow-up.
 - The website is a concept visualisation and lead-generation platform, not an e-commerce checkout, structural engineering system or automated manufacturing solution.
 - Feature descriptions are based on source inspection, not a completed live installation or end-to-end browser test.
 - No software licence file was present in the reviewed tree. Public repository visibility does not itself grant reuse rights; confirm permissions with the project owner.

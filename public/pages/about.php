@@ -12,7 +12,6 @@ require __DIR__ . '/../../includes/customer/header.php';
                 <p class="ia-lead">IDEARE Creation Design and Build is a construction and interior design company bringing design, manufacturing and project delivery together under one roof.</p>
                 <div class="ia-hero-actions">
                     <a class="btn primary" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>public/pages/services.php">Explore our services</a>
-                    <a class="btn" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>pages/book-appointment.php">Book a consultation</a>
                 </div>
             </div>
             <aside class="ia-since" aria-label="Company background">
@@ -146,7 +145,7 @@ require __DIR__ . '/../../includes/customer/header.php';
     <section class="ia-cta" aria-labelledby="ia-cta-title">
         <div class="site-wrap ia-cta-inner">
             <div><p class="eyebrow">Build with IDEARE</p><h2 id="ia-cta-title">Have a project in mind?</h2><p>From construction to custom interiors, speak with our team about bringing your ideas to life.</p></div>
-            <a class="btn primary" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>pages/book-appointment.php">Book a consultation</a>
+            <a class="btn primary" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Chat on WhatsApp</a>
         </div>
     </section>
 </main>

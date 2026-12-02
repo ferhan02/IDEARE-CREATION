@@ -43,10 +43,9 @@
     url.searchParams.set('style', id);
     return url.href;
   };
-  const bookingPath = (style, concept) => {
-    const url = new URL('pages/book-appointment.php', rootUrl);
-    if (style) url.searchParams.set('style', style);
-    if (concept) url.searchParams.set('concept', concept);
+  const inspirationContact = (style, concept) => {
+    const url = new URL('https://wa.me/60122267004');
+    url.searchParams.set('text', ['Hi IDEARE! I would like to discuss an interior design project.', style ? 'Style: ' + style : '', concept ? 'Concept: ' + concept : ''].filter(Boolean).join('\n'));
     return url.href;
   };
 
@@ -135,7 +134,7 @@
             <h2 id="cs-dialog-title"></h2>
             <p class="cs-dialog-description"></p>
             <div class="cs-dialog-tags"></div>
-            <a class="cs-consult-link" href="">Book a consultation  ↗</a>
+            <a class="cs-consult-link" href="">Chat on WhatsApp  ↗</a>
             <a class="cs-designer-link" href="" hidden>Open in Cabinet Designer  ↗</a>
             <p class="cs-dialog-note">A source of inspiration — dimensions and finishes can be discussed with the IDEARE team.</p>
           </div>
@@ -257,13 +256,11 @@
         tags.replaceChildren();
         [room, style].forEach(tag => tags.appendChild(element('span', 'cs-dialog-pill', tag)));
         const consult = overlay.querySelector('.cs-consult-link');
-        consult.href = bookingPath(style, item.title);
+        consult.href = inspirationContact(style, item.title);
         const designerLink = overlay.querySelector('.cs-designer-link');
         const designerUrl = safeUrl(item.designerUrl);
         designerLink.hidden = !(item.hasBaseDesign && designerUrl);
         if (!designerLink.hidden) designerLink.href = designerUrl;
-        // Query parameters are passed to the booking URL; the booking form will
-        // use them only when its own prefill feature is implemented.
         activeImages = (item.photos || [])
           .map(photo => ({ src: safeUrl(photo.src), alt: photo.label || item.title }))
           .filter(photo => photo.src);

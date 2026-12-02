@@ -13,7 +13,6 @@ require __DIR__ . '/../includes/customer/header.php';
     </div>
     <div class="visit-actions">
       <a class="btn primary" href="https://www.google.com/maps/dir/?api=1&amp;destination=2.645643821113305%2C101.93519266151304" target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>
-      <a class="btn" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>pages/book-appointment.php">Book a consultation</a>
     </div>
   </section>
   <section class="visit-map" aria-label="IDEARE location map">

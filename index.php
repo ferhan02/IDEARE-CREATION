@@ -181,7 +181,6 @@ require __DIR__ . '/includes/customer/header.php';
                 <p>Have a space in mind? Let's bring it to life.</p>
                 <div class="service-story-footer-actions">
                     <a class="btn primary" href="public/pages/services.php">Explore All Services <span aria-hidden="true">↗</span></a>
-                    <a class="btn" href="pages/book-appointment.php">Book a Consultation</a>
                 </div>
             </div>
         </div>

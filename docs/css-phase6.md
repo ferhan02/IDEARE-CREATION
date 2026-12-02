@@ -6,7 +6,7 @@ Migration uses local Phase 5.2 source files. Responsive styles remain in `assets
 ## Layout
 
 - `assets/css/core/` — site, ui-polish, theme-icons, global-ui, logo-theme, ideare-unified-theme.
-- `assets/css/pages/` — about, booking, services, where-we-are, customer-projects.
+- `assets/css/pages/` — about, services, where-we-are, customer-projects.
 - `assets/css/homepage/` — homepage, home-services-story, home-portfolio, home-motion, home-project-journey, homepage-compact, homepage-editorial-fix, homepage-viewport, home-gallery-navigation.
 - `assets/css/inspiration/` — concept-orbit, concept-orbit-premium, concept-orbit-theme, concept-showroom, inspiration-refined, inspiration-showroom, orbit-browser-fix.
 - `assets/css/portfolio/` — portfolio-exhibition, portfolio-pov, portfolio-showcase, portfolio-showcase-overrides, portfolio-theme.
@@ -33,7 +33,6 @@ No selector or theme changes, no database changes. Staff/legacy styles retained.
 | `assets/css/logo-theme.css` | `assets/css/core/logo-theme.css` |
 | `assets/css/ideare-unified-theme.css` | `assets/css/core/ideare-unified-theme.css` |
 | `assets/css/about.css` | `assets/css/pages/about.css` |
-| `assets/css/booking.css` | `assets/css/pages/booking.css` |
 | `assets/css/services.css` | `assets/css/pages/services.css` |
 | `assets/css/where-we-are.css` | `assets/css/pages/where-we-are.css` |
 | `assets/css/customer-projects.css` | `assets/css/pages/customer-projects.css` |

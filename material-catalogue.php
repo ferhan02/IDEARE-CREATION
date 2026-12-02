@@ -81,7 +81,7 @@ require __DIR__ . '/includes/customer/header.php';
                 <h2>Shortlist the codes you like.</h2>
                 <p class="muted">The IdeaRE team can confirm physical samples, availability and suitability during consultation.</p>
             </div>
-            <a class="btn primary" href="pages/book-appointment.php">Book Appointment</a>
+            <a class="btn primary" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Chat on WhatsApp</a>
         </div>
     </section>
 </main>

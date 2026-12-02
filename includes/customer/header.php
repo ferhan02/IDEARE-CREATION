@@ -13,7 +13,6 @@ $idearePage = match (true) {
     str_contains($currentRoute, '/designer/') => 'designer',
     str_contains($currentRoute, '/public/pages/about.php') => 'about',
     str_contains($currentRoute, '/public/pages/services.php') => 'services',
-    str_contains($currentRoute, '/pages/book-appointment.php') => 'booking',
     str_contains($currentRoute, '/pages/where-we-are.php') => 'location',
     str_ends_with($currentRoute, '/material-catalogue.php'),
     str_ends_with($currentRoute, '/hpl-catalogue.php'),

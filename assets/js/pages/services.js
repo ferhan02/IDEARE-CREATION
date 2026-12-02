@@ -120,8 +120,8 @@
     nodes.scope.hidden = !data.note;
     nodes.scope.open = false;
     const linkToDesigner = key === 'interior-design';
-    nodes.link.href = linkToDesigner ? config.designerUrl : config.bookUrl;
-    nodes.link.replaceChildren(document.createTextNode(linkToDesigner?'Open Cabinet Designer ':'Discuss this service '),create('span','','↗'));
+    nodes.link.href = linkToDesigner ? config.designerUrl : config.contactUrl;
+    nodes.link.replaceChildren(document.createTextNode(linkToDesigner?'Open Cabinet Designer ':'Discuss on WhatsApp '),create('span','','↗'));
     const contents = document.createDocumentFragment();
     data.steps.forEach((item,i)=>contents.append(buildCard(item,i)));
     cards.replaceChildren(contents);
@@ -190,10 +190,10 @@
     secondary:page.querySelector('[data-sx-result-secondary]')
   };
   const options = {
-    cabinetry:['Explore your cabinetry layout.','Start with a custom layout in the Cabinet Designer, then discuss materials, measurements and the details with our team.','Open Cabinet Designer',config.designerUrl,'Book consultation',config.bookUrl],
-    interior:['Start with Interior Design.','Discuss your space and the design direction with our team. We can explore material choices, layouts and custom cabinetry as needed.','Book a consultation',config.bookUrl,'Explore Interior Design','?service=interior-design#services-presentation'],
-    construction:['Begin with a site discussion.','We can review your renovation or building requirements, discuss the site and establish an appropriate scope before work begins.','Book a consultation',config.bookUrl,'Explore Construction','?service=construction#services-presentation'],
-    unsure:['Start with Consulting.','Share what you have in mind. We can help you understand your options and choose the right next step.','Book a consultation',config.bookUrl,'Explore Consulting','?service=consulting#services-presentation']
+    cabinetry:['Explore your cabinetry layout.','Start with a custom layout in the Cabinet Designer, then discuss materials, measurements and the details with our team.','Open Cabinet Designer',config.designerUrl,'Chat on WhatsApp',config.contactUrl],
+    interior:['Start with Interior Design.','Discuss your space and the design direction with our team. We can explore material choices, layouts and custom cabinetry as needed.','Chat on WhatsApp',config.contactUrl,'Explore Interior Design','?service=interior-design#services-presentation'],
+    construction:['Begin with a site discussion.','We can review your renovation or building requirements, discuss the site and establish an appropriate scope before work begins.','Chat on WhatsApp',config.contactUrl,'Explore Construction','?service=construction#services-presentation'],
+    unsure:['Start with Consulting.','Share what you have in mind. We can help you understand your options and choose the right next step.','Chat on WhatsApp',config.contactUrl,'Explore Consulting','?service=consulting#services-presentation']
   };
   function selectChoice(key) {
     const data = options[key];

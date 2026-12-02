@@ -2,7 +2,7 @@
 /** IDEARE | Services. Three process stages per service, with optional local photography. */
 $pageTitle = 'Services | IDEARE Creation';
 $pageStyles = ['assets/css/pages/services.css'];
-$pageScripts = ['assets/js/pages/services.js'];
+$pageScripts = ['assets/js/pages/services.js?v=20261202-no-booking'];
 require __DIR__ . '/../../includes/customer/header.php';
 
 $siteRoot = dirname(__DIR__, 2);
@@ -86,7 +86,7 @@ $activeService = $services[$activeKey];
 $stepQuery = filter_input(INPUT_GET, 'step', FILTER_VALIDATE_INT);
 $activeStep = max(0, min(2, ($stepQuery ?: 1) - 1));
 $h = static fn ($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
-$bookUrl = $customerRoot . 'pages/book-appointment.php';
+$contactUrl = 'https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.';
 $designerUrl = $customerRoot . 'designer/index.php';
 ?>
 <main class="sx-page" id="main-content">
@@ -96,7 +96,7 @@ $designerUrl = $customerRoot . 'designer/index.php';
         <p class="sx-overline"><span class="sx-overline-rule"></span> IDEARE / OUR SERVICES</p>
         <h1 id="sx-title">FROM VISION<br><em>TO REALITY.</em></h1>
         <p class="sx-hero-lead">Every space begins with an idea. Discover how IDEARE brings planning, design and construction together to create carefully considered spaces.</p>
-        <div class="sx-hero-actions"><a class="sx-btn sx-btn-primary" href="#services-presentation">Explore our services <span aria-hidden="true">↘</span></a><a class="sx-btn sx-btn-quiet" href="<?= $h($bookUrl) ?>">Book a consultation <span aria-hidden="true">↗</span></a></div>
+        <div class="sx-hero-actions"><a class="sx-btn sx-btn-primary" href="#services-presentation">Explore our services <span aria-hidden="true">↘</span></a><a class="sx-btn sx-btn-quiet" href="<?= $h($contactUrl) ?>">Chat on WhatsApp <span aria-hidden="true">↗</span></a></div>
         <div class="sx-hero-signature"><span>CONSULTING</span><i></i><span>ARCHITECTURE</span><i></i><span>INTERIOR DESIGN</span><i></i><span>CONSTRUCTION</span></div>
       </div>
       <div class="sx-hero-visual" aria-label="Illustrative visual of building and interior work">
@@ -128,7 +128,7 @@ $designerUrl = $customerRoot . 'designer/index.php';
           <p class="sx-mini-label" data-sx-eyebrow><?= $h($activeService['eyebrow']) ?></p>
           <h3 data-sx-name><?= $h($activeService['name']) ?></h3>
           <p class="sx-service-description" data-sx-description><?= $h($activeService['description']) ?></p>
-          <a class="sx-aside-link" href="<?= $h($activeKey === 'interior-design' ? $designerUrl : $bookUrl) ?>" data-sx-aside-link><?= $activeKey === 'interior-design' ? 'Open Cabinet Designer' : 'Discuss this service' ?> <span aria-hidden="true">↗</span></a>
+          <a class="sx-aside-link" href="<?= $h($activeKey === 'interior-design' ? $designerUrl : $contactUrl) ?>" data-sx-aside-link><?= $activeKey === 'interior-design' ? 'Open Cabinet Designer' : 'Discuss on WhatsApp' ?> <span aria-hidden="true">↗</span></a>
           <details class="sx-service-scope" data-sx-scope <?= empty($activeService['note']) ? 'hidden' : '' ?>><summary>About the project scope</summary><p data-sx-note><?= $h($activeService['note'] ?? '') ?></p></details>
         </aside>
         <div class="sx-process-area">
@@ -166,10 +166,10 @@ $designerUrl = $customerRoot . 'designer/index.php';
           <button type="button" class="sx-choice" data-sx-choice="construction" aria-pressed="false"><strong>Renovation and Construction</strong><small>Building or renovation work.</small></button>
           <button type="button" class="sx-choice" data-sx-choice="unsure" aria-pressed="false"><strong>Not Sure Yet</strong><small>Help deciding where to begin.</small></button>
         </div>
-        <aside class="sx-guidance-result" aria-live="polite" aria-atomic="true"><p class="sx-mini-label">SUGGESTED STARTING POINT</p><span class="sx-result-mark" aria-hidden="true">↗</span><h3 data-sx-result-title>Explore your cabinetry layout.</h3><p data-sx-result-copy>Start with a custom layout in the Cabinet Designer, then discuss materials, measurements and the details with our team.</p><div class="sx-result-actions"><a data-sx-result-primary class="sx-btn sx-btn-primary" href="<?= $h($designerUrl) ?>">Open Cabinet Designer <span aria-hidden="true">↗</span></a><a data-sx-result-secondary class="sx-btn sx-btn-quiet" href="<?= $h($bookUrl) ?>">Book consultation <span aria-hidden="true">↗</span></a></div><p class="sx-result-note">Your project can begin at the stage that suits you.</p></aside>
+        <aside class="sx-guidance-result" aria-live="polite" aria-atomic="true"><p class="sx-mini-label">SUGGESTED STARTING POINT</p><span class="sx-result-mark" aria-hidden="true">↗</span><h3 data-sx-result-title>Explore your cabinetry layout.</h3><p data-sx-result-copy>Start with a custom layout in the Cabinet Designer, then discuss materials, measurements and the details with our team.</p><div class="sx-result-actions"><a data-sx-result-primary class="sx-btn sx-btn-primary" href="<?= $h($designerUrl) ?>">Open Cabinet Designer <span aria-hidden="true">↗</span></a><a data-sx-result-secondary class="sx-btn sx-btn-quiet" href="<?= $h($contactUrl) ?>">Chat on WhatsApp <span aria-hidden="true">↗</span></a></div><p class="sx-result-note">Your project can begin at the stage that suits you.</p></aside>
       </div>
     </div>
   </section>
 </main>
-<script type="application/json" id="sx-services-data"><?= json_encode(['services'=>$services, 'activeService'=>$activeKey, 'activeStep'=>$activeStep, 'bookUrl'=>$bookUrl, 'designerUrl'=>$designerUrl], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
+<script type="application/json" id="sx-services-data"><?= json_encode(['services'=>$services, 'activeService'=>$activeKey, 'activeStep'=>$activeStep, 'contactUrl'=>$contactUrl, 'designerUrl'=>$designerUrl], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
 <?php require __DIR__ . '/../../includes/customer/footer.php'; ?>

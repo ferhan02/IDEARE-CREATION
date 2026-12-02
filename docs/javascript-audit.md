@@ -24,7 +24,6 @@ This also disconnects the old portfolio gesture module from the active device im
 
 | File | Loading path / purpose |
 |---|---|
-| `booking.js` | Appointment page via `$pageScripts`. |
 | `concept-orbit.js` | Homepage footer and inspiration page; current concept carousel. |
 | `design-studio-compact.js` | Designer-only deferred header script; repositions actual stage buttons. |
 | `design-studio-popups.js` | Deferred header script for both studios; popup top-layer handling. |
@@ -128,6 +127,6 @@ Do not combine everything into one script. Keep native builder geometry, rendere
 
 1. Extract this ZIP and refresh with Ctrl+F5. Keep a Git rollback point.
 2. In browser DevTools, check Console and Network on homepage at desktop, tablet and phone widths, including resize across 768 and 1200 px. Test gallery arrows, dragging, keyboard, modal and image viewer, navigation, services cards, and theme toggle. Confirm the old responsive portfolio desktop/phone/tablet modules are no longer fetched and portfolio-init.js is still fetched.
-3. Test inspiration orbit in Firefox and Chrome, booking, both material catalogues, the cabinet designer (including backsplash, previews and alerts), native home builder (including units and collision), and the separate Planner 5D route if used.
+3. Test inspiration orbit in Firefox and Chrome, both material catalogues, the cabinet designer (including backsplash, previews and alerts), native home builder (including units and collision), and the separate Planner 5D route if used.
 4. Before deleting candidates, use a whole-project search (including PHP, HTML, JS and configuration) for each filename and associated exported function. Account for dynamic imports: retain the whole old inspiration dependency chain if you still use its parent; delete the old portfolio dependency chain together only after confirming no local callers remain. A ZIP overlay cannot delete existing files.
 5. Commit Phase 1 independently. Phase 2 should consolidate overlapping active code, not remove functioning feature modules simply to reduce file count.

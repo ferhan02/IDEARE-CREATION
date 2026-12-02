@@ -101,15 +101,15 @@ html[data-theme] .site-footer .footer-location-link:hover {color:var(--accent);b
 
 /* Neutral controls and content surfaces. Avoid photographic cards and alert statuses. */
 html[data-theme] :is(.card,.panel,.hero-card,.catalogue-filter-panel,
- .catalogue-summary-card,.catalogue-browser,.material-card,.booking-card,.booking-panel,
+ .catalogue-summary-card,.catalogue-browser,.material-card,
  .location-info-card,.location-map-card) {
   border-color:var(--line);
 }
 html[data-theme] :is(.catalogue-filter-panel,.catalogue-summary-card,.material-card,
- .booking-card,.booking-panel,.location-info-card,.location-map-card) {
+ .location-info-card,.location-map-card) {
   background-color:var(--paper);color:var(--ink);
 }
-html[data-theme] :is(.catalogue-hero,.booking-page,.location-page,.ideare-about-page) {
+html[data-theme] :is(.catalogue-hero,.location-page,.ideare-about-page) {
   color:var(--ink);
 }
 html[data-theme] :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
@@ -248,14 +248,13 @@ html[data-theme] .ideare-about-page .ia-tint {
   border-color:var(--line);
 }
 
-/* Catalogue/booking/location surfaces and metadata. */
+/* Catalogue/location surfaces and metadata. */
 html[data-theme] .material-catalogue-page,
-html[data-theme] .booking-page,
 html[data-theme] .location-page {background:var(--bg);color:var(--ink)}
 html[data-theme] :is(.catalogue-hero,.catalogue-browser,.catalogue-results-head,
- .material-card,.material-card-footer,.booking-steps,.booking-step-num,
+ .material-card,.material-card-footer,
  .location-info,.location-map-caption) {border-color:var(--line)}
-html[data-theme] :is(.catalogue-hero,.booking-hero,.location-hero) :is(.eyebrow,small) {color:var(--accent)}
+html[data-theme] :is(.catalogue-hero,.location-hero) :is(.eyebrow,small) {color:var(--accent)}
 
 /* Space & Cabinet Designer. Never recolour the WebGL canvas or material swatches. */
 html[data-theme] .id3-app {

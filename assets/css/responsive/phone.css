@@ -66,7 +66,6 @@ html[data-ideare-page="designer"] .id3-inspector { position: static; max-height:
 html[data-ideare-page="designer"] .id3-canvas-wrap { height: min(55svh,460px); min-height: 285px; touch-action: none; }
 html[data-ideare-page="designer"] .id3-topline { flex-wrap: wrap; }
 html[data-ideare-page="designer"] .id3-steps { overflow-x: auto; scrollbar-width: thin; }
-html[data-ideare-page="booking"] .booking-main { grid-template-columns: 1fr; }
 html[data-ideare-page="materials"] .catalogue-hero-grid,html[data-ideare-page="materials"] .material-library-grid { display: grid; grid-template-columns: 1fr; }
 html[data-ideare-page="materials"] .catalogue-filter-panel { position: static; }
 html[data-ideare-page="location"] .location-map-shell iframe { min-height: 340px; }

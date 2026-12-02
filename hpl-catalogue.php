@@ -275,7 +275,7 @@ require __DIR__ . '/includes/customer/header.php';
                 <div><dt>Finish</dt><dd id="dialogFinish">—</dd></div>
             </dl>
             <p class="material-dialog-note">Use the product code when discussing this finish with the IdeaRE team.</p>
-            <div class="material-dialog-actions"><button class="btn primary" type="button" id="copyMaterialCode">Copy product code</button><a class="btn" href="pages/book-appointment.php">Book consultation</a></div>
+            <div class="material-dialog-actions"><button class="btn primary" type="button" id="copyMaterialCode">Copy product code</button><a class="btn" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Chat on WhatsApp</a></div>
         </div>
     </div>
 </dialog>

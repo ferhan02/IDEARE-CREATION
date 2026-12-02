@@ -60,7 +60,7 @@
       </div>
       <div class="pj-footer">
         <div class="pj-current" aria-live="polite" aria-atomic="true"><span class="pj-current-number" aria-hidden="true"></span><span class="pj-current-title">Consultation Session</span><span class="pj-current-hint">SELECT A STAGE TO EXPLORE</span></div>
-        <div class="pj-actions"><button class="pj-arrow" type="button" data-pj-prev aria-label="Previous project stage" disabled>←</button><button class="pj-arrow" type="button" data-pj-next aria-label="Next project stage">→</button><a class="pj-cta" href="pages/book-appointment.php">Plan your project <span aria-hidden="true">↗</span></a></div>
+        <div class="pj-actions"><button class="pj-arrow" type="button" data-pj-prev aria-label="Previous project stage" disabled>←</button><button class="pj-arrow" type="button" data-pj-next aria-label="Next project stage">→</button><a class="pj-cta" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Chat on WhatsApp <span aria-hidden="true">↗</span></a></div>
       </div>
     </div>`;
   const track = section.querySelector('.pj-track');

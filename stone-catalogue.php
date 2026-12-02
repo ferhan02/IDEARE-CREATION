@@ -113,7 +113,7 @@ require __DIR__ . '/includes/customer/header.php';
                 <h1>Stone Catalogue</h1>
                 <p class="lead">Browse Casero sintered stone and quartz products independently from the HPL finish catalogue.</p>
                 <div class="catalogue-hero-actions">
-                    <a class="btn primary" href="pages/book-appointment.php">Book a consultation</a>
+                    <a class="btn primary" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Chat on WhatsApp</a>
                     <a class="btn" href="hpl-catalogue.php">Browse HPL Catalogue</a>
                 </div>
                 <p class="catalogue-note">Confirm final slab size, thickness, surface and physical appearance with the IdeaRE team before ordering.</p>
@@ -265,7 +265,7 @@ require __DIR__ . '/includes/customer/header.php';
                 <div><dt>Thickness</dt><dd id="dialogFinish">—</dd></div>
             </dl>
             <p class="material-dialog-note">Confirm the exact slab specification with the IdeaRE team before final selection.</p>
-            <div class="material-dialog-actions"><button class="btn primary" type="button" id="copyMaterialCode">Copy product code</button><a class="btn" href="pages/book-appointment.php">Book consultation</a></div>
+            <div class="material-dialog-actions"><button class="btn primary" type="button" id="copyMaterialCode">Copy product code</button><a class="btn" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Chat on WhatsApp</a></div>
         </div>
     </div>
 </dialog>
