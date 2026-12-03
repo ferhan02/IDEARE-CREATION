@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'IDEARE | Architecture, Interior Design & Build';
-$pageStyles = ['assets/css/homepage/homepage.css'];
+$pageStyles = ['assets/css/homepage/homepage.css', 'assets/css/homepage/service-cards-ten.css?v=20261203-ten-services'];
 $pageScripts = ['assets/js/pages/homepage.js']; // Service cards are rendered directly in PHP.
 require_once __DIR__ . '/includes/customer/public-tools.php';
 $featuredIdeas = [];
@@ -106,7 +106,7 @@ require __DIR__ . '/includes/customer/header.php';
         </div>
     </section>
 
-    <!-- SERVICES: Eight disciplines, presented as a native vertical grid. -->
+    <!-- SERVICES: Ten services, presented as a responsive photo grid. -->
     <section class="service-story home-section" id="services-overview" data-services-cards aria-labelledby="service-story-heading">
         <div class="site-wrap service-story-header">
             <div>
@@ -117,7 +117,7 @@ require __DIR__ . '/includes/customer/header.php';
             </div>
         </div>
 
-        <div class="site-wrap service-story-grid" aria-label="Our eight services">
+        <div class="site-wrap service-story-grid" aria-label="Our ten services">
             <article class="service-card">
                 <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Consultation.png" alt="Client consultation" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
@@ -172,6 +172,20 @@ require __DIR__ . '/includes/customer/header.php';
                 <div class="service-card-body">
                     <h3>Blinds &amp; Curtains</h3>
                     <p>Roller and automated blinds, curtains and other window-covering solutions.</p>
+                </div>
+            </article>
+            <article class="service-card">
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Pool%20Installation.png" alt="Completed swimming pool" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>Pool Installation</h3>
+                    <p>Swimming pool planning and installation coordinated with the outdoor space.</p>
+                </div>
+            </article>
+            <article class="service-card">
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Electrical.png" alt="Electrical installation work" loading="lazy" decoding="async"></div>
+                <div class="service-card-body">
+                    <h3>Electrical Works</h3>
+                    <p>Electrical installation and lighting coordination for functional, well-planned spaces.</p>
                 </div>
             </article>
         </div>
