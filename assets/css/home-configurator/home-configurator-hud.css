@@ -46,24 +46,17 @@
   #hc #hc-camera-guide, #hc #hc-hud-tooltip { display: none !important; }
 }
 
-/* IDEARE SELECTION ACTIONS 20261202 */
-/* IDEARE contextual selection actions. */
-#hc #plan .hc-object-actions{position:absolute;left:0;top:0;z-index:8;display:flex;align-items:center;gap:5px;max-width:calc(100% - 12px);padding:2px;pointer-events:auto;touch-action:manipulation;user-select:none;will-change:transform}
-#hc #plan .hc-object-actions[hidden]{display:none!important}
-#hc #plan .hc-object-actions button{display:grid;place-items:center;width:38px;height:38px;min-width:0;flex:0 1 38px;padding:0;border:1px solid var(--hc-line);border-radius:50%;background:var(--hc-panel);color:var(--hc-text);box-shadow:0 3px 12px #0003;cursor:pointer;transition:background .16s,color .16s,box-shadow .16s;touch-action:manipulation}
-#hc #plan .hc-object-actions button svg{width:20px;height:20px;display:block;pointer-events:none}
-#hc #plan .hc-object-actions button:is(:hover,:focus-visible){background:var(--hc-accent);color:var(--hc-contrast);outline:2px solid var(--hc-accent);outline-offset:2px}
-#hc #plan .hc-object-actions button[data-action="delete"]:hover{background:#a43e34;color:#fff;outline-color:#a43e34}
-@container(max-width:400px){#hc #plan .hc-object-actions{gap:3px}#hc #plan .hc-object-actions button{width:32px;height:32px;flex-basis:32px}#hc #plan .hc-object-actions button svg{width:17px;height:17px}}
+/* IDEARE context-aware radial selection actions. Empty space remains draggable. */
+#hc #plan .hc-object-actions{position:absolute;left:0;top:0;z-index:8;pointer-events:none;user-select:none;will-change:transform;overflow:visible;}
+#hc #plan .hc-object-actions[hidden],#hc #plan .hc-object-actions button[hidden]{display:none!important}
+#hc #plan .hc-object-actions button{position:absolute;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border:1px solid var(--hc-line);border-radius:50%;background:var(--hc-panel);color:var(--hc-text);box-shadow:0 3px 12px #0004;cursor:pointer;pointer-events:auto;touch-action:manipulation;--button-border:var(--hc-line);--button-border-hover:var(--hc-accent);transition:transform .24s cubic-bezier(.2,1.4,.4,1),background .18s,color .18s,box-shadow .18s!important;}
+#hc #plan .hc-object-actions button svg{width:52%;height:52%;display:block;pointer-events:none}
+#hc #plan .hc-object-actions button[aria-pressed="true"]{background:var(--hc-accent);color:var(--hc-contrast);}
+#hc #plan .hc-object-actions button:focus-visible{outline:2px solid var(--hc-accent);outline-offset:3px;}
+@media(hover:hover) and (pointer:fine){#hc #plan .hc-object-actions button:hover{transform:scale(1.12);background:var(--hc-accent);color:var(--hc-contrast);}#hc #plan .hc-object-actions button[data-action="delete"]:hover{background:#a43e34;color:#fff;}}
+#hc #plan .hc-object-actions button:active{transform:scale(.86,.78);transition-duration:.09s!important;}
 @media print{#hc #plan .hc-object-actions{display:none!important}}
-@media(prefers-reduced-motion:reduce){#hc #plan .hc-object-actions button{transition:none}}
-
-/* Slight arc, kept inside the preview; button hit areas stay circular. */
-#hc #plan .hc-object-actions{padding:8px 2px 2px;}
-#hc #plan .hc-object-actions button:nth-child(1),#hc #plan .hc-object-actions button:nth-child(5){transform:translateY(5px)}
-#hc #plan .hc-object-actions button:nth-child(3){transform:translateY(-4px)}
-#hc #plan .hc-object-actions button[data-action="delete"]:focus-visible{outline-color:#a43e34}
-
+@media(prefers-reduced-motion:reduce){#hc #plan .hc-object-actions button{transition:none!important;transform:none!important;}}
 
 /* IDEARE wall-edit interaction overlays */
 #hc #plan .hc-demolition-marquee{position:absolute;z-index:12;pointer-events:none;border:1px solid #438ad5;background:rgba(69,145,219,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}

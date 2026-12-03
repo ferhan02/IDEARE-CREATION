@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout} from './home-object-actions.js?v=radial-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
 import {vehicleAsset,cloneVehicle} from './home-vehicle-models.js?v=vehicles-1';
 import {openingSill,openingHost} from './home-configurator-collision.js?v=phase2';
@@ -211,6 +212,10 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  selectionWire.material.depthTest=true;selectionWire.material.depthWrite=false;selectionWire.renderOrder=30;selectionWire.visible=false;scene.add(selectionWire);
  const actionMenu=document.createElement('div');actionMenu.className='hc-object-actions';actionMenu.hidden=true;actionMenu.setAttribute('role','group');actionMenu.setAttribute('aria-label','Selected object actions');
  const actionIcons={
+  door:'<path d="M4 21h16M6 21V3h12v18M14 12h.5"/>',
+  swing:'<path d="M4 12h16M7 4l5 5 5-5zM7 20l5-5 5 5z"/>',
+  hinge:'<path d="M12 4v16M4 7l5 5-5 5zM20 7l-5 5 5 5z"/>',
+  elevation:'<path d="m8 7 4-4 4 4M12 3v18m-4-4 4 4 4-4"/>',
   rotate:'<path d="M20 11a8 8 0 1 1-3-6M20 3v8h-8"/>',
   duplicate:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
   colour:'<rect x="3" y="3" width="14" height="7" rx="2"/><path d="M17 6h3v6h-9v3M9 15h4v6H9z"/>',
@@ -218,7 +223,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   dimensions:'<path d="m3 16 13-13 5 5L8 21zM8 11l3 3m0-6 2 2m1-5 3 3"/>',
   delete:'<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'
  };
- for(const [id,title] of [['duplicate','Duplicate'],['colour','Change colour'],['focus','Focus view'],['dimensions','Dimensions'],['rotate','Rotate vehicle'],['delete','Delete']]){
+ for(const [id,title] of [['door','Open / close door'],['swing','Reverse swing direction'],['hinge','Swap hinge side'],['elevation','Window elevation'],['rotate','Rotate vehicle'],['dimensions','Dimensions'],['delete','Delete'],['colour','Style / colours'],['duplicate','Duplicate'],['focus','Center view']]){
   const b=document.createElement('button');b.type='button';b.dataset.action=id;b.title=title;b.setAttribute('aria-label',title);b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${actionIcons[id]}</svg>`;
   b.addEventListener('click',()=>onSelectionAction?.(id));actionMenu.append(b);
  }
@@ -237,13 +242,17 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   const cp=center.clone().project(camera),W=host.clientWidth,H=host.clientHeight;
   if(!points.length||points.every(p=>p[0]<0)||points.every(p=>p[0]>W)||points.every(p=>p[1]<0)||points.every(p=>p[1]>H)||cp.z>1){actionMenu.hidden=true;selectionWire.visible=false;return;}
   selectionBounds.copy(b).expandByScalar(.012);selectionWire.visible=true;
-  const vehicle=isVehicle(model.floors[model.level]?.[model.selected]);for(const [id,hide] of [['rotate',!vehicle],['colour',vehicle]]){const button=actionMenu.querySelector('[data-action="'+id+'"]');button.hidden=hide;button.style.display=hide?'none':'';}
-  actionMenu.hidden=false;const mw=actionMenu.offsetWidth,mh=actionMenu.offsetHeight,top=Math.min(...points.map(p=>p[1])),bottom=Math.max(...points.map(p=>p[1]));
+  const object=model.floors[model.level]?.[model.selected], ids=actionsFor(object);
   const hud=host.parentElement?.querySelector('.hc-hud'),r=host.getBoundingClientRect(),safe=hud?Math.max(8,hud.getBoundingClientRect().bottom-r.top+6):8;
-  const x=clamp((cp.x+1)*W/2-mw/2,6,Math.max(6,W-mw-6));let y=top-mh-9;if(y<safe)y=bottom+9;y=clamp(y,Math.min(safe,Math.max(6,H-mh-6)),Math.max(6,H-mh-6));
-  actionMenu.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
+  const top=Math.min(...points.map(p=>p[1])),bottom=Math.max(...points.map(p=>p[1]));
+  const layout=actionLayout(ids.length,W,H,safe,(cp.x+1)*W/2,Math.min(bottom,Math.max(top,(1-cp.y)*H/2)));
+  if(!layout){actionMenu.hidden=true;return;}
+  actionMenu.hidden=false;actionMenu.style.width=layout.w+'px';actionMenu.style.height=layout.h+'px';
+  actionMenu.style.transform=`translate3d(${Math.round(layout.x)}px,${Math.round(layout.y)}px,0)`;
+  for(const button of actionMenu.children){const id=button.dataset.action,index=ids.indexOf(id);button.hidden=index<0;if(index<0)continue;const p=layout.positions[index];button.style.left=p.x+'px';button.style.top=p.y+'px';button.style.width=button.style.height=layout.button+'px';if(id==='door'){const label=object.doorOpen===true?'Close door':'Open door';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(object.doorOpen===true));}if(id==='swing'||id==='hinge')button.setAttribute('aria-pressed',String(id==='swing'?object.swingReverse===true:object.hingeRight===true));}
+
  }
- function focusSelected(){const b=selectedBounds();if(!b)return;const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),r=Math.max(.65,size.length()/2);target.set(c.x,pivotY(),c.z);distance=Math.max(3,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.45*Math.max(1,1/camera.aspect));updateCamera();}
+ function focusSelected(){const b=selectedBounds();if(!b)return;const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),r=Math.max(.65,size.length()/2);target.set(c.x,c.y,c.z);distance=Math.max(3,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.45*Math.max(1,1/camera.aspect));updateCamera();}
 
  function guideColor(){return model.ghostValid===false?PREVIEW_BAD:PREVIEW_OK;}
  function clearPlacement(){buildGuide=null;guide.style.display='none';for(const m of previewBoxes)m.visible=false;}
@@ -344,7 +353,9 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
      const radius=Math.min(len/2,hh-.3),spring=high-radius,frame=o.frameColor||o.color||'#e7e2d9';
      add(a+.035,spring/2,.07,spring,.20,frame);add(b-.035,spring/2,.07,spring,.20,frame);
      for(let j=0;j<18;j++){const u=a+len*j/18,v=a+len*(j+1)/18,t=(u+v)/2,top=spring+radius*Math.sqrt(Math.max(0,1-((t-mid)/(len/2))**2));add(t,top-.035,(v-u)+.006,.07,.20,frame);}
-    }else{add(a+.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(b-.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(mid,high-.035,len,.07,.20,o.frameColor||'#765b46');}if(o.type==='Window'){add(mid,low+.035,len,.07,.20,o.frameColor||'#765b46');add(mid,low+hh/2,Math.max(.05,len-.12),Math.max(.05,hh-.12),.055,o.color||'#92c2d1',.55);add(mid,low+hh/2,.045,hh,.16,o.frameColor||'#765b46')}else if(o.style!=='arch'){
+    }else{add(a+.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(b-.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(mid,high-.035,len,.07,.20,o.frameColor||'#765b46');}if(o.type==='Window'){add(mid,low+.035,len,.07,.20,o.frameColor||'#765b46');add(mid,low+hh/2,Math.max(.05,len-.12),Math.max(.05,hh-.12),.055,o.color||'#92c2d1',.55);add(mid,low+hh/2,.045,hh,.16,o.frameColor||'#765b46') }else if(hingedDoor(o)){
+     const col=o.color||'#ad8261',leaves=doorLeaves(o);for(const leaf of leaves){const pivot=new THREE.Group();pivot.position.set(leaf.x,0,leaf.z);pivot.rotation.y=-Math.atan2(leaf.dz,leaf.dx);wg.add(pivot);const span=leaf.width;register(box(pivot,span/2,hh/2,0,Math.max(.04,span-.015),Math.max(.05,hh-.09),.06,col,opacity),i,active&&!ghost);register(box(pivot,Math.max(.025,span-.09),Math.min(hh-.12,1.03),0,.065,.04,.13,'#c3ae8b',opacity),i,active&&!ghost);}
+    }else if(o.style!=='arch'){
      const frame=o.frameColor||'#765b46',col=o.color||'#ad8261',glass=['sliding','folding'].includes(o.style),n=o.style==='folding'?4:['double','sliding'].includes(o.style)?2:1,span=(len-.14)/n;
      for(let j=0;j<n;j++){const p=a+.07+span*(j+.5);add(p,hh/2,Math.max(.05,span-.025),Math.max(.05,hh-.09),.06,col,glass?.52:1);if(glass){add(p,hh/2,.05,hh,.13,frame);add(p,.06,span,.10,.13,frame);add(p,hh-.06,span,.10,.13,frame);}if(j>0)add(a+.07+span*j,hh/2,.045,hh-.05,.13,frame);}
      if(o.style==='garage'){for(let j=1;j<5;j++)add(mid,hh*j/5,len-.14,.025,.085,frame);}else if(o.style==='double'){add(mid-.11,1.03,.05,.04,.13,'#c3ae8b');add(mid+.11,1.03,.05,.04,.13,'#c3ae8b');}else add(b-.16,1.03,.07,.04,.13,'#c3ae8b');

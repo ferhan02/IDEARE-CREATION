@@ -39,6 +39,7 @@ foreach($floors as $level=>$floor){
             if(!is_string($id)||!isset($specs[$id])||(!is_int($angle)&&!is_float($angle))||!is_finite((float)$angle)||$angle<0||$angle>=360)fail('Invalid vehicle model or angle',422);
             foreach(['w','h','height'] as $i=>$k){$v=$o[$k]??null;if((!is_int($v)&&!is_float($v))||!is_finite((float)$v)||abs($v-$specs[$id][$i])>=.00001)fail('Invalid vehicle dimensions',422);}
         }
+        foreach(['doorOpen','hingeRight','swingReverse'] as $key){if(array_key_exists($key,$o)&&($o['type']!=='Door'||!in_array($o['style']??'single',['','single','double'],true)||!is_bool($o[$key])))fail('Invalid door pose',422);}
         if(array_key_exists('sill',$o)){ $sill=$o['sill']; $height=$o['height']??1.2; if($o['type']!=='Window'||(!is_int($sill)&&!is_float($sill))||!is_finite((float)$sill)||$sill<0||(!is_int($height)&&!is_float($height))||!is_finite((float)$height)||$sill+max(.4,min(1.85,$height))>2.806)fail('Invalid window elevation',422); }
         $count++;
     }

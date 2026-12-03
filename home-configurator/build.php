@@ -46,6 +46,7 @@ $hcImports = ['three' => 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three
 foreach ([
     'home-configurator-3d.js' => 'pool-collision-1',
     'home-vehicles.js' => 'vehicles-1',
+    'home-object-actions.js' => 'radial-1',
     'home-vehicle-models.js' => 'vehicles-1',
     'home-plan-geometry.js' => '4bfc90c15089e1f7',
     'home-plan-validation.js' => '4498217a5bf19b37',
