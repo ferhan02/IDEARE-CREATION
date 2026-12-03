@@ -1,3 +1,4 @@
+/* IDEARE_WALL_MAGNET_QUARTER_TURN_20261203 */
 import * as THREE from 'three';
 import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout} from './home-object-actions.js?v=radial-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
@@ -241,16 +242,16 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   swing:'<path d="M4 12h16M7 4l5 5 5-5zM7 20l5-5 5 5z"/>',
   hinge:'<path d="M12 4v16M4 7l5 5-5 5zM20 7l-5 5 5 5z"/>',
   elevation:'<path d="m8 7 4-4 4 4M12 3v18m-4-4 4 4 4-4"/>',
-  rotate:'<path d="M4.2 15.2A8.3 8.3 0 1 1 12 20.3"/><path d="m12 16.9-5 3.4 5 3.1Z" fill="currentColor" stroke="none"/>',
+  rotate:'<path d="M5 16A8 8 0 1 1 11 20"/><path d="m11 16-5 4 5 3Z" fill="currentColor" stroke="none"/>',
   duplicate:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
   colour:'<rect x="3" y="3" width="14" height="7" rx="2"/><path d="M17 6h3v6h-9v3M9 15h4v6H9z"/>',
   focus:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
   dimensions:'<path d="m3 16 13-13 5 5L8 21zM8 11l3 3m0-6 2 2m1-5 3 3"/>',
   delete:'<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'
  };
- for(const [id,title] of [['door','Open / close door'],['swing','Reverse swing direction'],['hinge','Swap hinge side'],['elevation','Window elevation'],['rotate','Rotate vehicle'],['dimensions','Dimensions'],['delete','Delete'],['colour','Style / colours'],['duplicate','Duplicate'],['focus','Center view']]){
+ for(const [id,title] of [['door','Open / close door'],['swing','Reverse swing direction'],['hinge','Swap hinge side'],['elevation','Window elevation'],['rotate','Rotate 90 degrees clockwise (Shift-click for fine vehicle rotation)'],['dimensions','Dimensions'],['delete','Delete'],['colour','Style / colours'],['duplicate','Duplicate'],['focus','Center view']]){
   const b=document.createElement('button');b.type='button';b.dataset.action=id;b.title=title;b.setAttribute('aria-label',title);b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${actionIcons[id]}</svg>`;
-  b.addEventListener('click',()=>onSelectionAction?.(id));actionMenu.append(b);
+  b.addEventListener('click',e=>onSelectionAction?.(id==='rotate'&&e.shiftKey?'rotate-fine':id));actionMenu.append(b);
  }
  for(const event of ['pointerdown','pointermove','pointerup','pointercancel','click','dblclick','contextmenu','wheel'])actionMenu.addEventListener(event,e=>{e.stopPropagation();if(event==='contextmenu'||event==='wheel')e.preventDefault();},{passive:false});
  host.append(actionMenu);
@@ -351,7 +352,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  // The slab remains the pickable/collision object; the surface is a material-only mesh.
  function drawFloorFinish(group,o,y,active,i){const p=floorSpec(o);if(!p)return;const key='home-floor|'+p.id+'|'+p.color;
   let mat=matCache.get(key);if(!mat){const map=new THREE.CanvasTexture(floorSurface(p));map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());mat=new THREE.MeshStandardMaterial({color:0xffffff,map,roughness:p.rough});matCache.set(key,mat);}
-  const geo=new THREE.PlaneGeometry(o.w,o.h),uv=geo.attributes.uv,pos=geo.attributes.position;for(let j=0;j<uv.count;j++)uv.setXY(j,(o.x+o.w/2+pos.getX(j))/p.scale,(o.y+o.h/2-pos.getY(j))/p.scale);uv.needsUpdate=true;
+  const geo=new THREE.PlaneGeometry(o.w,o.h),uv=geo.attributes.uv,pos=geo.attributes.position;for(let j=0;j<uv.count;j++){const x=(o.x+o.w/2+pos.getX(j))/p.scale,z=(o.y+o.h/2-pos.getY(j))/p.scale;const uvTurn=[[x,z],[z,-x],[-x,-z],[-z,x]][o.floorTurn]||[x,z];uv.setXY(j,...uvTurn);}uv.needsUpdate=true;
   const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(o.x+o.w/2,y+.0755,o.y+o.h/2);mesh.receiveShadow=true;group.add(mesh);register(mesh,i,active);
  }
  function floorObject(o,i,y,active,ghost=false){if(isVehicle(o)){renderVehicle(o,i,y,active,ghost);return;}if(o.type==='Roof'&&!model.roofView)return;let x=o.x,z=o.y,w=o.w,d=o.h;
@@ -377,7 +378,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
     const rim=box(group,xx,y+.018,zz,ww,.032,dd,coping,opacity);rim.castShadow=false;register(rim,i,active&&!ghost);
    }
    const surface=new THREE.Mesh(new THREE.PlaneGeometry(innerW,innerD),poolWaterMaterial(o,ghost));const uv=surface.geometry.attributes.uv;for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*innerW/3,uv.getY(k)*innerD/3);uv.needsUpdate=true;surface.rotation.x=-Math.PI/2;surface.position.set(cx,y+.009,cz);surface.receiveShadow=true;group.add(surface);register(surface,i,active&&!ghost);
-  }else if(o.type==='Stairs'){let n=12,along=d>=w;for(let k=0;k<n;k++){let h=(k+1)*STOREY/n;register(box(group,along?cx:x+(k+.5)*w/n,y+h/2,along?z+(k+.5)*d/n:cz,along?w:w/n,h,along?d/n:d,color,opacity),i,active&&!ghost)}if(/^#[0-9a-f]{6}$/i.test(o.railing||'')){for(const edge of [-1,1]){const side=along?cx+edge*(w/2-.06):cz+edge*(d/2-.06);for(let k=0;k<n;k+=2){const step=(k+1)*STOREY/n,top=Math.min(STOREY,step+.8),ph=Math.max(.04,top-step),xx=along?side:x+(k+.5)*w/n,zz=along?z+(k+.5)*d/n:side;register(box(group,xx,y+step+ph/2,zz,.07,ph,.07,o.railing,opacity),i,active&&!ghost);if(k+2<n){const step2=(k+3)*STOREY/n,top2=Math.min(STOREY,step2+.8),dx=along?0:2*w/n,dz=along?2*d/n:0,dy=top2-top;const rail=box(group,xx+dx/2,y+(top+top2)/2,zz+dz/2,along?.08:Math.hypot(dx,dy),.075,along?Math.hypot(dz,dy):.08,o.railing,opacity);if(along)rail.rotation.x=-Math.atan2(dy,dz);else rail.rotation.z=Math.atan2(dy,dx);register(rail,i,active&&!ghost);}}}}}else if(o.type==='Door'||o.type==='Window'){
+  }else if(o.type==='Stairs'){let n=12,along=o.stairAxis?o.stairAxis==='z':d>=w;for(let k=0;k<n;k++){let h=(k+1)*STOREY/n;register(box(group,along?cx:x+(k+.5)*w/n,y+h/2,along?z+(k+.5)*d/n:cz,along?w:w/n,h,along?d/n:d,color,opacity),i,active&&!ghost)}if(/^#[0-9a-f]{6}$/i.test(o.railing||'')){for(const edge of [-1,1]){const side=along?cx+edge*(w/2-.06):cz+edge*(d/2-.06);for(let k=0;k<n;k+=2){const step=(k+1)*STOREY/n,top=Math.min(STOREY,step+.8),ph=Math.max(.04,top-step),xx=along?side:x+(k+.5)*w/n,zz=along?z+(k+.5)*d/n:side;register(box(group,xx,y+step+ph/2,zz,.07,ph,.07,o.railing,opacity),i,active&&!ghost);if(k+2<n){const step2=(k+3)*STOREY/n,top2=Math.min(STOREY,step2+.8),dx=along?0:2*w/n,dz=along?2*d/n:0,dy=top2-top;const rail=box(group,xx+dx/2,y+(top+top2)/2,zz+dz/2,along?.08:Math.hypot(dx,dy),.075,along?Math.hypot(dz,dy):.08,o.railing,opacity);if(along)rail.rotation.x=-Math.atan2(dy,dz);else rail.rotation.z=Math.atan2(dy,dx);register(rail,i,active&&!ghost);}}}}if(o.stairReverse===true){group.position.set(2*cx,0,2*cz);group.rotation.y=Math.PI;}}else if(o.type==='Door'||o.type==='Window'){
    let near=findOpening(o,model.floors[Math.round(y/STOREY)]||[]);if(!near){register(box(group,cx,y+.05,cz,w,.1,d,o.type==='Door'?'#ad8261':'#8ab7c0',opacity),i,active&&!ghost)}
    else{let {axis,coord,a,b}=near,len=b-a,mid=(a+b)/2,low=openingSill(o),high=low+clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85),hh=high-low;const wg=new THREE.Group();wg.position.y=y;content.add(wg);let nearWall=near.wall;let center=axis==='x'?[mid,coord]:[coord,mid];const add=(along,vertical,width,height,dep,col,op=1)=>register(box(wg,axis==='x'?along:coord,vertical,axis==='x'?coord:along,axis==='x'?width:(ghost?Math.max(dep,.25):dep),height,axis==='x'?(ghost?Math.max(dep,.25):dep):width,col,op*opacity),i,active&&!ghost);
     if(o.type==='Door'&&o.style==='arch'){
@@ -411,7 +412,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   if(ghost)outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:o.type==='Foundation'?clamp(Number(o.height)||.18,.1,.6)+.025:.12),model.placement?guideColor():model.ghostValid===false?0xd34b44:0xd3944d);
  }
  function wallInfo(o){let axis=Math.abs(o.w)>=Math.abs(o.h)?'x':'z',start=axis==='x'?o.x:o.y,end=start+(axis==='x'?o.w:o.h);return {axis,coord:axis==='x'?o.y:o.x,a:Math.min(start,end),b:Math.max(start,end)}}
- function findOpening(o,f){let cx=o.x+o.w/2,cz=o.y+o.h/2,best=null;for(let wall of f){if(wall.type!=='Wall'||(wall.height||WALL)<2.1)continue;let {axis,coord,a,b}=wallInfo(wall),p=axis==='x'?cx:cz,dist=Math.abs((axis==='x'?cz:cx)-coord);if(dist>Math.max(.65,(axis==='x'?o.h:o.w)/2+.2)||p<a-.2||p>b+.2)continue;let span=Math.max(.15,axis==='x'?o.w:o.h),u=Math.max(a,p-span/2),v=Math.min(b,p+span/2);if(v-u<.4)continue;if(!best||dist<best.dist)best={axis,coord,a:u,b:v,dist,wall}}return best}
+ function findOpening(o,f){let cx=o.x+o.w/2,cz=o.y+o.h/2,best=null;for(let wall of f){if(wall.type!=='Wall'||(wall.height||WALL)<2.1)continue;let {axis,coord,a,b}=wallInfo(wall),p=axis==='x'?cx:cz,dist=Math.abs((axis==='x'?cz:cx)-coord);if(axis!==(o.w>=o.h?'x':'z')||dist>Math.max(.65,(axis==='x'?o.h:o.w)/2+.2)||p<a-.2||p>b+.2)continue;let span=Math.max(.15,axis==='x'?o.w:o.h),u=Math.max(a,p-span/2),v=Math.min(b,p+span/2);if(v-u<.4)continue;if(!best||dist<best.dist)best={axis,coord,a:u,b:v,dist,wall}}return best}
  function sideFor(o,f){let {axis,coord,a,b}=wallInfo(o),p=(a+b)/2,inside=(x,z)=>f.some(q=>ROOM.has(q.type)&&x>q.x+.005&&x<q.x+q.w-.005&&z>q.y+.005&&z<q.y+q.h-.005);let pos=axis==='x'?inside(p,coord+.08):inside(coord+.08,p),neg=axis==='x'?inside(p,coord-.08):inside(coord-.08,p);if(pos&&neg)return 0;if(pos)return -1;if(neg)return 1;let rooms=f.filter(q=>ROOM.has(q.type));let center=rooms.length?rooms.reduce((s,q)=>s+(axis==='x'?q.y+q.h/2:q.x+q.w/2),0)/rooms.length:(axis==='x'?model.bounds[1]:model.bounds[0])/2;return coord>=center?1:-1}
  // IDEARE: close physical L/T/cross wall junctions without changing plan coordinates.
  const junctionSolids=[],junctionParts=[];

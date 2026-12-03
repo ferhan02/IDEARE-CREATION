@@ -44,7 +44,8 @@ $hcAssetUrl = static function (string $file): string {
 };
 $hcImports = ['three' => 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js', 'three/addons/' => 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/'];
 foreach ([
-    'home-configurator-3d.js' => 'pool-collision-1',
+    // IDEARE_WALL_MAGNET_QUARTER_TURN_20261203
+    'home-configurator-3d.js' => 'wall-snap-turn-1',
     'home-vehicles.js' => 'vehicles-1',
     'home-object-actions.js' => 'radial-1',
     'home-vehicle-models.js' => 'vehicles-1',

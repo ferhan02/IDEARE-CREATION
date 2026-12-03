@@ -1,14 +1,14 @@
 /* IDEARE Phase 4: pure plan operations are imported rather than embedded in editor state. */
-import { copy, snap, rect, roomType, resizeRoofWalls, included, transformLot as transformPlanLot } from './home-plan-geometry.js?v=4bfc90c15089e1f7';
+import { copy, snap, rect, roomType, resizeRoofWalls, included, transformLot as transformPlanLot, snapWallStart, snapWallEnd, rotatePlacedQuarter } from './home-plan-geometry.js?v=4bfc90c15089e1f7';
 import { money, area as planArea, costs as estimateCosts } from './home-estimate.js?v=6ec6478b40f17fe6';
 import { validatePlan } from './home-plan-validation.js?v=4498217a5bf19b37';
 import {mountViewportControls} from '../studio/viewport-controls.js?v=20261203-1';
-import { createHomeScene } from './home-configurator-3d.js?v=door-placement-1';
+import { createHomeScene } from './home-configurator-3d.js?v=wall-snap-turn-1';
 import {checkCandidate,checkTransition,openingSupported,geometryValid,knownType,openingHost,openingSill,openingHeight,demolitionCell,demolishSelection,demolitionTargets} from './home-configurator-collision.js?v=phase2';
 import { mountBuildCatalogue, buildIcon } from './home-configurator-catalogue.js?v=door-placement-1';
 import {validUnit,toMetres,inputValue,formatLength,formatArea} from './home-configurator-units.js?v=1';
 import {isVehicle,snapVehicleAngle} from './home-vehicles.js?v=vehicles-1';
-import {hingedDoor,operableDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout} from './home-object-actions.js?v=radial-1';
+import {hingedDoor,operableDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,rotatablePlaced} from './home-object-actions.js?v=radial-1';
 (()=>{'use strict';const $=id=>document.getElementById(id),stage=$('plan'),fields=['lw','lh','side','end','shape','terrain','site','utilities','budget','tier','finish'];let floors=[[]],level=0,selected=-1,tool='Select',drag=null,ghost=null,undo=[],redo=[],settings={},wallMode='cutaway',roofView=false,scene=null,cameraDrag=null,touchPoints=new Map();const val=id=>+$(id).value, list=()=>floors[level];
 /* IDEARE ROOF LEVEL 20261202 */
 const roofItem=(t,item)=>t==='Roof'||item?.target==='Roof';
@@ -115,7 +115,8 @@ document.querySelectorAll('[data-hc-stage]').forEach(b=>b.onclick=()=>setStage(b
 $('stage-next').onclick=()=>setStage(activeStage==='land'?'build':activeStage==='build'?'finalize':'build');
 $('land-next').onclick=()=>setStage('build');$('edit-land').onclick=()=>setStage('land');
 $('finalize-inspector').onclick=()=>setFinalize(true);$('back-build').onclick=()=>setFinalize(false);
-function button(parent,label,fn){let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;$(parent).append(b);return b}function selectTool(t,item=null){cancelEdit();tool=t;variant=item;if(roofItem(t,item)){roofView=true;level=floors.length-1;selected=-1;}else if(roofView&&!roofToolAllowed(t,item)){tool='Select';variant=null;t='Select';item=null;}if(!item)catalogue?.clear();stage.style.cursor=t==='Select'?'grab':'crosshair';render();if(lastPointer&&activeStage==='build'){updatePreview(lastPointer);render();}}function room(x,y,w,h,name){let o=rect('Room',x,y,w,h);o.label=name;return o}function makePreset(m){let [W,H,s,e]=bounds(),x=s+.09,y=e+.09,w=m[1],h=m[2];if(w+.18>W-2*s||h+.18>H-2*e){showEditorNotice('Starter needs clearance for wall thickness.');return;}record();floors=Array.from({length:m[4]},(_,i)=>{let f=[room(x,y,w,h*.45,i?'Family area':'Living / dining')],n=Math.ceil(m[3]/m[4]);for(let j=0;j<n;j++)f.push(room(x+j*w/n,y+h*.45,w/n,h*.55,'Bedroom '+(i*n+j+1)));return f});level=0;roofView=false;resetLevelTool();floors.forEach(f=>f.slice().forEach(o=>addRoomWalls(f,o)));wallMode='full';syncWallToggle();render()}models.forEach(m=>button('presets',`${m[0]} · ${areaText(m[1]*m[2]*m[4])}`,()=>{if(floors.some(f=>f.length)){showEditorNotice('Clear the current build with the Sledgehammer before choosing a starter.');return;}makePreset(m)}));function moduleSpot(m){if(roofView)return null;let [w,h,s,e]=bounds(),f=list();if(level>0&&m[0]!=='Wet kitchen')return null;let occupied=f.filter(o=>!['Wall','Door','Window','Tiles'].includes(o.type));let candidates=occupied.length?occupied.flatMap(o=>[[o.x+o.w,o.y],[o.x,o.y+o.h],[o.x-m[1],o.y],[o.x,o.y-m[2]]]):[[s+.09,e+.09]];for(let [x,y] of candidates){let o=rect(m[0],x,y,m[1],m[2]);if(canPlace(o))return o}return null}modules.forEach(m=>button('modules',m[0],()=>{let o=moduleSpot(m);if(o){record();place(o);render()}}));function point(ev,height=0){let p=scene?.point(ev,height);return p?{x:snap(p.x),y:snap(p.y)}:null}
+function button(parent,label,fn){let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;$(parent).append(b);return b}function selectTool(t,item=null){cancelEdit();tool=t;variant=item;if(roofItem(t,item)){roofView=true;level=floors.length-1;selected=-1;}else if(roofView&&!roofToolAllowed(t,item)){tool='Select';variant=null;t='Select';item=null;}if(!item)catalogue?.clear();stage.style.cursor=t==='Select'?'grab':'crosshair';render();if(lastPointer&&activeStage==='build'){updatePreview(lastPointer);render();}}function room(x,y,w,h,name){let o=rect('Room',x,y,w,h);o.label=name;return o}function makePreset(m){let [W,H,s,e]=bounds(),x=s+.09,y=e+.09,w=m[1],h=m[2];if(w+.18>W-2*s||h+.18>H-2*e){showEditorNotice('Starter needs clearance for wall thickness.');return;}record();floors=Array.from({length:m[4]},(_,i)=>{let f=[room(x,y,w,h*.45,i?'Family area':'Living / dining')],n=Math.ceil(m[3]/m[4]);for(let j=0;j<n;j++)f.push(room(x+j*w/n,y+h*.45,w/n,h*.55,'Bedroom '+(i*n+j+1)));return f});level=0;roofView=false;resetLevelTool();floors.forEach(f=>f.slice().forEach(o=>addRoomWalls(f,o)));wallMode='full';syncWallToggle();render()}models.forEach(m=>button('presets',`${m[0]} · ${areaText(m[1]*m[2]*m[4])}`,()=>{if(floors.some(f=>f.length)){showEditorNotice('Clear the current build with the Sledgehammer before choosing a starter.');return;}makePreset(m)}));function moduleSpot(m){if(roofView)return null;let [w,h,s,e]=bounds(),f=list();if(level>0&&m[0]!=='Wet kitchen')return null;let occupied=f.filter(o=>!['Wall','Door','Window','Tiles'].includes(o.type));let candidates=occupied.length?occupied.flatMap(o=>[[o.x+o.w,o.y],[o.x,o.y+o.h],[o.x-m[1],o.y],[o.x,o.y-m[2]]]):[[s+.09,e+.09]];for(let [x,y] of candidates){let o=rect(m[0],x,y,m[1],m[2]);if(canPlace(o))return o}return null}modules.forEach(m=>button('modules',m[0],()=>{let o=moduleSpot(m);if(o){record();place(o);render()}}));/* IDEARE_WALL_MAGNET_QUARTER_TURN_20261203 */
+function point(ev,height=0){let p=scene?.point(ev,height);if(!p)return null;if(tool==='Wall'&&!isStamp()&&activeStage==='build'){return drag?p:snapWallStart(p,list());}return {x:snap(p.x),y:snap(p.y)};}
 const dimensions=o=>isVehicle(o)?`${lengthText(o.w)} × ${lengthText(o.h)} · ${Math.round(o.angle)}°`:['Wall','Fence'].includes(o.type)?`${lengthText(Math.hypot(o.w,o.h))} long × ${lengthText(o.height||(o.type==='Fence'?1.1:2.8))} high`:['Door','Window'].includes(o.type)?`${lengthText(Math.max(o.w,o.h))} × ${lengthText(o.height||(o.type==='Door'?2.1:1.2))} (W × H)`:`${lengthText(Math.abs(o.w))} × ${lengthText(Math.abs(o.h))}`+(o.type==='Foundation'?` · ${lengthText(o.height||.18)} high`:o.type==='Stairs'?` · ${lengthText(3.2)} rise`:'');
 const isStamp=()=>!!variant?.template||['Door','Window'].includes(tool)||!!variant&&['Stairs','Tiles'].includes(tool);
 const isBuild=()=>!['Select','Eyedropper','Delete','Break wall','Paint','Design','Move house','Move lot'].includes(tool);
@@ -140,7 +141,7 @@ function snapRoofToWalls(o, floor, handle=null){
  }
  return result;
 }
-function newShape(a,b){let dx=Number((b.x-a.x).toFixed(3)),dy=Number((b.y-a.y).toFixed(3)),c=variant?.color||$('finish').value;let o;if(['Wall','Fence'].includes(tool)){o=Math.abs(dx)>=Math.abs(dy)?rect(tool,a.x,a.y,dx,0,c):rect(tool,a.x,a.y,0,dy,c)}else{o=rect(tool,Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(dx),Math.abs(dy),c)}if(variant){for(const key of ['height','style','frameColor','label'])if(variant[key]!=null)o[key]=variant[key];o.catalogueId=variant.id;}return o.type==='Roof'?snapRoofToWalls(o,list()):o;}
+function newShape(a,b){if(tool==='Wall'&&!isStamp())b=snapWallEnd(a,b,list());let dx=Number((b.x-a.x).toFixed(3)),dy=Number((b.y-a.y).toFixed(3)),c=variant?.color||$('finish').value;let o;if(['Wall','Fence'].includes(tool)){o=Math.abs(dx)>=Math.abs(dy)?rect(tool,a.x,a.y,dx,0,c):rect(tool,a.x,a.y,0,dy,c)}else{o=rect(tool,Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(dx),Math.abs(dy),c)}if(variant){for(const key of ['height','style','frameColor','label'])if(variant[key]!=null)o[key]=variant[key];o.catalogueId=variant.id;}return o.type==='Roof'?snapRoofToWalls(o,list()):o;}
 // Openings use an actual wall hit (not its ground-plane projection), then snap along its length.
 function openingAt(ev,p){let h=scene.hit(ev,true),q=list()[h?.i];if(!q||q.type!=='Wall'||(q.height||2.8)<2.1)return null;let horizontal=Math.abs(q.w)>=Math.abs(q.h),a=Math.min(horizontal?q.x:q.y,horizontal?q.x+q.w:q.y+q.h),b=Math.max(horizontal?q.x:q.y,horizontal?q.x+q.w:q.y+q.h),width=variant?.width|| (tool==='Door'?.9:1.2);if(b-a<width)return null;let hp=h.point||p,along=Math.max(a+width/2,Math.min(b-width/2,Math.round((horizontal?hp.x:hp.y)*10)/10));let o=horizontal?rect(tool,along-width/2,q.y-.09,width,.18,variant?.color):rect(tool,q.x-.09,along-width/2,.18,width,variant?.color);o.height=variant?.height||(tool==='Door'?2.1:1.2);if(tool==='Window')o.sill=Math.max(0,Math.min((q.height||2.8)-openingHeight(o),variant?.template?.sill??.9));o.frameColor=variant?.frameColor||'#765b46';o.catalogueId=variant?.id;if(tool==='Door'&&variant?.style)o.style=variant.style;if(hingedDoor(o)&&variant?.template){for(const k of ['hingeRight','swingReverse'])if(typeof variant.template[k]==='boolean')o[k]=variant.template[k];}if(variant?.template?.label)o.label=variant.template.label;return o;}
 function stampAt(ev,p){if(['Door','Window'].includes(tool))return openingAt(ev,p);if(variant?.template){let o=copy(variant.template);delete o.owner;delete o.roomId;if(!o.catalogueId&&variant.id)o.catalogueId=variant.id;let line=['Wall','Fence'].includes(o.type);o.x=line?p.x:p.x-o.w/2;o.y=line?p.y:p.y-o.h/2;return o;}if(variant&&['Stairs','Tiles'].includes(tool)){const w=1,d=tool==='Stairs'?3.2:1;return newShape({x:snap(p.x-w/2),y:snap(p.y-d/2)},{x:snap(p.x-w/2)+w,y:snap(p.y-d/2)+d});}return null;}
@@ -273,14 +274,33 @@ function windowElevation(i){
  dialogButton('Cancel',()=>dialog.close());field.addEventListener('input',()=>{const value=toMetres(field.valueAsNumber,unit);if(Number.isFinite(value))range.value=String(value);preview(value);});range.addEventListener('input',()=>{field.value=inputValue(range.valueAsNumber,unit);preview(range.valueAsNumber);});status.textContent=lengthText(openingSill(original))+' above floor';
 }
 function changeDoorPose(i,action){const o=list()[i];if(!operableDoor(o)||(action!=='door'&&!hingedDoor(o)))return;const next={...o};if(action==='door')next.doorOpen=o.doorOpen!==true;else if(action==='swing')next.swingReverse=o.swingReverse!==true;else if(action==='hinge'&&o.style!=='double')next.hingeRight=o.hingeRight!==true;else return;if(!checkCandidate(next,level,floors,bounds(),o)){showEditorNotice(hingedDoor(o)?'Door swing blocked by another element or the land boundary.':'Door movement blocked by another element or the land boundary.');return;}record();list()[i]=next;render();}
+// A wall-mounted opening may turn onto a nearby perpendicular wall, but never float.
+function rotatedOpeningCandidate(original,turned){
+ const horizontal=turned.w>=turned.h,cx=original.x+original.w/2,cy=original.y+original.h/2,span=horizontal?turned.w:turned.h,half=span/2;
+ const options=[];for(const wall of list()){
+  if(wall.type!=='Wall'||(wall.height||2.8)<2.1||(Math.abs(wall.w)>=Math.abs(wall.h))!==horizontal)continue;
+  const coord=horizontal?wall.y:wall.x,start=horizontal?wall.x:wall.y,end=start+(horizontal?wall.w:wall.h),a=Math.min(start,end)+half,b=Math.max(start,end)-half;
+  if(a>b+1e-7||Math.abs(coord-(horizontal?cy:cx))>1.25)continue;
+  const at=horizontal?cx:cy;for(let k=-13;k<=13;k++){
+   const along=Math.max(a,Math.min(b,at+k*.1)),x=horizontal?along:coord,y=horizontal?coord:along,dist=Math.hypot(x-cx,y-cy);
+   if(dist<=1.25+1e-7)options.push({dist,object:{...turned,x:x-turned.w/2,y:y-turned.h/2}});
+  }
+ }
+ options.sort((a,b)=>a.dist-b.dist);return options.find(q=>checkCandidate(q.object,level,floors,bounds(),original))?.object||null;
+}
 function selectionAction(action){
  if(activeStage!=='build'||tool!=='Select'||drag||cameraDrag)return;
- const i=selected,o=list()[i];if(!o||!actionsFor(o).includes(action))return;
+ const i=selected,o=list()[i];if(action==='rotate-fine'&&isVehicle(o)){rotateVehicle(i);return;}if(!o||!actionsFor(o).includes(action))return;
  if(['door','swing','hinge'].includes(action)){changeDoorPose(i,action);return;}
  if(action==='elevation'){windowElevation(i);return;}
  if(action==='focus'){scene?.focusSelected();return;}
  if(action==='colour'){showDesign(i);return;}
- if(action==='rotate'&&isVehicle(o)){rotateVehicle(i);return;}
+ if(action==='rotate'&&rotatablePlaced(o)){
+ let next=rotatePlacedQuarter(o);const opening=['Door','Window'].includes(o.type);
+ if(!checkCandidate(next,level,floors,bounds(),o))next=opening?rotatedOpeningCandidate(o,next):null;
+ if(!next){showEditorNotice(opening?'Rotation needs a nearby supporting perpendicular wall and clear opening.':'Rotation blocked by another element or the land boundary.');return;}
+ record();list()[i]=next;render();return;
+}
  if(action==='duplicate'){eyedrop(o);return;}
  if(action==='delete'){confirmDemolition([{i,floor:level,point:pickedWallPoint?.object===o&&pickedWallPoint.level===level?pickedWallPoint.point:{x:o.x+o.w/2,y:o.y+o.h/2}}]);return;}
  if(action!=='dimensions')return;
