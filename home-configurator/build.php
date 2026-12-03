@@ -42,9 +42,13 @@ $hcAssetUrl = static function (string $file): string {
     $hash = hash_file('sha256', __DIR__.'/../assets/js/home-configurator/'.$file);
     return '../assets/js/home-configurator/'.$file.'?v='.substr($hash, 0, 20);
 };
-$hcImports = ['three' => 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'];
+$hcImports = ['three' => 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js', 'three/addons/' => 'https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/'];
 foreach ([
     'home-configurator-3d.js' => 'pool-collision-1',
+    'home-vehicles.js' => 'vehicles-1',
+    'home-vehicle-models.js' => 'vehicles-1',
+    'home-plan-geometry.js' => '4bfc90c15089e1f7',
+    'home-plan-validation.js' => '4498217a5bf19b37',
     'home-configurator-collision.js' => 'phase2',
     'home-configurator-catalogue.js' => 'locked-build-2',
     'home-configurator-units.js' => '1',

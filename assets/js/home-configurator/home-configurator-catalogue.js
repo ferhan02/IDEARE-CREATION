@@ -1,4 +1,5 @@
 import {catalogueDetail,catalogueSpecs} from './home-configurator-units.js?v=1';
+import {vehicleItem} from './home-vehicles.js?v=vehicles-1';
 /* IDEARE construction-only catalogue. */
 const categories = [
  [
@@ -159,7 +160,9 @@ const categories = [
   }
  ]
 ];
+categories.push(["vehicles","Vehicles",vehicleItem("audi-rs6")]);
 const catalogue = {
+ "vehicles": [vehicleItem("audi-rs6"),vehicleItem("nissan-gtr")],
  "walls": [
   {
    "id": "wall",
@@ -747,6 +750,7 @@ export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#
  case 'Fence':if(item.style==='gate'){shape=`<path d="M10 6v34M55 6v34M11 15 54 6 54 33 11 42Z" fill="${c}" stroke-width="2"/><path d="M13 17 52 31M23 12v26M34 10v26M45 8v26" fill="none"/>`;break;}shape=`<path d="M8 16 56 5M8 32 56 21" fill="none" stroke="${c}" stroke-width="4"/><path d="M10 10V39M22 7V35M34 4V32M46 1V29M56 0V26" fill="none" stroke="${c}" stroke-width="4"/>`;break;
  case 'Design':shape=`<path d="M8 14h39v14H8z" fill="${c}"/><path d="M47 21h8v10H32v10" fill="none" stroke-width="3"/><path d="M28 31h8v13h-8z" fill="#9a7955"/>`;break;
  case 'Column':shape=base+`<path d="M24 5 38 1 45 6 45 35 31 40 24 35Z" fill="${c}"/><path d="M24 5 31 10 45 6M31 10V40" fill="none"/>`;break;
+ case 'Vehicle':shape=base+`<path d="M9 28 14 20 24 17 31 9 46 9 52 17 58 21 58 31 9 34Z" fill="${c}"/><path d="M26 17 33 11 45 11 49 17Z" fill="#b1c4c9"/><circle cx="19" cy="32" r="5" fill="#38332e"/><circle cx="49" cy="30" r="5" fill="#38332e"/>`;break;
  case 'Plant':shape=base+`<path d="M31 21v18" stroke="#85684d" stroke-width="4"/><circle cx="31" cy="17" r="15" fill="${c}"/><circle cx="20" cy="19" r="9" fill="${c}"/><circle cx="43" cy="19" r="9" fill="${c}"/>`;break;
  case 'action':shape=base+'<path d="M10 24 32 12 54 19 32 31Z M10 15 32 3 54 10 32 22Z" fill="#c6af90"/><path d="M32 14V32M24 23H40" stroke="#fff" stroke-width="3"/>';break;
  default:shape='<path d="m16 12 32 28m0-28L16 40" stroke="#b15c4c" stroke-width="5" fill="none" stroke-linecap="round"/>';
@@ -767,7 +771,7 @@ export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=
   $('hc-catalog-help').textContent=q?`${options.length} matching options`:'Select an item, then place it in the preview.';
   if(!options.length){const p=document.createElement('p');p.className='hc-no-items';p.textContent='No matching construction options.';cards.append(p);return;}
   for(const raw of options){const i=get(raw),wrap=document.createElement('div'),b=document.createElement('button');wrap.className='hc-item-wrap';b.type='button';b.className='hc-catalog-card';b.dataset.item=i.id;b.dataset.tool=i.tool;b.innerHTML=buildIcon(i);const label=document.createElement('strong');label.textContent=i.name;b.append(label);const detail=document.createElement('small');detail.textContent=catalogueDetail(i,getUnit());b.append(detail);b.title=catalogueSpecs(i,getUnit());b.onclick=()=>choose(raw);wrap.append(b);
-   if(!i.action&&!i.removeModifier&&!i.unsupported){const sw=document.createElement('input');sw.type='color';sw.className='hc-item-swatch';sw.value=i.frameColor||i.color;sw.style.setProperty('--swatch',sw.value);sw.title='Choose '+i.name+' colour';sw.setAttribute('aria-label',sw.title);sw.addEventListener('change',()=>{const c=sw.value,v={color:c};if(i.tool==='Window'){v.color=i.color;v.frameColor=c;}else if(i.tool==='Door')v.frameColor=c;if(i.template)v.template={...i.template,color:c};custom.set(i.id,v);sw.style.setProperty('--swatch',c);b.querySelector('svg').outerHTML=buildIcon(get(i));if(activeId===i.id)activate(get(i));});wrap.append(sw);}
+   if(i.tool!=='Vehicle'&&!i.action&&!i.removeModifier&&!i.unsupported){const sw=document.createElement('input');sw.type='color';sw.className='hc-item-swatch';sw.value=i.frameColor||i.color;sw.style.setProperty('--swatch',sw.value);sw.title='Choose '+i.name+' colour';sw.setAttribute('aria-label',sw.title);sw.addEventListener('change',()=>{const c=sw.value,v={color:c};if(i.tool==='Window'){v.color=i.color;v.frameColor=c;}else if(i.tool==='Door')v.frameColor=c;if(i.template)v.template={...i.template,color:c};custom.set(i.id,v);sw.style.setProperty('--swatch',c);b.querySelector('svg').outerHTML=buildIcon(get(i));if(activeId===i.id)activate(get(i));});wrap.append(sw);}
    cards.append(wrap);
   }refresh();
  }

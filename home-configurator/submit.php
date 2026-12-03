@@ -21,8 +21,8 @@ $plan=$d['plan'];$floors=$plan['floors']??null;
 if(!ideare_list($floors,8,1)||!is_array($plan['settings']??null))fail('Invalid floor plan',422);
 if(!in_array($plan['version']??null,[1,2],true))fail('Unsupported plan version',422);
 if(!is_int($plan['level']??null)||$plan['level']<0||$plan['level']>=count($floors))fail('Invalid floor selection',422);
-$allowed=['Room','Wet kitchen','Ground-floor suite','Door','Window','Wall','Fence','Tiles','Patio','Car porch','Pool','Foundation','Stairs','Roof','Column','Plant'];
-$ground=['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant'];
+$allowed=['Room','Wet kitchen','Ground-floor suite','Door','Window','Wall','Fence','Tiles','Patio','Car porch','Pool','Foundation','Stairs','Roof','Column','Plant','Vehicle'];
+$ground=['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant','Vehicle'];
 $count=0;
 foreach($floors as $level=>$floor){
     if(!ideare_list($floor,1500))fail('Invalid floor objects',422);
@@ -33,6 +33,12 @@ foreach($floors as $level=>$floor){
         if(in_array($o['type'],['Wall','Fence'],true)){
             if(hypot($o['w'],$o['h'])<.15||min(abs($o['w']),abs($o['h']))>=.006)fail('Invalid wall or fence geometry',422);
         }else{ $min=in_array($o['type'],['Pool','Stairs'],true)?.5:.15;if($o['w']<$min||$o['h']<$min)fail('Invalid construction size',422); }
+        if($o['type']==='Vehicle'){
+            $specs=['audi-rs6'=>[1.95,5.00,1.46],'nissan-gtr'=>[1.90,4.71,1.37]];
+            $id=$o['vehicleId']??null;$angle=$o['angle']??null;
+            if(!is_string($id)||!isset($specs[$id])||(!is_int($angle)&&!is_float($angle))||!is_finite((float)$angle)||$angle<0||$angle>=360)fail('Invalid vehicle model or angle',422);
+            foreach(['w','h','height'] as $i=>$k){$v=$o[$k]??null;if((!is_int($v)&&!is_float($v))||!is_finite((float)$v)||abs($v-$specs[$id][$i])>=.00001)fail('Invalid vehicle dimensions',422);}
+        }
         if(array_key_exists('sill',$o)){ $sill=$o['sill']; $height=$o['height']??1.2; if($o['type']!=='Window'||(!is_int($sill)&&!is_float($sill))||!is_finite((float)$sill)||$sill<0||(!is_int($height)&&!is_float($height))||!is_finite((float)$height)||$sill+max(.4,min(1.85,$height))>2.806)fail('Invalid window elevation',422); }
         $count++;
     }

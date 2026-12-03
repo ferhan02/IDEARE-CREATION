@@ -13,6 +13,7 @@ export function formatLength(metres,unit='m') {unit=validUnit(unit);const decima
 export function formatArea(m2,unit='m') {unit=validUnit(unit);const factor=HOME_UNITS[unit].factor;return `${(m2*factor*factor).toLocaleString('en-MY',{maximumFractionDigits:unit==='mm'?0:2})} ${unit}²`;}
 export function catalogueDetail(item,unit='m') {
  const len=m=>formatLength(m,unit);
+ if(item.tool==='Vehicle'&&item.template)return `${len(item.template.w)} × ${len(item.template.h)}`;
  if(item.tool==='Wall')return len(item.height||2.8);
  if(item.tool==='Break wall')return `${len(1)} section`;
  if(item.tool==='Door')return `${len(item.width||.9)} × ${len(item.height||2.1)}`;

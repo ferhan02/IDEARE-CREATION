@@ -113,10 +113,15 @@ html[data-theme="dark"] .ci-page {
 
 /* Accessible native dialog: scrollable content, complete photograph, escape to close. */
 .ci-dialog {position:fixed;inset:0;max-width:min(1050px,calc(100vw - 32px));max-height:min(92svh,1000px);padding:0;border:1px solid rgba(215,186,149,.34);border-radius:17px;background:#211e1a;color:#f8f0e6;overflow:auto;box-shadow:0 30px 120px rgba(0,0,0,.65);}
+.ci-dialog .ci-image-nav {position:absolute;z-index:2;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:clamp(38px,4.2vw,48px);height:clamp(38px,4.2vw,48px);padding:0;border:1px solid #ffffff80!important;border-radius:50%;background:rgba(20,17,14,.78);color:#fff;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 4px 16px #0004;}
+.ci-dialog .ci-image-prev {left:clamp(9px,2vw,20px);}
+.ci-dialog .ci-image-next {right:clamp(9px,2vw,20px);}
+.ci-dialog .ci-image-nav:hover {background:#4e3b2a;}
+.ci-dialog .ci-image-nav[hidden] {display:none!important;}
 .ci-dialog::backdrop {background:rgba(7,6,5,.8);backdrop-filter:blur(8px);}
 .ci-dialog-inner {position:relative;}
 .ci-dialog-close {position:sticky;z-index:3;float:right;top:13px;margin:13px 13px -56px 0;display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.38)!important;border-radius:50%;background:rgba(0,0,0,.75);color:#fff;font-size:25px;cursor:pointer;}
-.ci-dialog-photo {display:flex;align-items:center;justify-content:center;min-height:220px;background:#111;}
+.ci-dialog-photo {position:relative;display:flex;align-items:center;justify-content:center;min-height:220px;background:#111;}
 .ci-dialog-photo img {display:block;width:100%;max-height:65svh;object-fit:contain;}
 .ci-dialog-copy {display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:clamp(16px,2vw,24px) clamp(20px,3vw,37px);min-height:0;}
 .ci-dialog .ci-dialog-kicker {font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#d5ac7a;margin:0;line-height:1.4;}
