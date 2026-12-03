@@ -355,7 +355,20 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
      for(let j=0;j<18;j++){const u=a+len*j/18,v=a+len*(j+1)/18,t=(u+v)/2,top=spring+radius*Math.sqrt(Math.max(0,1-((t-mid)/(len/2))**2));add(t,top-.035,(v-u)+.006,.07,.20,frame);}
     }else{add(a+.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(b-.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(mid,high-.035,len,.07,.20,o.frameColor||'#765b46');}if(o.type==='Window'){add(mid,low+.035,len,.07,.20,o.frameColor||'#765b46');add(mid,low+hh/2,Math.max(.05,len-.12),Math.max(.05,hh-.12),.055,o.color||'#92c2d1',.55);add(mid,low+hh/2,.045,hh,.16,o.frameColor||'#765b46') }else if(hingedDoor(o)){
      const col=o.color||'#ad8261',leaves=doorLeaves(o);for(const leaf of leaves){const pivot=new THREE.Group();pivot.position.set(leaf.x,0,leaf.z);pivot.rotation.y=-Math.atan2(leaf.dz,leaf.dx);wg.add(pivot);const span=leaf.width;register(box(pivot,span/2,hh/2,0,Math.max(.04,span-.015),Math.max(.05,hh-.09),.06,col,opacity),i,active&&!ghost);register(box(pivot,Math.max(.025,span-.09),Math.min(hh-.12,1.03),0,.065,.04,.13,'#c3ae8b',opacity),i,active&&!ghost);}
-    }else if(o.style!=='arch'){
+    }else if(o.style==='sliding'){
+      // Two independent glazed panels. The right leaf slides behind the fixed left leaf.
+      const frame=o.frameColor||'#765b46',glass=o.color||'#92c2d1',span=Math.max(.05,(len-.14)/2),leafH=Math.max(.05,hh-.09);
+      const panelY=.02+leafH/2,stile=Math.min(.045,span*.16),rail=Math.min(.06,leafH*.14);
+      const panel=(along,track,moving)=>{
+       const put=(u,v,w,h,d,c,alpha=1)=>register(box(wg,axis==='x'?along+u:coord+track,v,axis==='x'?coord+track:along+u,axis==='x'?w:d,h,axis==='x'?d:w,c,alpha*opacity),i,active&&!ghost);
+       put(0,panelY,Math.max(.01,span-2*stile),Math.max(.01,leafH-2*rail),.022,glass,.52);
+       for(const edge of [-1,1]){put(edge*(span-stile)/2,panelY,stile,leafH,.042,frame);put(0,panelY+edge*(leafH-rail)/2,span,rail,.042,frame);}
+       if(moving)put(span/2-stile-.035,Math.min(panelY+leafH/2-.09,1.03),.065,.04,.075,'#c3ae8b');
+      };
+      const left=a+.07+span/2,right=a+.07+span*1.5;
+      panel(left,-.042,false);panel(o.doorOpen===true?left:right,.042,true);
+      add(mid,.018,len-.10,.036,.17,frame);
+     }else if(o.style!=='arch'){
      const frame=o.frameColor||'#765b46',col=o.color||'#ad8261',glass=['sliding','folding'].includes(o.style),n=o.style==='folding'?4:['double','sliding'].includes(o.style)?2:1,span=(len-.14)/n;
      for(let j=0;j<n;j++){const p=a+.07+span*(j+.5);add(p,hh/2,Math.max(.05,span-.025),Math.max(.05,hh-.09),.06,col,glass?.52:1);if(glass){add(p,hh/2,.05,hh,.13,frame);add(p,.06,span,.10,.13,frame);add(p,hh-.06,span,.10,.13,frame);}if(j>0)add(a+.07+span*j,hh/2,.045,hh-.05,.13,frame);}
      if(o.style==='garage'){for(let j=1;j<5;j++)add(mid,hh*j/5,len-.14,.025,.085,frame);}else if(o.style==='double'){add(mid-.11,1.03,.05,.04,.13,'#c3ae8b');add(mid+.11,1.03,.05,.04,.13,'#c3ae8b');}else add(b-.16,1.03,.07,.04,.13,'#c3ae8b');

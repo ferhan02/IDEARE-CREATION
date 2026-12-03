@@ -889,3 +889,44 @@ html[data-ideare-page="designer"] .id3-studio #catalog-menu.ideare-room-menu{bac
 #catalog-menu .ideare-fridge-catalog>strong{font-family:inherit;font-size:13px;font-weight:600;line-height:1.4;}
 #catalog-menu .ideare-room-quick button{height:auto!important;min-height:110px;}
 #catalog-menu .ideare-room-filters input[type=checkbox]{appearance:auto!important;}
+
+/* IDEARE_VIEWPORT_SLIDING_20261203 — shared native 3D camera controls */
+#hc .ideare-viewport-controls,#id3-app .ideare-viewport-controls{
+ --vc-bg:var(--hc-panel,var(--id3-surface,#fffdf8));--vc-text:var(--hc-text,var(--id3-ink,#332d26));
+ --vc-line:var(--hc-line,var(--id3-line,#ded5c8));--vc-accent:var(--hc-accent,var(--id3-accent,#8c6b48));
+ position:absolute;right:12px;top:50%;transform:translateY(-50%);z-index:30;
+ display:flex;flex-direction:column;align-items:center;gap:8px;width:44px;pointer-events:none;user-select:none;
+}
+#id3-app [data-preview-theme=dark] .ideare-viewport-controls{--vc-bg:#292724;--vc-text:#f3ece2;--vc-line:#66584a;}
+#id3-app [data-preview-theme=light] .ideare-viewport-controls{--vc-bg:#fffdf8;--vc-text:#45382a;--vc-line:#d6c9b8;}
+#hc .ideare-viewport-controls button,#id3-app .ideare-viewport-controls button{
+ appearance:none;display:grid;place-items:center;width:44px;height:44px;min-height:0;min-width:0;box-sizing:border-box;
+ padding:0!important;border:1px solid var(--vc-line)!important;border-radius:50%!important;background:var(--vc-bg)!important;
+ color:var(--vc-text)!important;box-shadow:0 3px 12px #0002!important;cursor:pointer;pointer-events:auto;touch-action:manipulation;
+ transition:color .16s,background .16s,transform .16s!important;
+}
+#hc .ideare-viewport-controls svg,#id3-app .ideare-viewport-controls svg{display:block;width:23px;height:23px;pointer-events:none;}
+#hc .ideare-viewport-controls .ideare-zoom-pair,#id3-app .ideare-viewport-controls .ideare-zoom-pair{
+ display:flex;flex-direction:column;border:1px solid var(--vc-line);border-radius:24px;overflow:hidden;
+ background:var(--vc-bg);box-shadow:0 3px 12px #0002;pointer-events:auto;
+}
+#hc .ideare-viewport-controls .ideare-zoom-pair button,#id3-app .ideare-viewport-controls .ideare-zoom-pair button{
+ width:42px;height:42px;border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#hc .ideare-viewport-controls .ideare-zoom-pair button+button,#id3-app .ideare-viewport-controls .ideare-zoom-pair button+button{border-top:1px solid var(--vc-line)!important;}
+#hc .ideare-viewport-controls button:focus-visible,#id3-app .ideare-viewport-controls button:focus-visible{outline:2px solid var(--vc-accent);outline-offset:-3px;}
+@media(hover:hover){#hc .ideare-viewport-controls button:hover,#id3-app .ideare-viewport-controls button:hover{background:var(--vc-accent)!important;color:#fff!important;}}
+#hc .ideare-viewport-controls button:active,#id3-app .ideare-viewport-controls button:active{transform:scale(.93);}
+#hc .ideare-viewport-legacy,#id3-app .ideare-viewport-legacy{display:none!important;}
+/* Fullscreen is the preview, including its local tools. Other editor panels are unchanged. */
+#hc .hc-stage.ideare-viewport-fullscreen,#id3-app #canvas-wrap.ideare-viewport-fullscreen{
+ position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;z-index:2147483646!important;
+}
+#hc .hc-stage:fullscreen,#id3-app #canvas-wrap:fullscreen{
+ width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;
+}
+html.ideare-viewport-lock,html.ideare-viewport-lock body{overflow:hidden!important;}
+@media(max-height:450px){#hc .ideare-viewport-controls,#id3-app .ideare-viewport-controls{right:7px;gap:4px;width:36px;}#hc .ideare-viewport-controls button,#id3-app .ideare-viewport-controls button{width:36px;height:36px;}#hc .ideare-viewport-controls .ideare-zoom-pair button,#id3-app .ideare-viewport-controls .ideare-zoom-pair button{width:34px;height:34px;}}
+@media(prefers-reduced-motion:reduce){#hc .ideare-viewport-controls button,#id3-app .ideare-viewport-controls button{transition:none!important;}}
+@media print{#hc .ideare-viewport-controls,#id3-app .ideare-viewport-controls{display:none!important;}}

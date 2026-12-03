@@ -11,6 +11,7 @@ import { v7Splash, ideareSplashPreview, v7Swatch, v7SplashMaterial } from './des
  * Three.js, OrbitControls, jsPDF and shared IDEARE alerts stay external.
  */
 import * as THREE from 'three';
+import {mountViewportControls} from '../studio/viewport-controls.js?v=20261203-1';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // IDEARE CAMERA SMOOTHING 20261202
 // Both room views use the same navigation policy. Distances are in metres.
@@ -702,6 +703,7 @@ canvas.addEventListener('pointermove',e=>{if(model.step!==3||move||pointerStart|
 canvas.addEventListener('pointerleave',()=>{idearePaintParts();hoverTip.hidden=true;});
 function zoom(f){if(!camera||!controls)return;ideareQueueZoom(controls,Math.log(f));}
 $('#studio-zoom-in').onclick=()=>zoom(.94);$('#studio-zoom-out').onclick=()=>zoom(1/.94);
+ mountViewportControls(wrap,{recenter:()=>{if(model.camera==='plan'||model.camera==='walk'){$(`[data-camera="${model.camera}"]`)?.click();}else fitCamera();},zoomIn:()=>zoom(.85),zoomOut:()=>zoom(1/.85),legacy:['#recenter','.studio-zoom']});
 function hudFrame(){requestAnimationFrame(hudFrame);const c=selected()||extraSelected();if(model.step!==3||!c||!camera||!renderer){hud.hidden=true;return;}const isExtra=!c.uid,r=wrap.getBoundingClientRect();const p=new THREE.Vector3(c.x/1000,(isExtra?c.height:top(c))/1000,c.z/1000).project(camera);if(!move&&(p.z>1||p.z<-1||Math.abs(p.x)>1||Math.abs(p.y)>1)){hud.hidden=true;return;}hud.hidden=false;$('#object-rotate').hidden=isExtra;hud.style.left=`${clamp((p.x+1)*r.width/2,30,r.width-30)}px`;hud.style.top=`${clamp((1-p.y)*r.height/2,30,r.height-42)}px`;}
 requestAnimationFrame(hudFrame);
 // Render an actual model thumbnail from the same geometry as the room (not a stock image).
