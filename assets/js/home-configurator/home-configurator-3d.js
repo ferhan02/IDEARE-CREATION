@@ -32,6 +32,29 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  const hemi=new THREE.HemisphereLight(0xfff6e9,0x9a9387,2.0),sun=new THREE.DirectionalLight(0xfff4e3,2.2);
  scene.add(hemi,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
  const content=new THREE.Group();scene.add(content);
+ /* IDEARE_SLEDGEHAMMER_SELECTION_20261203 */
+ // Independent preview group: never registered for raycasting or persisted.
+ const demolitionPreview=new THREE.Group();scene.add(demolitionPreview);
+ const demolitionFill=new THREE.MeshBasicMaterial({color:0xef5656,transparent:true,opacity:.27,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:THREE.DoubleSide});
+ const demolitionEdge=new THREE.LineBasicMaterial({color:0xf06b60,transparent:true,opacity:.95,depthWrite:false});
+ let demolitionKey='';
+ function clearDemolitionPreview(){for(const m of demolitionPreview.children){if(m.userData.ownedGeometry)m.geometry.dispose();}demolitionPreview.clear();demolitionKey='';}
+ function setDemolitionPreview(items){
+  const key=JSON.stringify(items);if(key===demolitionKey)return;clearDemolitionPreview();demolitionKey=key;if(!items.length){schedule();return;}
+  scene.updateMatrixWorld(true);
+  const visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true;};
+  const meshBox=m=>{if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();return m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);};
+  function markBox(b){const size=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());if(size.x<.00001||size.y<.00001||size.z<.00001)return;const g=new THREE.BoxGeometry(size.x+.008,size.y+.008,size.z+.008),m=new THREE.Mesh(g,demolitionFill),e=new THREE.LineSegments(new THREE.EdgesGeometry(g),demolitionEdge);for(const p of [m,e]){p.position.copy(c);p.userData.ownedGeometry=true;p.renderOrder=31;demolitionPreview.add(p);}}
+  const byFloor=new Map();for(const t of items){if(!byFloor.has(t.floor))byFloor.set(t.floor,[]);byFloor.get(t.floor).push(t);}
+  for(const m of pick){if(!visible(m)||!m.geometry)continue;const l=m.userData.floor??model.level,o=model.floors[l]?.[m.userData.i],targets=byFloor.get(l);if(!o||!targets)continue;
+   const direct=targets.some(t=>t.i===m.userData.i&&!t.cut&&!t.floorCut);
+   if(direct){const p=new THREE.Mesh(m.geometry,demolitionFill);p.matrixAutoUpdate=false;p.matrix.copy(m.matrixWorld);p.renderOrder=31;demolitionPreview.add(p);continue;}
+   if(o.type==='Wall'){const w=wallInfo(o),axis=w.axis;const ranges=targets.filter(t=>t.cut&&(t.cut.h===(axis==='x'))&&Math.abs(t.cut.coord-w.coord)<.006).map(t=>t.cut);if(!ranges.length)continue;const b=meshBox(m);for(const t of ranges){const c=b.clone();c.min[axis]=Math.max(c.min[axis],t.a);c.max[axis]=Math.min(c.max[axis],t.b);if(c.max[axis]-c.min[axis]>1e-6)markBox(c);}}
+  }
+  // Highlight just the portion of each editable floor scheduled for removal.
+  for(const t of items){if(!t.floorCut)continue;const o=model.floors[t.floor]?.[t.i];if(!o)continue;const {x,z,r,b}=t.floorCut,y=t.floor*STOREY+(o.type==='Tiles'?.075:.035);markBox(new THREE.Box3(new THREE.Vector3(x,y+.002,z),new THREE.Vector3(r,y+.012,b)));}
+  schedule();
+ }
  const target=new THREE.Vector3(),ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
  let model=null,azimuth=Math.PI*.22,elevation=Math.PI*.34,distance=40,lastLevel=-1,lotKey='',walls=[],roofs=[],pick=[],handles=[],labels=[],frame=0,buildGuide=null,staticKey='',minorGrids=[],lastFrame=0;
  const viewLevel=()=>model.roofView?model.floors.length:model.level;
@@ -499,7 +522,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   const minX=Math.min(...cells.map(c=>c[0])),maxX=Math.max(...cells.map(c=>c[0])),minZ=Math.min(...cells.map(c=>c[1])),maxZ=Math.max(...cells.map(c=>c[1]));
   minorGrids.push({mesh:minor,x:(minX+maxX+1)*MAJOR_GRID/2,z:(minZ+maxZ+1)*MAJOR_GRID/2,y});
  }
- function rebuild(){if(!model)return;junctionSolids.length=0;junctionParts.length=0;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
+ function rebuild(){if(!model)return;clearDemolitionPreview();junctionSolids.length=0;junctionParts.length=0;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
   box(content,w/2,-.23,d/2,w,.4,d,dark?'#575747':'#b8bd9c').castShadow=false;if(!model.roofView&&model.level===0){grid(content,0,0,w,d,.004,MAJOR_GRID,dark?0xb5b6a2:0x747c60,.30);fineGrid(content,0,0,w,d,.003,dark?0xb5b6a2:0x747c60);}outline(content,0,0,w,d,.012,dark?0xd4c5ae:0x5b604d);if(w>2*s&&d>2*e)outline(content,s,e,w-2*s,d-2*e,.018,0xb88b55);
   const last=model.roofView?model.floors.length-1:model.level;
   for(let l=0;l<=last;l++){let f=model.floors[l],y=l*STOREY,active=!model.roofView&&l===model.level;
@@ -661,7 +684,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  window.addEventListener('afterprint',schedule);
  // Diagnostic marker: only set after this renderer has initialized.
  host.dataset.hcRenderer='smooth-grid-v2';
- return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits};
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview};
 }
 
 /* IDEARE WALL EDIT 20261202 */

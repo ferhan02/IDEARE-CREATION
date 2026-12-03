@@ -4,7 +4,7 @@ import { money, area as planArea, costs as estimateCosts } from './home-estimate
 import { validatePlan } from './home-plan-validation.js?v=4498217a5bf19b37';
 import {mountViewportControls} from '../studio/viewport-controls.js?v=20261203-1';
 import { createHomeScene } from './home-configurator-3d.js?v=door-placement-1';
-import {checkCandidate,checkTransition,openingSupported,geometryValid,knownType,openingHost,openingSill,openingHeight,demolitionCell,demolishSelection} from './home-configurator-collision.js?v=phase2';
+import {checkCandidate,checkTransition,openingSupported,geometryValid,knownType,openingHost,openingSill,openingHeight,demolitionCell,demolishSelection,demolitionTargets} from './home-configurator-collision.js?v=phase2';
 import { mountBuildCatalogue, buildIcon } from './home-configurator-catalogue.js?v=door-placement-1';
 import {validUnit,toMetres,inputValue,formatLength,formatArea} from './home-configurator-units.js?v=1';
 import {isVehicle,snapVehicleAngle} from './home-vehicles.js?v=vehicles-1';
@@ -86,7 +86,7 @@ function renderMotion(){
 }
 function render(){let [w,h,s,e]=bounds();
 if(roofView&&!roofToolAllowed(tool,variant))resetLevelTool();
-if(level>0&&['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant','Vehicle'].includes(tool)){tool='Select';variant=null;ghost=null;catalogue?.clear();} pushScene();updateHeld();$('floorLabel').textContent=roofView?'Roof level':level===0?'Ground floor':'Floor '+level;$('prev').disabled=!roofView&&level===0;$('next').disabled=roofView;$('next').title=level===floors.length-1?'Go to roof level':'Go up one storey';$('prev').title=roofView?'Return to highest storey':'Go down one storey';$('next').setAttribute('aria-label',$('next').title);$('prev').setAttribute('aria-label',$('prev').title);$('addFloor').disabled=floors.length>=8;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;let o=list()[selected];$('selection').textContent=o?`${o.label||o.type}: ${dimensions(o)}`:'Select an element';$('hc-context').hidden=!o||activeStage!=='build';$('roof-options').hidden=o?.type!=='Roof';$('eyedropper').setAttribute('aria-pressed',String(tool==='Eyedropper'));$('hc-select').setAttribute('aria-pressed',String(tool==='Select'));$('hc-delete-tool').setAttribute('aria-pressed',String(tool==='Delete'));$('hc-paint-tool').setAttribute('aria-pressed',String(tool==='Paint'||tool==='Design'));$('hc-move').setAttribute('aria-pressed',String(tool==='Move lot'||tool==='Move house'));if(finalizing)renderEstimate();catalogue?.refresh();$('hint').textContent=(activeStage!=='build'?'Drag to pan · Right drag to orbit · Scroll to zoom':tool==='Select'?(roofView?'Roof level · Select or resize a roof, or use the Roofs catalogue. Go down to edit interiors.':'Drag to pan. Rooms, floors and walls stay fixed. Use Move house to relocate the building.'):tool==='Eyedropper'?'Click any element to pick up a copy.':tool==='Design'?(variant?.target?'Click an existing '+variant.target.toLowerCase()+' · Esc to cancel':'Click an element to recolour it.'):tool==='Move house'||tool==='Move lot'?'Drag to reposition the '+lotMode+' across all storeys; Esc exits.':tool==='Paint'?'Click a wall to apply the chosen paint.':isStamp()?'Move the item to position · Left click to place · Esc to cancel':tool==='Break wall'?`Click a wall to remove a ${lengthText(1)} segment.`:tool==='Delete'?'Click an element or drag a selection box, then confirm deletion. Walls are removed one 500 mm section at a time.':guideTools.has(tool)?(drag&&ghost?(validShape(ghost)?dimensions(ghost)+' · Release to build':'Drag to position · Esc to cancel'):'Drag from the guide to draw '+(tool==='Tiles'?'a floor':tool.toLowerCase())+' · 100 mm fine grid · Esc to cancel'):'Drag on the grid to place '+tool.toLowerCase()+'.');document.querySelectorAll('#presets button').forEach((b,i)=>{let m=models[i];b.disabled=m[1]+.18>w-2*s||m[2]+.18>h-2*e});document.querySelectorAll('#modules button').forEach((b,i)=>b.disabled=!moduleSpot(modules[i]));queueSave();}
+if(level>0&&['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant','Vehicle'].includes(tool)){tool='Select';variant=null;ghost=null;catalogue?.clear();} pushScene();updateHeld();$('floorLabel').textContent=roofView?'Roof level':level===0?'Ground floor':'Floor '+level;$('prev').disabled=!roofView&&level===0;$('next').disabled=roofView;$('next').title=level===floors.length-1?'Go to roof level':'Go up one storey';$('prev').title=roofView?'Return to highest storey':'Go down one storey';$('next').setAttribute('aria-label',$('next').title);$('prev').setAttribute('aria-label',$('prev').title);$('addFloor').disabled=floors.length>=8;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;let o=list()[selected];$('selection').textContent=o?`${o.label||o.type}: ${dimensions(o)}`:'Select an element';$('hc-context').hidden=!o||activeStage!=='build';$('roof-options').hidden=o?.type!=='Roof';$('eyedropper').setAttribute('aria-pressed',String(tool==='Eyedropper'));$('hc-select').setAttribute('aria-pressed',String(tool==='Select'));$('hc-delete-tool').setAttribute('aria-pressed',String(tool==='Delete'));$('hc-paint-tool').setAttribute('aria-pressed',String(tool==='Paint'||tool==='Design'));$('hc-move').setAttribute('aria-pressed',String(tool==='Move lot'||tool==='Move house'));if(finalizing)renderEstimate();catalogue?.refresh();$('hint').textContent=(activeStage!=='build'?'Drag to pan · Right drag to orbit · Scroll to zoom':tool==='Select'?(roofView?'Roof level · Select or resize a roof, or use the Roofs catalogue. Go down to edit interiors.':'Drag to pan. Rooms, floors and walls stay fixed. Use Move house to relocate the building.'):tool==='Eyedropper'?'Click any element to pick up a copy.':tool==='Design'?(variant?.target?'Click an existing '+variant.target.toLowerCase()+' · Esc to cancel':'Click an element to recolour it.'):tool==='Move house'||tool==='Move lot'?'Drag to reposition the '+lotMode+' across all storeys; Esc exits.':tool==='Paint'?'Click a wall to apply the chosen paint.':isStamp()?'Move the item to position · Left click to place · Esc to cancel':tool==='Break wall'?`Click a wall to remove a ${lengthText(1)} segment.`:tool==='Delete'?'Click an element or drag a selection box, then confirm deletion. Click a wall to remove 500 mm; Shift-click for a whole wall side or room floor. Drag to preview the selection.':guideTools.has(tool)?(drag&&ghost?(validShape(ghost)?dimensions(ghost)+' · Release to build':'Drag to position · Esc to cancel'):'Drag from the guide to draw '+(tool==='Tiles'?'a floor':tool.toLowerCase())+' · 100 mm fine grid · Esc to cancel'):'Drag on the grid to place '+tool.toLowerCase()+'.');document.querySelectorAll('#presets button').forEach((b,i)=>{let m=models[i];b.disabled=m[1]+.18>w-2*s||m[2]+.18>h-2*e});document.querySelectorAll('#modules button').forEach((b,i)=>b.disabled=!moduleSpot(modules[i]));queueSave();}
 // Finance is a review-only concern: it never changes the design or catalogue availability.
 function renderEstimate(){
  if(!finalizing)return;
@@ -162,7 +162,7 @@ function showEditorNotice(message){
 }
 function clearPersistentNotice(){const toast=stage.parentElement.querySelector('.hc-editor-notice[data-persistent="true"]');if(toast){toast.hidden=true;clearTimeout(showEditorNotice.timer);}}
 function startCamera(ev,mode){cameraDrag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,mode};stage.setPointerCapture(ev.pointerId);stage.style.cursor='grabbing';if(guideTools.has(tool))ghost=null;pushScene();updateHeld()}
-function cancelEdit(){marquee.hidden=true;if(drag?.opening&&drag.frame)cancelAnimationFrame(drag.frame);stage.classList.remove('hc-collision-blocked');if(drag?.lot||drag?.demolish){floors=drag.beforeAll;if(roofView&&Number.isInteger(drag.snapshot?.level))level=drag.snapshot.level;}else if(drag?.orig)floors[level]=drag.before;const id=drag?.id;drag=null;ghost=null;if(id!=null&&stage.hasPointerCapture?.(id))stage.releasePointerCapture(id);}
+function cancelEdit(){marquee.hidden=true;if(drag?.previewFrame)cancelAnimationFrame(drag.previewFrame);scene?.setDemolitionPreview([]);if(drag?.opening&&drag.frame)cancelAnimationFrame(drag.frame);stage.classList.remove('hc-collision-blocked');if(drag?.lot||drag?.demolish){floors=drag.beforeAll;if(roofView&&Number.isInteger(drag.snapshot?.level))level=drag.snapshot.level;}else if(drag?.orig)floors[level]=drag.before;const id=drag?.id;drag=null;ghost=null;if(id!=null&&stage.hasPointerCapture?.(id))stage.releasePointerCapture(id);}
 // Wall-plane dragging: continuous valid preview, snapped transaction on release.
 function beginOpeningDrag(ev,o,i,hit){
  const host=openingHost(o,list());if(!host)return false;
@@ -189,34 +189,37 @@ function moveOpening(ev){
 function endOpening(ev){const d=drag;moveOpening(ev);if(d.frame)cancelAnimationFrame(d.frame);list()[d.i]=d.snapped;
  if(JSON.stringify(d.before)!==JSON.stringify(list())){undo.push(d.snapshot);if(undo.length>80)undo.shift();redo=[];}
  drag=null;stage.classList.remove('hc-collision-blocked');render();}
-// Explorer-style marquee; geometry is untouched until confirmation.
+// Explorer-style marquee; preview and confirmation share exactly the same targets.
+/* IDEARE_SLEDGEHAMMER_SELECTION_20261203 */
 let pickedWallPoint=null;
 const marquee=document.createElement('div');marquee.className='hc-demolition-marquee';marquee.hidden=true;marquee.setAttribute('aria-hidden','true');stage.append(marquee);
-function updateMarquee(ev){const d=drag,r=stage.getBoundingClientRect(),clamp=(n,max)=>Math.max(0,Math.min(max,n));const x=clamp(ev.clientX-r.left,r.width),y=clamp(ev.clientY-r.top,r.height);d.end={x,y};const a=d.start;marquee.hidden=Math.hypot(x-a.x,y-a.y)<4;Object.assign(marquee.style,{left:Math.min(x,a.x)+'px',top:Math.min(y,a.y)+'px',width:Math.abs(x-a.x)+'px',height:Math.abs(y-a.y)+'px'});}
-function confirmDemolition(hits){
- const grouped=new Map(),seen=new Set();
- for(const h of hits){const l=Number.isInteger(h.floor)?h.floor:level,o=floors[l]?.[h.i];if(!o)continue;let item={i:h.i};
-  if(o.type==='Wall'){const horizontal=Math.abs(o.w)>=Math.abs(o.h);const at=horizontal?h.point?.x:h.point?.y;if(!Number.isFinite(at))continue;item.cut=demolitionCell(o,at);}
-  const key=item.cut?JSON.stringify([l,item.cut]):JSON.stringify([l,h.i]);if(seen.has(key))continue;seen.add(key);if(!grouped.has(l))grouped.set(l,[]);grouped.get(l).push(item);
- }
- if(!seen.size)return;
- const next=floors.slice();let dependent=0;for(const [l,items] of grouped){const result=demolishSelection(floors[l],items);next[l]=result.floor;dependent+=result.dependent;}
- if(next.some(f=>f.length>1500)){showEditorNotice('Too many wall sections. Remove a larger selection.');return;}
- const count=seen.size;const extra=dependent?' '+dependent+' unsupported door/window opening(s) will also be removed.':'';
- openDialog('Confirm demolition');dialogText('Delete '+count+' selected element(s) or wall grid section(s)?'+extra+' You can undo this action.');
+function prepareDemolition(hits,whole=false){
+ const seen=new Set(),items=[];for(const h of hits){const l=Number.isInteger(h.floor)?h.floor:level;if(!floors[l])continue;for(const t of demolitionTargets(floors[l],h,whole)){const key=t.cut?JSON.stringify([l,t.cut]):JSON.stringify([l,t.i,t.floorCut||null]);if(seen.has(key))continue;seen.add(key);items.push({...t,floor:l});}}return items;
+}
+function sampleDemolition(d,ev){const a=d.start,b=d.end,click=Math.hypot(a.x-b.x,a.y-b.y)<4;const h=click?scene.hit(ev):null;return prepareDemolition(click?(h?[h]:[]):scene.marqueeHits(a,b),click&&d.whole);}
+function updateMarquee(ev,immediate=false){
+ const d=drag,r=stage.getBoundingClientRect(),clamp=(n,max)=>Math.max(0,Math.min(max,n));const x=clamp(ev.clientX-r.left,r.width),y=clamp(ev.clientY-r.top,r.height);d.end={x,y};const a=d.start;marquee.hidden=Math.hypot(x-a.x,y-a.y)<4;
+ Object.assign(marquee.style,{left:Math.min(x,a.x)+'px',top:Math.min(y,a.y)+'px',width:Math.abs(x-a.x)+'px',height:Math.abs(y-a.y)+'px'});d.pointer={clientX:ev.clientX,clientY:ev.clientY};
+ const update=()=>{d.previewFrame=0;if(drag!==d)return;d.items=sampleDemolition(d,d.pointer);scene.setDemolitionPreview(d.items);};
+ if(immediate){if(d.previewFrame)cancelAnimationFrame(d.previewFrame);update();}else if(!d.previewFrame)d.previewFrame=requestAnimationFrame(update);
+}
+function confirmDemolition(hits,prepared=false){
+ const items=prepared?hits:prepareDemolition(hits),grouped=new Map();for(const item of items){if(!grouped.has(item.floor))grouped.set(item.floor,[]);grouped.get(item.floor).push(item);}
+ if(!items.length)return;
+ const next=floors.slice();let dependent=0;for(const [l,targets] of grouped){const result=demolishSelection(floors[l],targets);if(result.invalid){showEditorNotice('This selection would leave a floor fragment smaller than 150 mm. Select a larger area.');return;}next[l]=result.floor;dependent+=result.dependent;}
+ if(next.some(f=>f.length>1500)){showEditorNotice('Too many wall or floor sections. Remove a larger selection.');return;}
+ const extra=dependent?' '+dependent+' unsupported door/window opening(s) will also be removed.':'';
+ openDialog('Confirm demolition');dialogText('Delete '+items.length+' selected element(s) or section(s)?'+extra+' You can undo this action.');
  dialogButton('Cancel',()=>dialog.close());dialogButton('Confirm deletion',()=>{record();floors=next;selected=-1;dialog.close();render();$('status').textContent='Selection removed. Undo restores it.';});
 }
-function endMarquee(ev){updateMarquee(ev);const d=drag;marquee.hidden=true;drag=null;const a=d.start,b=d.end;let hits;
- if(Math.hypot(a.x-b.x,a.y-b.y)<4){const h=scene.hit(ev);hits=h?[h]:[];}else hits=scene.marqueeHits(a,b);
- render();confirmDemolition(hits);
-}
+function endMarquee(ev){updateMarquee(ev,true);const items=drag.items||[];marquee.hidden=true;drag=null;scene.setDemolitionPreview([]);render();confirmDemolition(items,true);}
 
-function touchPair(){let [a,b]=[...touchPoints.values()];return a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}:null}
+ function touchPair(){let [a,b]=[...touchPoints.values()];return a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}:null}
 let pair=null;
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 stage.addEventListener('pointerdown',ev=>{if(!scene)return;stage.focus({preventScroll:true});lastPointer=ev;if(ev.pointerType==='touch'){touchPoints.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(touchPoints.size>=2){cancelEdit();cameraDrag=null;pair=touchPair();stage.setPointerCapture(ev.pointerId);render();return}}
- if(drag||cameraDrag)return;scene?.stopCamera?.();if(ev.button===2||(ev.button===0&&ev.shiftKey)){startCamera(ev,ev.button===2?'orbit':'pan');return}if(ev.button!==0)return;
- if(activeStage==='build'&&tool==='Delete'){const r=stage.getBoundingClientRect();drag={id:ev.pointerId,marquee:true,start:{x:ev.clientX-r.left,y:ev.clientY-r.top}};updateMarquee(ev);stage.setPointerCapture(ev.pointerId);return;}
+ if(drag||cameraDrag)return;scene?.stopCamera?.();if(ev.button===2||(ev.button===0&&ev.shiftKey&&!(activeStage==='build'&&tool==='Delete'))){startCamera(ev,ev.button===2?'orbit':'pan');return}if(ev.button!==0)return;
+ if(activeStage==='build'&&tool==='Delete'){const r=stage.getBoundingClientRect();drag={id:ev.pointerId,marquee:true,whole:ev.shiftKey,start:{x:ev.clientX-r.left,y:ev.clientY-r.top}};updateMarquee(ev,true);stage.setPointerCapture(ev.pointerId);return;}
  let hit=scene.hit(ev,tool==='Break wall'||tool==='Paint');if(roofView&&['Select','Delete','Eyedropper','Design'].includes(tool)&&Number.isInteger(hit?.floor)){if(level!==hit.floor){level=hit.floor;selected=-1;}}let i=hit?.i??-1,o=list()[i];if(activeStage!=='build'||tool==='Select'&&!o){if(tool==='Select'&&selected!==-1){selected=-1;render();}startCamera(ev,'pan');return}let p=point(ev);if(!p&&['Door','Window'].includes(tool))p=scene.hit(ev,true)?.point;if(!p&&!(tool==='Select'&&o&&['Door','Window'].includes(o.type))){if(tool==='Select'&&o){selected=i;render();}return;}
  if(tool==='Move house'||tool==='Move lot'){drag={id:ev.pointerId,p,lot:true,beforeAll:copy(floors),snapshot:copy(state()),mode:lotMode};stage.setPointerCapture(ev.pointerId);return;}
  if(tool==='Design'){if(variant?.target){if(!o||o.type!==variant.target){showEditorNotice('Choose an existing '+variant.target.toLowerCase()+'.');return;}record();if(variant.modifier){if(variant.removeModifier)delete o[variant.modifier];else o[variant.modifier]=variant.color;}else{o.color=variant.color;}selected=i;render();$('status').textContent=variant.name+' applied.';}else if(o){selected=i;render();showDesign(i)}return;}

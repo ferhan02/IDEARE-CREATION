@@ -33,12 +33,58 @@ export function demolitionCell(w,along){
  if(lo-a<.15)lo=a;if(b-hi<.15)hi=b;
  return {h,coord,a:lo,b:hi};
 }
+/* IDEARE_SLEDGEHAMMER_SELECTION_20261203 */
+const demolitionFloorTypes=new Set(['Tiles','Room','Wet kitchen','Ground-floor suite']);
+const cutEps=1e-6;
+const floorRect=o=>({x:o.x,z:o.y,r:o.x+o.w,b:o.y+o.h});
+function floorOverlap(a,b){const x=Math.max(a.x,b.x),z=Math.max(a.z,b.z),r=Math.min(a.r,b.r),end=Math.min(a.b,b.b);return r-x>cutEps&&end-z>cutEps?{x,z,r,b:end}:null;}
+// Follow a continuous wall run, stopping at corners, gaps and perpendicular junctions.
+function demolitionWallSide(floor,o,along){
+ const w=wallRange(o),same=floor.filter(p=>p.type==='Wall').map(wallRange).filter(p=>p.h===w.h&&Math.abs(p.coord-w.coord)<EPS);
+ let a=w.a,b=w.b,changed=true;while(changed){changed=false;for(const p of same)if(p.a<=b+cutEps&&p.b>=a-cutEps){const A=Math.min(a,p.a),B=Math.max(b,p.b);if(A<a||B>b){a=A;b=B;changed=true;}}}
+ const ends=[a,b];for(const p of floor){if(p.type!=='Wall')continue;const q=wallRange(p);if(q.h===w.h||q.a>w.coord+EPS||q.b<w.coord-EPS||q.coord<=a+cutEps||q.coord>=b-cutEps)continue;ends.push(q.coord);}
+ ends.sort((a,b)=>a-b);const at=Math.max(a+cutEps,Math.min(b-cutEps,along));let index=ends.findIndex((v,i)=>i>0&&at<=v+cutEps);if(index<1)index=ends.length-1;
+ return {h:w.h,coord:w.coord,a:ends[index-1],b:ends[index]};
+}
+// A room is a single connected interior face of the full-height wall graph.
+// Coordinate compression keeps partial metres and L-shaped rooms exact.
+function demolitionRoomRegion(floor,point){
+ const edges=floor.filter(o=>o.type==='Wall'&&(Number(o.height)||2.8)>=2.8-EPS).map(wallRange).filter(w=>w.b-w.a>EPS);
+ if(edges.length<4)return null;
+ const q=n=>Math.round(n*1e6)/1e6;const unique=a=>[...new Set(a.map(q))].sort((a,b)=>a-b);
+ let xs=[],zs=[];for(const w of edges){if(w.h){xs.push(w.a,w.b);zs.push(w.coord);}else{xs.push(w.coord);zs.push(w.a,w.b);}}
+ xs=unique([...xs,Math.min(...xs)-1,Math.max(...xs)+1]);zs=unique([...zs,Math.min(...zs)-1,Math.max(...zs)+1]);
+ const nx=xs.length-1,nz=zs.length-1,n=nx*nz;if(n>400000)return null;
+ const sx=xs.findIndex((v,i)=>i<nx&&point.x>=v&&point.x<xs[i+1]),sz=zs.findIndex((v,i)=>i<nz&&point.y>=v&&point.y<zs[i+1]);if(sx<0||sz<0)return null;
+ const xi=new Map(xs.map((v,i)=>[v,i])),zi=new Map(zs.map((v,i)=>[v,i]));const vert=new Uint8Array((nx+1)*nz),hor=new Uint8Array(nx*(nz+1));
+ for(const w of edges){if(w.h){const j=zi.get(q(w.coord));hor.fill(1,j*nx+xi.get(q(w.a)),j*nx+xi.get(q(w.b)));}else{const i=xi.get(q(w.coord));for(let j=zi.get(q(w.a));j<zi.get(q(w.b));j++)vert[j*(nx+1)+i]=1;}}
+ const seen=new Uint8Array(n),queue=new Int32Array(n);let head=0,tail=0;const add=i=>{if(!seen[i]){seen[i]=1;queue[tail++]=i;}};add(sz*nx+sx);
+ while(head<tail){const i=queue[head++],x=i%nx,z=Math.floor(i/nx);if(x===0||z===0||x===nx-1||z===nz-1)return null;if(!vert[z*(nx+1)+x])add(i-1);if(!vert[z*(nx+1)+x+1])add(i+1);if(!hor[z*nx+x])add(i-nx);if(!hor[(z+1)*nx+x])add(i+nx);}
+ const out=[];let prev=new Map();for(let z=0;z<nz;z++){let cur=new Map();for(let x=0;x<nx;){if(!seen[z*nx+x]){x++;continue;}const a=x;while(x<nx&&seen[z*nx+x])x++;const key=a+':'+x,r=prev.get(key)||{x:xs[a],z:zs[z],r:xs[x],b:zs[z+1]};if(!prev.has(key))out.push(r);r.b=zs[z+1];cur.set(key,r);}prev=cur;}
+ return out;
+}
+export function demolitionTargets(floor,hit,whole=false){
+ const o=floor[hit.i];if(!o)return [];
+ if(o.type==='Wall'){const w=wallRange(o),at=w.h?hit.point?.x:hit.point?.y;if(!Number.isFinite(at))return [];return [{i:hit.i,cut:whole?demolitionWallSide(floor,o,at):demolitionCell(o,at)}];}
+ if(whole&&demolitionFloorTypes.has(o.type)){
+  const point=hit.point||{x:o.x+o.w/2,y:o.y+o.h/2},region=demolitionRoomRegion(floor,point)||[floorRect(o)],out=[];
+  floor.forEach((p,i)=>{if(!demolitionFloorTypes.has(p.type))return;for(const r of region){const cut=floorOverlap(floorRect(p),r);if(cut)out.push({i,floorCut:cut});}});return out;
+ }
+ return [{i:hit.i}];
+}
+function subtractFloorRect(a,cut){const c=floorOverlap(a,cut);if(!c)return [a];return [{x:a.x,z:a.z,r:a.r,b:c.z},{x:a.x,z:c.b,r:a.r,b:a.b},{x:a.x,z:c.z,r:c.x,b:c.b},{x:c.r,z:c.z,r:a.r,b:c.b}].filter(p=>p.r-p.x>cutEps&&p.b-p.z>cutEps);}
 export function demolishSelection(floor,items){
- const removed=new Set(items.filter(t=>!t.cut).map(t=>t.i));const cuts=items.filter(t=>t.cut).map(t=>t.cut);
- const result=[];let wallPieces=0,objects=0;
+ const removed=new Set(items.filter(t=>!t.cut&&!t.floorCut).map(t=>t.i));const cuts=items.filter(t=>t.cut).map(t=>t.cut);
+ const result=[];let wallPieces=0,objects=0,invalid=false;
  floor.forEach((o,i)=>{
   if(removed.has(i)){objects++;return;}
-  if(o.type!=='Wall'){result.push(o);return;}
+     if(o.type!=='Wall'){
+    const cuts=items.filter(t=>t.i===i&&t.floorCut).map(t=>t.floorCut);
+    if(!cuts.length||!demolitionFloorTypes.has(o.type)){result.push(o);return;}
+    let pieces=[floorRect(o)];for(const c of cuts)pieces=pieces.flatMap(p=>subtractFloorRect(p,c));
+    if(pieces.some(p=>p.r-p.x<.15-cutEps||p.b-p.z<.15-cutEps)){invalid=true;result.push(o);return;}
+    objects++;for(const p of pieces)result.push({...o,x:p.x,y:p.z,w:p.r-p.x,h:p.b-p.z});return;
+   }
   const w=wallRange(o),relevant=cuts.filter(c=>c.h===w.h&&Math.abs(c.coord-w.coord)<.006&&c.b>w.a+1e-7&&c.a<w.b-1e-7).sort((a,b)=>a.a-b.a);
   if(!relevant.length){result.push(o);return;}
   wallPieces++;let cursor=w.a;
@@ -47,7 +93,7 @@ export function demolishSelection(floor,items){
   emit(cursor,w.b);
  });
  const kept=result.filter(o=>!OPENINGS.has(o.type)||openingSupported(o,result)||!openingSupported(o,floor));
- return {floor:kept,wallPieces,objects,dependent:result.length-kept.length};
+ return {floor:kept,wallPieces,objects,dependent:result.length-kept.length,invalid};
 }
 
 function height(o,l){let y=l*STOREY;switch(o.type){case 'Vehicle':return [y,y+o.height+.075];case 'Column':case 'Plant':return [y,y+clamp(Number(o.height)||(o.type==='Column'?2.8:1),.15,3.2)];case 'Wall':return [y,y+clamp(Number(o.height)||2.8,.5,2.8)];case 'Fence':return [y,y+1.1];case 'Stairs':return [y,y+STOREY];case 'Roof':return [y+2.84,y+2.84+(o.style==='gable'?clamp(Math.min(o.w,o.h)*.3,.55,2.6)+.12:.18)];case 'Foundation':return [y-.02,y+clamp(Number(o.height)||.18,.1,.6)-.02];case 'Pool':return [y-1.5,y+.035];case 'Door':return [y,y+clamp(Number(o.height)||2.1,.4,2.7)];case 'Window':return [y+openingSill(o),y+openingSill(o)+openingHeight(o)];case 'Tiles':return [y+.04,y+.075];default:return [y-.135,y+.035];}}
