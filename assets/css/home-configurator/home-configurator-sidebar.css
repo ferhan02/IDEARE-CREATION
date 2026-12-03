@@ -112,3 +112,9 @@
 #hc .hc-build-category .hc-icon-solid {fill:var(--hc-accent);stroke:var(--hc-accent)}
 #hc .hc-build-category .hc-icon-detail {stroke:var(--hc-bg);stroke-width:1.4}
 #hc .hc-build-category .hc-icon-thin {stroke-width:1.2}
+
+/* IDEARE_HOME_FLOOR_FILTER_20261203 */
+#hc .hc-build-drawer .hc-floor-material-filter{display:grid;gap:4px;margin:0;flex:none;font-size:11px;font-weight:700;color:var(--hc-text)}
+#hc .hc-build-drawer .hc-floor-material-filter[hidden]{display:none!important}
+#hc .hc-build-drawer .hc-floor-material-filter select{width:100%;min-width:0;padding:8px;border-radius:9px;font-size:12px;color:var(--hc-text);background:var(--hc-bg);border:1px solid var(--hc-line)}
+#hc .hc-build-grid .hc-floor-material-thumb{display:block;object-fit:cover;width:100%;height:clamp(70px,7vw,112px);border-radius:6px;flex:none;align-self:center;max-width:100%;margin:0 auto}

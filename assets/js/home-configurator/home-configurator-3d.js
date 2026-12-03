@@ -5,6 +5,8 @@ import {vehicleAsset,cloneVehicle} from './home-vehicle-models.js?v=vehicles-1';
 import {openingSill,openingHost} from './home-configurator-collision.js?v=phase2';
 import {ceilingCells} from './home-plan-ceilings.js?v=roof-level-1';
 import {upperGridCells,gridSegments} from './home-plan-active-grid.js?v=active-grid-1';
+import {floorSpec,floorSurface} from './home-floor-materials.js?v=1';
+/* IDEARE_ALIGNED_STOREY_20261203 */
 /* IDEARE ACTIVE STOREY GRID 20261202 */
 
 // Coordinates are metres: plan x/y maps to world X/Z, with Y as height.
@@ -323,6 +325,12 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   }
   if(ghost||(active&&i===model.selected)){const p=vehicleCorners(o);line(content,[...p,p[0]].map(v=>[v.x,y+support+.10,v.z]),ghost?(model.ghostValid===false?PREVIEW_BAD:PREVIEW_OK):0xd3944d);}
  }
+ // The slab remains the pickable/collision object; the surface is a material-only mesh.
+ function drawFloorFinish(group,o,y,active,i){const p=floorSpec(o);if(!p)return;const key='home-floor|'+p.id+'|'+p.color;
+  let mat=matCache.get(key);if(!mat){const map=new THREE.CanvasTexture(floorSurface(p));map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());mat=new THREE.MeshStandardMaterial({color:0xffffff,map,roughness:p.rough});matCache.set(key,mat);}
+  const geo=new THREE.PlaneGeometry(o.w,o.h),uv=geo.attributes.uv,pos=geo.attributes.position;for(let j=0;j<uv.count;j++)uv.setXY(j,(o.x+o.w/2+pos.getX(j))/p.scale,(o.y+o.h/2-pos.getY(j))/p.scale);uv.needsUpdate=true;
+  const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(o.x+o.w/2,y+.0755,o.y+o.h/2);mesh.receiveShadow=true;group.add(mesh);register(mesh,i,active);
+ }
  function floorObject(o,i,y,active,ghost=false){if(isVehicle(o)){renderVehicle(o,i,y,active,ghost);return;}if(o.type==='Roof'&&!model.roofView)return;let x=o.x,z=o.y,w=o.w,d=o.h;
   if(o.type==='Fence'){let horizontal=Math.abs(w)>=Math.abs(d),len=Math.abs(horizontal?w:d),a=Math.min(horizontal?x:z,horizontal?x+w:z+d),coord=horizontal?z:x;if(len<.01)return;let group=new THREE.Group();content.add(group);let color=o.color||'#a98d70',opacity=ghost?.55:1;let n=o.style==='gate'?Math.max(1,Math.ceil(len/.22)):Math.max(1,Math.ceil(len/1.2));for(let k=0;k<=n;k++){let at=a+len*k/n;register(box(group,horizontal?at:coord,y+.55,horizontal?coord:at,.12,1.1,.12,color,opacity),i,active&&!ghost)}for(let h of (o.style==='gate'?[.17,.96]:[.35,.85]))register(box(group,horizontal?a+len/2:coord,y+h,horizontal?coord:a+len/2,horizontal?len:.09,.09,horizontal?.09:len,color,opacity),i,active&&!ghost);if(active&&i===model.selected&&!ghost)corners(o,i,y);return;}
   if(w<.01||d<.01)return;let color=ghost&&model.placement?guideColor():(o.color||'#d9c7ac'),opacity=ghost?(model.placement ? .35 : .55):1,cx=x+w/2,cz=z+d/2;const group=new THREE.Group();content.add(group);
@@ -375,7 +383,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
     }
     walls.push({group:wg,x:center[0],z:center[1],axis,active,ghost,side:sideFor(nearWall,model.floors[Math.round(y/STOREY)]||[])});
    }
-  }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(active&&!ghost&&!model.roofView&&model.level===0&&(o.type==='Tiles'||ROOM.has(o.type))){grid(group,x,z,w,d,y+top+.009,MAJOR_GRID,themeDark()?0x392f27:0x796b57,.28);fineGrid(group,x,z,w,d,y+top+.008,themeDark()?0x392f27:0x796b57);}if(active&&!ghost&&ROOM.has(o.type)&&w>=2&&d>=1.5)label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected);}
+  }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(o.type==='Tiles'&&!ghost)drawFloorFinish(group,o,y,active,i);if(active&&!ghost&&!model.roofView&&(o.type==='Tiles'||ROOM.has(o.type))){grid(group,x,z,w,d,y+top+.009,MAJOR_GRID,themeDark()?0x392f27:0x796b57,.28);fineGrid(group,x,z,w,d,y+top+.008,themeDark()?0x392f27:0x796b57);}if(active&&!ghost&&ROOM.has(o.type)&&w>=2&&d>=1.5)label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected);}
   if(active&&i===model.selected&&!ghost&&(o.type!=='Roof'||Math.round(y/STOREY)===model.level)){if(!['Door','Window'].includes(o.type))outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:.10),0xd3944d);corners(o,i,y)}
   if(ghost)outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:o.type==='Foundation'?clamp(Number(o.height)||.18,.1,.6)+.025:.12),model.placement?guideColor():model.ghostValid===false?0xd34b44:0xd3944d);
  }
@@ -461,7 +469,10 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   const cells=getCeilingCells(f,l);if(!cells.length)return;
   const geometry=new THREE.BoxGeometry(1,1,1),mat=material(dark?'#c2b9aa':'#eee7db');
   const tiles=new THREE.InstancedMesh(geometry,mat,cells.length),matrix=new THREE.Matrix4();
-  for(let i=0;i<cells.length;i++){const {x,z,w,d}=cells[i];matrix.makeScale(w,.12,d);matrix.setPosition(x+w/2,y+WALL-.06,z+d/2);tiles.setMatrixAt(i,matrix);}
+     // Keep the ceiling underside at 2.68 m; extend the inter-storey structure
+   // to the next storey's exact datum (3.2 m), including the existing stair holes.
+   const top=l<model.floors.length-1?STOREY:WALL,bottom=WALL-.12,thickness=top-bottom;
+   for(let i=0;i<cells.length;i++){const {x,z,w,d}=cells[i];matrix.makeScale(w,thickness,d);matrix.setPosition(x+w/2,y+(top+bottom)/2,z+d/2);tiles.setMatrixAt(i,matrix);}
   tiles.instanceMatrix.needsUpdate=true;tiles.castShadow=true;tiles.receiveShadow=true;tiles.computeBoundingSphere();content.add(tiles);
  }
  // Only the active level receives a construction grid. Upper grids follow
@@ -477,7 +488,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    gridMaskCache={signature,cells};
   }
   const cells=gridMaskCache.cells;if(!cells.length)return;
-  const y=l*STOREY+(model.roofView?WALL+.04:.09);
+  const y=l*STOREY+(model.roofView?WALL+.04:.004);
   const color=dark?0xc2b39e:0x796b57;
   const emit=(step,height,opacity)=>{
    const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(gridSegments(cells,w,d,height,step),3));

@@ -1,17 +1,13 @@
 import {catalogueDetail,catalogueSpecs} from './home-configurator-units.js?v=1';
 import {vehicleItem} from './home-vehicles.js?v=vehicles-1';
+import {floorItems,floorCategories,floorSpec,floorSurface} from './home-floor-materials.js?v=1';
+/* IDEARE_DIRECT_WALL_AND_MATERIALS_20261203 */
 /* IDEARE construction-only catalogue. */
 const categories = [
  [
   "walls",
-  "Walls & rooms",
-  {
-   "id": "room",
-   "name": "Enclosed room",
-   "tool": "Room",
-   "detail": "Drag to size",
-   "color": "#d9c7ac"
-  }
+  "Draw walls",
+  {id:'wall',name:'Draw walls',tool:'Wall',detail:'Drag to draw',height:2.8,color:'#d5c9b9'}
  ],
  [
   "doors",
@@ -163,70 +159,7 @@ const categories = [
 categories.push(["vehicles","Vehicles",vehicleItem("audi-rs6")]);
 const catalogue = {
  "vehicles": [vehicleItem("audi-rs6"),vehicleItem("nissan-gtr")],
- "walls": [
-  {
-   "id": "wall",
-   "name": "Full wall",
-   "tool": "Wall",
-   "detail": "2.8 m",
-   "color": "#d5c9b9"
-  },
-  {
-   "id": "half-wall",
-   "name": "Half wall",
-   "tool": "Wall",
-   "detail": "1.1 m",
-   "color": "#d5c9b9",
-   "height": 1.1
-  },
-  {
-   "id": "room",
-   "name": "Enclosed room",
-   "tool": "Room",
-   "detail": "Drag to size",
-   "color": "#d9c7ac"
-  },
-  {
-   "id": "layout-living",
-   "name": "Living room shell",
-   "tool": "Room",
-   "detail": "Unfurnished room · drag",
-   "color": "#d9c7ac",
-   "label": "Living room"
-  },
-  {
-   "id": "layout-bedroom",
-   "name": "Bedroom shell",
-   "tool": "Room",
-   "detail": "Unfurnished room · drag",
-   "color": "#b9b5ae",
-   "label": "Bedroom"
-  },
-  {
-   "id": "layout-kitchen",
-   "name": "Kitchen shell",
-   "tool": "Room",
-   "detail": "Unfurnished room · drag",
-   "color": "#e7e5df",
-   "label": "Kitchen"
-  },
-  {
-   "id": "layout-bathroom",
-   "name": "Bathroom shell",
-   "tool": "Room",
-   "detail": "Unfurnished room · drag",
-   "color": "#c5d3d4",
-   "label": "Bathroom"
-  },
-  {
-   "id": "layout-dining",
-   "name": "Dining room shell",
-   "tool": "Room",
-   "detail": "Unfurnished room · drag",
-   "color": "#cfb59d",
-   "label": "Dining room"
-  }
- ],
+ "walls": [categories[0][2]],
  "doors": [
   {
    "id": "door",
@@ -601,43 +534,7 @@ const catalogue = {
    "style": "gate"
   }
  ],
- "floors": [
-  {
-   "id": "tile",
-   "name": "Porcelain tile",
-   "tool": "Tiles",
-   "detail": "Click to place (1 m × 1 m)",
-   "color": "#e7e5df"
-  },
-  {
-   "id": "timber",
-   "name": "Warm timber",
-   "tool": "Tiles",
-   "detail": "Click to place (1 m × 1 m)",
-   "color": "#d9c7ac"
-  },
-  {
-   "id": "spc",
-   "name": "SPC sage",
-   "tool": "Tiles",
-   "detail": "Click to place (1 m × 1 m)",
-   "color": "#9ca9a1"
-  },
-  {
-   "id": "stone",
-   "name": "Stone grey",
-   "tool": "Tiles",
-   "detail": "Click to place (1 m × 1 m)",
-   "color": "#b9b5ae"
-  },
-  {
-   "id": "concrete",
-   "name": "Concrete grey",
-   "tool": "Tiles",
-   "detail": "Click to place (1 m × 1 m)",
-   "color": "#b1b0ab"
-  }
- ],
+ "floors": floorItems,
  "paint": [
   {
    "id": "matte-paint",
@@ -810,26 +707,37 @@ function buildCategoryIcon(id, fallback) {
 }
 export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=()=>'m'}) {
  const $=id=>document.getElementById(id),cards=$('hc-catalog-items'), search=$('hc-catalog-search'), drawer=$('hc-build-drawer'),open=$('hc-build-open'),back=$('hc-build-back');
- let current=null,activeId=null;const custom=new Map();
+ let current=null,activeId=null,materialCategory='';const custom=new Map();
+ const filter=document.createElement('label');filter.className='hc-floor-material-filter';filter.hidden=true;
+ const filterText=document.createElement('span');filterText.textContent='Material category';filter.append(filterText);
+ const materialSelect=document.createElement('select');materialSelect.setAttribute('aria-label','Material category');
+ for(const name of ['All materials',...floorCategories]){const opt=document.createElement('option');opt.value=name==='All materials'?'':name;opt.textContent=name;materialSelect.append(opt);}
+ filter.append(materialSelect);cards.before(filter);
+ materialSelect.addEventListener('change',()=>{materialCategory=materialSelect.value;paint();cards.scrollTop=0;});
+ // Generate thumbnails only when a material becomes visible; retain a small LRU cache.
+ const thumbCache=new Map();let observer=null;
+ function loadMaterialThumb(img){const item=floorItems.find(p=>p.id===img.dataset.floorThumb);if(!item)return;const p=floorSpec({catalogueId:item.id,color:img.dataset.color||item.color});if(!p)return;const key=item.id+'|'+p.color;let url=thumbCache.get(key);if(!url){const c=document.createElement('canvas');c.width=c.height=112;c.getContext('2d').drawImage(floorSurface(p),0,0,112,112);url=c.toDataURL('image/jpeg',.82);thumbCache.set(key,url);if(thumbCache.size>60)thumbCache.delete(thumbCache.keys().next().value);}img.src=url;}
+ function previewArt(b,i){if(i.tool!=='Tiles'||!i.materialCategory){b.innerHTML=buildIcon(i);return;}const img=document.createElement('img');img.className='hc-floor-material-thumb';img.alt='';img.dataset.floorThumb=i.id;img.dataset.color=i.color;img.style.backgroundColor=i.color;b.prepend(img);if(observer)observer.observe(img);else loadMaterialThumb(img);}
  const name=id=>doorNames[id]||categories.find(c=>c[0]===id)?.[1]||'Build';
  const get=i=>({...i,...custom.get(i.id)}), canUse=i=>!i.unsupported&&available(i);
  const all=()=>Object.entries(catalogue).flatMap(([category,items])=>items.map(i=>({...i,category})));
  function setOpen(value){drawer.hidden=!value;open.setAttribute('aria-expanded',String(value));open.setAttribute('aria-pressed',String(value));if(!value){search.blur();}}
- function setCategory(id){if(id!==null&&!catalogue[id]&&!doorGroups[id]&&!doorItems[id])return;current=id;search.value='';paint();cards.scrollTop=0;}
+ function setCategory(id){if(id!==null&&!catalogue[id]&&!doorGroups[id]&&!doorItems[id])return;current=id;search.value='';materialCategory='';materialSelect.value='';paint();cards.scrollTop=0;}
  function choose(raw){const i=get(raw);if(!canUse(i))return;if(i.action){onAction(i.action);refresh();return;}if(activeId===i.id){activeId=null;cancel?.();}else{activeId=i.id;activate(i);setOpen(false);open.focus({preventScroll:true});}refresh();}
- function categoryCard(id,title,icon){const b=document.createElement('button');b.type='button';b.className='hc-catalog-card hc-build-category';b.dataset.category=id;b.innerHTML=buildCategoryIcon(id,icon);const label=document.createElement('strong');label.textContent=title;b.append(label);b.onclick=()=>setCategory(id);return b;}
- function paint(){const q=search.value.trim().toLowerCase();cards.replaceChildren();$('hc-category-title').textContent=q?'Search results':name(current);back.hidden=!current&&!q;
+ function categoryCard(id,title,icon){const b=document.createElement('button');b.type='button';b.className='hc-catalog-card hc-build-category';b.dataset.category=id;b.innerHTML=buildCategoryIcon(id,icon);const label=document.createElement('strong');label.textContent=title;b.append(label);if(id==='walls'){b.dataset.directWall='true';b.disabled=!canUse(icon);b.setAttribute('aria-pressed',String(activeId===icon.id));b.onclick=()=>choose(icon);}else b.onclick=()=>setCategory(id);return b;}
+ function paint(){const q=search.value.trim().toLowerCase();observer?.disconnect();observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){loadMaterialThumb(e.target);observer?.unobserve(e.target);}},{root:cards,rootMargin:'100px'}):null;cards.replaceChildren();filter.hidden=current!=='floors';$('hc-category-title').textContent=q?'Search results':name(current);back.hidden=!current&&!q;
   if(!current&&!q){$('hc-catalog-help').textContent='Choose a construction category.';for(const [id,title,icon] of categories)cards.append(categoryCard(id,title,icon));return;}
   if(!q&&doorGroups[current]){ $('hc-catalog-help').textContent='Choose a door type.';for(const id of doorGroups[current]){const sample=(doorItems[id]||doorItems['door-single'])[0];cards.append(categoryCard(id,doorNames[id],sample));}return;}
-  const options=q?all().filter(i=>[i.name,i.tool,name(i.category),i.detail, i.category==='doors'?Object.keys(doorItems).filter(k=>doorItems[k].some(d=>d.id===i.id)).map(k=>doorNames[k]+' '+(doorParent(k)==='door-room'?'Room':'')).join(' '):''].join(' ').toLowerCase().includes(q)):(doorItems[current]||catalogue[current]);
+  const unfilteredOptions=q?all().filter(i=>[i.name,i.tool,name(i.category),i.detail, i.category==='doors'?Object.keys(doorItems).filter(k=>doorItems[k].some(d=>d.id===i.id)).map(k=>doorNames[k]+' '+(doorParent(k)==='door-room'?'Room':'')).join(' '):''].join(' ').toLowerCase().includes(q)):(doorItems[current]||catalogue[current]);
+  const options=(unfilteredOptions||[]).filter(i=>current!=='floors'||(i.tool==='Tiles'&&(!materialCategory||i.materialCategory===materialCategory)));
   $('hc-catalog-help').textContent=q?`${options.length} matching options`:'Select an item, then place it in the preview.';
   if(!options.length){const p=document.createElement('p');p.className='hc-no-items';p.textContent='No matching construction options.';cards.append(p);return;}
-  for(const raw of options){const i=get(raw),wrap=document.createElement('div'),b=document.createElement('button');wrap.className='hc-item-wrap';b.type='button';b.className='hc-catalog-card';b.dataset.item=i.id;b.dataset.tool=i.tool;b.innerHTML=buildIcon(i);const label=document.createElement('strong');label.textContent=i.name;b.append(label);const detail=document.createElement('small');detail.textContent=catalogueDetail(i,getUnit());b.append(detail);b.title=catalogueSpecs(i,getUnit());b.onclick=()=>choose(raw);wrap.append(b);
-   if(i.tool!=='Vehicle'&&!i.action&&!i.removeModifier&&!i.unsupported){const sw=document.createElement('input');sw.type='color';sw.className='hc-item-swatch';sw.value=i.frameColor||i.color;sw.style.setProperty('--swatch',sw.value);sw.title='Choose '+i.name+' colour';sw.setAttribute('aria-label',sw.title);sw.addEventListener('change',()=>{const c=sw.value,v={color:c};if(i.tool==='Window'){v.color=i.color;v.frameColor=c;}else if(i.tool==='Door')v.frameColor=c;if(i.template)v.template={...i.template,color:c};custom.set(i.id,v);sw.style.setProperty('--swatch',c);b.querySelector('svg').outerHTML=buildIcon(get(i));if(activeId===i.id)activate(get(i));});wrap.append(sw);}
+  for(const raw of options){const i=get(raw),wrap=document.createElement('div'),b=document.createElement('button');wrap.className='hc-item-wrap';b.type='button';b.className='hc-catalog-card';b.dataset.item=i.id;b.dataset.tool=i.tool;previewArt(b,i);const label=document.createElement('strong');label.textContent=i.name;b.append(label);const detail=document.createElement('small');detail.textContent=catalogueDetail(i,getUnit());b.append(detail);b.title=catalogueSpecs(i,getUnit());b.onclick=()=>choose(raw);wrap.append(b);
+   if(i.tool!=='Vehicle'&&!i.action&&!i.removeModifier&&!i.unsupported){const sw=document.createElement('input');sw.type='color';sw.className='hc-item-swatch';sw.value=i.frameColor||i.color;sw.style.setProperty('--swatch',sw.value);sw.title='Choose '+i.name+' colour';sw.setAttribute('aria-label',sw.title);sw.addEventListener('change',()=>{const c=sw.value,v={color:c};if(i.tool==='Window'){v.color=i.color;v.frameColor=c;}else if(i.tool==='Door')v.frameColor=c;if(i.template)v.template={...i.template,color:c};custom.set(i.id,v);sw.style.setProperty('--swatch',c);const image=b.querySelector('.hc-floor-material-thumb');if(image){image.dataset.color=c;image.style.backgroundColor=c;loadMaterialThumb(image);}else b.querySelector('svg').outerHTML=buildIcon(get(i));if(activeId===i.id)activate(get(i));});wrap.append(sw);}
    cards.append(wrap);
   }refresh();
  }
- function refresh(){for(const b of cards.querySelectorAll('[data-item]')){const i=all().find(i=>i.id===b.dataset.item);if(!i)continue;b.disabled=!canUse(i);const sw=b.parentElement.querySelector('.hc-item-swatch');if(sw)sw.disabled=b.disabled;const a=i.id===activeId;b.classList.toggle('active',a);b.setAttribute('aria-pressed',String(a));}}
+ function refresh(){const wall=cards.querySelector('[data-direct-wall]');if(wall){const active=activeId===categories[0][2].id;wall.disabled=!canUse(categories[0][2]);wall.classList.toggle('active',active);wall.setAttribute('aria-pressed',String(active));}for(const b of cards.querySelectorAll('[data-item]')){const i=all().find(i=>i.id===b.dataset.item);if(!i)continue;b.disabled=!canUse(i);const sw=b.parentElement.querySelector('.hc-item-swatch');if(sw)sw.disabled=b.disabled;const a=i.id===activeId;b.classList.toggle('active',a);b.setAttribute('aria-pressed',String(a));}}
  open.onclick=()=>setOpen(drawer.hidden);$('hc-build-close').onclick=()=>{setOpen(false);open.focus();};back.onclick=()=>setCategory(search.value.trim()?current:doorParent(current));search.addEventListener('input',paint);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.contains(document.activeElement)){setOpen(false);open.focus();}});
  setOpen(false);setCategory(null);
