@@ -61,7 +61,7 @@ function addRoomWalls(f,o){
  let {x,y,w,h}=o;[[x,y,w,0],[x+w,y,0,h],[x,y+h,w,0],[x,y,0,h]].forEach(([x,y,w,h])=>f.push({...rect('Wall',x,y,w,h,'#d5c9b9'),owner:o.roomId,height:2.8}));
 }
 function place(o){let f=list();f.push(o);selected=f.length-1;addRoomWalls(f,o)}
-const guideTools=new Set(['Wall','Room','Tiles','Foundation','Patio','Car porch','Ground-floor suite','Wet kitchen']);
+const guideTools=new Set(['Wall','Room','Tiles','Foundation','Patio','Car porch','Ground-floor suite','Wet kitchen','Pool']);
 function placementGuide(valid){
  if(activeStage!=='build'||!ghost||!guideTools.has(tool)||cameraDrag||ghost.type!==tool)return null;
  const o=ghost,stamp=isStamp(),drawing=!!drag&&!drag.orig&&!drag.lot&&!drag.demolish&&!stamp;

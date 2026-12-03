@@ -763,7 +763,7 @@ export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=
  const all=()=>Object.entries(catalogue).flatMap(([category,items])=>items.map(i=>({...i,category})));
  function setOpen(value){drawer.hidden=!value;open.setAttribute('aria-expanded',String(value));open.setAttribute('aria-pressed',String(value));if(!value){search.blur();}}
  function setCategory(id){if(id!==null&&!catalogue[id])return;current=id;search.value='';paint();cards.scrollTop=0;}
- function choose(raw){const i=get(raw);if(!canUse(i))return;if(i.action){onAction(i.action);refresh();return;}if(activeId===i.id){activeId=null;cancel?.();}else{activeId=i.id;activate(i);if(matchMedia('(max-width:760px)').matches)setOpen(false);}refresh();}
+ function choose(raw){const i=get(raw);if(!canUse(i))return;if(i.action){onAction(i.action);refresh();return;}if(activeId===i.id){activeId=null;cancel?.();}else{activeId=i.id;activate(i);setOpen(false);open.focus({preventScroll:true});}refresh();}
  function categoryCard(id,title,icon){const b=document.createElement('button');b.type='button';b.className='hc-catalog-card hc-build-category';b.dataset.category=id;b.innerHTML=buildIcon(icon);const label=document.createElement('strong');label.textContent=title;b.append(label);b.onclick=()=>setCategory(id);return b;}
  function paint(){const q=search.value.trim().toLowerCase();cards.replaceChildren();$('hc-category-title').textContent=q?'Search results':name(current);back.hidden=!current&&!q;
   if(!current&&!q){$('hc-catalog-help').textContent='Choose a construction category.';for(const [id,title,icon] of categories)cards.append(categoryCard(id,title,icon));return;}
@@ -778,6 +778,6 @@ export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=
  function refresh(){for(const b of cards.querySelectorAll('[data-item]')){const i=all().find(i=>i.id===b.dataset.item);if(!i)continue;b.disabled=!canUse(i);const sw=b.parentElement.querySelector('.hc-item-swatch');if(sw)sw.disabled=b.disabled;const a=i.id===activeId;b.classList.toggle('active',a);b.setAttribute('aria-pressed',String(a));}}
  open.onclick=()=>setOpen(drawer.hidden);$('hc-build-close').onclick=()=>{setOpen(false);open.focus();};back.onclick=()=>setCategory(null);search.addEventListener('input',paint);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.contains(document.activeElement)){setOpen(false);open.focus();}});
- setOpen(!matchMedia('(max-width:760px)').matches);setCategory(null);
+ setOpen(false);setCategory(null);
  return {refresh,refreshUnits:paint,openCategory:setCategory,clear(){activeId=null;refresh();}};
 }

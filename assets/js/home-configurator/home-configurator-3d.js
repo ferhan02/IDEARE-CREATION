@@ -216,7 +216,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   swing:'<path d="M4 12h16M7 4l5 5 5-5zM7 20l5-5 5 5z"/>',
   hinge:'<path d="M12 4v16M4 7l5 5-5 5zM20 7l-5 5 5 5z"/>',
   elevation:'<path d="m8 7 4-4 4 4M12 3v18m-4-4 4 4 4-4"/>',
-  rotate:'<path d="M20 11a8 8 0 1 1-3-6M20 3v8h-8"/>',
+  rotate:'<path d="M4.2 15.2A8.3 8.3 0 1 1 12 20.3"/><path d="m12 16.9-5 3.4 5 3.1Z" fill="currentColor" stroke="none"/>',
   duplicate:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
   colour:'<rect x="3" y="3" width="14" height="7" rx="2"/><path d="M17 6h3v6h-9v3M9 15h4v6H9z"/>',
   focus:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
