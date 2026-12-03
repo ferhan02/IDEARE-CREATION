@@ -642,12 +642,20 @@ const doorItems={
  'door-garages':catalogue.doors.filter(i=>i.style==='garage')
 };
 // Front-on architectural illustrations, with full-height proportions and contextual walls.
+/* IDEARE_PERSISTENT_BUILD_DOORS_20261203 */
+// Actual door thumbnails use a shared viewBox, material colours and front elevations.
 function doorArt(item){
- const style=item.style||'single', garage=style==='garage', glass=['sliding','folding'].includes(style), double=style==='double', entry=item.id==='door-entry';
- const c=item.color, f=item.frameColor|| (glass?'#414247':entry?'#514b44':'#e6ded1');
- const w=garage?70:glass?74:double?52:36, h=garage?54:76, x=(120-w)/2,y=93-h;
- const panels=garage?`<path d="${Array.from({length:5},(_,i)=>`M${x+3} ${y+9+i*9}h${w-6}`).join(' ')}" stroke="#252525" opacity=".45"/>`:glass?`<path d="${Array.from({length:style==='folding'?3:1},(_,i)=>`M${x+w*(i+1)/(style==='folding'?4:2)} ${y+3}V90`).join(' ')}" stroke="${f}" stroke-width="3"/><path d="M${x+6} ${y+9}l12 16m8-16 12 16" stroke="#fff" opacity=".55"/>`:`${Array.from({length:double?2:1},(_,i)=>{const n=double?2:1, a=x+4+i*(w-8)/n,b=(w-8)/n;return `<rect x="${a+2}" y="${y+7}" width="${b-4}" height="27" rx="1" fill="none" stroke="#fff" opacity=".38"/><rect x="${a+2}" y="${y+39}" width="${b-4}" height="25" rx="1" fill="none" stroke="#29231e" opacity=".3"/><path d="M${a+b-6} ${y+40}h4" stroke="#564c3b" stroke-width="2" stroke-linecap="round"/>`}).join('')}${double?`<path d="M60 ${y+3}V90" stroke="${f}" stroke-width="2"/>`:''}`;
- return `<svg viewBox="0 0 120 104" aria-hidden="true" style="width:100%;height:100%;max-height:125px"><rect width="120" height="94" rx="4" fill="${entry||garage?'#c4c3ba':'#e0d9ce'}"/><path d="M0 92H120V104H0Z" fill="${garage?'#a7a6a0':'#a9957e'}"/><path d="M0 91H120" stroke="#f4eee4" stroke-width="3"/><rect x="${x-4}" y="${y-4}" width="${w+8}" height="${h+4}" fill="#544c43" opacity=".2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/><rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-3}" fill="${glass?'#a8c9cf':c}"/>${glass?`<path d="M${x+4} 74l17-14 19 8 14-17 17 23v15h-${w-8}Z" fill="#71917b" opacity=".65"/>`:''}${panels}</svg>`;
+ const style=item.style||'single',garage=style==='garage',glass=['sliding','folding'].includes(style),double=style==='double',entry=item.id==='door-entry';
+ const c=item.color,f=item.frameColor||(glass?'#414247':entry?'#514b44':'#8e7a65');
+ const width=Number(item.width)|| (garage?2.4:glass?2.0:double?1.6:.9),height=Number(item.height)|| (garage?2.3:2.1);
+ const scale=Math.min(74/Math.max(.1,height),92/Math.max(.1,width)),w=width*scale,h=height*scale,x=(120-w)/2,y=91-h;
+ const inner=3,ix=x+inner,iy=y+inner,iw=w-inner*2,ih=h-inner;
+ const count=garage?1:style==='folding'?4:glass||double?2:1;
+ let art=`<rect x="${x-2}" y="${y-2}" width="${w+4}" height="${h+2}" rx="1" fill="${f}" stroke="#655b50" stroke-width=".8"/><rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="${c}"/>`;
+ if(garage){for(let j=1;j<6;j++){const yy=iy+ih*j/6;art+=`<path d="M${ix} ${yy}h${iw}" stroke="#383631" stroke-opacity=".48" stroke-width="1.1"/>`;}art+=`<path d="M${60-5} 85h10" stroke="#d5c7b4" stroke-width="2" stroke-linecap="round"/>`;}
+ else if(glass){const panel=iw/count;for(let j=0;j<count;j++){const px=ix+j*panel;art+=`<rect x="${px+1}" y="${iy+1}" width="${Math.max(1,panel-2)}" height="${ih-2}" fill="${c}" stroke="${f}" stroke-width="2"/><path d="M${px+panel*.18} ${iy+ih*.12}l${panel*.50} ${ih*.26}m${-panel*.30} ${-ih*.26}l${panel*.39} ${ih*.20}" stroke="#fff" stroke-opacity=".45" stroke-width="1.1" fill="none"/>`;}art+=`<path d="M${60-3} ${iy+ih*.52}v7m6-7v7" stroke="#c6ae8d" stroke-width="1.8" stroke-linecap="round"/>`;}
+ else {const panel=iw/count;for(let j=0;j<count;j++){const px=ix+j*panel,pad=Math.min(4,panel*.18),handle=double&&j===1?px+pad+1:px+panel-pad-3;art+=`<rect x="${px+pad}" y="${iy+5}" width="${Math.max(1,panel-pad*2)}" height="${ih*.36}" rx=".7" fill="none" stroke="#fff" stroke-opacity=".42"/><rect x="${px+pad}" y="${iy+ih*.57}" width="${Math.max(1,panel-pad*2)}" height="${ih*.34}" rx=".7" fill="none" stroke="#30281f" stroke-opacity=".33"/><path d="M${handle} ${iy+ih*.48}h3" stroke="#c4aa85" stroke-width="2.1" stroke-linecap="round"/>`;if(j)art+=`<path d="M${px} ${iy}v${ih}" stroke="${f}" stroke-width="1.6"/>`;}}
+ return `<svg class="hc-door-art" viewBox="0 0 120 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M${Math.max(7,x-8)} 92H${Math.min(113,x+w+8)}" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round"/>${art}</svg>`;
 }
 export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#c6b49e';item={...item,color:safe(item.color),frameColor:item.frameColor?safe(item.frameColor):undefined};const c=item.color||'#c6b49e',s='#63574a',base='<path d="M7 34 32 20 58 28 33 43Z" fill="#d9cbb8"/>';let shape='';if(item.tool==='Door'&&item.style!=='arch')return doorArt(item);switch(item.tool){
  case 'Wall':case 'Break wall':{
@@ -675,6 +683,14 @@ export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#
 // Category artwork only; item thumbnails still use buildIcon() and their live colour swatches.
 function buildCategoryIcon(id, fallback) {
  const shapes = {
+  doors: `<path d="M18 41V5H46V41M13 41H51"/><path d="M22 8 41 12V37L22 41Z" class="hc-icon-fill"/><circle cx="35.5" cy="26" r="1.3" class="hc-icon-solid" stroke="none"/>`,
+  'door-room': `<path d="M10 41H54M19 41V5H43V41"/><path d="M22 8 39 12V37L22 41Z" class="hc-icon-fill"/><path d="M33 26h3" class="hc-icon-accent"/><path d="M10 14v23m44-23v23" class="hc-icon-thin"/>`,
+  'door-exterior': `<path d="M5 16 32 3 59 16Z" class="hc-icon-fill hc-icon-accent"/><path d="M12 16V36M52 16V36M24 36V18H40V36"/><path d="M27 21h10v6H27Z" class="hc-icon-glass"/><path d="M35 31h2" class="hc-icon-accent"/><path d="M8 36H56V39H8ZM5 39H59V43H5Z" class="hc-icon-fill"/><path d="M15 20h4v5h-4zM45 20h4v5h-4z" class="hc-icon-fill"/>`,
+  'door-garages': `<path d="M5 17 32 4 59 17M10 15V41H54V15M15 41V21H49V41"/><path d="M15 21H49V41H15Z" class="hc-icon-fill"/><path d="M15 26h34M15 31h34M15 36h34" class="hc-icon-thin"/><path d="M29 38h6" class="hc-icon-accent"/>`,
+  'door-single': `<path d="M20 41V5H44V41H20Z" class="hc-icon-fill"/><path d="M24 9h16v13H24zM24 27h16v10H24z" class="hc-icon-thin"/><path d="M36 25h3" class="hc-icon-accent"/>`,
+  'door-double': `<path d="M10 41V6H54V41H10Z" class="hc-icon-fill"/><path d="M32 6V41M14 10h14v12H14zM36 10h14v12H36zM14 28h14v9H14zM36 28h14v9H36z" class="hc-icon-thin"/><path d="M27 25h2m6 0h2" class="hc-icon-accent"/>`,
+  'door-sliding': `<rect x="6" y="8" width="52" height="31" rx="1" class="hc-icon-glass"/><path d="M32 8v31M9 42H55M18 23h13m-4-4 4 4-4 4M46 23H33m4-4-4 4 4 4" class="hc-icon-accent"/>`,
+  'door-folding': `<path d="M6 8H58V39H6Z" class="hc-icon-glass"/><path d="M6 8 19 13 32 8 45 13 58 8M19 13v21L6 39M19 34l13 5 13-5 13 5M32 8v31M45 13v21"/><path d="M29 24h6" class="hc-icon-accent"/>`,
   // Equal-length isometric floor edges; both rear walls rise 17 units.
   walls: `<path d="M12 31.5 32 20 52 31.5 32 43Z" class="hc-icon-fill" stroke="none"/>
           <path d="M12 31.5V14.5L32 3V20Z" class="hc-icon-fill" stroke="none"/>
@@ -723,7 +739,7 @@ export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=
  const all=()=>Object.entries(catalogue).flatMap(([category,items])=>items.map(i=>({...i,category})));
  function setOpen(value){drawer.hidden=!value;open.setAttribute('aria-expanded',String(value));open.setAttribute('aria-pressed',String(value));if(!value){search.blur();}}
  function setCategory(id){if(id!==null&&!catalogue[id]&&!doorGroups[id]&&!doorItems[id])return;current=id;search.value='';materialCategory='';materialSelect.value='';paint();cards.scrollTop=0;}
- function choose(raw){const i=get(raw);if(!canUse(i))return;if(i.action){onAction(i.action);refresh();return;}if(activeId===i.id){activeId=null;cancel?.();}else{activeId=i.id;activate(i);setOpen(false);open.focus({preventScroll:true});}refresh();}
+ function choose(raw){const i=get(raw);if(!canUse(i))return;if(i.action){onAction(i.action);refresh();return;}if(activeId===i.id){activeId=null;cancel?.();}else{activeId=i.id;activate(i);}refresh();}
  function categoryCard(id,title,icon){const b=document.createElement('button');b.type='button';b.className='hc-catalog-card hc-build-category';b.dataset.category=id;b.innerHTML=buildCategoryIcon(id,icon);const label=document.createElement('strong');label.textContent=title;b.append(label);if(id==='walls'){b.dataset.directWall='true';b.disabled=!canUse(icon);b.setAttribute('aria-pressed',String(activeId===icon.id));b.onclick=()=>choose(icon);}else b.onclick=()=>setCategory(id);return b;}
  function paint(){const q=search.value.trim().toLowerCase();observer?.disconnect();observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){loadMaterialThumb(e.target);observer?.unobserve(e.target);}},{root:cards,rootMargin:'100px'}):null;cards.replaceChildren();filter.hidden=current!=='floors';$('hc-category-title').textContent=q?'Search results':name(current);back.hidden=!current&&!q;
   if(!current&&!q){$('hc-catalog-help').textContent='Choose a construction category.';for(const [id,title,icon] of categories)cards.append(categoryCard(id,title,icon));return;}
@@ -739,7 +755,7 @@ export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=
  }
  function refresh(){const wall=cards.querySelector('[data-direct-wall]');if(wall){const active=activeId===categories[0][2].id;wall.disabled=!canUse(categories[0][2]);wall.classList.toggle('active',active);wall.setAttribute('aria-pressed',String(active));}for(const b of cards.querySelectorAll('[data-item]')){const i=all().find(i=>i.id===b.dataset.item);if(!i)continue;b.disabled=!canUse(i);const sw=b.parentElement.querySelector('.hc-item-swatch');if(sw)sw.disabled=b.disabled;const a=i.id===activeId;b.classList.toggle('active',a);b.setAttribute('aria-pressed',String(a));}}
  open.onclick=()=>setOpen(drawer.hidden);$('hc-build-close').onclick=()=>{setOpen(false);open.focus();};back.onclick=()=>setCategory(search.value.trim()?current:doorParent(current));search.addEventListener('input',paint);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.contains(document.activeElement)){setOpen(false);open.focus();}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!activeId&&drawer.contains(document.activeElement)){setOpen(false);open.focus();}});
  setOpen(false);setCategory(null);
  return {refresh,refreshUnits:paint,openCategory:setCategory,clear(){activeId=null;refresh();}};
 }

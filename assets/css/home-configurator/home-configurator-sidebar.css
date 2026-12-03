@@ -118,3 +118,16 @@
 #hc .hc-build-drawer .hc-floor-material-filter[hidden]{display:none!important}
 #hc .hc-build-drawer .hc-floor-material-filter select{width:100%;min-width:0;padding:8px;border-radius:9px;font-size:12px;color:var(--hc-text);background:var(--hc-bg);border:1px solid var(--hc-line)}
 #hc .hc-build-grid .hc-floor-material-thumb{display:block;object-fit:cover;width:100%;height:clamp(70px,7vw,112px);border-radius:6px;flex:none;align-self:center;max-width:100%;margin:0 auto}
+
+/* IDEARE_PERSISTENT_BUILD_DOORS_20261203 */
+/* A grid card has intrinsic rows; neither artwork nor labels can shrink or clip. */
+#hc .hc-build-drawer .hc-build-grid{grid-auto-rows:max-content;align-items:stretch;align-content:start}
+#hc .hc-build-drawer .hc-build-grid .hc-catalog-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;grid-auto-rows:auto;align-content:start;align-items:start;justify-items:stretch;flex:0 0 auto;height:auto;min-height:0;max-height:none;gap:6px;padding:6px 6px 9px;overflow:hidden;box-sizing:border-box}
+#hc .hc-build-drawer .hc-build-grid .hc-item-wrap{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;align-items:stretch}
+#hc .hc-build-drawer .hc-build-grid .hc-catalog-card :is(svg,.hc-floor-material-thumb){display:block;width:100%;max-width:100%;height:clamp(70px,7vw,112px);min-height:0;max-height:none;aspect-ratio:auto;box-sizing:border-box;margin:0;align-self:center;justify-self:center}
+#hc .hc-build-drawer .hc-build-grid .hc-catalog-card svg.hc-door-art{padding:6px;color:var(--hc-text);background:color-mix(in srgb,var(--hc-bg) 78%,var(--hc-line));border-radius:6px}
+#hc .hc-build-drawer .hc-build-grid .hc-catalog-card :is(strong,small){display:block;width:100%;min-width:0;max-width:100%;height:auto;min-height:0;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:center;line-height:1.35;padding:0 3px}
+#hc .hc-build-drawer .hc-build-grid .hc-catalog-card strong{font-size:12px;font-weight:700}
+#hc .hc-build-drawer .hc-build-grid .hc-catalog-card small{font-size:10px;padding-bottom:2px}
+/* Keep the drawer out of the way on narrow screens while leaving a usable preview strip. */
+@media(max-width:760px){#hc .hc-build-sidebar .hc-build-drawer{width:min(265px,65vw);padding:8px}}
