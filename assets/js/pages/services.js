@@ -19,8 +19,6 @@
     eyebrow:page.querySelector('[data-sx-eyebrow]'),
     name:page.querySelector('[data-sx-name]'),
     description:page.querySelector('[data-sx-description]'),
-    note:page.querySelector('[data-sx-note]'),
-    scope:page.querySelector('[data-sx-scope]'),
     link:page.querySelector('[data-sx-aside-link]'),
     detailTitle:page.querySelector('[data-sx-detail-title]'),
     detailExpect:page.querySelector('[data-sx-detail-expect]'),
@@ -116,9 +114,6 @@
     nodes.eyebrow.textContent = data.eyebrow;
     nodes.name.textContent = data.name;
     nodes.description.textContent = data.description;
-    nodes.note.textContent = data.note || '';
-    nodes.scope.hidden = !data.note;
-    nodes.scope.open = false;
     const linkToDesigner = key === 'interior-design';
     nodes.link.href = linkToDesigner ? config.designerUrl : config.contactUrl;
     nodes.link.replaceChildren(document.createTextNode(linkToDesigner?'Open Cabinet Designer ':'Discuss on WhatsApp '),create('span','','↗'));

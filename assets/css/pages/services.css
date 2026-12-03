@@ -39,26 +39,27 @@ html[data-theme="dark"] .sx-page {
 .sx-btn-quiet {background:transparent;color:var(--sx-ink)}
 .sx-btn-quiet:hover {border-color:var(--sx-accent)}
 /* The landing photograph is already in the existing Services folder. */
-.sx-hero {position:relative;background:#181714;color:#faf5ee;isolation:isolate}
+.sx-hero {position:relative;background:var(--sx-bg);color:var(--sx-ink);isolation:isolate}
 .sx-hero-inner {display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:stretch;gap:clamp(24px,5vw,83px);min-height:clamp(575px,calc(100svh - 120px),880px)}
 .sx-hero-copy {display:flex;flex-direction:column;justify-content:center;min-width:0;padding:45px 0 28px}
-.sx-hero .sx-overline {color:#d6b68b;margin-bottom:clamp(24px,4svh,42px)}
+.sx-hero .sx-overline {color:var(--sx-accent);margin-bottom:clamp(24px,4svh,42px)}
 .sx-hero h1 {font-size:clamp(55px,6.3vw,116px);font-weight:650;letter-spacing:-.075em;line-height:.94;max-width:960px}
-.sx-hero h1 em {font-style:normal;color:#c5a177}
-.sx-hero-lead {margin-top:clamp(21px,3.3svh,31px)!important;max-width:635px;color:#d5cdc2;font-size:clamp(14px,1.15vw,17px);line-height:1.65}
+.sx-hero h1 em {font-style:normal;color:var(--sx-accent)}
+.sx-hero-lead {margin-top:clamp(21px,3.3svh,31px)!important;max-width:635px;color:var(--sx-muted);font-size:clamp(14px,1.15vw,17px);line-height:1.65}
 .sx-hero-actions {display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(23px,4svh,37px)}
-.sx-hero .sx-btn-primary {background:#e9d8c2;color:#201b16;border-color:#e9d8c2!important}
-.sx-hero .sx-btn-quiet {color:#f3ebe0;border-color:rgba(245,231,213,.32)}
-.sx-hero-signature {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:clamp(36px,7svh,85px);color:#beafa0;font:700 9px/1.5 var(--font-mono,monospace);letter-spacing:.11em}
-.sx-hero-signature i {width:3px;height:3px;border-radius:50%;background:#c7aa85}
+.sx-hero .sx-btn-primary {background:var(--sx-accent);color:var(--ideare-theme-accent-contrast,var(--sx-bg));border-color:var(--sx-accent)!important}
+.sx-hero .sx-btn-quiet {background:transparent;color:var(--sx-ink);border-color:var(--sx-line)}
+.sx-hero .sx-btn-quiet:hover {border-color:var(--sx-accent)}
+.sx-hero-signature {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:clamp(36px,7svh,85px);color:var(--sx-muted);font:700 9px/1.5 var(--font-mono,monospace);letter-spacing:.11em}
+.sx-hero-signature i {width:3px;height:3px;border-radius:50%;background:var(--sx-accent)}
 .sx-hero-visual {position:relative;isolation:isolate;min-height:490px;overflow:hidden;background:repeating-linear-gradient(90deg,#37302a 0 1px,#211f1d 1px 80px)}
 .sx-hero-visual::before {content:"";position:absolute;inset:0;background:linear-gradient(150deg,transparent 60%,rgba(0,0,0,.6)),linear-gradient(10deg,rgba(224,189,144,.18),transparent 40%);z-index:1;pointer-events:none}
 .sx-hero-image {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;animation:sx-hero-enter 1.1s cubic-bezier(.2,.7,.2,1) both}
 .sx-hero-visual-wash {position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.57))}
 .sx-hero-vertical {position:absolute;z-index:2;top:30px;right:23px;writing-mode:vertical-rl;color:#fff;font-size:9px;letter-spacing:.26em;font-weight:700}
-.sx-hero-visual-label {position:absolute;z-index:2;bottom:31px;left:33px;right:33px;display:flex;justify-content:space-between;align-items:end;gap:15px;font-size:10px;letter-spacing:.15em;line-height:1.5;font-weight:700}
+.sx-hero-visual-label {color:#fff;position:absolute;z-index:2;bottom:31px;left:33px;right:33px;display:flex;justify-content:space-between;align-items:end;gap:15px;font-size:10px;letter-spacing:.15em;line-height:1.5;font-weight:700}
 .sx-hero-visual-label small {font-size:10px;color:#e3c9a8}
-.sx-hero-bottom {display:flex;justify-content:space-between;gap:20px;padding:13px 0 16px;min-height:46px;color:#c7b9a8;font:700 9px/1.5 var(--font-mono,monospace);letter-spacing:.17em}
+.sx-hero-bottom {display:flex;justify-content:flex-end;gap:20px;padding:13px 0 16px;min-height:46px;color:var(--sx-muted);font:700 9px/1.5 var(--font-mono,monospace);letter-spacing:.17em}
 /* One service at a time. The three tall cards form a single editorial stage. */
 .sx-showcase {position:relative;padding:clamp(31px,4svh,56px) 0 clamp(30px,4svh,54px);border-bottom:1px solid var(--sx-line);min-height:calc(100svh - var(--ideare-nav-height,70px));scroll-margin-top:var(--ideare-nav-height,70px)}
 .sx-showcase-inner {position:relative}

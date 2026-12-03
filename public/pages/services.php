@@ -1,8 +1,8 @@
 <?php
 /** IDEARE | Services. Three process stages per service, with optional local photography. */
 $pageTitle = 'Services | IDEARE Creation';
-$pageStyles = ['assets/css/pages/services.css'];
-$pageScripts = ['assets/js/pages/services.js?v=20261202-no-booking'];
+$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup'];
+$pageScripts = ['assets/js/pages/services.js?v=20261203-ui-cleanup'];
 require __DIR__ . '/../../includes/customer/header.php';
 
 $siteRoot = dirname(__DIR__, 2);
@@ -108,7 +108,7 @@ $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
         <div class="sx-hero-visual-label"><span>FROM THE IDEA<br>TO THE BUILT SPACE</span></div>
       </div>
     </div>
-    <div class="sx-hero-bottom site-wrap"><span>FOUR CONNECTED DISCIPLINES</span><span>DISCOVER THE PROCESS <span aria-hidden="true">↓</span></span></div>
+    <div class="sx-hero-bottom site-wrap"><span>DISCOVER THE PROCESS <span aria-hidden="true">↓</span></span></div>
   </section>
 
   <section class="sx-showcase" id="services-presentation" aria-labelledby="sx-showcase-heading">
@@ -129,7 +129,6 @@ $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
           <h3 data-sx-name><?= $h($activeService['name']) ?></h3>
           <p class="sx-service-description" data-sx-description><?= $h($activeService['description']) ?></p>
           <a class="sx-aside-link" href="<?= $h($activeKey === 'interior-design' ? $designerUrl : $contactUrl) ?>" data-sx-aside-link><?= $activeKey === 'interior-design' ? 'Open Cabinet Designer' : 'Discuss on WhatsApp' ?> <span aria-hidden="true">↗</span></a>
-          <details class="sx-service-scope" data-sx-scope <?= empty($activeService['note']) ? 'hidden' : '' ?>><summary>About the project scope</summary><p data-sx-note><?= $h($activeService['note'] ?? '') ?></p></details>
         </aside>
         <div class="sx-process-area">
           <div class="sx-process-cards" data-sx-cards aria-label="Three steps in <?= $h($activeService['name']) ?>">

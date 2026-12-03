@@ -4,8 +4,7 @@
 #cabinet-designer {
     --hc-gutter: clamp(22px, 3.6vw, 76px);
     --hc-gap: clamp(16px, 2vw, 34px);
-    --hc-panel-home: #e9e0d3;
-    --hc-panel-cabinet: #ebe5dc;
+    --hc-panel-surface: #e9e0d3;
     --hc-line: #cdbfae;
     --hc-text: #29231d;
     --hc-muted: #66594b;
@@ -30,8 +29,7 @@
     scroll-margin-top: 0;
 }
 html[data-theme="dark"] #cabinet-designer {
-    --hc-panel-home: #302a24;
-    --hc-panel-cabinet: #35302a;
+    --hc-panel-surface: #302a24;
     --hc-line: #554a3d;
     --hc-text: #f3e9dc;
     --hc-muted: #d2c4b1;
@@ -107,7 +105,7 @@ html[data-theme="dark"] #cabinet-designer {
     gap: clamp(10px, 1.5vh, 18px);
     min-width: 0;
     padding: clamp(18px, 2.3vw, 40px);
-    background: var(--hc-panel-home);
+    background: var(--hc-panel-surface);
     color: var(--hc-text);
     border: 1px solid var(--hc-line);
     border-radius: 10px;
@@ -115,7 +113,6 @@ html[data-theme="dark"] #cabinet-designer {
     isolation: isolate;
     transition: border-color .25s ease, background-color .25s ease;
 }
-#cabinet-designer .hc-home-card--cabinet { background: var(--hc-panel-cabinet); }
 #cabinet-designer .hc-home-art {
     position: relative;
     min-height: clamp(185px, 31vh, 360px);
