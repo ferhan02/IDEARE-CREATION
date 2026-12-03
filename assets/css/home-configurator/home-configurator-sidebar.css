@@ -99,3 +99,16 @@
 @keyframes hc-drawer-enter{from{transform:translateX(-100%);opacity:0}to{transform:translateX(0);opacity:1}}
 @media(max-width:760px){#hc.hc-native-studio[data-stage=build] .hc-layout{grid-template-columns:46px minmax(0,1fr)!important}#hc.hc-native-studio[data-stage=build] .hc-build-sidebar,#hc .hc-build-sidebar .hc-build-rail{width:46px;flex-basis:46px}#hc .hc-build-sidebar .hc-build-drawer{width:min(265px,calc(100vw - 24px))}}
 @media(prefers-reduced-motion:reduce){#hc .hc-build-sidebar .hc-build-drawer{animation:none}}
+
+
+/* IDEARE_BUILD_CATEGORY_ART_20261203 — category icons only. */
+#hc .hc-build-grid .hc-build-category svg.hc-category-icon {
+  color:var(--hc-text); padding:clamp(8px,1.1vw,14px);
+  background:color-mix(in srgb,var(--hc-bg) 78%,var(--hc-line));
+}
+#hc .hc-build-category .hc-icon-fill {fill:var(--hc-accent);fill-opacity:.12}
+#hc .hc-build-category .hc-icon-glass {fill:var(--hc-accent);fill-opacity:.10}
+#hc .hc-build-category .hc-icon-accent {stroke:var(--hc-accent)}
+#hc .hc-build-category .hc-icon-solid {fill:var(--hc-accent);stroke:var(--hc-accent)}
+#hc .hc-build-category .hc-icon-detail {stroke:var(--hc-bg);stroke-width:1.4}
+#hc .hc-build-category .hc-icon-thin {stroke-width:1.2}

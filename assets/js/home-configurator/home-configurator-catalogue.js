@@ -755,6 +755,38 @@ export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#
  case 'action':shape=base+'<path d="M10 24 32 12 54 19 32 31Z M10 15 32 3 54 10 32 22Z" fill="#c6af90"/><path d="M32 14V32M24 23H40" stroke="#fff" stroke-width="3"/>';break;
  default:shape='<path d="m16 12 32 28m0-28L16 40" stroke="#b15c4c" stroke-width="5" fill="none" stroke-linecap="round"/>';
  }return `<svg viewBox="0 0 64 46" aria-hidden="true" stroke="${s}" stroke-width="1" stroke-linejoin="round">${shape}</svg>`;}
+// IDEARE_BUILD_CATEGORY_ART_20261203
+// Category artwork only; item thumbnails still use buildIcon() and their live colour swatches.
+function buildCategoryIcon(id, fallback) {
+ const shapes = {
+  walls: `<path d="M9 27 31 16 54 27 32 39Z" class="hc-icon-fill"/>
+          <path d="M9 27V9L31 3V21M31 3l23 11v13M9 27l23 12 22-12"/>
+          <path d="M10 26V14l22 11v14Z" class="hc-icon-fill hc-icon-accent"/>
+          <path d="m30 24 12-15 4 3-12 15-5 2Z" class="hc-icon-solid"/>
+          <path d="m39 13 4 3" class="hc-icon-detail"/>`,
+  windows: `<rect x="12" y="5" width="40" height="33" rx="1.5" class="hc-icon-fill"/>
+            <path d="M14 7 26 13v19l-12 5ZM50 7 38 13v19l12 5Z" class="hc-icon-glass"/>
+            <path d="M14 22h12m12 0h12M9 41h46"/>
+            <path d="M20 11v23m24-23v23" class="hc-icon-thin"/>`,
+  stairs: `<path d="M8 34h9v-7h9v-7h9v-7h9V6h10v13L29 40H8Z" class="hc-icon-fill"/>
+           <path d="M9 40h20l25-21" class="hc-icon-accent"/>
+           <path d="M8 34h9v-7h9v-7h9v-7h9V6h10"/>`,
+  roof: `<path d="M5 31 24 10h20L25 31Z" class="hc-icon-fill hc-icon-accent"/>
+         <path d="M25 31 44 10 60 31M30 28v11h25V28"/>
+         <path d="M16 19h20M10 25h20M30 10l-19 21M37 10 18 31" class="hc-icon-thin"/>
+         <path d="M40 28h7v7h-7zM43.5 28v7M40 31.5h7" class="hc-icon-glass"/>
+         <path d="M4 32h21"/>`,
+  columns: `<path d="M19 40h26v3H19zM22 35h20v5H22z" class="hc-icon-fill"/>
+            <path d="M25 13h14v22H25Z" class="hc-icon-fill"/>
+            <path d="M29 17v14m6-14v14" class="hc-icon-thin"/>
+            <path d="M17 6q0-3 5-3h20q5 0 5 4t-5 5q-4 0-4-3t4-3M17 6q-2 5 3 6t6-3q0-3-4-3M25 12h14M24 15h16" class="hc-icon-accent"/>`,
+  vehicles: `<path d="M5 30v-6q0-3 4-4l8-3 6-8q1-2 4-2h15q3 0 5 3l7 8 5 2v10q0 3-4 3h-3M23 33h17M12 33H8q-3 0-3-3Z" class="hc-icon-fill"/>
+             <path d="M18 18h33" class="hc-icon-thin"/>
+             <circle cx="17.5" cy="33" r="5.5"/><circle cx="46" cy="33" r="5.5"/>`
+ };
+ if (!Object.hasOwn(shapes,id)) return buildIcon(fallback);
+ return `<svg class="hc-category-icon" viewBox="0 0 64 46" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">${shapes[id]}</svg>`;
+}
 export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=()=>'m'}) {
  const $=id=>document.getElementById(id),cards=$('hc-catalog-items'), search=$('hc-catalog-search'), drawer=$('hc-build-drawer'),open=$('hc-build-open'),back=$('hc-build-back');
  let current=null,activeId=null;const custom=new Map();
@@ -764,7 +796,7 @@ export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=
  function setOpen(value){drawer.hidden=!value;open.setAttribute('aria-expanded',String(value));open.setAttribute('aria-pressed',String(value));if(!value){search.blur();}}
  function setCategory(id){if(id!==null&&!catalogue[id])return;current=id;search.value='';paint();cards.scrollTop=0;}
  function choose(raw){const i=get(raw);if(!canUse(i))return;if(i.action){onAction(i.action);refresh();return;}if(activeId===i.id){activeId=null;cancel?.();}else{activeId=i.id;activate(i);setOpen(false);open.focus({preventScroll:true});}refresh();}
- function categoryCard(id,title,icon){const b=document.createElement('button');b.type='button';b.className='hc-catalog-card hc-build-category';b.dataset.category=id;b.innerHTML=buildIcon(icon);const label=document.createElement('strong');label.textContent=title;b.append(label);b.onclick=()=>setCategory(id);return b;}
+ function categoryCard(id,title,icon){const b=document.createElement('button');b.type='button';b.className='hc-catalog-card hc-build-category';b.dataset.category=id;b.innerHTML=buildCategoryIcon(id,icon);const label=document.createElement('strong');label.textContent=title;b.append(label);b.onclick=()=>setCategory(id);return b;}
  function paint(){const q=search.value.trim().toLowerCase();cards.replaceChildren();$('hc-category-title').textContent=q?'Search results':name(current);back.hidden=!current&&!q;
   if(!current&&!q){$('hc-catalog-help').textContent='Choose a construction category.';for(const [id,title,icon] of categories)cards.append(categoryCard(id,title,icon));return;}
   const options=q?all().filter(i=>[i.name,i.tool,name(i.category),i.detail].join(' ').toLowerCase().includes(q)):catalogue[current];
