@@ -1,7 +1,7 @@
 // Fixed reference vehicle envelopes, in metres. Model filenames are allowlisted.
 export const VEHICLES=Object.freeze({
  'audi-rs6':Object.freeze({name:'2020 Audi RS6 Avant',file:'2020_audi_rs6_avant.glb',w:1.95,h:5.00,height:1.46,color:'#8e9299'}),
- 'nissan-gtr':Object.freeze({name:'Nissan GT-R R35',file:'nissan_gt-r_r35_gt_v2.glb',w:1.90,h:4.71,height:1.37,color:'#787d85'})
+ 'nissan-gtr':Object.freeze({name:'Nissan GT-R R35 Nismo',file:'nissan_gtr_r35_nismo.glb',w:1.90,h:4.71,height:1.37,color:'#787d85'})
 });
 export const isVehicle=o=>o?.type==='Vehicle';
 export function vehicleSpec(o){return typeof o?.vehicleId==='string'&&Object.hasOwn(VEHICLES,o.vehicleId)?VEHICLES[o.vehicleId]:null;}

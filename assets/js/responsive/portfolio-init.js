@@ -33,14 +33,15 @@ function mountGrid() {
   });
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('../../css/portfolio/portfolio-pov.css?v=20261202-centered-1', import.meta.url).href;
+  css.href = new URL('../../css/portfolio/portfolio-pov.css?v=20261203-side-arrows-1', import.meta.url).href;
   document.head.append(css);
   const controls = document.createElement('div');
-  controls.className = 'portfolio-grid-controls';
-  controls.innerHTML = '<button type="button" aria-label="Browse previous projects">‹</button><div class="portfolio-grid-guide"><span>Hold &amp; drag to explore</span><div class="portfolio-grid-progress" aria-hidden="true"><i></i></div></div><button type="button" aria-label="Browse next projects">›</button>';
+  controls.className = 'portfolio-grid-controls portfolio-grid-side-controls';
+  controls.setAttribute('role','group');
+  controls.setAttribute('aria-label','Browse project gallery');
+  controls.innerHTML = '<button type="button" data-direction="prev" aria-label="Browse previous projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" data-direction="next" aria-label="Browse next projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 5 7 7-7 7"/></svg></button>';
   viewport.after(controls);
   const [prev,next] = controls.querySelectorAll('button');
-  const indicator = controls.querySelector('i');
   viewport.tabIndex = 0;
   viewport.setAttribute('aria-label','Project gallery. Drag or use left and right arrows to browse.');
   viewport.setAttribute('data-scroll-native','');
@@ -50,10 +51,7 @@ function mountGrid() {
   const limit = () => Math.max(0,viewport.scrollWidth-viewport.clientWidth);
   const step = () => (cards[0]?.offsetWidth || 200)+(parseFloat(getComputedStyle(group).columnGap)||0);
   function paint() {
-    const max=limit(), x=viewport.scrollLeft, w=viewport.clientWidth;
-    const thumb=Math.min(1,w/Math.max(1,viewport.scrollWidth));
-    indicator.style.width=`${thumb*100}%`;
-    indicator.style.left=`${(max?clamp(x/max,0,1):0)*(1-thumb)*100}%`;
+    const max=limit(), x=viewport.scrollLeft;
     prev.disabled=max<2 || x<2; next.disabled=max<2 || x>=max-2;
   }
   function stop(){ cancelAnimationFrame(raf); raf=0; last=0; target=viewport.scrollLeft; }

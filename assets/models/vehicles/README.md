@@ -3,7 +3,7 @@
 Copy your two GLB files into this directory, with these exact names:
 
 - `2020_audi_rs6_avant.glb`
-- `nissan_gt-r_r35_gt_v2.glb`
+- `nissan_gtr_r35_nismo.glb`
 
 Use self-contained static glTF 2.0 GLB files with Y up. A model with its longest horizontal axis along X is automatically turned to align with Z. The loader recentres the model, places its lowest point on the parking surface and uniformly scales it to fit the fixed reference envelope. The 0-degree direction is the model's normalized orientation; if the model faces backwards it may be turned 180 degrees in the editor. The approximate envelopes are 1.95 × 5.00 × 1.46 m (Audi) and 1.90 × 4.71 × 1.37 m (Nissan). These are planning references, not certified manufacturer dimensions, and exclude door-opening clearance. The GLBs' original materials are preserved. Ensure you have rights to distribute them before committing to GitHub or publishing.
 
