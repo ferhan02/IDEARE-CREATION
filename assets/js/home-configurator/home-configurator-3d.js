@@ -313,7 +313,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   const support=floor.reduce((top,q)=>{if(!['Room','Wet kitchen','Ground-floor suite','Tiles','Patio','Car porch'].includes(q.type)||q.x+q.w<=b.x||q.x>=b.r||q.y+q.h<=b.z||q.y>=b.b)return top;return Math.max(top,q.type==='Tiles'?.075:ROOM.has(q.type)?.035:.025);},0);
   const root=new THREE.Group();root.position.set(cx,y+support,cz);root.rotation.y=-(o.angle||0)*Math.PI/180;content.add(root);
   const asset=vehicleAsset(o,()=>{if(model){staticKey='';rebuild();}});
-  if(!ghost&&asset.state==='ready'){const copy=cloneVehicle(asset);root.add(copy);copy.traverse(m=>{if(m.isMesh&&m.geometry)register(m,i,active);});}
+  if(asset.state==='ready'){const copy=cloneVehicle(asset);root.add(copy);copy.traverse(m=>{if(m.isMesh&&m.geometry)register(m,i,active&&!ghost);});}
   else {
    const c=ghost?(model.ghostValid===false?'#d34b44':'#72c9a2'):(o.color||'#8e9299'),opacity=ghost?.5:1;
    register(box(root,0,o.height*.30,0,o.w*.93,o.height*.48,o.h*.96,c,opacity),i,active&&!ghost);

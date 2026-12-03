@@ -121,7 +121,7 @@ const categories = [
    "id": "tile",
    "name": "Porcelain tile",
    "tool": "Tiles",
-   "detail": "Drag to cover (colour)",
+   "detail": "Click to place (1 m × 1 m)",
    "color": "#e7e5df"
   }
  ],
@@ -606,35 +606,35 @@ const catalogue = {
    "id": "tile",
    "name": "Porcelain tile",
    "tool": "Tiles",
-   "detail": "Drag to cover (colour)",
+   "detail": "Click to place (1 m × 1 m)",
    "color": "#e7e5df"
   },
   {
    "id": "timber",
    "name": "Warm timber",
    "tool": "Tiles",
-   "detail": "Drag to cover (colour)",
+   "detail": "Click to place (1 m × 1 m)",
    "color": "#d9c7ac"
   },
   {
    "id": "spc",
    "name": "SPC sage",
    "tool": "Tiles",
-   "detail": "Drag to cover (colour)",
+   "detail": "Click to place (1 m × 1 m)",
    "color": "#9ca9a1"
   },
   {
    "id": "stone",
    "name": "Stone grey",
    "tool": "Tiles",
-   "detail": "Drag to cover (colour)",
+   "detail": "Click to place (1 m × 1 m)",
    "color": "#b9b5ae"
   },
   {
    "id": "concrete",
    "name": "Concrete grey",
    "tool": "Tiles",
-   "detail": "Drag to cover (colour)",
+   "detail": "Click to place (1 m × 1 m)",
    "color": "#b1b0ab"
   }
  ],
@@ -733,7 +733,26 @@ const catalogue = {
   }
  ]
 };
-export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#c6b49e';item={...item,color:safe(item.color),frameColor:item.frameColor?safe(item.frameColor):undefined};const c=item.color||'#c6b49e',s='#63574a',base='<path d="M7 34 32 20 58 28 33 43Z" fill="#d9cbb8"/>';let shape='';switch(item.tool){
+const doorGroups={doors:['door-room','door-exterior','door-garages'],'door-room':['door-single','door-double','door-sliding','door-folding']};
+const doorNames={'door-room':'Room','door-exterior':'Entry','door-garages':'Garage','door-single':'Single','door-double':'Double','door-sliding':'Sliding','door-folding':'Folding'};
+const doorParent=id=>Object.keys(doorGroups).find(k=>doorGroups[k].includes(id))||null;
+const doorItems={
+ 'door-single':catalogue.doors.filter(i=>!['door-entry','door-garage'].includes(i.id)&&(!i.style||i.style==='single')),
+ 'door-double':catalogue.doors.filter(i=>i.style==='double'),
+ 'door-sliding':catalogue.doors.filter(i=>i.style==='sliding'),
+ 'door-folding':catalogue.doors.filter(i=>i.style==='folding'),
+ 'door-exterior':catalogue.doors.filter(i=>i.id==='door-entry'),
+ 'door-garages':catalogue.doors.filter(i=>i.style==='garage')
+};
+// Front-on architectural illustrations, with full-height proportions and contextual walls.
+function doorArt(item){
+ const style=item.style||'single', garage=style==='garage', glass=['sliding','folding'].includes(style), double=style==='double', entry=item.id==='door-entry';
+ const c=item.color, f=item.frameColor|| (glass?'#414247':entry?'#514b44':'#e6ded1');
+ const w=garage?70:glass?74:double?52:36, h=garage?54:76, x=(120-w)/2,y=93-h;
+ const panels=garage?`<path d="${Array.from({length:5},(_,i)=>`M${x+3} ${y+9+i*9}h${w-6}`).join(' ')}" stroke="#252525" opacity=".45"/>`:glass?`<path d="${Array.from({length:style==='folding'?3:1},(_,i)=>`M${x+w*(i+1)/(style==='folding'?4:2)} ${y+3}V90`).join(' ')}" stroke="${f}" stroke-width="3"/><path d="M${x+6} ${y+9}l12 16m8-16 12 16" stroke="#fff" opacity=".55"/>`:`${Array.from({length:double?2:1},(_,i)=>{const n=double?2:1, a=x+4+i*(w-8)/n,b=(w-8)/n;return `<rect x="${a+2}" y="${y+7}" width="${b-4}" height="27" rx="1" fill="none" stroke="#fff" opacity=".38"/><rect x="${a+2}" y="${y+39}" width="${b-4}" height="25" rx="1" fill="none" stroke="#29231e" opacity=".3"/><path d="M${a+b-6} ${y+40}h4" stroke="#564c3b" stroke-width="2" stroke-linecap="round"/>`}).join('')}${double?`<path d="M60 ${y+3}V90" stroke="${f}" stroke-width="2"/>`:''}`;
+ return `<svg viewBox="0 0 120 104" aria-hidden="true" style="width:100%;height:100%;max-height:125px"><rect width="120" height="94" rx="4" fill="${entry||garage?'#c4c3ba':'#e0d9ce'}"/><path d="M0 92H120V104H0Z" fill="${garage?'#a7a6a0':'#a9957e'}"/><path d="M0 91H120" stroke="#f4eee4" stroke-width="3"/><rect x="${x-4}" y="${y-4}" width="${w+8}" height="${h+4}" fill="#544c43" opacity=".2"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/><rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-3}" fill="${glass?'#a8c9cf':c}"/>${glass?`<path d="M${x+4} 74l17-14 19 8 14-17 17 23v15h-${w-8}Z" fill="#71917b" opacity=".65"/>`:''}${panels}</svg>`;
+}
+export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#c6b49e';item={...item,color:safe(item.color),frameColor:item.frameColor?safe(item.frameColor):undefined};const c=item.color||'#c6b49e',s='#63574a',base='<path d="M7 34 32 20 58 28 33 43Z" fill="#d9cbb8"/>';let shape='';if(item.tool==='Door'&&item.style!=='arch')return doorArt(item);switch(item.tool){
  case 'Wall':case 'Break wall':{
   const low=item.height&&item.height<2, y=low?18:5;
   shape=`<path d="M9 ${y+13} 49 ${y} 55 ${y+3} 15 ${y+16}Z" fill="${c}"/><path d="M9 ${y+13} 15 ${y+16}V43L9 40Z" fill="${c}"/><path d="M15 ${y+16} 55 ${y+3}V30L15 43Z" fill="${c}"/><path d="M9 ${y+13} 15 ${y+16}V43" fill="none" stroke-opacity=".8"/>`;
@@ -792,16 +811,17 @@ function buildCategoryIcon(id, fallback) {
 export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=()=>'m'}) {
  const $=id=>document.getElementById(id),cards=$('hc-catalog-items'), search=$('hc-catalog-search'), drawer=$('hc-build-drawer'),open=$('hc-build-open'),back=$('hc-build-back');
  let current=null,activeId=null;const custom=new Map();
- const name=id=>categories.find(c=>c[0]===id)?.[1]||'Build';
+ const name=id=>doorNames[id]||categories.find(c=>c[0]===id)?.[1]||'Build';
  const get=i=>({...i,...custom.get(i.id)}), canUse=i=>!i.unsupported&&available(i);
  const all=()=>Object.entries(catalogue).flatMap(([category,items])=>items.map(i=>({...i,category})));
  function setOpen(value){drawer.hidden=!value;open.setAttribute('aria-expanded',String(value));open.setAttribute('aria-pressed',String(value));if(!value){search.blur();}}
- function setCategory(id){if(id!==null&&!catalogue[id])return;current=id;search.value='';paint();cards.scrollTop=0;}
+ function setCategory(id){if(id!==null&&!catalogue[id]&&!doorGroups[id]&&!doorItems[id])return;current=id;search.value='';paint();cards.scrollTop=0;}
  function choose(raw){const i=get(raw);if(!canUse(i))return;if(i.action){onAction(i.action);refresh();return;}if(activeId===i.id){activeId=null;cancel?.();}else{activeId=i.id;activate(i);setOpen(false);open.focus({preventScroll:true});}refresh();}
  function categoryCard(id,title,icon){const b=document.createElement('button');b.type='button';b.className='hc-catalog-card hc-build-category';b.dataset.category=id;b.innerHTML=buildCategoryIcon(id,icon);const label=document.createElement('strong');label.textContent=title;b.append(label);b.onclick=()=>setCategory(id);return b;}
  function paint(){const q=search.value.trim().toLowerCase();cards.replaceChildren();$('hc-category-title').textContent=q?'Search results':name(current);back.hidden=!current&&!q;
   if(!current&&!q){$('hc-catalog-help').textContent='Choose a construction category.';for(const [id,title,icon] of categories)cards.append(categoryCard(id,title,icon));return;}
-  const options=q?all().filter(i=>[i.name,i.tool,name(i.category),i.detail].join(' ').toLowerCase().includes(q)):catalogue[current];
+  if(!q&&doorGroups[current]){ $('hc-catalog-help').textContent='Choose a door type.';for(const id of doorGroups[current]){const sample=(doorItems[id]||doorItems['door-single'])[0];cards.append(categoryCard(id,doorNames[id],sample));}return;}
+  const options=q?all().filter(i=>[i.name,i.tool,name(i.category),i.detail, i.category==='doors'?Object.keys(doorItems).filter(k=>doorItems[k].some(d=>d.id===i.id)).map(k=>doorNames[k]+' '+(doorParent(k)==='door-room'?'Room':'')).join(' '):''].join(' ').toLowerCase().includes(q)):(doorItems[current]||catalogue[current]);
   $('hc-catalog-help').textContent=q?`${options.length} matching options`:'Select an item, then place it in the preview.';
   if(!options.length){const p=document.createElement('p');p.className='hc-no-items';p.textContent='No matching construction options.';cards.append(p);return;}
   for(const raw of options){const i=get(raw),wrap=document.createElement('div'),b=document.createElement('button');wrap.className='hc-item-wrap';b.type='button';b.className='hc-catalog-card';b.dataset.item=i.id;b.dataset.tool=i.tool;b.innerHTML=buildIcon(i);const label=document.createElement('strong');label.textContent=i.name;b.append(label);const detail=document.createElement('small');detail.textContent=catalogueDetail(i,getUnit());b.append(detail);b.title=catalogueSpecs(i,getUnit());b.onclick=()=>choose(raw);wrap.append(b);
@@ -810,7 +830,7 @@ export function mountBuildCatalogue({activate,cancel,onAction,available,getUnit=
   }refresh();
  }
  function refresh(){for(const b of cards.querySelectorAll('[data-item]')){const i=all().find(i=>i.id===b.dataset.item);if(!i)continue;b.disabled=!canUse(i);const sw=b.parentElement.querySelector('.hc-item-swatch');if(sw)sw.disabled=b.disabled;const a=i.id===activeId;b.classList.toggle('active',a);b.setAttribute('aria-pressed',String(a));}}
- open.onclick=()=>setOpen(drawer.hidden);$('hc-build-close').onclick=()=>{setOpen(false);open.focus();};back.onclick=()=>setCategory(null);search.addEventListener('input',paint);
+ open.onclick=()=>setOpen(drawer.hidden);$('hc-build-close').onclick=()=>{setOpen(false);open.focus();};back.onclick=()=>setCategory(search.value.trim()?current:doorParent(current));search.addEventListener('input',paint);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.contains(document.activeElement)){setOpen(false);open.focus();}});
  setOpen(false);setCategory(null);
  return {refresh,refreshUnits:paint,openCategory:setCategory,clear(){activeId=null;refresh();}};
