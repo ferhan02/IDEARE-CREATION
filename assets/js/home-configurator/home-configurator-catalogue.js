@@ -759,11 +759,13 @@ export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#
 // Category artwork only; item thumbnails still use buildIcon() and their live colour swatches.
 function buildCategoryIcon(id, fallback) {
  const shapes = {
-  walls: `<path d="M9 27 31 16 54 27 32 39Z" class="hc-icon-fill"/>
-          <path d="M9 27V9L31 3V21M31 3l23 11v13M9 27l23 12 22-12"/>
-          <path d="M10 26V14l22 11v14Z" class="hc-icon-fill hc-icon-accent"/>
-          <path d="m30 24 12-15 4 3-12 15-5 2Z" class="hc-icon-solid"/>
-          <path d="m39 13 4 3" class="hc-icon-detail"/>`,
+  // Equal-length isometric floor edges; both rear walls rise 17 units.
+  walls: `<path d="M12 31.5 32 20 52 31.5 32 43Z" class="hc-icon-fill" stroke="none"/>
+          <path d="M12 31.5V14.5L32 3V20Z" class="hc-icon-fill" stroke="none"/>
+          <path d="M32 20V3L52 14.5V31.5Z" class="hc-icon-glass" stroke="none"/>
+          <path d="M12 31.5V14.5L32 3 52 14.5V31.5L32 43 12 31.5ZM12 31.5 32 20 52 31.5M32 3V20"/>
+          <path d="M24 36.5 26 32 39 24.5 41.4 28.7 28.4 36.2Z" class="hc-icon-solid" stroke-width="1.15"/>
+          <path d="M36 26.2 38.4 30.4M26 32 28.4 36.2" class="hc-icon-detail"/>`,
   windows: `<rect x="12" y="5" width="40" height="33" rx="1.5" class="hc-icon-fill"/>
             <path d="M14 7 26 13v19l-12 5ZM50 7 38 13v19l12 5Z" class="hc-icon-glass"/>
             <path d="M14 22h12m12 0h12M9 41h46"/>
