@@ -1,3 +1,4 @@
+/* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
 import {catalogueDetail,catalogueSpecs} from './home-configurator-units.js?v=1';
 import {vehicleItem} from './home-vehicles.js?v=vehicles-1';
 import {floorItems,floorCategories,floorSpec,floorSurface} from './home-floor-materials.js?v=1';
@@ -285,49 +286,10 @@ const catalogue = {
   }
  ],
  "stairs": [
-  {
-   "id": "stairs",
-   "name": "Straight stairs",
-   "tool": "Stairs",
-   "detail": "Drag to size",
-   "color": "#c6af90"
-  },
-  {
-   "id": "storey",
-   "name": "Add storey",
-   "tool": "action",
-   "detail": "New upper floor",
-   "color": "#c6af90",
-   "action": "addFloor"
-  },
-  {
-   "id": "railing-wood",
-   "name": "Timber railing",
-   "tool": "Design",
-   "detail": "Click existing stairs",
-   "color": "#a98d70",
-   "target": "Stairs",
-   "modifier": "railing"
-  },
-  {
-   "id": "railing-dark",
-   "name": "Dark railing",
-   "tool": "Design",
-   "detail": "Click existing stairs",
-   "color": "#444444",
-   "target": "Stairs",
-   "modifier": "railing"
-  },
-  {
-   "id": "railing-remove",
-   "name": "Remove railing",
-   "tool": "Design",
-   "detail": "Click existing stairs",
-   "color": "#a98d70",
-   "target": "Stairs",
-   "modifier": "railing",
-   "removeModifier": true
-  }
+  {id:'stairs-timber',name:'Classic timber stairs',tool:'Stairs',detail:'Timber balustrades included',color:'#b28b64',style:'stair-timber',template:{type:'Stairs',x:0,y:0,w:1.1,h:4.5,style:'stair-timber',stairAxis:'z',railing:'#936943',color:'#b28b64'}},
+  {id:'stairs-concrete',name:'Concrete stairs',tool:'Stairs',detail:'Black metal railings included',color:'#b9b4ab',style:'stair-concrete',template:{type:'Stairs',x:0,y:0,w:1.15,h:4.5,style:'stair-concrete',stairAxis:'z',railing:'#383b3c',color:'#b9b4ab'}},
+  {id:'stairs-glass',name:'Open-riser glass stairs',tool:'Stairs',detail:'Glass balustrades included',color:'#cfb18b',style:'stair-glass',template:{type:'Stairs',x:0,y:0,w:1.1,h:4.5,style:'stair-glass',stairAxis:'z',railing:'#62696a',color:'#cfb18b'}},
+  {id:'stairs-steel',name:'Steel stringer stairs',tool:'Stairs',detail:'Steel railings included',color:'#a29a8b',style:'stair-steel',template:{type:'Stairs',x:0,y:0,w:1.1,h:4.5,style:'stair-steel',stairAxis:'z',railing:'#414448',color:'#a29a8b'}}
  ],
  "arches": [
   {
@@ -669,7 +631,17 @@ export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#
  case 'Window':shape=`<path d="M9 9 54 3V35L9 41Z" fill="${item.frameColor||'#876e55'}"/><path d="M14 13 49 8V31L14 36Z" fill="${c}"/><path d="M31 10V34M14 25 49 19" fill="none" stroke="#f4eee3" stroke-width="2"/>`;break;
  case 'Tiles':case 'Patio':case 'Car porch':case 'Foundation':shape=`<path d="M5 26 32 9 59 22 32 39Z" fill="${c}"/><path d="M5 26V${item.height===.45?34:29}L32 43 59 26V22L32 39Z" fill="#a59785"/><path d="M14 20 42 33M23 15 50 27M14 30 42 14M23 35 50 18" fill="none" opacity=".65"/>`;break;
  case 'Roof':shape=item.style==='flat'?base+`<path d="M7 20 32 6 58 14 33 29Z" fill="${c}"/><path d="M7 20V25L33 34 58 19V14L33 29Z" fill="#827565"/>`:`<path d="M6 29 20 7 46 1 59 24 33 41Z" fill="${c}"/><path d="M6 29 20 7 33 41Z" fill="#bead96"/><path d="M20 7 46 1 59 24 33 41Z" fill="${c}"/><path d="M25 15 50 8M29 24 54 16" fill="none"/>`;break;
- case 'Stairs':shape=base+`<path d="M10 29H21V22H32V15H43V8H55V30L33 42Z" fill="${c}"/><path d="M21 22 43 11M32 15 54 4M21 29 43 18M32 22 54 11" fill="none"/>`;break;
+   case 'Stairs':{
+   const style=item.style||item.template?.style||'stair-timber',open=['stair-glass','stair-steel'].includes(style),glass=style==='stair-glass',rail=safe(item.template?.railing||item.railing||(style==='stair-timber'?'#936943':'#414448'));
+   shape='';
+   if(!open)shape+=`<path d="M7 36H14V31H21V26H28V21H35V16H42V11L42 42H7Z" fill="${c}"/>`;
+   else shape+=`<path d="M11 38 45 13" stroke="${rail}" stroke-width="3" fill="none"/>${style==='stair-steel'?`<path d="M23 34 57 9" stroke="${rail}" stroke-width="2.5" fill="none"/>`:''}`;
+   for(let k=0;k<6;k++){const x=7+k*7,y=36-k*5;shape+=`<path d="M${x} ${y}h7l14-5h-7z" fill="${c}"/><path d="M${x} ${y}h7v${open?2.5:5}h-7z" fill="${c}" stroke-opacity=".7"/>`;}
+   if(glass)shape+=`<path d="M8 35V23L43 2V12Z" fill="#9dc4ce" fill-opacity=".58" stroke="${rail}" stroke-width=".85"/>`;
+   for(const k of (style==='stair-timber'?[0,1,2,3,4,5]:[0,2,4,5])){const x=8+k*7,y=35-k*5;shape+=`<path d="M${x} ${y}v-12" stroke="${rail}" stroke-width="${style==='stair-timber'?1.8:1.35}"/>`;}
+   shape+=`<path d="M8 23 43 0" stroke="${rail}" stroke-width="2.2" stroke-linecap="round" transform="translate(0 2)"/>`;
+   break;
+  }
  case 'Pool':shape=`<path d="M4 22 32 7 60 21 32 38Z" fill="#d7cbb8"/><path d="M11 22 32 11 53 21 32 33Z" fill="${c}"/><path d="m17 22 10 5m5-11 12 6" stroke="#d9eaf0" fill="none"/>`;break;
  case 'Fence':if(item.style==='gate'){shape=`<path d="M10 6v34M55 6v34M11 15 54 6 54 33 11 42Z" fill="${c}" stroke-width="2"/><path d="M13 17 52 31M23 12v26M34 10v26M45 8v26" fill="none"/>`;break;}shape=`<path d="M8 16 56 5M8 32 56 21" fill="none" stroke="${c}" stroke-width="4"/><path d="M10 10V39M22 7V35M34 4V32M46 1V29M56 0V26" fill="none" stroke="${c}" stroke-width="4"/>`;break;
  case 'Design':shape=`<path d="M8 14h39v14H8z" fill="${c}"/><path d="M47 21h8v10H32v10" fill="none" stroke-width="3"/><path d="M28 31h8v13h-8z" fill="#9a7955"/>`;break;
