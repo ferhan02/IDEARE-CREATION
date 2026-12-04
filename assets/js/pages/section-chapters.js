@@ -1,6 +1,6 @@
-/* IDEARE / Continuous customer-page wheel navigation.
+/* IDEARE / Fast, monotonic customer-page wheel navigation.
    Scroll coordinates remain the real document coordinates, including during hero exit.
-   No gesture lock, delayed queue, CSS scroll-snap, or viewport transforms. */
+   No release-time snap, delayed queue, CSS scroll-snap, or viewport transforms. */
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -73,55 +73,44 @@
       !!document.querySelector('dialog[open],.site-nav.open,.portfolio-modal[aria-hidden="false"],[role="dialog"][aria-modal="true"]:not([hidden]):not([aria-hidden="true"])');
   }
 
-  const idle = 155; // End of a wheel burst, including trackpad momentum.
-  let frame = 0, phase = '', target = 0, origin = 0, direction = 0;
-  let lastInput = 0, lastFrame = 0, lastWritten = null, impulse = 0;
+  // Select the destination during wheel input, never on release. One damped
+  // motion curve retargets in place; there is no backwards snap correction.
+  const burstGap = 160;
+  let frame = 0, active = false, target = 0, position = 0, velocity = 0;
+  let direction = 0, lastInput = -Infinity, lastFrame = 0, lastWritten = null, credit = 0;
   function cancel() {
     if (frame) cancelAnimationFrame(frame);
-    frame = 0; phase = ''; lastWritten = null; lastFrame = 0; impulse = 0;
-  }
-  function snapTarget() {
-    const points = stops();
-    if (!points.length) return target;
-    // Directional first-step guarantee for a real wheel notch. For a sustained
-    // burst, settle at the closest landing to the accumulated target, not the
-    // first section or a queue of every individual event.
-    const aligned = points.some(p => Math.abs(p-origin) <= 5);
-    let eligible = points.filter(p => direction*(p-origin) >= -4);
-    if (aligned && impulse >= 8) {
-      const forward = eligible.filter(p => direction*(p-origin) > 5);
-      if (forward.length) eligible = forward;
-    }
-    if (!eligible.length) eligible = points;
-    return eligible.reduce((best,p) => Math.abs(p-target) < Math.abs(best-target) ||
-      (Math.abs(p-target) === Math.abs(best-target) && direction*(p-best)>0) ? p : best, eligible[0]);
+    frame = 0; active = false; lastWritten = null; lastFrame = 0;
+    velocity = 0; credit = 0; direction = 0; lastInput = -Infinity;
   }
   const instant = top => {
     window.scrollTo({top, behavior:'instant'});
     lastWritten = window.scrollY;
   };
+  function nextStop(points, from, dir) {
+    return dir > 0 ? points.find(p => p > from + 3) : [...points].reverse().find(p => p < from - 3);
+  }
   function tick(now) {
     frame = 0;
-    if (!phase || !enabled() || blocked()) { cancel(); return; }
-    // Keyboard, native scrolling, hash jumps and scrollbar drags take precedence.
+    if (!active || !enabled() || blocked()) { cancel(); return; }
     if (lastWritten !== null && Math.abs(window.scrollY-lastWritten) > 3) { cancel(); return; }
-    const dt = clamp(lastFrame ? now-lastFrame : 16.7, 4, 50);
+    const dt = clamp(lastFrame ? (now-lastFrame)/1000 : .0167, .001, .05);
     lastFrame = now;
-    if (phase === 'follow' && now-lastInput >= idle) {
-      target = snapTarget();
-      phase = 'settle';
-    }
     target = clamp(target, 0, maxY());
-    const current = window.scrollY, distance = target-current;
-    if (Math.abs(distance) <= 1.5) {
-      instant(target);
-      if (phase === 'settle') { cancel(); return; }
-    } else {
-      // Frame-rate-independent damping; follow input faster than final settling.
-      const factor = 1-Math.exp(-dt/(phase === 'follow' ? 72 : 115));
-      const step = Math.sign(distance)*Math.min(Math.abs(distance),Math.max(1,Math.abs(distance)*factor));
-      instant(current+step);
+    // Critically damped, frame-rate independent motion with subpixel state.
+    const omega = 16;
+    const error = position-target;
+    const c = velocity + omega*error;
+    const decay = Math.exp(-omega*dt);
+    let next = target + (error + c*dt)*decay;
+    let speed = (velocity - omega*c*dt)*decay;
+    next = clamp(next, Math.min(position,target), Math.max(position,target));
+    if (Math.abs(target-next) <= 1 || next === target) {
+      position = target; instant(target); cancel(); return;
     }
+    if (Math.sign(speed) !== Math.sign(target-next)) speed = 0;
+    position = next; velocity = speed;
+    instant(position);
     frame = requestAnimationFrame(tick);
   }
   window.addEventListener('wheel', event => {
@@ -132,22 +121,43 @@
     const limit = maxY();
     if (limit < 8) { cancel(); return; }
     const current = window.scrollY, dir = Math.sign(event.deltaY), view = usable();
-    if (!phase && (dir > 0 ? current >= limit-1 : current <= 1)) return;
+    if (!active && (dir > 0 ? current >= limit-1 : current <= 1)) return;
     const now = performance.now();
-    const raw = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view : 1);
-    // New input always interrupts the previous landing; a reversal discards all
-    // old momentum instead of waiting for an animation to finish.
-    if (!phase || direction !== dir || phase === 'settle' || now-lastInput >= idle) {
-      origin = current; target = current; impulse = 0;
+    const raw = Math.abs(event.deltaY) * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view : 1);
+    const reverse = direction !== 0 && direction !== dir;
+    const fresh = direction === 0 || reverse || now-lastInput > burstGap;
+    if (!active || reverse) {
+      position = current; target = current; velocity = 0; lastWritten = current;
     }
-    phase = 'follow'; direction = dir; lastInput = now; lastWritten = current;
-    impulse += Math.abs(raw);
-    const movement = Math.min(view*.65, Math.abs(raw)*2.15);
-    // Bound the lead so holding the wheel cannot build up a multi-page queue.
-    target = clamp(dir > 0 ? Math.max(current,target)+movement : Math.min(current,target)-movement,
-      Math.max(0,current-view*.72), Math.min(limit,current+view*.72));
+    if (fresh) credit = 0;
+    direction = dir; lastInput = now;
+    const points = stops();
+    if (points.length) {
+      credit = Math.min(110, credit + raw);
+      const moving = active && !reverse && Math.abs(target-current)>3;
+      const threshold = moving && !fresh ? 72 : 18;
+      // Keep moving on continued wheel input, but never accumulate a long
+      // queue. No additional chapter is selected once the input stops.
+      if (credit >= threshold && (!moving || Math.abs(target-current) <= view*.48)) {
+        const next = nextStop(points, moving ? target : current, dir);
+        if (next !== undefined) { target = next; credit = 0; }
+      }
+    } else {
+      target = clamp(target + dir*Math.min(view*.7,raw*1.55),
+        Math.max(0,current-view*.9), Math.min(limit,current+view*.9));
+      credit = 0;
+    }
     event.preventDefault();
-    event.stopPropagation(); // vertical page scroll owns this event, not a gallery wheel listener
+    event.stopPropagation();
+    if (Math.abs(target-current) <= 1) {
+      if (active) {
+        const savedCredit = credit;
+        cancel();
+        credit = savedCredit; direction = dir; lastInput = now;
+      }
+      return;
+    }
+    active = true;
     if (!frame) { lastFrame = 0; frame = requestAnimationFrame(tick); }
   }, {capture:true, passive:false});
 
@@ -157,7 +167,7 @@
     if (['Escape','Home','End','PageUp','PageDown','ArrowUp','ArrowDown',' ','Tab'].includes(e.key)) cancel();
   });
   window.addEventListener('scroll', () => {
-    if (phase && lastWritten !== null && Math.abs(window.scrollY-lastWritten)>3) cancel();
+    if (active && lastWritten !== null && Math.abs(window.scrollY-lastWritten)>3) cancel();
   }, {passive:true});
   window.addEventListener('resize', () => { cancel(); measure(); }, {passive:true});
   window.addEventListener('pagehide', cancel);
