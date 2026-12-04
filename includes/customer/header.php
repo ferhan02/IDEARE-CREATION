@@ -155,12 +155,14 @@ $customerRoot = $customerRoot ?? (
   }, {once:true});
 })();
 </script>
+<link rel="icon" type="image/png" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/images/ideare-favicon.png?v=symbol1">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/ideare-symbol.css?v=symbol1">
 </head>
 <body>
 <header class="site-header">
   <div class="site-wrap nav-wrap">
     <a class="brand logo-link" href="<?= $customerRoot ?>index.php" aria-label="IDEARE home">
-      <img class="brand-logo-image site-brand-logo" src="<?= $customerRoot ?>assets/images/ideare-logo.png" alt="IDEARE">
+      <img class="brand-logo-image site-brand-logo ideare-symbol" src="<?= $customerRoot ?>assets/images/ideare-symbol.png" alt="IDEARE">
     </a>
 
     <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="customer-site-navigation" aria-expanded="false">☰</button>

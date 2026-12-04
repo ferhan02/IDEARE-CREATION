@@ -1,0 +1,13 @@
+/* Standalone IDEARE symbol: preserve original wordmark files and layouts. */
+html[data-ideare-page] .site-header .logo-link img.ideare-symbol {width:auto!important;height:36px!important;max-height:36px!important;max-width:52px!important;object-fit:contain;}
+html[data-ideare-page] :is(#hc,#id3-app) :is(.hc-studio-brand,.studio-brand) img.ideare-symbol {width:auto!important;height:32px!important;max-width:48px!important;max-height:32px!important;object-fit:contain;}
+html[data-ideare-page] #hc .hc-loading-mark {width:clamp(64px,12vw,94px);}
+html[data-ideare-page] #hc .hc-loading-mark img.ideare-symbol {width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;}
+.site-footer .ideare-footer-brand {display:inline-flex;align-items:center;gap:8px;}
+.site-footer .ideare-footer-brand img {width:25px;height:20px;object-fit:contain;flex:none;}
+.ae-page .ae-hero .ae-kicker.ideare-about-brand {display:flex;align-items:center;gap:10px;}
+.ae-page .ae-hero .ideare-about-brand img {width:34px;height:27px;object-fit:contain;flex:none;filter:none!important;}
+/* Keep the mark when cabinet renderer replaces status text. */
+#id3-app #canvas-loader:not([hidden])::before {content:'';display:block;width:54px;height:44px;margin:0 auto 10px;background:url('../../images/ideare-symbol-ink.png') center/contain no-repeat;}
+html[data-theme="dark"] #id3-app #canvas-loader:not([hidden])::before {background-image:url('../../images/ideare-symbol.png');}
+@media(max-width:900px){html[data-ideare-page] .site-header .logo-link img.ideare-symbol {height:30px!important;max-height:30px!important;max-width:45px!important;}}
