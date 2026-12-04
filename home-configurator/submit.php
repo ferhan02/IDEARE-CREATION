@@ -1,4 +1,5 @@
 <?php
+/* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
 declare(strict_types=1);
 /* IDEARE WALL EDIT 20261202 */
 require_once __DIR__.'/../includes/security/request.php';
@@ -54,7 +55,8 @@ if(session_status()!==PHP_SESSION_ACTIVE&&!session_start())fail('Session unavail
 $now=time();$recent=$_SESSION['ideare_home_lead_times']??[];
 $recent=is_array($recent)?array_values(array_filter($recent,fn($t)=>is_int($t)&&$t>$now-600)):[];
 if(count($recent)>=5||($recent&&$now-max($recent)<15)){header('Retry-After: 60');fail('Please wait before submitting again',429);}
-// Preserve existing private storage location and lead JSON format. Never trust estimate as a quotation.
+// Ignore obsolete pricing fields from older clients; retain the submitted design.
+unset($d['estimate'],$d['plan']['settings']['budget'],$d['plan']['settings']['tier']);
 $docroot=realpath($_SERVER['DOCUMENT_ROOT']??'');
 if($docroot===false)fail('Lead storage unavailable',503);
 $dir=getenv('IDEARE_HOME_LEAD_DIR')?:dirname($docroot).DIRECTORY_SEPARATOR.'ideare-home-leads';

@@ -1,3 +1,4 @@
+/* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
 /* IDEARE_OBJECT_DRAG_ARROWS_20261204 */
 /* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
 /* IDEARE_WALL_MAGNET_QUARTER_TURN_20261203 */
@@ -118,7 +119,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  function outline(parent,x,z,w,d,y,color){return line(parent,[[x,y,z],[x+w,y,z],[x+w,y,z+d],[x,y,z+d],[x,y,z]],color)}
  function register(m,i,active){if(active){m.userData.i=i;pick.push(m)}return m}
  // Screen-aware badges stay legible without stretching a fixed canvas texture.
- function label(parent,text,x,y,z,w,d,selected){
+ function label(parent,text,x,y,z,w,d,selected,roomIndex=null){
   const caption=String(text).slice(0,64),c=document.createElement('canvas');
   const ctx=c.getContext('2d'),font='600 48px system-ui, sans-serif';
   ctx.font=font;
@@ -134,14 +135,14 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.generateMipmaps=false;
   const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthWrite:false,transparent:true,toneMapped:false}));
   sprite.position.set(x,y,z);sprite.visible=false;parent.add(sprite);
-  labels.push({sprite,aspect:width/height,w,d,selected});
+  labels.push({sprite,aspect:width/height,w,d,selected,roomIndex,badge:null});
  }
  // Keep complete badges inside the projected room and away from structural geometry.
  // All coordinates below are CSS pixels, independent of device pixel ratio.
  function updateLabels(){
   const height=host.clientHeight,width=host.clientWidth;
-  for(const {sprite} of labels)sprite.visible=false;
-  if(!width||!height||!labels.length||model?.ghost)return;
+  for(const item of labels){item.sprite.visible=false;item.badge=null;}
+  if(!width||!height||!labels.length||model?.ghost||model?.liveEdit)return;
   const tan=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),view=new THREE.Vector3();
   function screen(v){
    view.copy(v).applyMatrix4(camera.matrixWorldInverse);
@@ -230,9 +231,10 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   candidates.sort((a,b)=>Number(b.item.selected)-Number(a.item.selected)||a.depth-b.depth);
   for(const {item,quad,h} of candidates){
    if(obstacles.some(p=>intersects(quad,p))||occupied.some(p=>intersects(quad,p)))continue;
-   item.sprite.scale.set(h*item.aspect,h,1);item.sprite.visible=true;occupied.push(quad);
+   item.sprite.scale.set(h*item.aspect,h,1);item.sprite.visible=true;item.badge={x:(quad[0].x+quad[2].x)/2,y:(quad[0].y+quad[2].y)/2,w:quad[2].x-quad[0].x-10,h:22};occupied.push(quad);
   }
  }
+ function roomLabelAt(ev){if(!model||model.roofView||model.tool!=='Select'||model.resizeMode)return null;const rect=host.getBoundingClientRect(),x=ev.clientX-rect.left,y=ev.clientY-rect.top;for(const item of labels){const b=item.badge;if(item.sprite.visible&&Number.isInteger(item.roomIndex)&&b&&Math.abs(x-b.x)<=b.w/2+3&&Math.abs(y-b.y)<=b.h/2+3)return {...b,i:item.roomIndex};}return null;}
  function corners(o,i,y){
   if(!model.resizeMode||model.tool!=='Select'||!resizablePlaced(o)||(o.type==='Roof'&&!model.roofView))return;
   const x=o.x,z=o.y,w=o.w,d=o.h,cx=x+w/2,cz=z+d/2;
@@ -241,15 +243,18 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   const specs=o.type==='Fence'?[[x,z,'start',horizontal?-(Math.sign(w)||1):0,horizontal?0:-(Math.sign(d)||1)],[x+w,z+d,'end',horizontal?(Math.sign(w)||1):0,horizontal?0:(Math.sign(d)||1)]]:opening?(horizontal?[[x,cz,'w',-1,0],[x+w,cz,'e',1,0]]:[[cx,z,'n',0,-1],[cx,z+d,'s',0,1]]):[[x,cz,'w',-1,0],[x+w,cz,'e',1,0],[cx,z,'n',0,-1],[cx,z+d,'s',0,1]];
   function arrow(px,pz,name,dx,dz,height,dy=0){
    const anchor=[px,y+height,pz],axis=[dx,dy,dz],g=new THREE.Group();g.position.set(...anchor);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...axis));content.add(g);
-   const mat=new THREE.MeshStandardMaterial({color:themeDark()?0xe9c08b:0x9c6e3d,roughness:.55,metalness:.12,depthTest:false,depthWrite:false});
+   const mat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:1,depthTest:false,depthWrite:false,toneMapped:false});
    const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.52,12),mat),head=new THREE.Mesh(new THREE.ConeGeometry(.20,.36,16),mat.clone());shaft.position.y=.35;head.position.y=.79;
-   for(const part of [shaft,head]){part.renderOrder=40;g.add(part);}
+   for(const part of [shaft,head]){part.renderOrder=1000;g.add(part);}
    const target=new THREE.Mesh(new THREE.BoxGeometry(.50,.98,.50),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));target.position.y=.54;target.userData={i,handle:name,dragHeight:height,anchor,axis};g.add(target);handles.push(target);
   }
   for(const [px,pz,name,dx,dz] of specs)arrow(px,pz,name,dx,dz,h);
   if(opening||['Column','Plant'].includes(o.type)){const top=opening?sill+openingH:clamp(Number(o.height)||(o.type==='Column'?2.8:1),.15,3.2);arrow(cx,cz,'up',0,0,top,1);}
  }
- function updateResizeArrows(){for(const target of handles){const g=target.parent;if(!g)continue;const distance=camera.position.distanceTo(g.position),metresPerPixel=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);g.scale.setScalar(clamp(metresPerPixel*49,.22,3.4));g.updateMatrixWorld(true);}}
+ let hoveredArrow=null,heldArrow=null;
+ function setArrowState(hover,held){if(hoveredArrow===hover&&heldArrow===held)return;hoveredArrow=hover;heldArrow=held;updateResizeArrows();schedule();}
+ function hoverArrow(ev){if(!model?.resizeMode||!setRay(ev)){setArrowState(null,null);return null;}updateResizeArrows();const name=ray.intersectObjects(handles,false)[0]?.object.userData.handle||null;setArrowState(name,null);return name;}
+ function updateResizeArrows(){for(const target of handles){const g=target.parent;if(!g)continue;const distance=camera.position.distanceTo(g.position),metresPerPixel=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);g.scale.setScalar(clamp(metresPerPixel*49,.22,3.4));const name=target.userData.handle,colour=name===heldArrow?0x1677ec:name===hoveredArrow?0x4b9dff:0xffffff;for(const part of g.children)if(part!==target&&part.material?.color)part.material.color.setHex(colour);g.updateMatrixWorld(true);}}
  /* IDEARE object selection: screen-space actions, no opaque corner blocks. */
  const selectionBounds=new THREE.Box3();
  const selectionWire=new THREE.Box3Helper(selectionBounds,0x2eaf83);
@@ -445,7 +450,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
     }
     walls.push({group:wg,x:center[0],z:center[1],axis,active,ghost,side:sideFor(nearWall,model.floors[Math.round(y/STOREY)]||[])});
    }
-  }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(o.type==='Tiles'&&!ghost)drawFloorFinish(group,o,y,active,i);if(active&&!ghost&&!model.roofView&&(o.type==='Tiles'||ROOM.has(o.type))){grid(group,x,z,w,d,y+top+.009,MAJOR_GRID,themeDark()?0x392f27:0x796b57,.28);fineGrid(group,x,z,w,d,y+top+.008,themeDark()?0x392f27:0x796b57);}if(active&&!ghost&&ROOM.has(o.type)&&w>=2&&d>=1.5)label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected);}
+  }else{let top=o.type==='Tiles'?.075:ROOM.has(o.type)?.035:.025,depth=o.type==='Tiles'?.035:.16;register(box(group,cx,y+top-depth/2,cz,w,depth,d,color,opacity),i,active&&!ghost);if(o.type==='Tiles'&&!ghost)drawFloorFinish(group,o,y,active,i);if(active&&!ghost&&!model.roofView&&(o.type==='Tiles'||ROOM.has(o.type))){grid(group,x,z,w,d,y+top+.009,MAJOR_GRID,themeDark()?0x392f27:0x796b57,.28);fineGrid(group,x,z,w,d,y+top+.008,themeDark()?0x392f27:0x796b57);}if(active&&!ghost&&ROOM.has(o.type)&&w>=2&&d>=1.5)label(group,o.label||o.type,cx,y+.19,cz,w,d,i===model.selected,i);}
   if(active&&i===model.selected&&!ghost&&(o.type!=='Roof'||Math.round(y/STOREY)===model.level)){if(!['Door','Window'].includes(o.type))outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:.10),0xd3944d);corners(o,i,y)}
   if(ghost)outline(content,x,z,w,d,y+(o.type==='Roof'?WALL+.05:o.type==='Foundation'?clamp(Number(o.height)||.18,.1,.6)+.025:.12),model.placement?guideColor():model.ghostValid===false?0xd34b44:0xd3944d);
  }
@@ -564,11 +569,22 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   const minX=Math.min(...cells.map(c=>c[0])),maxX=Math.max(...cells.map(c=>c[0])),minZ=Math.min(...cells.map(c=>c[1])),maxZ=Math.max(...cells.map(c=>c[1]));
   minorGrids.push({mesh:minor,x:(minX+maxX+1)*MAJOR_GRID/2,z:(minZ+maxZ+1)*MAJOR_GRID/2,y});
  }
- function rebuild(){if(!model)return;clearDemolitionPreview();junctionSolids.length=0;junctionParts.length=0;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
+ let liveRoots=null,liveDirty=false;
+ function redrawLive(next){
+  const edit=next.liveEdit,o=next.floors[next.level]?.[edit?.i];
+  if(!edit||!o||!liveRoots||liveRoots.i!==edit.i||liveRoots.level!==next.level||!['Column','Plant','Vehicle','Fence','Pool','Stairs','Tiles'].includes(o.type)||model?.resizeMode!==next.resizeMode)return false;
+  const removed=new Set(),cached=new Set(matCache.values());
+  for(const root of liveRoots.roots){root.traverse(obj=>{removed.add(obj);if(obj.userData.ideareSharedVehicle)return;if(obj.geometry)obj.geometry.dispose();for(const m of Array.isArray(obj.material)?obj.material:[obj.material])if(m&&!cached.has(m)&&!m.userData?.cached){m.map?.dispose();m.dispose();}});content.remove(root);}
+  pick=pick.filter(m=>!removed.has(m));handles=handles.filter(m=>!removed.has(m));labels=labels.filter(m=>!removed.has(m.sprite));minorGrids=minorGrids.filter(m=>!removed.has(m.mesh));
+  model=next;const start=content.children.length;floorObject(o,edit.i,next.level*STOREY,true);liveRoots={i:edit.i,level:next.level,roots:content.children.slice(start)};liveDirty=true;
+  // Render on this pointer animation frame. Avoid a second frame of latency and expensive badge occlusion tests.
+  updateResizeArrows();updateObjectActions();updateLabels();renderer.render(scene,camera);return true;
+ }
+ function rebuild(){if(!model)return;liveRoots=null;liveDirty=false;clearDemolitionPreview();junctionSolids.length=0;junctionParts.length=0;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
   box(content,w/2,-.23,d/2,w,.4,d,dark?'#575747':'#b8bd9c').castShadow=false;if(!model.roofView&&model.level===0){grid(content,0,0,w,d,.004,MAJOR_GRID,dark?0xb5b6a2:0x747c60,.30);fineGrid(content,0,0,w,d,.003,dark?0xb5b6a2:0x747c60);}outline(content,0,0,w,d,.012,dark?0xd4c5ae:0x5b604d);if(w>2*s&&d>2*e)outline(content,s,e,w-2*s,d-2*e,.018,0xb88b55);
   const last=model.roofView?model.floors.length-1:model.level;
   for(let l=0;l<=last;l++){let f=model.floors[l],y=l*STOREY,active=!model.roofView&&l===model.level;
-   f.forEach((o,i)=>{if(o.type==='Wall'||(o.type==='Roof'&&!model.roofView))return;const first=pick.length;floorObject(o,i,y,o.type==='Roof'?model.roofView:active);if(o.type==='Roof')for(let j=first;j<pick.length;j++)pick[j].userData.floor=l;});
+   f.forEach((o,i)=>{if(o.type==='Wall'||(o.type==='Roof'&&!model.roofView))return;const first=pick.length,start=content.children.length;floorObject(o,i,y,o.type==='Roof'?model.roofView:active);if(active&&i===model.selected)liveRoots={i,level:l,roots:content.children.slice(start)};if(o.type==='Roof')for(let j=first;j<pick.length;j++)pick[j].userData.floor=l;});
    floorWalls(f,y,active);
    if(model.roofView||l<model.level)drawAutomaticCeiling(f,y,dark,l);
   }
@@ -651,6 +667,9 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   updateCamera();
  }
  function setModel(next){
+  // Live object edits update only their geometry; rebuild all derived geometry on release.
+  if(next.liveEdit&&redrawLive(next))return;
+  if(liveDirty){staticKey='';liveDirty=false;}
   // The editor resets ground-only tools after changing storeys. Do not render a stale preview.
   model=next.level>0&&GROUND_ONLY.has(next.tool)?{...next,tool:'Select',ghost:null,placement:null}:next;
   const k=model.bounds.slice(0,2).join(':'),levelChanged=lastLevel!==viewLevel();
@@ -730,7 +749,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
  window.addEventListener('afterprint',schedule);
  // Diagnostic marker: only set after this renderer has initialized.
  host.dataset.hcRenderer='smooth-grid-v2';
- return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview,objectDragPoint,resizeDragDelta,screenDragDelta};
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview,objectDragPoint,resizeDragDelta,screenDragDelta,setArrowState,hoverArrow,roomLabelAt};
 }
 
 /* IDEARE WALL EDIT 20261202 */

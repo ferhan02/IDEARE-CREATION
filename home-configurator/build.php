@@ -1,4 +1,5 @@
 <?php
+/* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
 /* IDEARE JUNCTION HUD 20261202 */
 require_once __DIR__.'/planner5d-config.php';
 if (($_GET['engine'] ?? '') !== 'native' && ideare_p5d_embed_url() !== null) { require __DIR__.'/planner5d-editor.php'; return; }
@@ -24,13 +25,8 @@ require __DIR__.'/../includes/customer/header.php';
 <aside class="hc-panel hc-inspector" aria-label="Design inspector"><section id="hc-land-inspector"><h2>Your site</h2><p>Set the land size and assumed clearances. You can orbit, pan and zoom the 3D plot at any stage.</p><p class="hc-step-note">Actual boundaries and setbacks require professional verification.</p></section><section id="hc-build-panel" hidden><h2>Finishes</h2><label>Custom surface colour<input id="custom-finish" type="color" value="#d9c7ac"></label><label>Surface<select id="finish"><option value="#d9c7ac">Timber</option><option value="#e7e5df">Porcelain</option><option value="#9ca9a1">SPC sage</option><option value="#b9b5ae">Stone grey</option></select></label><button id="applyFinish">Apply to selected surface</button><div class="hc-inspector-note"><strong>Ready to review?</strong><p>Open Finalize when you have finished designing.</p><button id="finalize-inspector" type="button">Finalize design <span aria-hidden="true">→</span></button></div></section>
 <section id="hc-final-panel" aria-labelledby="hc-final-title" hidden>
   <div class="hc-final-head"><div><p class="eyebrow">Design review</p><h2 id="hc-final-title" tabindex="-1">Finalize</h2></div><button id="back-build" type="button" title="Return to design" aria-label="Back to build mode">← Build</button></div>
-  <p class="hc-final-intro">Review your project and indicative investment while your 3D design remains open.</p>
-  <section class="hc-final-block" aria-label="Budget and package"><h3>Budget &amp; specification</h3>
-    <label for="budget">Target budget <output id="budgetLabel" for="budget"></output></label><input id="budget" aria-label="Target budget in Malaysian ringgit" type="range" min="150000" max="3000000" step="25000" value="600000"><div class="hc-range-labels"><span>RM 150k</span><span>RM 3m</span></div>
-    <label>Estimate package<select id="tier"><option>Standard</option><option>Executive</option><option>Luxury</option></select></label>
-    <small>Package affects the indicative allowance, not the selected 3D materials.</small>
-  </section>
-  <section class="hc-final-block" aria-label="Estimated investment"><h3>Indicative estimate</h3><div id="estimate" aria-live="polite"></div><small>Illustrative rates only. Excludes land purchase and abnormal works. Not a quotation or structural design.</small></section>
+  <p class="hc-final-intro">Review your design and send your concept to IDEARE while the 3D preview remains open.</p>
+  <section class="hc-final-block"><h3>Design review</h3><p>Review your layout, materials and room names before sharing your concept. You can return to Build at any time.</p></section>
   <section class="hc-final-block"><h3>Project handoff</h3><form id="lead"><label>Name<input name="name" required maxlength="120"></label><label>Phone<input name="phone" required maxlength="50"></label><label>Land location<input name="location" required maxlength="200"></label><label><input type="checkbox" required name="consent"> I agree to send my details and concept to IDEARE.</label><div class="hc-final-actions"><button type="submit">Submit concept</button><button id="report" type="button">Spec sheet / PDF</button></div></form><div id="leadStatus" role="status" aria-live="polite"></div></section></section></aside>
 <?php require __DIR__.'/build-catalogue.php'; ?>
 </div>

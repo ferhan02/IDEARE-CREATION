@@ -1,4 +1,3 @@
-/* IDEARE Phase 4: built-up area and project estimate calculations. Extracted from the audited implementation. */
-const money=n=>'RM '+Math.round(n).toLocaleString('en-MY');
-function area(floors){return floors.reduce((a,f)=>a+f.filter(o=>o.type==='Room'||o.type==='Ground-floor suite'||o.type==='Wet kitchen').reduce((n,o)=>n+o.w*o.h,0),0)}function costs(floors,tier,terrain,siteCondition,utilities){let a=area(floors),pool=floors.flat().filter(o=>o.type==='Pool').reduce((n,o)=>n+o.w*o.h,0),extra=floors.flat().filter(o=>['Patio','Car porch'].includes(o.type)).reduce((n,o)=>n+o.w*o.h,0),wall=floors.flat().filter(o=>o.type==='Wall'&&!o.owner).reduce((n,o)=>n+Math.hypot(o.w,o.h),0),roof=floors.flat().filter(o=>o.type==='Roof').reduce((n,o)=>n+o.w*o.h,0),foundation=floors.flat().filter(o=>o.type==='Foundation').reduce((n,o)=>n+o.w*o.h,0),fence=floors.flat().filter(o=>o.type==='Fence').reduce((n,o)=>n+Math.hypot(o.w,o.h),0),base=a*1500+pool*1600+extra*700+wall*160+roof*220+foundation*180+fence*140,fit=a*({Standard:650,Executive:1000,Luxury:1600}[tier]||650),site=(base+fit)*.09+(terrain==='Sloped'?35000:0)+(siteCondition==='Demolition needed'?25000:0)+(utilities==='Not confirmed'?15000:0);return [base,fit,site]}
-export { money, area, costs };
+/* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
+// Legacy module path: geometry-only area helper. House pricing has been removed.
+export function area(floors){return floors.reduce((a,f)=>a+f.filter(o=>['Room','Ground-floor suite','Wet kitchen'].includes(o.type)).reduce((n,o)=>n+o.w*o.h,0),0);}
