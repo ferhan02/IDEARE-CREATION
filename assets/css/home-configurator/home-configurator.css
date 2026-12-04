@@ -1,3 +1,4 @@
+/* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_ROOF_STARTUP_HOVER_20261204 */
 /* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
 /* Use the exact shared IDEARE palette from ideare-unified-theme.css. */
@@ -278,3 +279,18 @@ html[data-ideare-page="home-configurator"] body:has(> #hc:not(.hc-partner)[data-
 @keyframes hcLogoBreathe{0%,100%{opacity:.62;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}
 @keyframes hcLoadSweep{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
 @media(prefers-reduced-motion:reduce){#hc .hc-loading-mark,#hc .hc-loading-track span{animation:none;}}
+
+/* Live numeric dimensions, anchored to the actual preview. */
+#hc #hc-context.hc-dimensions{left:50%;right:auto;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;gap:5px;padding:9px 12px;border-radius:15px;z-index:35;box-shadow:0 8px 25px #0002;}
+#hc #hc-context.hc-dimensions[hidden]{display:none!important;}
+#hc #hc-context.hc-dimensions #selection{font-weight:700;font-size:11px;line-height:1.2;opacity:.82;text-align:center;}
+#hc #hc-dimension-fields{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;min-width:0;}
+#hc #hc-dimension-fields label{margin:0;display:grid;gap:3px;flex:0 1 105px;min-width:72px;max-width:120px;}
+#hc #hc-dimension-fields label span{font-size:10px;line-height:1.15;white-space:nowrap;color:var(--muted);}
+#hc #hc-dimension-fields input{font-size:13px;font-variant-numeric:tabular-nums;height:34px;padding:5px 7px;border-radius:8px;}
+#hc #hc-dimension-fields input[readonly]{opacity:.66;cursor:default;}
+#hc #hc-dimension-fields input[aria-invalid=true]{border-color:#e06060;outline:1px solid #e06060;}
+#hc #hc-dimension-status{font-size:11px;color:var(--hc-text);text-align:center;margin:0;max-width:100%;}
+#hc #hc-dimension-status:empty{display:none;}
+#hc #hc-context.hc-dimensions #roof-options{padding:0;justify-self:center;}
+@media(max-width:600px){#hc #hc-context.hc-dimensions{bottom:8px;padding:7px;max-width:calc(100% - 18px);}#hc #hc-dimension-fields{gap:5px;}#hc #hc-dimension-fields label{flex-basis:77px;}#hc #hc-dimension-fields input{font-size:12px;height:31px;}}

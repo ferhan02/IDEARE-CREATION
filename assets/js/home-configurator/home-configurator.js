@@ -1,3 +1,4 @@
+/* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_ROOF_STARTUP_HOVER_20261204 */
 /* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
 /* IDEARE_OBJECT_DRAG_ARROWS_20261204 */
@@ -18,7 +19,7 @@ const roofItem=(t,item)=>t==='Roof'||item?.target==='Roof';
 const roofToolAllowed=(t,item)=>roofItem(t,item)||['Select','Delete','Eyedropper','Move house','Move lot'].includes(t)||(t==='Design'&&!item?.target);
 function resetLevelTool(){resizeMode=false;tool='Select';variant=null;ghost=null;selected=-1;catalogue?.clear();stage.style.cursor='grab';}
 function changeLevel(dir){cancelEdit();resetLevelTool();if(roofView){if(dir<0){roofView=false;level=floors.length-1;}}else if(dir>0&&level===floors.length-1){roofView=true;}else{level=Math.max(0,Math.min(floors.length-1,level+dir));}render();}const models=[['Compact 2 bed',7,9,2,1],['Family 3 bed',9,12,3,1],['Wide 4 bed',13,12,4,1],['Double storey 4 bed',9,11,4,2],['Courtyard 3 bed',12,12,3,1],['Double storey 5 bed',12,13,5,2]];let lotMode=null;let catalogue=null,variant=null,finalizing=false,activeStage='land',lastPointer=null;const movement=new Set();const modules=[['Wet kitchen',3,4],['Car porch',5,5],['Ground-floor suite',4,5],['Patio',4,3]];function state(){return {version:2,floors,level,roofLevel:roofView,settings:Object.fromEntries(fields.map(k=>[k,$(k).value])),editor:{stage:activeStage,wallMode}}}function restore(s,restoreEditor=false){validatePlan(s,knownType);floors=s.floors.map(f=>{if(!Array.isArray(f)||f.length>1500)throw Error('Invalid floor');return f.filter(o=>o&&typeof o.type==='string'&&['x','y','w','h'].every(k=>Number.isFinite(o[k])&&Math.abs(o[k])<=100)).map(o=>({...o,color:/^#[0-9a-f]{6}$/i.test(o.color)?o.color:'#d9c7ac'}))});level=Math.max(0,Math.min(floors.length-1,+s.level||0));roofView=s.roofLevel===true;resetLevelTool();fields.forEach(k=>{if(s.settings&&s.settings[k]!=null){if(k==='finish'&&/^#[0-9a-f]{6}$/i.test(s.settings[k])&&![...$(k).options].some(o=>o.value===s.settings[k])){let opt=new Option('Custom colour',s.settings[k]);opt.dataset.custom='1';$(k).add(opt)}$(k).value=s.settings[k];if(k==='finish')$('custom-finish').value=$(k).value}});if(s.version!==2)floors.forEach(f=>f.filter(o=>roomType(o.type)).forEach(o=>addRoomWalls(f,o)));selected=-1;refreshMeasurements();if(restoreEditor){if(wallModes.includes(s.editor?.wallMode))wallMode=s.editor.wallMode;syncWallToggle();const savedStage=s.editor?.stage;const next=['land','build','finalize'].includes(savedStage)?savedStage:(floors.some(f=>f.length)?'build':'land');setStage(next);}render()}function record(){undo.push(copy(state()));if(undo.length>80)undo.shift();redo=[]}function bounds(){return [Math.max(6,Math.min(100,val('lw')||20)),Math.max(6,Math.min(100,val('lh')||30)),Math.max(0,val('side')),Math.max(0,val('end'))]}function fits(o){return geometryValid(o,0,bounds())}
-let rotationPreview=null,resizeMode=false;
+let rotationPreview=null,resizeMode=false,dimensionSession=null,dimensionKey='';
 const fixedStructure=t=>roomType(t)||['Wall','Tiles','Foundation','Patio','Car porch'].includes(t);
 // Autosave only committed geometry; a reload during a drag restores the last committed state.
 let autosaveReady=false,saveTimer=0,lastSaved=null,saveFailed=false,recoveryLocked=false,failedRaw=null;
@@ -78,7 +79,7 @@ function placementGuide(valid){
  }
  return {x,y,anchor,draw:drawing||stamp,roofPreview:o.type==='Roof'&&drawing&&o.w>=.15&&o.h>=.15,valid:!(drawing||stamp)||valid,height:o.type==='Wall'?Math.max(.5,Math.min(2.8,Number(o.height)||2.8)):2.8};
 }
-function pushScene(){const ghostValid=!ghost||validShape(ghost);const displayFloors=rotationPreview?floors.map((f,l)=>l===rotationPreview.level?f.map((o,i)=>i===rotationPreview.i?rotationPreview.object:o):f):floors;scene?.setModel({floors:displayFloors,level,selected,ghost,ghostValid,placement:placementGuide(ghostValid),bounds:bounds(),wallMode,roofView,tool,resizeMode,liveEdit:drag?.objectEdit&&drag.moved?{i:drag.i,handle:drag.handle}:null,selectionMenu:activeStage==='build'&&!drag&&!cameraDrag,showClearances:activeStage==='build'&&!cameraDrag,formatLength:lengthText});return ghostValid;}
+function pushScene(){const ghostValid=!ghost||validShape(ghost);const displayFloors=rotationPreview?floors.map((f,l)=>l===rotationPreview.level?f.map((o,i)=>i===rotationPreview.i?rotationPreview.object:o):f):floors;scene?.setModel({floors:displayFloors,level,selected,ghost,ghostValid,placement:placementGuide(ghostValid),bounds:bounds(),wallMode,roofView,tool,resizeMode,liveEdit:drag?.objectEdit&&drag.moved?{i:drag.i,handle:drag.handle}:null,selectionMenu:activeStage==='build'&&!drag&&!cameraDrag,showClearances:activeStage==='build'&&!cameraDrag,formatLength:lengthText});updateDimensionBar();return ghostValid;}
 function renderMotion(){
  if(activeStage!=='build'||!guideTools.has(tool)||isStamp()){render();return;}
  const valid=pushScene();
@@ -89,7 +90,7 @@ function renderMotion(){
 }
 function render(){let [w,h,s,e]=bounds();
 if(roofView&&!roofToolAllowed(tool,variant))resetLevelTool();
-if(level>0&&['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant','Vehicle'].includes(tool)){tool='Select';variant=null;ghost=null;catalogue?.clear();} pushScene();updateHeld();$('floorLabel').textContent=roofView?'Roof level':level===0?'Ground floor':'Floor '+level;$('prev').disabled=!roofView&&level===0;$('next').disabled=roofView;$('next').title=level===floors.length-1?'Go to roof level':'Go up one storey';$('prev').title=roofView?'Return to highest storey':'Go down one storey';$('next').setAttribute('aria-label',$('next').title);$('prev').setAttribute('aria-label',$('prev').title);$('addFloor').disabled=floors.length>=8;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;let o=list()[selected];$('selection').textContent=o?`${o.label||o.type}: ${dimensions(o)}`:'Select an element';$('hc-context').hidden=!o||activeStage!=='build';$('roof-options').hidden=o?.type!=='Roof';$('eyedropper').setAttribute('aria-pressed',String(tool==='Eyedropper'));$('hc-select').setAttribute('aria-pressed',String(tool==='Select'));$('hc-delete-tool').setAttribute('aria-pressed',String(tool==='Delete'));$('hc-paint-tool').setAttribute('aria-pressed',String(tool==='Paint'||tool==='Design'));$('hc-move').setAttribute('aria-pressed',String(tool==='Move lot'||tool==='Move house'));catalogue?.refresh();$('hint').textContent=(activeStage!=='build'?'Drag to pan · Right drag to orbit · Scroll to zoom':tool==='Select'?(resizeMode?'Pull an arrow to resize · Esc to exit':roofView?'Roof level · Select or resize a roof, or use the Roofs catalogue. Go down to edit interiors.':'Click to select · Drag an object to move · Use Resize arrows for dimensions. Walls and rooms stay fixed.'):tool==='Eyedropper'?'Click any element to pick up a copy.':tool==='Design'?(variant?.target?'Click an existing '+variant.target.toLowerCase()+' · Esc to cancel':'Click an element to recolour it.'):tool==='Move house'||tool==='Move lot'?'Drag to reposition the '+lotMode+' across all storeys; Esc exits.':tool==='Paint'?'Click a wall to apply the chosen paint.':isStamp()?'Move the item to position · Left click to place · Esc to cancel':tool==='Break wall'?`Click a wall to remove a ${lengthText(1)} segment.`:tool==='Delete'?'Click an element or drag a selection box, then confirm deletion. Click a wall to remove 500 mm; Shift-click for a whole wall side or room floor. Drag to preview the selection.':guideTools.has(tool)?(drag&&ghost?(validShape(ghost)?dimensions(ghost)+' · Release to build':'Drag to position · Esc to cancel'):'Drag from the guide to draw '+(tool==='Tiles'?'a floor':tool.toLowerCase())+' · 100 mm fine grid · Esc to cancel'):'Drag on the grid to place '+tool.toLowerCase()+'.');document.querySelectorAll('#presets button').forEach((b,i)=>{let m=models[i];b.disabled=m[1]+.18>w-2*s||m[2]+.18>h-2*e});document.querySelectorAll('#modules button').forEach((b,i)=>b.disabled=!moduleSpot(modules[i]));queueSave();}
+if(level>0&&['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant','Vehicle'].includes(tool)){tool='Select';variant=null;ghost=null;catalogue?.clear();} pushScene();updateHeld();$('floorLabel').textContent=roofView?'Roof level':level===0?'Ground floor':'Floor '+level;$('prev').disabled=!roofView&&level===0;$('next').disabled=roofView;$('next').title=level===floors.length-1?'Go to roof level':'Go up one storey';$('prev').title=roofView?'Return to highest storey':'Go down one storey';$('next').setAttribute('aria-label',$('next').title);$('prev').setAttribute('aria-label',$('prev').title);$('addFloor').disabled=floors.length>=8;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;let o=list()[selected];updateDimensionBar();$('eyedropper').setAttribute('aria-pressed',String(tool==='Eyedropper'));$('hc-select').setAttribute('aria-pressed',String(tool==='Select'));$('hc-delete-tool').setAttribute('aria-pressed',String(tool==='Delete'));$('hc-paint-tool').setAttribute('aria-pressed',String(tool==='Paint'||tool==='Design'));$('hc-move').setAttribute('aria-pressed',String(tool==='Move lot'||tool==='Move house'));catalogue?.refresh();$('hint').textContent=(activeStage!=='build'?'Drag to pan · Right drag to orbit · Scroll to zoom':tool==='Select'?(resizeMode?'Pull an arrow to resize · Esc to exit':roofView?'Roof level · Select or resize a roof, or use the Roofs catalogue. Go down to edit interiors.':'Click to select · Drag an object to move · Use Resize arrows for dimensions. Walls and rooms stay fixed.'):tool==='Eyedropper'?'Click any element to pick up a copy.':tool==='Design'?(variant?.target?'Click an existing '+variant.target.toLowerCase()+' · Esc to cancel':'Click an element to recolour it.'):tool==='Move house'||tool==='Move lot'?'Drag to reposition the '+lotMode+' across all storeys; Esc exits.':tool==='Paint'?'Click a wall to apply the chosen paint.':isStamp()?'Move the item to position · Left click to place · Esc to cancel':tool==='Break wall'?`Click a wall to remove a ${lengthText(1)} segment.`:tool==='Delete'?'Click an element or drag a selection box, then confirm deletion. Click a wall to remove 500 mm; Shift-click for a whole wall side or room floor. Drag to preview the selection.':guideTools.has(tool)?(drag&&ghost?(validShape(ghost)?dimensions(ghost)+' · Release to build':'Drag to position · Esc to cancel'):'Drag from the guide to draw '+(tool==='Tiles'?'a floor':tool.toLowerCase())+' · 100 mm fine grid · Esc to cancel'):'Drag on the grid to place '+tool.toLowerCase()+'.');document.querySelectorAll('#presets button').forEach((b,i)=>{let m=models[i];b.disabled=m[1]+.18>w-2*s||m[2]+.18>h-2*e});document.querySelectorAll('#modules button').forEach((b,i)=>b.disabled=!moduleSpot(modules[i]));queueSave();}
 // Finance is a review-only concern: it never changes the design or catalogue availability.
 
 function setStage(next){
@@ -377,12 +378,69 @@ function rotatedOpeningCandidate(original,turned){
  }
  options.sort((a,b)=>a.dist-b.dist);return options.find(q=>checkCandidate(q.object,level,floors,bounds(),original))?.object||null;
 }
+// Live dimension inspector; all geometry remains in metres.
+function dimensionSpecs(o){
+ const type=o.type,opening=['Door','Window'].includes(type),line=['Wall','Fence'].includes(type),editable=resizablePlaced(o),out=[];
+ const add=(key,label,value,min,max,locked=false,angle=false)=>out.push({key,label,value,min,max,locked,angle});
+ if(line){add('length','Length',Math.hypot(o.w,o.h),.5,100,!editable);add('height','Height',type==='Wall'?Number(o.height)||2.8:1.1,0,3.2,true);}
+ else if(opening){add('openingWidth','Width',Math.max(o.w,o.h),.4,100);add('height','Height',openingHeight(o),.4,type==='Door'?2.7:1.85);if(type==='Window')add('sill','Elevation',openingSill(o),0,2.4);}
+ else {const min=['Stairs','Pool'].includes(type)?.5:.15;add('w','Width',o.w,min,100,!editable);add('h','Depth',o.h,min,100,!editable);
+  if(type==='Roof'){add('roofRise','Height (rise)',o.style==='gable'?Math.min(2.6,Math.max(.55,Number(o.roofRise)||Math.min(o.w,o.h)*.30)):.18,.55,2.6,o.style!=='gable');add('roofBase','Elevation',2.84,0,3.2,true);}
+  else if(['Column','Plant'].includes(type))add('height','Height',Number(o.height)||(type==='Column'?2.8:1),.15,3.2);
+  else if(type==='Stairs')add('height','Rise',3.2,0,3.2,true);
+  else if(type==='Foundation')add('height','Height',Number(o.height)||.18,0,.6,true);
+  else if(isVehicle(o)){add('height','Height',o.height,0,3.2,true);add('angle','Angle',o.angle||0,0,359.999999,false,true);}
+ }
+ return out;
+}
+function dimensionCandidate(o,key,value,link){
+ const n={...o},horizontal=Math.abs(o.w)>=Math.abs(o.h);
+ if(key==='length'){if(horizontal)n.w=(Math.sign(o.w)||1)*value;else n.h=(Math.sign(o.h)||1)*value;}
+ else if(key==='openingWidth'){const k=horizontal?'w':'h',p=horizontal?'x':'y';n[p]+=(o[k]-value)/2;n[k]=value;}
+ else if(key==='w'||key==='h'){const p=key==='w'?'x':'y';if(!(o.type==='Roof'&&link))n[p]+=(o[key]-value)/2;n[key]=value;}
+ else n[key]=value;
+ return n;
+}
+function dimensionDisplay(spec){return spec.angle?String(Number(spec.value.toFixed(3))):inputValue(spec.value,measurementUnit);}
+function updateDimensionBar(){
+ const bar=$('hc-context'),fieldsEl=$('hc-dimension-fields'),status=$('hc-dimension-status'),o=list()[selected];
+ const show=activeStage==='build'&&tool==='Select'&&!!o;
+ bar.hidden=!show;if(!show){dimensionKey='';dimensionSession=null;return;}
+ const specs=dimensionSpecs(o),key=[level,selected,o.type,o.style,measurementUnit,specs.map(s=>s.key+':'+s.locked).join(',')].join('|');
+ $('selection').textContent=o.label||o.type;$('roof-options').hidden=o.type!=='Roof';
+ if(key!==dimensionKey){dimensionSession=null;dimensionKey=key;fieldsEl.replaceChildren();status.textContent='';
+  for(const spec of specs){const label=document.createElement('label'),caption=document.createElement('span'),input=document.createElement('input');caption.textContent=spec.label+' ('+(spec.angle?'°':measurementUnit)+')';input.type='number';input.step='any';input.dataset.dimension=spec.key;input.readOnly=spec.locked;input.setAttribute('aria-label',caption.textContent);label.append(caption,input);fieldsEl.append(label);
+   input.addEventListener('focus',()=>{dimensionSession={input,key,recorded:false};movement.clear();clearToolHover();});
+   input.addEventListener('input',()=>{
+    if(dimensionKey!==key||drag||cameraDrag||input.readOnly)return;
+    const current=list()[selected],s=dimensionSpecs(current).find(v=>v.key===spec.key);if(!s)return;
+    const raw=input.valueAsNumber,value=s.angle?raw:toMetres(raw,measurementUnit);
+    const fail=message=>{input.setAttribute('aria-invalid','true');status.textContent=message;};
+    if(!Number.isFinite(value)||value<s.min-1e-8||value>s.max+1e-8){fail('Enter a valid '+s.label.toLowerCase()+'.');return;}
+    const v=Math.max(s.min,Math.min(s.max,value));if(Math.abs(v-s.value)<1e-8){input.removeAttribute('aria-invalid');status.textContent='';return;}
+    const link=current.type==='Roof'&&$('roof-link').checked,next=dimensionCandidate(current,s.key,v,link);
+    let updated=null;
+    if(link&&(s.key==='w'||s.key==='h')){const f=resizeRoofWalls(list(),current,next,s.key==='w'?'e':'s');f[selected]=next;const after=floors.map((row,l)=>l===level?f:row);if(checkTransition(floors,after,bounds()))updated=f;}
+    else if(checkCandidate(next,level,floors,bounds(),current)){updated=list().slice();updated[selected]=next;}
+    if(!updated){fail('Blocked by another element, supporting wall or boundary.');return;}
+    if(!dimensionSession||dimensionSession.input!==input)dimensionSession={input,key,recorded:false};
+    if(!dimensionSession.recorded){record();dimensionSession.recorded=true;}
+    floors[level]=updated;input.removeAttribute('aria-invalid');status.textContent='';render();
+   });
+   input.addEventListener('blur',()=>{if(dimensionSession?.input===input)dimensionSession=null;input.removeAttribute('aria-invalid');status.textContent='';if(dimensionKey===key){const current=list()[selected],s=current&&dimensionSpecs(current).find(v=>v.key===spec.key);if(s)input.value=dimensionDisplay(s);} });
+   input.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();input.blur();}});
+  }
+ }
+ for(const s of specs){const input=fieldsEl.querySelector('[data-dimension="'+s.key+'"]');if(!input)continue;input.disabled=!!drag||!!cameraDrag;input.min=s.angle?String(s.min):inputValue(s.min,measurementUnit);input.max=s.angle?String(s.max):inputValue(s.max,measurementUnit);if(document.activeElement!==input)input.value=dimensionDisplay(s);}
+}
+function focusDimension(key){updateDimensionBar();const field=(key&&$('hc-dimension-fields').querySelector('[data-dimension="'+key+'"]'))||$('hc-dimension-fields').querySelector('input:not([readonly]):not([disabled])');if(field){field.focus();field.select();}}
+
 function selectionAction(action){
  if(activeStage!=='build'||tool!=='Select'||drag||cameraDrag)return;
  const i=selected,o=list()[i];if(action==='rotate-fine'&&isVehicle(o)){rotateVehicle(i);return;}if(!o||!actionsFor(o).includes(action))return;
  if(['door','swing','hinge'].includes(action)){changeDoorPose(i,action);return;}
  if(action==='resize'){resizeMode=!resizeMode;render();return;}
-  if(action==='elevation'){windowElevation(i);return;}
+  if(action==='elevation'){focusDimension('sill');return;}
  if(action==='focus'){scene?.focusSelected();return;}
  if(action==='colour'){showDesign(i);return;}
  if(action==='rotate'&&rotatablePlaced(o)){
@@ -393,22 +451,7 @@ function selectionAction(action){
 }
  if(action==='duplicate'){eyedrop(o);return;}
  if(action==='delete'){confirmDemolition([{i,floor:level,point:pickedWallPoint?.object===o&&pickedWallPoint.level===level?pickedWallPoint.point:{x:o.x+o.w/2,y:o.y+o.h/2}}]);return;}
- if(action!=='dimensions')return;
- openDialog('Element dimensions');dialogText((o.label||o.type)+' · '+dimensions(o));
- // Fixed building elements retain the existing room/wall demolition rules.
- if(isVehicle(o)){dialogText('Fixed reference vehicle size. Use Rotate vehicle to change its direction.');return;}
- if(fixedStructure(o.type)||o.type==='Roof'){dialogText(o.type==='Roof'?'Use the roof side arrows to resize.':'This is a fixed building element.');return;}
- const opening=['Door','Window'].includes(o.type),fence=o.type==='Fence',horizontal=Math.abs(o.w)>=Math.abs(o.h),unit=measurementUnit;
- const values=fence?[["Length",Math.hypot(o.w,o.h)]]:opening?[["Width",Math.max(o.w,o.h)],["Height",o.height||(o.type==='Door'?2.1:1.2)]]:[["Width",o.w],["Depth",o.h]];
- const inputs=values.map(([name,value])=>{const label=document.createElement('label');label.textContent=name+' ('+unit+')';const field=document.createElement('input');field.type='number';field.step='any';field.min='0';field.value=inputValue(value,unit);label.append(field);content.append(label);return field;});
- const error=document.createElement('p');error.setAttribute('role','status');content.append(error);
- dialogButton('Apply dimensions',()=>{
-  if(list()[i]!==o){dialog.close();return;}
-  const [a,b]=inputs.map(f=>toMetres(f.valueAsNumber,unit));if(!Number.isFinite(a)||a<=0||(!fence&&(!Number.isFinite(b)||b<=0))){error.textContent='Enter valid positive dimensions.';return;}
-  const next={...o};if(fence){if(a<.5){error.textContent='Fence length must be at least '+lengthText(.5)+'.';return;}if(horizontal)next.w=Math.sign(o.w||1)*a;else next.h=Math.sign(o.h||1)*a;}else if(opening){const limit=o.type==='Door'?2.7:1.85;if(a<.4||b<.4||b>limit){error.textContent='Opening dimensions are outside the supported range.';return;}if(horizontal){next.x+=(o.w-a)/2;next.w=a;}else{next.y+=(o.h-a)/2;next.h=a;}next.height=b;}else{next.x+=(o.w-a)/2;next.y+=(o.h-b)/2;next.w=a;next.h=b;}
-  if(!checkCandidate(next,level,floors,bounds(),o)){error.textContent='Blocked by a wall, another element, or the land clearance.';return;}
-  record();list()[i]=next;dialog.close();render();
- });
+ if(action==='dimensions')focusDimension();
 }
 
 function transformLot(source,mode,dx,dy,rotate){return transformPlanLot(source,mode,dx,dy,rotate,bounds,checkTransition);}
@@ -427,7 +470,7 @@ $('hc-rotate').onclick=e=>{if(activeStage==='build')rotateLot(e.shiftKey||tool==
 $('hc-bulldoze').onclick=()=>{openDialog('Bulldoze');dialogText('Choose what to clear. Both actions can be undone.');dialogButton('Use Sledgehammer to remove structures',()=>{dialog.close();selectTool('Delete')});dialogButton('Flatten terrain — keep buildings',()=>{if(!confirm('Reset terrain to Flat?'))return;record();$('terrain').value='Flat';dialog.close();render()});};
 function readLibrary(){try{let data=JSON.parse(localStorage.getItem('ideare-home-library')||'[]');return Array.isArray(data)?data:[]}catch(e){return []}}
 function writeLibrary(data){try{localStorage.setItem('ideare-home-library',JSON.stringify(data));return true}catch(e){showEditorNotice('Library storage unavailable or full.');return false}}
-function libraryMenu(){openDialog('My Library');let recovery=failedRaw;try{recovery=recovery||localStorage.getItem('ideare-home-plan-recovery');}catch(_){}if(recovery){dialogButton('Export recovery draft',()=>{const url=URL.createObjectURL(new Blob([recovery],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ideare-home-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});} dialogText('Saved on this browser only. Save named copies or restore a previous build.');let label=document.createElement('label');label.textContent='Design name';let input=document.createElement('input');input.maxLength=80;input.value='My home';label.append(input);content.append(label);dialogButton('Save current lot',()=>{let name=input.value.trim();if(!name)return;let data=readLibrary();if(data.length>=20){showEditorNotice('Library full. Delete an old design first.');return}data.push({name,plan:copy(state())});if(writeLibrary(data)){ $('save').click();libraryMenu()}});readLibrary().forEach((entry,index)=>{let row=document.createElement('div');row.className='hc-library-entry';let name=document.createElement('span');name.textContent=entry.name;row.append(name);for(let action of ['Load','Delete']){let b=document.createElement('button');b.type='button';b.textContent=action;b.onclick=()=>{if(action==='Load'){if(!confirm('Replace current design with this library copy?'))return;try{record();restore(entry.plan,true);dialog.close();selectTool('Select');scene?.fit();saveDraft()}catch(e){showEditorNotice('Library design could not be loaded.')}}else{if(!confirm('Delete this library copy?'))return;let data=readLibrary();data.splice(index,1);if(writeLibrary(data))libraryMenu()}};row.append(b)}content.append(row)});}
+function libraryMenu(){openDialog('My Library');let recovery=failedRaw;try{recovery=recovery||localStorage.getItem('ideare-home-plan-recovery');}catch(_){}if(recovery){dialogButton('Export recovery draft',()=>{const url=URL.createObjectURL(new Blob([recovery],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ideare-home-recovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});} dialogText('Saved on this browser only. Save named copies or restore a previous build.');let label=document.createElement('label');label.textContent='Design name';let input=document.createElement('input');input.maxLength=80;input.value='My home';label.append(input);content.append(label);dialogButton('Save current lot',()=>{let name=input.value.trim();if(!name)return;let data=readLibrary();if(data.length>=20){showEditorNotice('Library full. Delete an old design first.');return}data.push({name,plan:copy(state())});if(writeLibrary(data)){ $('save').click();libraryMenu()}});readLibrary().forEach((entry,index)=>{let row=document.createElement('div');row.className='hc-library-entry';let name=document.createElement('span');name.textContent=entry.name;row.append(name);for(let action of ['Load','Delete']){let b=document.createElement('button');b.type='button';b.textContent=action;b.onclick=async()=>{if(action==='Load'){if(!confirm('Replace current design with this library copy?'))return;try{validatePlan(entry.plan,knownType);dialog.close();loading(true,'Opening your design…');record();restore(entry.plan,true);selectTool('Select');scene?.fit();const unavailable=await scene.waitForPreview((done,total)=>{$('hc-load-message').textContent=total?'Loading 3D models · '+done+' of '+total:'Opening your design…';});loading(false);saveDraft();if(unavailable)showEditorNotice('Some vehicle models could not load. Reference placeholders are shown; reload to retry.');}catch(e){loading(false);showEditorNotice('Library design could not be loaded.');}}else{if(!confirm('Delete this library copy?'))return;let data=readLibrary();data.splice(index,1);if(writeLibrary(data))libraryMenu()}};row.append(b)}content.append(row)});}
 $('hc-library').onclick=libraryMenu;
 const editingTarget=el=>el?.closest?.('input,textarea,select,[contenteditable=true]');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(dialog.open)return;if(drag||tool!=='Select'||cameraDrag){e.preventDefault();cancelEdit();if(cameraDrag){let id=cameraDrag.id;cameraDrag=null;if(stage.hasPointerCapture?.(id))stage.releasePointerCapture(id)}selectTool('Select');return}if(resizeMode){resizeMode=false;render();return}if(selected!==-1&&activeStage==='build'){selected=-1;render();return}if(finalizing&&$('hc-final-panel').contains(document.activeElement))setFinalize(false);return}if(editingTarget(e.target)||dialog.open||e.altKey)return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(activeStage==='build'&&['z','y'].includes(k)){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click()}return;}if(['w','a','s','d'].includes(k)){e.preventDefault();movement.add(k)}else if(k==='delete'&&activeStage==='build'){e.preventDefault();$('status').textContent='Use the Sledgehammer (K) to remove building elements.';}else if(activeStage==='build'&&['e','i','h','r','k','u','y'].includes(k)){e.preventDefault();if(e.repeat)return;if(k==='e'||k==='i')$('eyedropper').click();else if(k==='h')$('hc-select').click();else if(k==='r')$('hc-paint-tool').click();else if(k==='k')$('hc-delete-tool').click();else startLot(k==='u'?'house':'lot')}});
@@ -468,9 +511,10 @@ const loader=$('hc-load'),studio=$('hc');loader.dataset.started='1';
    if(shared&&saved){const local=localStorage.getItem('ideare-home-plan');if(local&&local!==raw){let archived=false;try{const old=JSON.parse(local);validatePlan(old,knownType);archived=preserveDraft(old);}catch(_){}if(!archived){recoveryLocked=true;failedRaw=local;}}restore(saved,true);restored=true;}
    else if(saved||entries.length){loading(false);const choice=await chooseSaved(saved,entries);loading(true,'Opening your design…');if(choice.plan){restore(choice.plan,true);restored=true;}}
   }catch(e){failedRaw=raw??(shared?location.hash:null);recoveryLocked=true;try{if(failedRaw&&!localStorage.getItem('ideare-home-plan-recovery'))localStorage.setItem('ideare-home-plan-recovery',failedRaw);}catch(_){}console.warn('IDEARE draft recovery',e);}
-  render();scene.fit();await scene.nextFrame();loading(false);autosaveReady=true;
+  render();scene.fit();const unavailable=await scene.waitForPreview((done,total)=>{$('hc-load-message').textContent=total?'Loading 3D models · '+done+' of '+total:'Preparing your design studio…';});loading(false);autosaveReady=true;
   if(!recoveryLocked&&saveDraft()&&shared&&restored){try{history.replaceState(null,'',location.pathname+location.search)}catch(_){}}
   if(recoveryLocked)showEditorNotice('Draft recovery needed · autosave paused. Export from My Library or use Save to replace.');else if(restored&&!saveFailed)$('status').textContent='Design restored · autosave on.';else if(!saveFailed)$('status').textContent='Autosave on.';
+   if(unavailable&&!recoveryLocked)showEditorNotice('Some vehicle models could not load. Reference placeholders are shown; reload to retry.');
  }
  boot().catch(loadError);})();
 

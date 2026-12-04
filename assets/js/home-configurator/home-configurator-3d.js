@@ -1,3 +1,4 @@
+/* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_ROOF_STARTUP_HOVER_20261204 */
 /* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
 /* IDEARE_OBJECT_DRAG_ARROWS_20261204 */
@@ -400,7 +401,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    const h=clamp(Number(o.height)||1,.15,3.2);const tree=o.style==='tree';if(tree)register(box(group,cx,y+h*.29,cz,Math.min(.18,w*.18),h*.58,Math.min(.18,d*.18),'#80664c',opacity),i,active&&!ghost);const foliage=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),material(color,opacity));foliage.scale.set(w*.5,h*(tree?.36:.5),d*.5);foliage.position.set(cx,y+h*(tree?.64:.5),cz);foliage.castShadow=true;foliage.receiveShadow=true;group.add(foliage);register(foliage,i,active&&!ghost);
   }else if(o.type==='Roof'){
    const bottom=y+WALL+.04;let group2=new THREE.Group();content.add(group2);roofs.push({group:group2,active,ghost,i});
-   if(o.style==='gable'){let ridgeAlongX=w>=d,span=ridgeAlongX?d:w,rise=Math.min(2.6,Math.max(.55,span*.30)),angle=Math.atan2(rise,span/2),slope=Math.hypot(span/2,rise);for(let side of [-1,1]){let m=box(group2,cx+(ridgeAlongX?0:side*w/4),bottom+rise/2,cz+(ridgeAlongX?side*d/4:0),ridgeAlongX?w+.25:slope,.12,ridgeAlongX?slope:d+.25,color,opacity);if(ridgeAlongX)m.rotation.x=side*angle;else m.rotation.z=-side*angle;register(m,i,active&&!ghost)}let gable=new THREE.Shape();gable.moveTo(-span/2,0);gable.lineTo(span/2,0);gable.lineTo(0,rise);gable.closePath();for(let side of [-1,1]){let mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(gable,{depth:.12,bevelEnabled:false}),material(color,opacity));mesh.position.set(cx+(ridgeAlongX?side*w/2:0),bottom,cz+(ridgeAlongX?0:side*d/2));if(ridgeAlongX)mesh.rotation.y=Math.PI/2;group2.add(mesh);register(mesh,i,active&&!ghost)}}else register(box(group2,cx,bottom+.09,cz,w+.2,.18,d+.2,color,opacity),i,active&&!ghost);
+   if(o.style==='gable'){let ridgeAlongX=w>=d,span=ridgeAlongX?d:w,rise=Math.min(2.6,Math.max(.55,Number(o.roofRise)||span*.30)),angle=Math.atan2(rise,span/2),slope=Math.hypot(span/2,rise);for(let side of [-1,1]){let m=box(group2,cx+(ridgeAlongX?0:side*w/4),bottom+rise/2,cz+(ridgeAlongX?side*d/4:0),ridgeAlongX?w+.25:slope,.12,ridgeAlongX?slope:d+.25,color,opacity);if(ridgeAlongX)m.rotation.x=side*angle;else m.rotation.z=-side*angle;register(m,i,active&&!ghost)}let gable=new THREE.Shape();gable.moveTo(-span/2,0);gable.lineTo(span/2,0);gable.lineTo(0,rise);gable.closePath();for(let side of [-1,1]){let mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(gable,{depth:.12,bevelEnabled:false}),material(color,opacity));mesh.position.set(cx+(ridgeAlongX?side*w/2:0),bottom,cz+(ridgeAlongX?0:side*d/2));if(ridgeAlongX)mesh.rotation.y=Math.PI/2;group2.add(mesh);register(mesh,i,active&&!ghost)}}else register(box(group2,cx,bottom+.09,cz,w+.2,.18,d+.2,color,opacity),i,active&&!ghost);
    if(/^#[0-9a-f]{6}$/i.test(o.fascia||'')){
     const trim=o.fascia,th=.075;for(const [xx,zz,ww,dd] of [[cx,z,w,th],[cx,z+d,w,th],[x,cz,th,d],[x+w,cz,th,d]])register(box(group2,xx,bottom+.045,zz,ww,.09,dd,trim,opacity),i,active&&!ghost);
    }
@@ -638,6 +639,16 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
  /* Render only while something is changing; no continuous idle WebGL rendering. */
  const frameWaiters=[];
  function nextFrame(){return new Promise((resolve,reject)=>{frameWaiters.push({resolve,reject});schedule();});}
+ // Readiness is tied to the visible plan's actual GLB promises, not the first placeholder frame.
+ async function waitForPreview(progress){
+  if(!model)throw Error('No preview model');
+  const last=model.roofView?model.floors.length-1:model.level,vehicles=new Map();
+  for(const floor of model.floors.slice(0,last+1))for(const o of floor)if(isVehicle(o)&&!vehicles.has(o.vehicleId))vehicles.set(o.vehicleId,vehicleAsset(o));
+  const entries=[...vehicles.values()];let done=0;progress?.(done,entries.length);
+  await Promise.all(entries.map(async entry=>{if(entry.promise)await entry.promise;done++;progress?.(done,entries.length);}));
+  staticKey='';rebuild();await nextFrame();await nextFrame();
+  return entries.filter(entry=>entry.state!=='ready').length;
+ }
  function schedule(){if(frame||document.hidden)return;frame=requestAnimationFrame(now=>{
   frame=0;if(document.hidden){lastFrame=0;return;}
   const dt=lastFrame?clamp((now-lastFrame)/1000,.001,.05):1/60;lastFrame=now;
@@ -666,7 +677,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
     right=Math.max(right,Math.max(o.x,o.x+o.w)+pad);
     front=Math.min(front,Math.min(o.y,o.y+o.h)-pad);
     back=Math.max(back,Math.max(o.y,o.y+o.h)+pad);
-    const h=o.type==='Roof'?WALL+.04+(o.style==='gable'?Math.min(2.6,Math.max(.55,Math.min(o.w,o.h)*.30))+.15:.18):o.type==='Stairs'?STOREY:o.type==='Wall'?clamp(Number(o.height)||WALL,.5,WALL):o.type==='Fence'?1.1:['Column','Plant'].includes(o.type)?clamp(Number(o.height)||1,.15,3.2):o.type==='Door'||o.type==='Window'?WALL:.6;
+    const h=o.type==='Roof'?WALL+.04+(o.style==='gable'?Math.min(2.6,Math.max(.55,Number(o.roofRise)||Math.min(o.w,o.h)*.30))+.15:.18):o.type==='Stairs'?STOREY:o.type==='Wall'?clamp(Number(o.height)||WALL,.5,WALL):o.type==='Fence'?1.1:['Column','Plant'].includes(o.type)?clamp(Number(o.height)||1,.15,3.2):o.type==='Door'||o.type==='Window'?WALL:.6;
     top=Math.max(top,l*STOREY+h);
    }
   }
@@ -763,7 +774,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
  window.addEventListener('afterprint',schedule);
  // Diagnostic marker: only set after this renderer has initialized.
  host.dataset.hcRenderer='smooth-grid-v2';
- return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview,objectDragPoint,resizeDragDelta,screenDragDelta,setArrowState,hoverArrow,roomLabelAt,setToolHover,nextFrame};
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview,objectDragPoint,resizeDragDelta,screenDragDelta,setArrowState,hoverArrow,roomLabelAt,setToolHover,nextFrame,waitForPreview};
 }
 
 /* IDEARE WALL EDIT 20261202 */

@@ -1,4 +1,5 @@
 <?php
+/* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
 declare(strict_types=1);
 /* IDEARE WALL EDIT 20261202 */
@@ -41,6 +42,7 @@ foreach($floors as $level=>$floor){
             foreach(['w','h','height'] as $i=>$k){$v=$o[$k]??null;if((!is_int($v)&&!is_float($v))||!is_finite((float)$v)||abs($v-$specs[$id][$i])>=.00001)fail('Invalid vehicle dimensions',422);}
         }
         // IDEARE_WALL_MAGNET_QUARTER_TURN_20261203
+        if(array_key_exists('roofRise',$o)){ $rise=$o['roofRise']; if($o['type']!=='Roof'||($o['style']??'')!=='gable'||(!is_int($rise)&&!is_float($rise))||!is_finite((float)$rise)||$rise<.55||$rise>2.6)fail('Invalid roof rise',422); }
         if(array_key_exists('stairAxis',$o)&&($o['type']!=='Stairs'||!in_array($o['stairAxis'],['x','z'],true)))fail('Invalid stair direction',422);
         if(array_key_exists('stairReverse',$o)&&($o['type']!=='Stairs'||!is_bool($o['stairReverse'])))fail('Invalid stair direction',422);
         if(array_key_exists('floorTurn',$o)&&($o['type']!=='Tiles'||!is_int($o['floorTurn'])||$o['floorTurn']<0||$o['floorTurn']>3))fail('Invalid floor orientation',422);
