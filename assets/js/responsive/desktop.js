@@ -1,11 +1,12 @@
 import { mountPinnedServiceStory } from './story.js';
-import { mountPortfolioWhenReady } from './portfolio-init.js';
+import { mountPortfolioWhenReady } from './portfolio-init.js?v=page-split1';
 
 export function mount({ page, motion }) {
   const clean = [];
+  if (page === 'portfolio') clean.push(mountPortfolioWhenReady());
   if (page === 'home') {
     clean.push(mountPinnedServiceStory({motion}));
-    clean.push(mountPortfolioWhenReady());
+
     // Gentle magnetic movement on the actual CTA, never on links/nav everywhere.
     if (!motion.matches && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
       document.querySelectorAll('.home-hero-actions .btn, .studio-actions .btn').forEach(button => {

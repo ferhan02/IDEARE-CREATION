@@ -32,7 +32,7 @@ $pageScripts = $pageScripts ?? [];
 <!-- Orbit link-drag suppression and Firefox compositing optimizations. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/inspiration/orbit-browser-fix.css?v=20261117">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/home-project-journey.js?v=20261202-no-booking"></script>
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-showcase.js"></script>
+
 <!-- Homepage wheel navigation is inline so browser cache and missing asset paths cannot disable it. -->
 <script>
 (() => {
@@ -146,8 +146,11 @@ $pageScripts = $pageScripts ?? [];
 })();
 </script>
 <?php endif; ?>
+<?php if (($idearePage ?? '') === 'portfolio'): ?>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-showcase.js?v=page-split1"></script>
+<?php endif; ?>
 <!-- This loader uses matchMedia, not user-agent strings or a paid detection API. -->
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/responsive/shared.js?v=20261201-phase51"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/responsive/shared.js?v=page-split1"></script>
 <style id="ideare-whatsapp-style">
 html body a.ideare-whatsapp-float {
   position: fixed; right: max(24px, env(safe-area-inset-right, 0px));
@@ -191,9 +194,11 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 </script>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/portfolio-alignment.css?v=20261202-portfolio-only">
 <!-- Project exhibition: loaded after existing modal and theme styles; homepage carousel untouched. -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-exhibition.css?v=20261124-exhibition-2">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/designer-anchor.js?v=20261202-portfolio-only"></script>
 <?php endif; ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/pages/visit-layout.css?v=20261201-map2">
+<?php if (($idearePage ?? '') === 'portfolio'): ?>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-exhibition.css?v=page-split1">
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
+<?php endif; ?>
 </body></html>

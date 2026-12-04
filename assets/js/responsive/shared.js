@@ -29,7 +29,7 @@
     }
     root.dataset.deviceLayout = next;
     try {
-      const module = await import(new URL(`${next}.js`, assetBase).href);
+      const module = await import(new URL(`${next}.js?v=page-split1`, assetBase).href);
       if (id !== epoch || getMode() !== next) return;
       cleanup = typeof module.mount === 'function'
         ? module.mount({ root, page: root.dataset.idearePage || 'general', motion })

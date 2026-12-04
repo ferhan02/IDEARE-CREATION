@@ -1,6 +1,6 @@
 /* IDEARE | The private project exhibition. All selectors are confined to the
    fullscreen project modal. The homepage gallery and Inspiration are untouched. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition {
   --ex-bg: #171512;
   --ex-bg-rgb: 23,21,18;
   --ex-ink: #f1ebe1;
@@ -18,7 +18,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition {
   z-index: 10020;
   transition: opacity .48s ease, visibility 0s linear .66s !important;
 }
-html[data-theme="light"][data-ideare-page="home"] body .portfolio-modal.ideare-exhibition {
+html[data-theme="light"][data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition {
   --ex-bg: #f4f0e9;
   --ex-bg-rgb: 244,240,233;
   --ex-ink: #25211c;
@@ -29,14 +29,14 @@ html[data-theme="light"][data-ideare-page="home"] body .portfolio-modal.ideare-e
   --ex-light: rgba(174,132,79,.11);
   --ex-shadow: rgba(62,45,28,.10);
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.is-open {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.is-open {
   transition: opacity .36s ease, visibility 0s !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-backdrop {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-backdrop {
   background: rgba(15,13,11,.72) !important;
   backdrop-filter: none !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel {
   display: flex !important;
   flex-direction: column;
   position: relative;
@@ -66,12 +66,12 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   transition: transform .66s cubic-bezier(.22,1,.36,1) !important;
   scroll-behavior: auto !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.is-open .portfolio-modal-panel {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.is-open .portfolio-modal-panel {
   transform: translateY(0) !important;
 }
 /* The only navigation fade is at the top, not a solid bar. Its negative
    margin prevents the decorative layer taking any layout space. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel::before {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel::before {
   content: '';
   display: block;
   position: sticky;
@@ -84,7 +84,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   background: linear-gradient(to bottom,rgba(var(--ex-bg-rgb),.99),rgba(var(--ex-bg-rgb),.94) 28%,rgba(var(--ex-bg-rgb),.58) 65%,rgba(var(--ex-bg-rgb),0));
   pointer-events: none;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close {
   position: sticky !important;
   top: calc(13px + env(safe-area-inset-top,0px)) !important;
   z-index: 9;
@@ -111,7 +111,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   transform: none !important;
   transition: background .25s,border-color .25s,scale .25s !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after {
   content: '';
   width: 11px;
   height: 11px;
@@ -121,17 +121,17 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   transform: translateX(2px) rotate(45deg);
   transition: transform .25s cubic-bezier(.2,.8,.2,1);
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:hover {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:hover {
   background: rgba(var(--ex-bg-rgb),.93) !important;
   border-color: var(--ex-accent) !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:hover::after { transform: translateX(-1px) rotate(45deg); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:active { scale: .94; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:focus-visible { outline: 2px solid var(--ex-accent) !important; outline-offset: 3px; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:hover::after { transform: translateX(-1px) rotate(45deg); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:active { scale: .94; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:focus-visible { outline: 2px solid var(--ex-accent) !important; outline-offset: 3px; }
 
 /* Opening spread: project identity and the first original photograph share
    the same exhibition wall. Never render the identity as a boxed card. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-gallery {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-gallery {
   position: relative;
   display: flex !important;
   flex-direction: column;
@@ -147,7 +147,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   background: transparent !important;
   container-type: normal;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-opening {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-opening {
   display: grid;
   grid-template-columns: minmax(0,5fr) minmax(0,7fr);
   align-items: center;
@@ -156,10 +156,10 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-openin
   padding-block: clamp(20px,4.5vw,76px) clamp(42px,7vw,120px);
   min-width: 0;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,7fr) minmax(0,5fr); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening .portfolio-modal-info { grid-column: 2; grid-row: 1; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening-photos { grid-column: 1; grid-row: 1; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-info {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,7fr) minmax(0,5fr); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening .portfolio-modal-info { grid-column: 2; grid-row: 1; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening-photos { grid-column: 1; grid-row: 1; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-info {
   display: flex !important;
   flex-direction: column;
   align-items: flex-start;
@@ -173,7 +173,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   background: transparent !important;
   overflow: visible;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-meta {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-meta {
   max-width: none;
   margin: 0 0 clamp(13px,2vw,24px);
   padding: 0;
@@ -184,7 +184,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   letter-spacing: .16em;
   overflow-wrap: anywhere;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title {
   max-width: none;
   margin: 0;
   color: var(--ex-ink);
@@ -196,7 +196,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title::after {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title::after {
   content: '';
   display: block;
   width: clamp(34px,5vw,78px);
@@ -204,7 +204,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   background: var(--ex-accent);
   margin: clamp(18px,3vw,38px) 0;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-description {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-description {
   color: var(--ex-muted);
   font-size: clamp(13px,1.05vw,17px);
   line-height: 1.72;
@@ -212,14 +212,14 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   margin: 0;
   overflow-wrap: anywhere;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-opening-photos {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-opening-photos {
   position: relative;
   display: grid;
   align-items: center;
   min-width: 0;
   gap: clamp(15px,4vw,60px);
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening-photos::before {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening-photos::before {
   content: '';
   position: absolute;
   inset: 9% -1.5% 6% 11%;
@@ -228,7 +228,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition:not(.ex-co
 }
 /* Every chapter is a deliberately composed spread, not a masonry grid.
    Orientation-aware classes assign the larger wall area to wide images. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter {
   position: relative;
   display: grid;
   grid-template-columns: repeat(12,minmax(0,1fr));
@@ -240,30 +240,30 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapte
   padding-block: clamp(34px,6.8vw,115px) clamp(42px,8vw,135px);
   min-width: 0;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-1 > .ex-figure { grid-column: 2 / 10; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-1[data-rhythm="right"] > .ex-figure { grid-column: 4 / 13; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-1 > .ex-figure[data-orientation="portrait"] { grid-column: 3 / 9; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-1[data-rhythm="right"] > .ex-figure[data-orientation="portrait"] { grid-column: 6 / 12; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2[data-balance="left"] > :nth-child(1) { grid-column: 1 / 8; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2[data-balance="left"] > :nth-child(2) { grid-column: 9 / 13; margin-top: clamp(24px,8vw,136px) !important; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2[data-balance="right"] > :nth-child(1) { grid-column: 2 / 6; margin-top: clamp(24px,7vw,112px) !important; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2[data-balance="right"] > :nth-child(2) { grid-column: 7 / 13; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > :nth-child(1) { grid-column: 2 / 6; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > :nth-child(2) { grid-column: 7 / 12; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-1 > .ex-figure { grid-column: 2 / 10; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-1[data-rhythm="right"] > .ex-figure { grid-column: 4 / 13; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-1 > .ex-figure[data-orientation="portrait"] { grid-column: 3 / 9; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-1[data-rhythm="right"] > .ex-figure[data-orientation="portrait"] { grid-column: 6 / 12; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2[data-balance="left"] > :nth-child(1) { grid-column: 1 / 8; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2[data-balance="left"] > :nth-child(2) { grid-column: 9 / 13; margin-top: clamp(24px,8vw,136px) !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2[data-balance="right"] > :nth-child(1) { grid-column: 2 / 6; margin-top: clamp(24px,7vw,112px) !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2[data-balance="right"] > :nth-child(2) { grid-column: 7 / 13; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > :nth-child(1) { grid-column: 2 / 6; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > :nth-child(2) { grid-column: 7 / 12; }
 /* Three-image spreads alternate between a wide statement above two smaller
    details and a pair followed by a large statement. DOM order is retained. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-3 > :nth-child(1) { grid-column: 1 / 8; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-3 > :nth-child(2) { grid-column: 9 / 13; margin-top: clamp(18px,6vw,100px) !important; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-3 > :nth-child(3) { grid-column: 4 / 12; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="0"] > :nth-child(1) { grid-column: 2 / 12; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="0"] > :nth-child(2) { grid-column: 1 / 6; margin-top: 0 !important; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="0"] > :nth-child(3) { grid-column: 8 / 13; margin-top: clamp(14px,4vw,64px) !important; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="1"] > :nth-child(1) { grid-column: 1 / 5; margin-top: clamp(18px,6vw,100px) !important; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="1"] > :nth-child(2) { grid-column: 6 / 13; margin-top: 0 !important; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="1"] > :nth-child(3) { grid-column: 2 / 9; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-3 > :nth-child(1) { grid-column: 1 / 8; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-3 > :nth-child(2) { grid-column: 9 / 13; margin-top: clamp(18px,6vw,100px) !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-3 > :nth-child(3) { grid-column: 4 / 12; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="0"] > :nth-child(1) { grid-column: 2 / 12; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="0"] > :nth-child(2) { grid-column: 1 / 6; margin-top: 0 !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="0"] > :nth-child(3) { grid-column: 8 / 13; margin-top: clamp(14px,4vw,64px) !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="1"] > :nth-child(1) { grid-column: 1 / 5; margin-top: clamp(18px,6vw,100px) !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="1"] > :nth-child(2) { grid-column: 6 / 13; margin-top: 0 !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-3[data-lead="1"] > :nth-child(3) { grid-column: 2 / 9; }
 /* Keep every original aspect ratio. The trigger is sized to the actual
    photograph, rather than an empty card. The caption is its immediate sibling. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -281,7 +281,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   overflow: visible;
   translate: 0 var(--ex-drift,0px);
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure .portfolio-modal-photo-trigger {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure .portfolio-modal-photo-trigger {
   position: relative;
   display: flex !important;
   justify-content: center;
@@ -300,7 +300,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   aspect-ratio: var(--ex-ratio,1.5);
   -webkit-tap-highlight-color: transparent;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure .portfolio-modal-photo-trigger img {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure .portfolio-modal-photo-trigger img {
   display: block;
   width: 100% !important;
   height: 100% !important;
@@ -313,7 +313,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   transform: scale(1);
   transition: transform .65s cubic-bezier(.2,.75,.25,1);
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure figcaption {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure figcaption {
   box-sizing: border-box;
   width: min(100%,calc(var(--ex-max-h) * var(--ex-ratio,1.5)));
   max-width: 100%;
@@ -330,7 +330,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   text-align: left;
   overflow-wrap: anywhere;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure figcaption::before {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure figcaption::before {
   content: '';
   display: inline-block;
   width: 14px;
@@ -338,18 +338,18 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure
   margin: 0 8px 3px 0;
   background: var(--ex-accent);
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure .portfolio-modal-photo-trigger:focus-visible { outline: 2px solid var(--ex-accent) !important; outline-offset: 5px; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure .portfolio-modal-photo-trigger:focus-visible { outline: 2px solid var(--ex-accent) !important; outline-offset: 5px; }
 @media (hover:hover) and (pointer:fine) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure .portfolio-modal-photo-trigger:hover img { transform: scale(1.018); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure .portfolio-modal-photo-trigger:hover img { transform: scale(1.018); }
 }
 /* Compact exhibitions: preserve the earlier one-screen behavior for 1–2
    photos, including short viewports where content may naturally scroll. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-gallery {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-gallery {
   flex: 1 0 auto;
   min-height: 0;
   padding-block: 4px 24px !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening {
   flex: 1 0 auto;
   padding-block: 0;
   gap: clamp(12px,2vw,32px);
@@ -357,101 +357,101 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact
   grid-template-rows: auto minmax(0,1fr);
   align-items: stretch;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title { font-size: clamp(29px,3.3vw,57px); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title::after { margin: 12px 0; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-meta { margin-bottom: 9px; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-description { line-height: 1.52; max-width: 80ch; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening-photos {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title { font-size: clamp(29px,3.3vw,57px); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title::after { margin: 12px 0; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-meta { margin-bottom: 9px; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-description { line-height: 1.52; max-width: 80ch; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening-photos {
   min-height: 180px;
   container-type: size;
   --ex-max-h: min(500px,max(80px,calc(100cqh - 32px)));
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double[data-ex-opening="left"] .ex-opening-photos { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos > :nth-child(2) { --ex-max-h: min(430px,max(80px,calc(100cqh - 42px))); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-empty .ex-opening-photos { container-type: normal; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos { grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double[data-ex-opening="left"] .ex-opening-photos { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos > :nth-child(2) { --ex-max-h: min(430px,max(80px,calc(100cqh - 42px))); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-empty .ex-opening-photos { container-type: normal; }
 @media(min-width:900px) and (min-height:440px) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-single .ex-opening { grid-template-columns: minmax(0,4fr) minmax(0,7fr); grid-template-rows: minmax(0,1fr); align-items: center; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-single .ex-opening-photos { align-self: stretch; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-single .ex-opening { grid-template-columns: minmax(0,4fr) minmax(0,7fr); grid-template-rows: minmax(0,1fr); align-items: center; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-single .ex-opening-photos { align-self: stretch; }
 }
 /* Portrait-specific composition: whole opening photograph, inset spreads,
    and tightly considered pairs where the screen is wide enough. */
 @media (orientation:portrait), (max-width:899px) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition { --ex-inset: clamp(16px,5vw,52px); --ex-max-h: min(55svh,540px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,1fr) !important; gap: clamp(26px,5vw,54px); padding-top: 14px; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening .portfolio-modal-info,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening-photos { grid-column: 1 !important; grid-row: auto !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(34px,7vw,65px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-opening-photos::before { inset: 8% 0 4% 12% !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter { padding-block: clamp(34px,7vw,68px) clamp(40px,9vw,92px); column-gap: clamp(8px,1.6vw,18px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition { --ex-inset: clamp(16px,5vw,52px); --ex-max-h: min(55svh,540px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,1fr) !important; gap: clamp(26px,5vw,54px); padding-top: 14px; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening .portfolio-modal-info,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening-photos { grid-column: 1 !important; grid-row: auto !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(34px,7vw,65px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-opening-photos::before { inset: 8% 0 4% 12% !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter { padding-block: clamp(34px,7vw,68px) clamp(40px,9vw,92px); column-gap: clamp(8px,1.6vw,18px); }
 }
 @media (max-width:599px) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition { --ex-top: calc(80px + env(safe-area-inset-top,0px)); --ex-max-h: min(49svh,410px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-gallery { padding-top: 8px !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(32px,8.5vw,49px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-description { font-size: 13px; line-height: 1.64; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter { grid-template-columns: repeat(8,minmax(0,1fr)); row-gap: clamp(28px,9vw,54px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure:nth-child(n) { grid-column: 1 / 8 !important; margin-top: 0 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="right"] > .ex-figure:nth-child(odd),
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="left"] > .ex-figure:nth-child(even) { grid-column: 3 / 9 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="right"] > .ex-figure:nth-child(even) { grid-column: 1 / 7 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure[data-orientation="cinematic"] { grid-column: 1 / 9 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: repeat(2,minmax(0,1fr)); gap: 14px; min-height: 240px; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos > .ex-figure:nth-child(n) { --ex-max-h: min(330px,max(72px,calc((100cqh - 14px) / 2 - 30px))); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title { font-size: clamp(27px,7vw,40px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-description { font-size: 12px; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title::after { margin: 9px 0; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition { --ex-top: calc(80px + env(safe-area-inset-top,0px)); --ex-max-h: min(49svh,410px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-gallery { padding-top: 8px !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(32px,8.5vw,49px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-description { font-size: 13px; line-height: 1.64; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter { grid-template-columns: repeat(8,minmax(0,1fr)); row-gap: clamp(28px,9vw,54px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure:nth-child(n) { grid-column: 1 / 8 !important; margin-top: 0 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="right"] > .ex-figure:nth-child(odd),
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="left"] > .ex-figure:nth-child(even) { grid-column: 3 / 9 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="right"] > .ex-figure:nth-child(even) { grid-column: 1 / 7 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure[data-orientation="cinematic"] { grid-column: 1 / 9 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos { grid-template-columns: minmax(0,1fr) !important; grid-template-rows: repeat(2,minmax(0,1fr)); gap: 14px; min-height: 240px; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos > .ex-figure:nth-child(n) { --ex-max-h: min(330px,max(72px,calc((100cqh - 14px) / 2 - 30px))); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title { font-size: clamp(27px,7vw,40px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-description { font-size: 12px; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title::after { margin: 9px 0; }
 }
 @media(min-width:420px) and (max-width:599px) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > :nth-child(1) { grid-column: 1 / 5 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > :nth-child(2) { grid-column: 5 / 9 !important; margin-top: 24px !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > :nth-child(1) { grid-column: 1 / 5 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > :nth-child(2) { grid-column: 5 / 9 !important; margin-top: 24px !important; }
 }
 /* Short landscape screens may scroll rather than compress content into tiny
    inaccessible controls. There is never a nested vertical gallery scroll. */
 @media (max-height:480px) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening-photos { min-height: 210px; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening-photos { min-height: 210px; }
 }
 /* Gentle masks are opt-in via the popup-only observer. Without it, every
    image stays visible. Focus always reveals an awaiting photograph. */
 @media (prefers-reduced-motion:no-preference) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure {
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure {
     opacity: 1;
     clip-path: inset(0 -8% -12% -8%);
     transition: opacity .65s ease var(--ex-delay,0ms),clip-path .8s cubic-bezier(.2,.8,.2,1) var(--ex-delay,0ms);
   }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure.ex-awaiting:not(:focus-within) {
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure.ex-awaiting:not(:focus-within) {
     opacity: .15;
     clip-path: inset(8% -8% 14% -8%);
   }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure:focus-within { opacity: 1; clip-path: none; transition: none; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.is-open .ex-opening { animation: ex-opening-in .82s cubic-bezier(.22,1,.36,1) both; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure:focus-within { opacity: 1; clip-path: none; transition: none; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.is-open .ex-opening { animation: ex-opening-in .82s cubic-bezier(.22,1,.36,1) both; }
   @keyframes ex-opening-in { from { opacity: .35; transform: translateY(18px); } to { opacity:1; transform:none; } }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-image-viewer-image { transform: scale(.96); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-image-viewer.is-open .portfolio-image-viewer-image { transform: scale(1); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-image-viewer-image { transform: scale(.96); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-image-viewer.is-open .portfolio-image-viewer-image { transform: scale(1); }
 }
 @media (prefers-reduced-motion:reduce) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure img,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-image-viewer,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-image-viewer-image { transition:none !important; animation:none !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel { transform:none !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure { translate:none; clip-path:none; opacity:1; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure img { transform:none !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure img,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-image-viewer,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-image-viewer-image { transition:none !important; animation:none !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel { transform:none !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure { translate:none; clip-path:none; opacity:1; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure img { transform:none !important; }
 }
 
 /* The legacy cover spans both grid columns; only the new opening layout
    decides its placement. In the two-photo compact spread it must occupy one. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-opening-photos > .ex-figure { grid-column: auto !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-opening-photos > .ex-figure { grid-column: auto !important; }
 @media (prefers-reduced-motion:reduce) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.is-open { transition: none !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:hover::after { transform: translateX(2px) rotate(45deg); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.is-open { transition: none !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:hover::after { transform: translateX(2px) rotate(45deg); }
 }
 /* A near-invisible brand imprint on the opening wall, never on the photos. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-wordmark {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-wordmark {
   position: absolute;
   bottom: 0;
   right: 0;
@@ -467,15 +467,15 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-wordma
   pointer-events: none;
   user-select: none;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-opening > :is(.portfolio-modal-info,.ex-opening-photos) { position:relative;z-index:1; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-opening > :is(.portfolio-modal-info,.ex-opening-photos) { position:relative;z-index:1; }
 @media (max-width:599px) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-wordmark { display:none; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-wordmark { display:none; }
 }
 
 /* 2026-11-24 / exhibition refinement: a quieter inset gallery, compact
    editorial spreads, single motion layer and centred directional icon.
    Deliberately scoped to the enhanced project modal only. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition {
   --ex-edge: clamp(12px, 1.25vw, 24px);
   --ex-radius: clamp(14px, 1.2vw, 22px);
   --ex-inset: clamp(24px, 3.5vw, 68px);
@@ -486,18 +486,18 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition {
   place-items: stretch !important;
   transition: opacity .32s ease, visibility 0s linear .38s !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.is-open {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.is-open {
   transition: opacity .32s ease, visibility 0s !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-backdrop {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-backdrop {
   background: rgba(12,10,8,.33) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html[data-theme="light"][data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-backdrop {
+html[data-theme="light"][data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-backdrop {
   background: rgba(45,35,25,.20) !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel {
   box-sizing: border-box;
   width: 100% !important; height: 100% !important;
   min-width: 0; min-height: 0;
@@ -511,11 +511,11 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   scrollbar-width: thin;
   scrollbar-color: var(--ex-line) transparent;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.is-open .portfolio-modal-panel {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.is-open .portfolio-modal-panel {
   transform: translate3d(0,0,0) !important;
 }
 /* Fade over the content only at the top; the outer portfolio stays visible. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel::before {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel::before {
   flex: 0 0 var(--ex-top);
   height: var(--ex-top);
   margin: 0 0 calc(-1 * var(--ex-top));
@@ -523,7 +523,7 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   border-radius: var(--ex-radius) var(--ex-radius) 0 0;
   pointer-events: none;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close {
   width: 44px !important; height: 44px !important;
   min-width: 44px; max-width: 44px; min-height: 44px;
   flex: 0 0 44px;
@@ -535,10 +535,10 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   scale: 1 !important;
   transition: background-color .2s ease,border-color .2s ease !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::before { content: none !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::before { content: none !important; }
 /* Symmetric 24px SVG mask, with the shaft and arrowhead optically centred.
    Existing accessible button and its single click handler remain unchanged. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after {
   content: '';
   display: block;
   width: 23px; height: 23px;
@@ -550,121 +550,121 @@ html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio
   transform: none !important;
   transition: opacity .2s ease !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:hover::after { transform: none !important; opacity: .78; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close:hover::after { transform: none !important; opacity: .78; }
 /* Keep one monotonic panel transition. No competing opening translate, scale,
    or scroll-dependent photo drift that makes the panel appear to bounce. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-opening {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-opening {
   animation: none !important;
   transform: none !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure { translate: none !important; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-figure.ex-awaiting:not(:focus-within) { opacity: .72; clip-path: inset(2% -8% 4% -8%); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure { translate: none !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-figure.ex-awaiting:not(:focus-within) { opacity: .72; clip-path: inset(2% -8% 4% -8%); }
 
 /* Fit more of the project in the opening and shorten the space between
    spreads. Width remains proportional to each original image. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-gallery {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-gallery {
   max-width: 1920px;
   padding: 4px var(--ex-inset) clamp(26px,3.5vw,60px) !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening {
   gap: clamp(20px,3vw,54px);
   padding-block: clamp(8px,1.5vw,24px) clamp(22px,3vw,46px);
   grid-template-columns: minmax(0,4fr) minmax(0,8fr);
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,8fr) minmax(0,4fr); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(31px,3.7vw,65px); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-meta { margin-bottom: 12px; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title::after { margin: 16px 0 17px; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-description { max-width: 62ch; line-height: 1.58; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-brief-label {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,8fr) minmax(0,4fr); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(31px,3.7vw,65px); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-meta { margin-bottom: 12px; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title::after { margin: 16px 0 17px; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-description { max-width: 62ch; line-height: 1.58; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-brief-label {
   display: block; color: var(--ex-accent); font-size: 10px; line-height: 1.4;
   font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 6px;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-featured-views { margin: 18px 0 0; max-width: 48ch; color: var(--ex-muted); line-height: 1.5; font-size: clamp(11px,.9vw,14px); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-views-copy { display: block; overflow-wrap: anywhere; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-opening-photos { gap: clamp(10px,1.5vw,24px); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-featured-views { margin: 18px 0 0; max-width: 48ch; color: var(--ex-muted); line-height: 1.5; font-size: clamp(11px,.9vw,14px); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-views-copy { display: block; overflow-wrap: anywhere; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-opening-photos { gap: clamp(10px,1.5vw,24px); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter {
   grid-template-columns: var(--ex-spread-columns,minmax(0,1fr));
   align-items: center;
   column-gap: clamp(12px,2vw,30px);
   row-gap: clamp(14px,2vw,28px);
   padding-block: clamp(16px,2.4vw,40px) clamp(20px,3vw,48px);
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure:nth-child(n) {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure:nth-child(n) {
   grid-column: auto !important;
   grid-row: auto !important;
   margin-top: 0 !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="left"] > .ex-figure:nth-child(even),
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="right"] > .ex-figure:nth-child(odd) {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="left"] > .ex-figure:nth-child(even),
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="right"] > .ex-figure:nth-child(odd) {
   margin-top: clamp(6px,1.35vw,22px) !important;
 }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-1 { max-width: 84%; width: 100%; align-self: center; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure figcaption { padding-top: 7px !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-1 { max-width: 84%; width: 100%; align-self: center; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-photo.ex-figure figcaption { padding-top: 7px !important; }
 /* Compact project spreads share the panel's actual remaining height. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-gallery { padding: 2px var(--ex-inset) 15px !important; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening { gap: 10px; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title { font-size: clamp(27px,3vw,52px); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title::after { margin: 10px 0; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-meta { margin-bottom: 8px; }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening-photos { --ex-max-h: min(620px,max(80px,calc(100cqh - 28px))); }
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos > :nth-child(2) { --ex-max-h: min(620px,max(80px,calc(100cqh - 28px))); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-gallery { padding: 2px var(--ex-inset) 15px !important; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening { gap: 10px; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title { font-size: clamp(27px,3vw,52px); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title::after { margin: 10px 0; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-meta { margin-bottom: 8px; }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .ex-opening-photos { --ex-max-h: min(620px,max(80px,calc(100cqh - 28px))); }
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos > :nth-child(2) { --ex-max-h: min(620px,max(80px,calc(100cqh - 28px))); }
 @media (min-width:900px) and (orientation:landscape) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .portfolio-modal-info {
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .portfolio-modal-info {
     display: grid !important;
     grid-template-columns: minmax(0,1.12fr) minmax(0,1fr);
     grid-template-rows: auto auto auto;
     column-gap: clamp(18px,3vw,52px);
     align-items: start;
   }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .portfolio-modal-meta { grid-column: 1; grid-row: 1; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .portfolio-modal-title { grid-column: 1; grid-row: 2 / 4; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .ex-brief-label { grid-column: 2; grid-row: 1; margin-bottom: 6px; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .portfolio-modal-description { grid-column: 2; grid-row: 2 / 4; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .portfolio-modal-meta { grid-column: 1; grid-row: 1; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .portfolio-modal-title { grid-column: 1; grid-row: 2 / 4; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .ex-brief-label { grid-column: 2; grid-row: 1; margin-bottom: 6px; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .portfolio-modal-description { grid-column: 2; grid-row: 2 / 4; }
 }
 @media (orientation:portrait), (max-width:899px) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition { --ex-inset: clamp(14px,3.8vw,36px); --ex-max-h: min(58svh,560px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,1fr) !important; gap: 18px; padding-block: 7px 24px; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(30px,6.5vw,55px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition { --ex-inset: clamp(14px,3.8vw,36px); --ex-max-h: min(58svh,560px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,1fr) !important; gap: 18px; padding-block: 7px 24px; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(30px,6.5vw,55px); }
 }
 @media (max-width:599px) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition { --ex-edge: 7px; --ex-radius: 14px; --ex-inset: 15px; --ex-top: 82px; --ex-max-h: min(53svh,440px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close { margin-top: 8px !important; top: 8px !important; margin-bottom: 8px !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(28px,7.5vw,43px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title { font-size: clamp(25px,6.4vw,36px); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter { grid-template-columns: repeat(8,minmax(0,1fr)); row-gap: 18px; column-gap: 9px; padding-block: 16px 22px; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure:nth-child(n) { grid-column: 1 / 9 !important; margin-top: 0 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="left"] > .ex-figure:nth-child(even) { grid-column: 2 / 9 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="right"] > .ex-figure:nth-child(odd) { grid-column: 1 / 8 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure[data-orientation="cinematic"] { grid-column: 1 / 9 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos { gap: 8px; min-height: 216px; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos > .ex-figure:nth-child(n) { --ex-max-h: min(330px,max(64px,calc((100cqh - 8px) / 2 - 26px))); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-featured-views { margin-top: 10px; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition { --ex-edge: 7px; --ex-radius: 14px; --ex-inset: 15px; --ex-top: 82px; --ex-max-h: min(53svh,440px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close { margin-top: 8px !important; top: 8px !important; margin-bottom: 8px !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-title { font-size: clamp(28px,7.5vw,43px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-compact .portfolio-modal-title { font-size: clamp(25px,6.4vw,36px); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter { grid-template-columns: repeat(8,minmax(0,1fr)); row-gap: 18px; column-gap: 9px; padding-block: 16px 22px; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure:nth-child(n) { grid-column: 1 / 9 !important; margin-top: 0 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="left"] > .ex-figure:nth-child(even) { grid-column: 2 / 9 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter[data-rhythm="right"] > .ex-figure:nth-child(odd) { grid-column: 1 / 8 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter > .ex-figure[data-orientation="cinematic"] { grid-column: 1 / 9 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos { gap: 8px; min-height: 216px; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.ex-double .ex-opening-photos > .ex-figure:nth-child(n) { --ex-max-h: min(330px,max(64px,calc((100cqh - 8px) / 2 - 26px))); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-featured-views { margin-top: 10px; }
 }
 @media (min-width:420px) and (max-width:599px) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > .ex-figure:nth-child(1) { grid-column: 1 / 5 !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > .ex-figure:nth-child(2) { grid-column: 5 / 9 !important; margin-top: 10px !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > .ex-figure:nth-child(1) { grid-column: 1 / 5 !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .ex-chapter-2.ex-portrait-pair > .ex-figure:nth-child(2) { grid-column: 5 / 9 !important; margin-top: 10px !important; }
 }
 @media (prefers-reduced-motion:reduce) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition.is-open,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close,
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after { transition:none !important; }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel { transform:none !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition.is-open,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close,
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after { transition:none !important; }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-panel { transform:none !important; }
 }
 
 /* Centre the icon independently of the original button's zero-size text node. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition .portfolio-modal-close::after {
   position: absolute;
   top: 50%; left: 50%;
   margin: -11.5px 0 0 -11.5px;
 }
 /* Keep a statement cover, but show more of the next spread in the first view. */
-html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening-photos {
+html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening-photos {
   --ex-max-h: min(48svh,480px);
 }
 @media (min-width:900px) and (orientation:landscape) {
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,5fr) minmax(0,7fr); }
-  html[data-ideare-page="home"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,7fr) minmax(0,5fr); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,5fr) minmax(0,7fr); }
+  html[data-ideare-page="portfolio"] body .portfolio-modal.ideare-exhibition[data-ex-opening="left"]:not(.ex-compact) .ex-opening { grid-template-columns: minmax(0,7fr) minmax(0,5fr); }
 }

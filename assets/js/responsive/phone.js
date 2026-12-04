@@ -1,8 +1,9 @@
 /* Phone: vertical chapters, native scrolling, no pinned scene or scroll hijack. */
-import { mountPortfolioWhenReady } from './portfolio-init.js';
+import { mountPortfolioWhenReady } from './portfolio-init.js?v=page-split1';
 
 export function mount({ page, motion }) {
   const clean = [];
+  if (page === 'portfolio') clean.push(mountPortfolioWhenReady());
   const nav=document.querySelector('.site-nav'),toggle=document.querySelector('.nav-toggle');
   if(nav&&toggle){
     const close=e=>{if(!nav.contains(e.target)&&!toggle.contains(e.target)){nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}};
@@ -10,7 +11,7 @@ export function mount({ page, motion }) {
     clean.push(()=>document.removeEventListener('pointerdown',close));
   }
   if(page==='home'){
-    clean.push(mountPortfolioWhenReady());
+
     const story=document.querySelector('.service-story');
     const stages=[...document.querySelectorAll('.service-story-stage')];
     const links=[...document.querySelectorAll('[data-service-jump]')];

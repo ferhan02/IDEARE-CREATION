@@ -1,25 +1,28 @@
 <?php
 $pageTitle = 'About Us | IDEARE Creation Design & Build';
-$pageStyles = ['assets/css/pages/about.css'];
+$pageStyles = ['assets/css/homepage/homepage.css', 'assets/css/pages/about.css', 'assets/css/pages/separated-pages.css'];
+$pageScripts = ['assets/js/pages/homepage.js'];
 require __DIR__ . '/../../includes/customer/header.php';
 ?>
 <main class="ideare-about-page">
-    <section class="ia-hero" aria-labelledby="ia-title">
-        <div class="site-wrap ia-hero-layout">
-            <div class="ia-hero-copy">
-                <!-- IDEARE LABEL CLEANUP 20261202 -->
-<h1 id="ia-title">Built on experience.<br><em>Driven by ideas.</em></h1>
-                <p class="ia-lead">IDEARE Creation Design and Build is a construction and interior design company bringing design, manufacturing and project delivery together under one roof.</p>
-                <div class="ia-hero-actions">
-                    <a class="btn primary" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>public/pages/services.php">Explore our services</a>
+    <section class="home-studio home-section" id="about" aria-labelledby="home-about-title">
+        <div class="studio-photo studio-photo-light" aria-hidden="true"></div>
+        <div class="studio-photo studio-photo-dark" aria-hidden="true"></div>
+        <div class="studio-image-wash" aria-hidden="true"></div>
+        <div class="site-wrap studio-content">
+            <div class="studio-story home-reveal">
+                <h1 id="home-about-title" class="studio-heading">Built on<br>experience.<br><span>Driven by ideas.</span></h1>
+                <p class="studio-description">IDEARE Creation Design and Build brings construction, interior design and in-house manufacturing together under one roof — from the first concept to the finished space.</p>
+                <div class="actions studio-actions">
+                    <a class="btn primary" href="services.php">Explore our services <span aria-hidden="true">↗</span></a>
                 </div>
             </div>
-            <aside class="ia-since" aria-label="Company background">
-                <span class="ia-since-label">Established</span>
-                <strong>2007<span class="ia-since-dot">.</span></strong>
+            <aside class="studio-established home-reveal" aria-label="Established 27 September 2007">
+                <span class="studio-established-label">Established</span>
+                <strong>2007<span>.</span></strong>
                 <p>27 September 2007</p>
-                <div class="ia-since-divider"></div>
-                <span>Construction <span aria-hidden="true">/</span> Interior Design <span aria-hidden="true">/</span> In-house Manufacturing</span>
+                <div class="studio-established-rule"></div>
+                <span class="studio-established-detail">Construction <span aria-hidden="true">/</span> Interior Design <span aria-hidden="true">/</span> In-house Manufacturing</span>
             </aside>
         </div>
     </section>

@@ -12,6 +12,7 @@ $idearePage = match (true) {
     str_contains($currentRoute, '/home-configurator/') => 'home-configurator',
     str_contains($currentRoute, '/cabinet-designer/') => 'designer',
     str_contains($currentRoute, '/public/pages/about.php') => 'about',
+    str_contains($currentRoute, '/public/pages/portfolio.php') => 'portfolio',
     str_contains($currentRoute, '/public/pages/services.php') => 'services',
     str_contains($currentRoute, '/pages/where-we-are.php') => 'location',
     str_ends_with($currentRoute, '/material-catalogue.php'),
@@ -54,7 +55,7 @@ $customerRoot = $customerRoot ?? (
 <script defer src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/studio/design-studio.js?v=20261201-phase2"></script>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/studio/design-studio-spacing.css?v=20261127-cabinet-repair2">
 <?php endif; ?>
-<?php if ($idearePage === 'home'): ?>
+<?php if (in_array($idearePage, ['home', 'portfolio'], true)): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-showcase.css">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/portfolio-desktop.css" media="(min-width: 1200px)">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/portfolio-tablet.css" media="(min-width: 768px) and (width < 1200px)">
@@ -168,7 +169,7 @@ $customerRoot = $customerRoot ?? (
       <a href="<?= $customerRoot ?>index.php">Home</a>
       <a href="<?= $customerRoot ?>public/pages/about.php">About</a>
       <a href="<?= $customerRoot ?>public/pages/services.php">Services</a>
-      <a href="<?= $customerRoot ?>index.php#portfolio">Portfolio</a>
+      <a href="<?= $customerRoot ?>public/pages/portfolio.php">Portfolio</a>
       <a data-icon="cabinet" href="<?= $customerRoot ?>index.php#cabinet-designer">Home/Cabinet Designer</a>
       <button class="theme-toggle site-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M8.2 14.7A7 7 0 1 1 15.8 14.7C14.7 15.5 14 16.5 14 18h-4c0-1.5-.7-2.5-1.8-3.3Z"/></svg>

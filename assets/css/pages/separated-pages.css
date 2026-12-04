@@ -1,0 +1,28 @@
+html[data-ideare-page="about"] .ideare-about-page > .home-studio {
+  min-height: calc(100svh - var(--ideare-nav-height,70px));
+  padding-block: clamp(48px, 8vh, 100px);
+  box-sizing: border-box;
+}
+html[data-ideare-page="about"] .studio-heading {
+  margin: 0 0 20px;
+  font-family: inherit;
+  font-size: clamp(42px, 6.6vw, 92px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -.045em;
+  color: var(--studio-ink);
+}
+html[data-ideare-page="about"] .studio-heading span {color:var(--studio-accent);}
+html[data-ideare-page="portfolio"] .ideare-portfolio-page > #portfolio {
+  min-height: calc(100svh - var(--ideare-nav-height,70px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  --portfolio-exit-progress: 0;
+}
+html[data-ideare-page="portfolio"] #portfolio .portfolio-heading {margin-top:0;}
+html[data-ideare-page="portfolio"] .portfolio-exhibition-intro h1 {font-size:clamp(38px,5vw,76px);line-height:1.05;margin:0;}
+html[data-ideare-page="portfolio"] .portfolio-exhibition-intro h1 em {font-style:normal;color:var(--pex-accent);}
+html[data-theme="dark"][data-ideare-page="about"] .studio-heading {text-shadow:0 3px 4px rgba(0,0,0,.75),0 11px 22px rgba(0,0,0,.6);}
+@media(max-width:767px){html[data-ideare-page="about"] .studio-heading{font-size:clamp(40px,10vw,65px);}}

@@ -1,11 +1,12 @@
 import { mountPinnedServiceStory } from './story.js';
-import { mountPortfolioWhenReady } from './portfolio-init.js';
+import { mountPortfolioWhenReady } from './portfolio-init.js?v=page-split1';
 
 export function mount({ page, motion }) {
   const clean = [];
+  if (page === 'portfolio') clean.push(mountPortfolioWhenReady());
   if (page === 'home') {
     clean.push(mountPinnedServiceStory({gentle:true,motion}));
-    clean.push(mountPortfolioWhenReady());
+
     const sticky = document.querySelector('[data-service-sticky]');
     const links = [...document.querySelectorAll('[data-service-jump]')];
     if (sticky && links.length) {

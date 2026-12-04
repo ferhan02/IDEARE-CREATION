@@ -33,7 +33,7 @@ function mountGrid() {
   });
   const css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = new URL('../../css/portfolio/portfolio-pov.css?v=20261203-side-arrows-1', import.meta.url).href;
+  css.href = new URL('../../css/portfolio/portfolio-pov.css?v=page-split1', import.meta.url).href;
   document.head.append(css);
   const controls = document.createElement('div');
   controls.className = 'portfolio-grid-controls portfolio-grid-side-controls';

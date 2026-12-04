@@ -4,6 +4,8 @@
 (() => {
     'use strict';
 
+    const script = document.currentScript;
+    const siteRoot = new URL('../../../', script.src);
     const section = document.getElementById('portfolio');
     if (!section) return;
 
@@ -74,7 +76,7 @@
         const introCopy = make('div', 'portfolio-intro-copy');
         introCopy.append(
             make('p', 'portfolio-kicker', 'PORTFOLIO  /  SELECTED WORK'),
-            make('h2', 'portfolio-heading', 'Spaces made memorable.'),
+            make('h1', 'portfolio-heading', 'Spaces made memorable.'),
             make(
                 'p',
                 'portfolio-description',
@@ -436,7 +438,7 @@
 
     const start = async () => {
         try {
-            const endpoint = new URL('api/portfolio.php', document.baseURI);
+            const endpoint = new URL('api/portfolio.php', siteRoot);
             const response = await fetch(endpoint.href, {
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin'
@@ -449,9 +451,15 @@
                 throw new Error('Portfolio feed contains no projects');
             }
 
+            for (const project of payload.projects) {
+                if (project.cover?.src) project.cover.src = new URL(project.cover.src, siteRoot).href;
+                for (const photo of (project.images || [])) {
+                    if (photo.src) photo.src = new URL(photo.src, siteRoot).href;
+                }
+            }
             buildSection(payload.projects);
             const cleanInteractions = mountInteractions(payload.projects);
-            const cleanExitFade = mountExitFade();
+            const cleanExitFade = () => {}; // Dedicated page does not fade away on scroll.
 
             document.dispatchEvent(new CustomEvent('portfolio:ready'));
 
