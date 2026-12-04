@@ -1,0 +1,74 @@
+/* IDEARE / Phase 1: editorial typography only.
+   Keep existing layout, color, animations, copy and UI type system. */
+html[data-ideare-page] {
+  --ideare-editorial-serif: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
+}
+
+/* Homepage: retain the strong sans-serif opening line. Only the signature
+   phrases change. Include the dynamically mounted journey and inspiration. */
+html[data-ideare-page="home"] body :is(
+  #home-hero-title > span,
+  #home-about-title > span,
+  #service-story-heading > em,
+  #services-overview .service-story-header h2 > em,
+  #pj-title > em,
+  #ci-home-title > em,
+  #service-title-04 > em,
+  #inspiration .ci-home-landing .ci-heading :is(h1,h2) > em,
+  .ideare-artistic-phrase,
+  .ideare-editorial-reveal
+) {
+  font-family: var(--ideare-editorial-serif) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  font-variation-settings: normal !important; /* retire old Fraunces axes */
+  font-optical-sizing: auto;
+  letter-spacing: -.035em;
+  line-height: 1.13;
+}
+
+/* About: editorial display statements, not paragraphs or contact details.
+   The #portfolio selector covers the API-rendered replacement heading too. */
+html[data-ideare-page="about"] body .ae-page :is(
+  .ae-display,
+  #portfolio .portfolio-heading,
+  .ae-discipline h3,
+  .ae-value-list summary
+),
+html[data-ideare-page="portfolio"] body #portfolio .portfolio-heading,
+html[data-ideare-page="services"] body #sx-showcase-heading {
+  font-family: var(--ideare-editorial-serif) !important;
+  font-weight: 500 !important;
+  font-style: normal;
+  font-variation-settings: normal !important;
+  font-optical-sizing: auto;
+  letter-spacing: -.035em;
+  line-height: 1.10;
+}
+
+html[data-ideare-page="about"] body .ae-page .ae-display em,
+html[data-ideare-page="about"] body #portfolio .portfolio-heading em,
+html[data-ideare-page="services"] body :is(#sx-title,#sx-showcase-heading,#sx-guidance-title) > em {
+  font-family: var(--ideare-editorial-serif) !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  font-variation-settings: normal !important;
+  font-optical-sizing: auto;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+
+/* Let the long accent phrases wrap rather than clip on narrow screens.
+   The existing typewriter/reveal animation names and triggers are unchanged. */
+@media (max-width: 767px) {
+  html[data-ideare-page="home"] body :is(#home-hero-title > span,#pj-title > em,#ci-home-title > em,#service-story-heading > em,#inspiration .ci-home-landing .ci-heading h2 > em) {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+  html[data-ideare-page="home"] body #home-hero-title > span {
+    font-size: .89em;
+  }
+  html[data-ideare-page="about"] body .ae-page .ae-display {
+    overflow-wrap: break-word;
+  }
+}
