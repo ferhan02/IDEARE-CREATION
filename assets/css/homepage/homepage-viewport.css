@@ -122,3 +122,23 @@ html[data-ideare-page="home"] #cabinet-designer {
   }
 }
 /* IDEARE FOLLOWUP DESIGNER ANCHOR END */
+
+/* IDEARE: seamless hero-to-services transition. The unified theme assigns
+   --service-bg: var(--bg), so both sides of the seam use the same palette.
+   Keep the scroll-driven darkening on a separate gradient layer; the final
+   theme-coloured pixels must remain opaque at every scroll position. */
+html[data-ideare-page="home"] body main > .home-hero::after {
+  --hero-fade-alpha: clamp(.16, calc(.16 + var(--hero-scroll-progress, 0) * .84), 1);
+  opacity: 1;
+  background:
+    linear-gradient(to top, var(--bg) 0px, var(--bg) 2px,
+      transparent clamp(100px, 18svh, 220px)),
+    linear-gradient(to bottom, transparent 27%,
+      rgba(0, 0, 0, calc(.05 * var(--hero-fade-alpha))) 46%,
+      rgba(0, 0, 0, calc(.65 * var(--hero-fade-alpha))) 82%,
+      rgba(0, 0, 0, var(--hero-fade-alpha)) 100%);
+}
+html[data-ideare-page="home"] body main > #services-overview[data-services-cards] {
+  border-top-color: transparent;
+  background-clip: border-box;
+}
