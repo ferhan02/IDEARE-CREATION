@@ -26,3 +26,6 @@ html[data-ideare-page="portfolio"] .portfolio-exhibition-intro h1 {font-size:cla
 html[data-ideare-page="portfolio"] .portfolio-exhibition-intro h1 em {font-style:normal;color:var(--pex-accent);}
 html[data-theme="dark"][data-ideare-page="about"] .studio-heading {text-shadow:0 3px 4px rgba(0,0,0,.75),0 11px 22px rgba(0,0,0,.6);}
 @media(max-width:767px){html[data-ideare-page="about"] .studio-heading{font-size:clamp(40px,10vw,65px);}}
+/* IDEARE CARD FIXES 20261204: remove number overlays, including the server-rendered fallback. */
+html[data-ideare-page="portfolio"] #portfolio :is(.portfolio-project-count,.portfolio-exhibit-number,.portfolio-photo-counter,.portfolio-photo-count-static) { display: none !important; }
+html[data-ideare-page="portfolio"] #portfolio .portfolio-project-bottom { justify-content: flex-end; }

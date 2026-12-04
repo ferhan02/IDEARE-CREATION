@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'Portfolio | IDEARE Creation Design & Build';
-$pageStyles = ['assets/css/homepage/homepage.css', 'assets/css/pages/separated-pages.css'];
+$pageStyles = ['assets/css/homepage/homepage.css', 'assets/css/pages/separated-pages.css?v=20261204-card-fixes'];
 $pageScripts = ['assets/js/pages/homepage.js'];
 $portfolioProjects = [
     ['folder' => 'Cafe Shop at Hartamas', 'title' => 'Café Shop at Hartamas', 'category' => 'Food & Beverage', 'place' => 'Hartamas'],

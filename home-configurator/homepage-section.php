@@ -397,21 +397,10 @@ html[data-theme="dark"] #cabinet-designer {
                     <polyline points="179.6,116.9 186.1,117.6" fill="none" stroke="var(--hc-art-line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
                     <polygon points="193.7,123.0 248.1,129.0 248.1,73.2 193.7,67.2" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polyline points="236.8,123.2 243.3,123.9" fill="none" stroke="var(--hc-art-line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
-                    <polygon points="533.3,145.3 508.6,159.4 508.6,99.9 533.3,85.7" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="373.8,144.6 508.6,159.4 508.6,99.9 373.8,85.1" fill="var(--hc-art-mid)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="398.4,70.9 533.3,85.7 508.6,99.9 373.8,85.1" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="375.5,143.0 417.7,147.6 417.7,91.8 375.5,87.2" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polyline points="406.3,141.9 412.8,142.6" fill="none" stroke="var(--hc-art-line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
-                    <polygon points="420.5,147.9 462.6,152.6 462.6,96.8 420.5,92.1" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polyline points="451.3,146.8 457.8,147.5" fill="none" stroke="var(--hc-art-line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
-                    <polygon points="465.4,152.9 507.6,157.5 507.6,101.7 465.4,97.1" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polyline points="496.2,151.8 502.7,152.5" fill="none" stroke="var(--hc-art-line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
-                    <polygon points="398.4,130.4 377.6,142.4 377.6,138.7 398.4,126.7" fill="var(--hc-art-wood)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="253.0,128.7 377.6,142.4 377.6,138.7 253.0,125.0" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="273.8,113.0 398.4,126.7 377.6,138.7 253.0,125.0" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="398.4,99.7 377.6,111.7 377.6,108.0 398.4,96.0" fill="var(--hc-art-wood)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="253.0,98.0 377.6,111.7 377.6,108.0 253.0,94.3" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="273.8,82.3 398.4,96.0 377.6,108.0 253.0,94.3" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <!-- IDEARE CARD FIXES 20261204: shelf clearance and cabinet depth order -->
+                    <polygon points="388.4,129.3 367.6,141.3 367.6,137.6 388.4,125.6" fill="var(--hc-art-wood)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="257.0,129.1 367.6,141.3 367.6,137.6 257.0,125.4" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="277.8,113.4 388.4,125.6 367.6,137.6 257.0,125.4" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="293.2,119.0 285.7,123.4 285.7,107.6 293.2,103.2" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="273.6,122.1 285.7,123.4 285.7,107.6 273.6,106.2" fill="var(--hc-art-mid)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="281.1,101.9 293.2,103.2 285.7,107.6 273.6,106.2" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
@@ -421,21 +410,33 @@ html[data-theme="dark"] #cabinet-designer {
                     <polygon points="327.6,122.8 320.1,127.2 320.1,113.2 327.6,108.9" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="305.2,125.5 320.1,127.2 320.1,113.2 305.2,111.6" fill="var(--hc-art-mid)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="312.8,107.2 327.6,108.9 320.1,113.2 305.2,111.6" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="375.1,128.0 367.5,132.4 367.5,114.7 375.1,110.4" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="354.5,131.0 367.5,132.4 367.5,114.7 354.5,113.3" fill="var(--hc-art-mid)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="362.1,108.9 375.1,110.4 367.5,114.7 354.5,113.3" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="365.1,126.9 357.5,131.3 357.5,113.6 365.1,109.3" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="344.5,129.9 357.5,131.3 357.5,113.6 344.5,112.2" fill="var(--hc-art-mid)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="352.1,107.8 365.1,109.3 357.5,113.6 344.5,112.2" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="388.4,98.6 367.6,110.6 367.6,106.9 388.4,94.9" fill="var(--hc-art-wood)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="257.0,98.4 367.6,110.6 367.6,106.9 257.0,94.7" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="277.8,82.7 388.4,94.9 367.6,106.9 257.0,94.7" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="298.8,89.0 291.2,93.3 291.2,80.3 298.8,75.9" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="279.1,92.0 291.2,93.3 291.2,80.3 279.1,79.0" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="286.7,74.6 298.8,75.9 291.2,80.3 279.1,79.0" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="317.4,91.0 309.8,95.4 309.8,77.7 317.4,73.3" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="297.7,94.0 309.8,95.4 309.8,77.7 297.7,76.4" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="305.3,72.0 317.4,73.3 309.8,77.7 297.7,76.4" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="363.9,96.1 356.3,100.5 356.3,87.5 363.9,83.1" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="339.6,98.6 356.3,100.5 356.3,87.5 339.6,85.6" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="347.2,81.3 363.9,83.1 356.3,87.5 339.6,85.6" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="379.7,97.9 372.1,102.2 372.1,84.5 379.7,80.2" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="362.8,101.2 372.1,102.2 372.1,84.5 362.8,83.5" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
-                    <polygon points="370.4,79.2 379.7,80.2 372.1,84.5 362.8,83.5" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="353.9,95.0 346.3,99.4 346.3,86.4 353.9,82.0" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="329.6,97.5 346.3,99.4 346.3,86.4 329.6,84.5" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="337.2,80.2 353.9,82.0 346.3,86.4 329.6,84.5" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="366.7,96.5 359.1,100.8 359.1,83.1 366.7,78.8" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="349.8,99.8 359.1,100.8 359.1,83.1 349.8,82.1" fill="var(--hc-art-wood-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="357.4,77.8 366.7,78.8 359.1,83.1 349.8,82.1" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="533.3,145.3 508.6,159.4 508.6,99.9 533.3,85.7" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="373.8,144.6 508.6,159.4 508.6,99.9 373.8,85.1" fill="var(--hc-art-mid)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="398.4,70.9 533.3,85.7 508.6,99.9 373.8,85.1" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polygon points="375.5,143.0 417.7,147.6 417.7,91.8 375.5,87.2" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polyline points="406.3,141.9 412.8,142.6" fill="none" stroke="var(--hc-art-line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                    <polygon points="420.5,147.9 462.6,152.6 462.6,96.8 420.5,92.1" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polyline points="451.3,146.8 457.8,147.5" fill="none" stroke="var(--hc-art-line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+                    <polygon points="465.4,152.9 507.6,157.5 507.6,101.7 465.4,97.1" fill="var(--hc-art-light)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
+                    <polyline points="496.2,151.8 502.7,152.5" fill="none" stroke="var(--hc-art-line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
                     <polyline points="75.0,273.9 474.9,317.9" fill="none" stroke="var(--hc-art-line)" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
                     <polyline points="78.7,271.7 71.2,276.1" fill="none" stroke="var(--hc-art-line)" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>
                     <polyline points="478.6,315.7 471.1,320.1" fill="none" stroke="var(--hc-art-line)" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/>

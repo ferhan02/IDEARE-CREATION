@@ -57,11 +57,6 @@
         copy.appendChild(make('strong', 'portfolio-project-title', title));
 
         const bottom = make('span', 'portfolio-project-bottom');
-        bottom.appendChild(make(
-            'span',
-            'portfolio-project-count',
-            `${String(index + 1).padStart(2, '0')}  /  ${String(project.total || 0).padStart(2, '0')}`
-        ));
         bottom.appendChild(make('span', 'portfolio-project-action', 'Explore project  ↗'));
         copy.appendChild(bottom);
         card.appendChild(copy);

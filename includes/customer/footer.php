@@ -147,7 +147,7 @@ $pageScripts = $pageScripts ?? [];
 </script>
 <?php endif; ?>
 <?php if (($idearePage ?? '') === 'portfolio'): ?>
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-showcase.js?v=page-split1"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-showcase.js?v=20261204-card-fixes"></script>
 <?php endif; ?>
 <!-- This loader uses matchMedia, not user-agent strings or a paid detection API. -->
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/responsive/shared.js?v=page-split1"></script>
