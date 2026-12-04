@@ -1,112 +1,170 @@
-/* IDEARE About / Services: one deliberate wheel gesture per full-screen chapter. */
+/* IDEARE / Continuous customer-page wheel navigation.
+   Scroll coordinates remain the real document coordinates, including during hero exit.
+   No gesture lock, delayed queue, CSS scroll-snap, or viewport transforms. */
 (() => {
   'use strict';
   const root = document.documentElement;
-  if (!['about', 'services'].includes(root.dataset.idearePage)) return;
-  const main = document.querySelector('main.ideare-about-page, main.sx-page');
-  if (!main || main.dataset.chapterScrollReady) return;
-  main.dataset.chapterScrollReady = 'true';
+  const main = document.querySelector('main');
+  const page = root.dataset.idearePage;
+  if (!main || !page || ['designer', 'home-configurator'].includes(page) ||
+      main.matches('#hc,#id3-app,.hc-native-studio,.id3-studio') || window.__ideareContinuousWheel) return;
+  window.__ideareContinuousWheel = true;
   const header = document.querySelector('.site-header');
-  const desktop = matchMedia('(min-width: 1200px) and (hover: hover) and (pointer: fine)');
+  const desktop = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const enabled = () => desktop.matches && !reduced.matches;
-  const height = () => Math.ceil(header?.getBoundingClientRect().height || 70);
-  const measure = () => root.style.setProperty('--ideare-chapter-header', `${height()}px`);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const maxY = () => Math.max(0, root.scrollHeight - window.innerHeight);
+  const headerHeight = () => header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+  const usable = () => Math.max(120, window.innerHeight - headerHeight());
+  const measure = () => root.style.setProperty('--ideare-chapter-header', `${headerHeight()}px`);
   measure();
-  window.addEventListener('resize', measure, {passive: true});
   if (header && 'ResizeObserver' in window) new ResizeObserver(measure).observe(header);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
-  const topY = el => el.getBoundingClientRect().top + window.scrollY;
-  const epsilon = 5;
-  const idle = 420;
-  let active = false, lastInput = -Infinity, frame = 0, release = 0, locked = false;
-  const instant = top => window.scrollTo({top, behavior: 'instant'});
+
+  // Layout boxes are never animated by this controller. For very tall chapters,
+  // add interior landings so a short wheel gesture cannot skip unread content.
   function stops() {
-    const lim = maxY(), h = height(), usable = Math.max(1, innerHeight - h);
-    const result = [0];
-    for (const section of main.children) {
-      if (section.tagName !== 'SECTION' || section.hidden || !section.getClientRects().length) continue;
+    const limit = maxY(), h = headerHeight(), view = usable();
+    let sections = [...main.children].filter(el => el.matches('section'));
+    // Inspiration detail is mounted inside #ci-app after the initial response.
+    if (!sections.length) sections = [...main.querySelectorAll(':scope > #ci-app > section')];
+    sections = sections.filter(el => !el.hidden && el.getClientRects().length && el.getBoundingClientRect().height > 1);
+    if (!sections.length) return []; // Unstructured listing pages: smooth, free scrolling.
+    const points = [0, limit];
+    for (const section of sections) {
       const rect = section.getBoundingClientRect();
-      if (rect.height <= 1) continue;
-      const start = clamp(topY(section) - h, 0, lim);
-      const end = clamp(topY(section) + rect.height - innerHeight, start, lim);
-      result.push(start);
-      // Fit content that genuinely exceeds the available viewport without skipping it.
-      if (end - start > epsilon) {
-        const segments = Math.ceil((end - start) / Math.max(1, usable * .85));
-        for (let i = 1; i <= segments; i++) result.push(start + (end - start) * i / segments);
+      const top = rect.top + window.scrollY;
+      const start = clamp(top - h, 0, limit);
+      const end = clamp(top + rect.height - window.innerHeight, start, limit);
+      points.push(start);
+      if (end - start > 24) {
+        const n = Math.ceil((end - start) / (view * .84));
+        for (let i = 1; i <= n; i++) points.push(start + (end - start) * i / n);
       }
     }
-    result.push(lim); // Footer remains reachable even though it is not a chapter.
-    return result.map(Math.round).sort((a,b) => a-b).reduce((points, value) => {
-      if (!points.length || value - points[points.length-1] > epsilon) points.push(value);
-      return points;
-    }, []);
+    // Do not create a forced jump across an unusually long unsectioned gap.
+    const sorted = points.map(Math.round).sort((a,b) => a-b).filter((v,i,a) => !i || v-a[i-1] > 4);
+    if (sorted.at(-1) !== Math.round(limit)) sorted.push(Math.round(limit));
+    const result = [];
+    for (const p of sorted) {
+      const last = result.at(-1);
+      if (last !== undefined && p-last > view * 1.35) {
+        const n = Math.ceil((p-last) / view);
+        for (let i=1; i<n; i++) result.push(Math.round(last+(p-last)*i/n));
+      }
+      if (p !== result.at(-1)) result.push(p);
+    }
+    return result;
   }
-  function nativeArea(target, dir) {
+
+  const exclusions = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-scroll-native],dialog,[role="dialog"],.modal,.portfolio-modal,.portfolio-image-viewer,.ci-orbit-frame,.ci-orbit-area,.site-nav.open,canvas,iframe';
+  function nativeArea(target) {
     let el = target instanceof Element ? target : target?.parentElement;
     while (el && el !== document.body && el !== root) {
-      if (el.matches('input,textarea,select,[contenteditable],[data-scroll-native],dialog,[role="dialog"],.modal,.site-nav.open')) return true;
+      if (el.matches(exclusions)) return true;
       const style = getComputedStyle(el);
-      if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 4) {
-        if (dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 3 : el.scrollTop > 3) return true;
-      }
+      if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 4) return true;
       el = el.parentElement;
     }
     return false;
   }
+  function blocked() {
+    return /hidden|clip/.test(document.body.style.overflow) ||
+      !!document.querySelector('dialog[open],.site-nav.open,.portfolio-modal[aria-hidden="false"],[role="dialog"][aria-modal="true"]:not([hidden]):not([aria-hidden="true"])');
+  }
+
+  const idle = 155; // End of a wheel burst, including trackpad momentum.
+  let frame = 0, phase = '', target = 0, origin = 0, direction = 0;
+  let lastInput = 0, lastFrame = 0, lastWritten = null, impulse = 0;
   function cancel() {
-    cancelAnimationFrame(frame); frame = 0; active = false;
-    clearTimeout(release); release = 0; locked = false; lastInput = -Infinity;
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0; phase = ''; lastWritten = null; lastFrame = 0; impulse = 0;
   }
-  function scheduleRelease() {
-    clearTimeout(release);
-    release = setTimeout(() => {
-      if (!active && performance.now() - lastInput >= idle - 5) locked = false;
-      else if (!active) scheduleRelease();
-    }, idle);
+  function snapTarget() {
+    const points = stops();
+    if (!points.length) return target;
+    // Directional first-step guarantee for a real wheel notch. For a sustained
+    // burst, settle at the closest landing to the accumulated target, not the
+    // first section or a queue of every individual event.
+    const aligned = points.some(p => Math.abs(p-origin) <= 5);
+    let eligible = points.filter(p => direction*(p-origin) >= -4);
+    if (aligned && impulse >= 8) {
+      const forward = eligible.filter(p => direction*(p-origin) > 5);
+      if (forward.length) eligible = forward;
+    }
+    if (!eligible.length) eligible = points;
+    return eligible.reduce((best,p) => Math.abs(p-target) < Math.abs(best-target) ||
+      (Math.abs(p-target) === Math.abs(best-target) && direction*(p-best)>0) ? p : best, eligible[0]);
   }
-  function animate(to) {
-    const from = window.scrollY, dist = to - from;
-    const started = performance.now(), duration = clamp(570 + Math.abs(dist) * .16, 600, 900);
-    active = true;
-    function tick(now) {
-      const progress = clamp((now - started) / duration, 0, 1);
-      instant(from + dist * (1 - Math.pow(1 - progress, 4)));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-      else {
-        instant(to); active = false; frame = 0;
-        if (performance.now() - lastInput >= idle) locked = false;
-        else scheduleRelease();
-      }
+  const instant = top => {
+    window.scrollTo({top, behavior:'instant'});
+    lastWritten = window.scrollY;
+  };
+  function tick(now) {
+    frame = 0;
+    if (!phase || !enabled() || blocked()) { cancel(); return; }
+    // Keyboard, native scrolling, hash jumps and scrollbar drags take precedence.
+    if (lastWritten !== null && Math.abs(window.scrollY-lastWritten) > 3) { cancel(); return; }
+    const dt = clamp(lastFrame ? now-lastFrame : 16.7, 4, 50);
+    lastFrame = now;
+    if (phase === 'follow' && now-lastInput >= idle) {
+      target = snapTarget();
+      phase = 'settle';
+    }
+    target = clamp(target, 0, maxY());
+    const current = window.scrollY, distance = target-current;
+    if (Math.abs(distance) <= 1.5) {
+      instant(target);
+      if (phase === 'settle') { cancel(); return; }
+    } else {
+      // Frame-rate-independent damping; follow input faster than final settling.
+      const factor = 1-Math.exp(-dt/(phase === 'follow' ? 72 : 115));
+      const step = Math.sign(distance)*Math.min(Math.abs(distance),Math.max(1,Math.abs(distance)*factor));
+      instant(current+step);
     }
     frame = requestAnimationFrame(tick);
   }
   window.addEventListener('wheel', event => {
-    if (!enabled() || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented || !event.cancelable) return;
-    if (!event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) * 1.25) return;
-    if (document.querySelector('dialog[open],.site-nav.open,[role="dialog"][aria-modal="true"]') || /hidden|clip/.test(document.body.style.overflow)) return;
-    const dir = Math.sign(event.deltaY);
-    if (nativeArea(event.target, dir)) return;
-    lastInput = performance.now();
-    if (locked || active) { event.preventDefault(); scheduleRelease(); return; }
-    const current = window.scrollY, points = stops();
-    const next = dir > 0 ? points.find(p => p > current + epsilon) : [...points].reverse().find(p => p < current - epsilon);
-    if (next === undefined) return;
-    event.preventDefault(); locked = true; scheduleRelease(); animate(next);
-  }, {capture: true, passive: false});
-  // Keyboard, links, scrollbars and device changes can always interrupt an animation.
-  document.addEventListener('pointerdown', cancel, {capture: true, passive: true});
+    if (!enabled() || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented || !event.cancelable ||
+        !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)*1.15 || blocked() || nativeArea(event.target)) {
+      cancel(); return;
+    }
+    const limit = maxY();
+    if (limit < 8) { cancel(); return; }
+    const current = window.scrollY, dir = Math.sign(event.deltaY), view = usable();
+    if (!phase && (dir > 0 ? current >= limit-1 : current <= 1)) return;
+    const now = performance.now();
+    const raw = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view : 1);
+    // New input always interrupts the previous landing; a reversal discards all
+    // old momentum instead of waiting for an animation to finish.
+    if (!phase || direction !== dir || phase === 'settle' || now-lastInput >= idle) {
+      origin = current; target = current; impulse = 0;
+    }
+    phase = 'follow'; direction = dir; lastInput = now; lastWritten = current;
+    impulse += Math.abs(raw);
+    const movement = Math.min(view*.65, Math.abs(raw)*2.15);
+    // Bound the lead so holding the wheel cannot build up a multi-page queue.
+    target = clamp(dir > 0 ? Math.max(current,target)+movement : Math.min(current,target)-movement,
+      Math.max(0,current-view*.72), Math.min(limit,current+view*.72));
+    event.preventDefault();
+    event.stopPropagation(); // vertical page scroll owns this event, not a gallery wheel listener
+    if (!frame) { lastFrame = 0; frame = requestAnimationFrame(tick); }
+  }, {capture:true, passive:false});
+
+  document.addEventListener('pointerdown', cancel, {capture:true,passive:true});
   document.addEventListener('click', e => { if (e.target.closest?.('a[href*="#"]')) cancel(); }, true);
   window.addEventListener('keydown', e => {
     if (['Escape','Home','End','PageUp','PageDown','ArrowUp','ArrowDown',' ','Tab'].includes(e.key)) cancel();
   });
-  window.addEventListener('resize', cancel, {passive: true});
+  window.addEventListener('scroll', () => {
+    if (phase && lastWritten !== null && Math.abs(window.scrollY-lastWritten)>3) cancel();
+  }, {passive:true});
+  window.addEventListener('resize', () => { cancel(); measure(); }, {passive:true});
   window.addEventListener('pagehide', cancel);
   window.addEventListener('popstate', cancel);
   window.addEventListener('hashchange', cancel);
-  for (const query of [desktop, reduced]) {
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
+  for (const query of [desktop,reduced]) {
     if (query.addEventListener) query.addEventListener('change', cancel);
     else if (query.addListener) query.addListener(cancel);
   }

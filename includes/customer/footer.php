@@ -18,6 +18,7 @@ $pageScripts = $pageScripts ?? [];
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/theme-icons.js?v=20261202-cleanup"></script>
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/site.js?v=20261202-cleanup"></script>
 <?php foreach ($pageScripts as $script): ?>
+<?php if (preg_match("~^assets/js/pages/section-chapters\.js(?:\?|$)~", $script)) continue; ?>
 <?php if ($script === 'assets/js/pages/homepage.js') $script .= '?v=20261201-phase51'; ?>
 <script src="<?= htmlspecialchars($customerRoot . ltrim($script, '/'), ENT_QUOTES, 'UTF-8') ?>"></script>
 <?php endforeach; ?>
@@ -33,118 +34,6 @@ $pageScripts = $pageScripts ?? [];
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/inspiration/orbit-browser-fix.css?v=20261117">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/home-project-journey.js?v=20261202-no-booking"></script>
 
-<!-- Homepage wheel navigation is inline so browser cache and missing asset paths cannot disable it. -->
-<script>
-(() => {
-  'use strict';
-  if (window.__ideareSectionWheelReady) return;
-  window.__ideareSectionWheelReady = true;
-  const desktopLayout = window.matchMedia('(min-width: 1200px) and (hover: hover) and (pointer: fine)');
-  const desktop = () => desktopLayout.matches;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const exclusions = '.ci-orbit-frame,.ci-orbit-area,.portfolio-viewport,[role="dialog"],dialog,.portfolio-modal,.portfolio-image-viewer,input,textarea,select,[contenteditable],[data-scroll-native],.modal';
-  const header = () => Math.ceil(document.querySelector('.site-header')?.getBoundingClientRect().bottom || 70);
-  const maxY = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
-  const topY = el => el.getBoundingClientRect().top + window.scrollY;
-  let gesture = false, lastInput = 0, release = 0, active = false, raf = 0, destination = null, token = 0;
-  const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
-  function stops() {
-    const main = document.querySelector('main');
-    if (!main) return [];
-    const sections = [...main.children].filter(el => el.tagName === 'SECTION' && el.getClientRects().length && getComputedStyle(el).display !== 'none');
-    const lim = maxY(), h = header(), usable = Math.max(300, innerHeight-h);
-    const pos = [0];
-    for (const section of sections) {
-      const start = clamp(topY(section)-h, 0, lim);
-      const end = clamp(topY(section)+section.getBoundingClientRect().height-innerHeight, start, lim);
-      pos.push(start);
-      // Small overflow must not create a second, cropped chapter landing.
-      if (section.id === 'portfolio' && end-start <= Math.max(48, usable*.12)) continue;
-      const segments = Math.ceil((end-start)/(usable*.85));
-      for (let i=1;i<=segments;i++) pos.push(start+(end-start)*i/segments);
-    }
-    pos.push(lim);
-    const sorted = pos.map(Math.round).sort((a,b)=>a-b);
-    const portfolio = sections.find(section => section.id === 'portfolio');
-    const preferred = portfolio ? Math.round(clamp(topY(portfolio)-h, 0, lim)) : null;
-    const unique = sorted.filter((v,i)=>!i || v-sorted[i-1]>12);
-    if (preferred === null) return unique;
-    return [...unique.filter(v=>Math.abs(v-preferred)>12), preferred].sort((a,b)=>a-b);
-  }
-  function nativeArea(target, dir) {
-    let el = target instanceof Element ? target : target?.parentElement;
-    while (el && el !== document.body && el !== document.documentElement) {
-      // The entire desktop portfolio participates in chapter wheel navigation.
-      // Dialogs and form controls still keep their own native scrolling.
-      if (el.closest('#portfolio') && !el.closest('[role="dialog"],dialog,.portfolio-modal,.portfolio-image-viewer,input,textarea,select,[contenteditable],.modal')) return false;
-      if (el.matches(exclusions)) return true;
-      const st = getComputedStyle(el);
-      if (/(auto|scroll)/.test(st.overflowY) && el.scrollHeight > el.clientHeight + 5) {
-        if (dir > 0 && el.scrollTop+el.clientHeight < el.scrollHeight-3) return true;
-        if (dir < 0 && el.scrollTop > 3) return true;
-      }
-      el = el.parentElement;
-    }
-    return false;
-  }
-  function cancel() { token++; cancelAnimationFrame(raf);active=false;destination=null; }
-  function animate(to) {
-    cancel();
-    const from = window.scrollY, dist = to-from;
-    if (Math.abs(dist)<3) return;
-    if (reduce.matches) {window.scrollTo(0,to);return;}
-    const id=++token, start=performance.now(), duration=clamp(590+Math.abs(dist)*.16,610,940);
-    active=true;destination=to;
-    const ease=t=>1-Math.pow(1-t,4);
-    function tick(now) {
-      if (id!==token) return;
-      const t=clamp((now-start)/duration,0,1);
-      window.scrollTo({top:from+dist*ease(t),behavior:'instant'});
-      if (t<1) raf=requestAnimationFrame(tick);
-      else {window.scrollTo({top:to,behavior:'instant'});active=false;destination=null;}
-    }
-    raf=requestAnimationFrame(tick);
-  }
-  window.addEventListener('wheel', event => {
-    // Touch-first layouts and reduced-motion users keep native scrolling.
-    if (!desktop() || reduce.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented || !event.cancelable) return;
-    if (Math.abs(event.deltaX)>Math.abs(event.deltaY)*1.25 || !event.deltaY) return;
-    if (document.body.style.overflow === 'hidden' || document.querySelector('dialog[open],.portfolio-modal[aria-hidden="false"]')) return;
-    const dir=Math.sign(event.deltaY);
-    if (nativeArea(event.target,dir)) return;
-    const points=stops();
-    if (points.length<2) return;
-    const now=performance.now();
-    if (now-lastInput>400) gesture=false;
-    lastInput=now;
-    clearTimeout(release);
-    release=setTimeout(()=>{gesture=false;},460);
-    if (gesture || active) { event.preventDefault(); return; }
-    const current=window.scrollY;
-    let next=dir>0 ? points.find(p=>p>current+16) : [...points].reverse().find(p=>p<current-16);
-    // Enter the portfolio at its heading when coming from the chapter below.
-    const portfolio = document.getElementById('portfolio');
-    if (dir < 0 && portfolio && next !== undefined) {
-      const start = clamp(topY(portfolio)-header(), 0, maxY());
-      const end = clamp(topY(portfolio)+portfolio.getBoundingClientRect().height-innerHeight, start, maxY());
-      if (current > end+16 && next >= start-2 && next <= end+2) next = start;
-    }
-    if (next===undefined) return;
-    event.preventDefault();
-    gesture=true;
-    animate(next);
-  },{capture:true,passive:false});
-  document.addEventListener('click', e=>{if(e.target.closest?.('a[href*="#"]')){cancel();gesture=true;clearTimeout(release);release=setTimeout(()=>gesture=false,400);}},true);
-  window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Home'||e.key==='End'){cancel();gesture=false;}});
-  const resetWheel = () => { cancel(); gesture=false; lastInput=0; clearTimeout(release); };
-  const onWheelModeChange = () => { if (!desktop() || reduce.matches) resetWheel(); };
-  for (const query of [desktopLayout, reduce]) {
-    if (query.addEventListener) query.addEventListener('change', onWheelModeChange);
-    else if (query.addListener) query.addListener(onWheelModeChange);
-  }
-  window.addEventListener('pagehide',resetWheel);
-})();
-</script>
 <?php endif; ?>
 <?php if (($idearePage ?? '') === 'portfolio'): ?>
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-showcase.js?v=20261204-card-fixes"></script>
@@ -200,5 +89,9 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <?php if (($idearePage ?? '') === 'portfolio'): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-exhibition.css?v=page-split1">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/portfolio/portfolio-exhibition.js?v=20261124-exhibition-2"></script>
+<?php endif; ?>
+<!-- IDEARE continuous customer wheel -->
+<?php if (!in_array(($idearePage ?? ''), ['designer', 'home-configurator'], true)): ?>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/section-chapters.js?v=20261204-continuous-wheel1"></script>
 <?php endif; ?>
 </body></html>
