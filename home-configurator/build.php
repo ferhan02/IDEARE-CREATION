@@ -11,6 +11,7 @@ $pageTitle='IDEARE | Home Configurator'; $customerRoot='../'; $pageStyles=['asse
 $pageStyles[]='assets/css/home-configurator/home-configurator-hud.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-hud.css'),0,20);
 $pageStyles[]='assets/css/home-configurator/home-configurator-sidebar.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-sidebar.css'),0,20);
 $pageStyles[]='assets/css/studio/studio-theme-toggle.css?v=20261202-studio-resume1'; // IDEARE STUDIO RESUME 20261202
+$pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
 require __DIR__.'/../includes/customer/header.php';
 ?>
 <main id="hc" class="hc-native-studio" data-stage="land">
@@ -31,6 +32,7 @@ require __DIR__.'/../includes/customer/header.php';
   <div class="hc-final-head"><div><p class="eyebrow">Design review</p><h2 id="hc-final-title" tabindex="-1">Finalize</h2></div><button id="back-build" type="button" title="Return to design" aria-label="Back to build mode">← Build</button></div>
   <p class="hc-final-intro">Review your design and send your concept to IDEARE while the 3D preview remains open.</p>
   <section class="hc-final-block"><h3>Design review</h3><p>Review your layout, materials and room names before sharing your concept. You can return to Build at any time.</p></section>
+  <?php /* IDEARE CREDENTIALS V1 */ require __DIR__.'/../includes/customer/credentials.php'; ?>
   <section class="hc-final-block"><h3>Project handoff</h3><form id="lead"><label>Name<input name="name" required maxlength="120"></label><label>Phone<input name="phone" required maxlength="50"></label><label>Land location<input name="location" required maxlength="200"></label><label><input type="checkbox" required name="consent"> I agree to send my details and concept to IDEARE.</label><div class="hc-final-actions"><button type="submit">Submit concept</button><button id="report" type="button">Spec sheet / PDF</button></div></form><div id="leadStatus" role="status" aria-live="polite"></div></section></section></aside>
 <?php require __DIR__.'/build-catalogue.php'; ?>
 </div>

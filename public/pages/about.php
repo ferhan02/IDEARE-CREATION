@@ -14,6 +14,7 @@ $pageScripts = [
     'assets/js/pages/about-story.js?v=about-merge1',
     'assets/js/portfolio/portfolio-showcase.js?v=about-merge1',
 ];
+$pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -34,7 +35,7 @@ foreach (['Design & Build', 'Property'] as $group) {
 ?>
 <main class="ideare-about-page ae-page">
     <nav class="ae-chapter-nav" aria-label="About page chapters">
-        <a href="#about" data-ae-nav>About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-expertise" data-ae-nav>Expertise</a><a href="#our-values" data-ae-nav>Our values</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a>
+        <a href="#about" data-ae-nav>About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-expertise" data-ae-nav>Expertise</a><a href="#our-values" data-ae-nav>Our values</a><a href="#credentials" data-ae-nav>Credentials</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a>
     </nav>
     <section id="about" class="ae-chapter ae-hero" aria-labelledby="ae-title">
         <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('Homepage Hero.png') ?>" alt="" fetchpriority="high" decoding="async"></div>
@@ -83,6 +84,16 @@ foreach (['Design & Build', 'Property'] as $group) {
                 <details><summary>Quality.<span aria-hidden="true"></span></summary><p>We strive for high standards of workmanship and considered finishes.</p></details>
                 <details><summary>Progress.<span aria-hidden="true"></span></summary><p>We embrace relevant technology and modern project management methods to improve results.</p></details>
             </div>
+        </div>
+    </section>
+    <section id="credentials" class="ae-chapter ae-credentials" aria-labelledby="ae-credentials-title">
+        <div class="ae-wrap">
+            <header class="ic-intro" data-ae-reveal>
+                <p class="ae-kicker">Credentials &amp; financing</p>
+                <h2 id="ae-credentials-title" class="ae-display">Build with <em>confidence.</em></h2>
+                <p class="ae-lead">Contractor registration and housing financing information for your next project.</p>
+            </header>
+            <?php /* IDEARE CREDENTIALS V1 */ require __DIR__.'/../../includes/customer/credentials.php'; ?>
         </div>
     </section>
     <section id="portfolio" class="ae-chapter ae-portfolio home-section" aria-labelledby="portfolio-heading" data-portfolio-gallery>
