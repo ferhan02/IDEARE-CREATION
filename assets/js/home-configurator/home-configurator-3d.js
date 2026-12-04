@@ -1,7 +1,8 @@
+/* IDEARE_OBJECT_DRAG_ARROWS_20261204 */
 /* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
 /* IDEARE_WALL_MAGNET_QUARTER_TURN_20261203 */
 import * as THREE from 'three';
-import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout} from './home-object-actions.js?v=radial-1';
+import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=radial-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
 import {vehicleAsset,cloneVehicle} from './home-vehicle-models.js?v=vehicles-1';
 import {openingSill,openingHost} from './home-configurator-collision.js?v=phase2';
@@ -232,13 +233,30 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    item.sprite.scale.set(h*item.aspect,h,1);item.sprite.visible=true;occupied.push(quad);
   }
  }
- function corners(o,i,y){if(isVehicle(o)||['Door','Window'].includes(o.type)||model.tool!=='Select'||ROOM.has(o.type)||['Wall','Tiles','Foundation','Patio','Car porch'].includes(o.type))return;if(o.type==='Roof'){if(!model.roofView)return;let z=o.y,x=o.x,w=o.w,d=o.h;for(const [px,pz,h,dx,dz] of [[x,z+d/2,'w',-1,0],[x+w,z+d/2,'e',1,0],[x+w/2,z,'n',0,-1],[x+w/2,z+d,'s',0,1]]){const a=new THREE.ArrowHelper(new THREE.Vector3(dx,0,dz),new THREE.Vector3(px,y+2.95,pz),.95,0xd3944d,.38,.40);a.traverse(child=>{if(child.material){child.material.depthTest=false;child.renderOrder=20}});content.add(a);const pickBox=box(content,px+dx*.55,y+2.95,pz+dz*.55,dx?.95:.48,.45,dz?.95:.48,0xffffff,0);pickBox.material.depthWrite=false;pickBox.userData={i,handle:h};handles.push(pickBox);}return}let points=['Wall','Fence'].includes(o.type)?[[o.x,o.y,'start'],[o.x+o.w,o.y+o.h,'end']]:[[o.x,o.y,'nw'],[o.x+o.w,o.y,'ne'],[o.x,o.y+o.h,'sw'],[o.x+o.w,o.y+o.h,'se']];for(const [x,z,handle] of points){let m=box(content,x,y+.15,z,.34,.28,.34,0xffffff);m.material=material(0xfff5e6);let e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xb47e42}));m.add(e);m.userData={i,handle};handles.push(m)}}
+ function corners(o,i,y){
+  if(!model.resizeMode||model.tool!=='Select'||!resizablePlaced(o)||(o.type==='Roof'&&!model.roofView))return;
+  const x=o.x,z=o.y,w=o.w,d=o.h,cx=x+w/2,cz=z+d/2;
+  const opening=['Door','Window'].includes(o.type),horizontal=Math.abs(w)>=Math.abs(d),sill=opening?openingSill(o):0,openingH=opening?clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85):0;
+  const h=o.type==='Roof'?2.95:opening?sill+openingH*.5:o.type==='Stairs'?.28:o.type==='Fence'?.3:o.type==='Column'?.25:o.type==='Plant'?.25:.14;
+  const specs=o.type==='Fence'?[[x,z,'start',horizontal?-(Math.sign(w)||1):0,horizontal?0:-(Math.sign(d)||1)],[x+w,z+d,'end',horizontal?(Math.sign(w)||1):0,horizontal?0:(Math.sign(d)||1)]]:opening?(horizontal?[[x,cz,'w',-1,0],[x+w,cz,'e',1,0]]:[[cx,z,'n',0,-1],[cx,z+d,'s',0,1]]):[[x,cz,'w',-1,0],[x+w,cz,'e',1,0],[cx,z,'n',0,-1],[cx,z+d,'s',0,1]];
+  function arrow(px,pz,name,dx,dz,height,dy=0){
+   const anchor=[px,y+height,pz],axis=[dx,dy,dz],g=new THREE.Group();g.position.set(...anchor);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...axis));content.add(g);
+   const mat=new THREE.MeshStandardMaterial({color:themeDark()?0xe9c08b:0x9c6e3d,roughness:.55,metalness:.12,depthTest:false,depthWrite:false});
+   const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.52,12),mat),head=new THREE.Mesh(new THREE.ConeGeometry(.20,.36,16),mat.clone());shaft.position.y=.35;head.position.y=.79;
+   for(const part of [shaft,head]){part.renderOrder=40;g.add(part);}
+   const target=new THREE.Mesh(new THREE.BoxGeometry(.50,.98,.50),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));target.position.y=.54;target.userData={i,handle:name,dragHeight:height,anchor,axis};g.add(target);handles.push(target);
+  }
+  for(const [px,pz,name,dx,dz] of specs)arrow(px,pz,name,dx,dz,h);
+  if(opening||['Column','Plant'].includes(o.type)){const top=opening?sill+openingH:clamp(Number(o.height)||(o.type==='Column'?2.8:1),.15,3.2);arrow(cx,cz,'up',0,0,top,1);}
+ }
+ function updateResizeArrows(){for(const target of handles){const g=target.parent;if(!g)continue;const distance=camera.position.distanceTo(g.position),metresPerPixel=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);g.scale.setScalar(clamp(metresPerPixel*49,.22,3.4));g.updateMatrixWorld(true);}}
  /* IDEARE object selection: screen-space actions, no opaque corner blocks. */
  const selectionBounds=new THREE.Box3();
  const selectionWire=new THREE.Box3Helper(selectionBounds,0x2eaf83);
  selectionWire.material.depthTest=true;selectionWire.material.depthWrite=false;selectionWire.renderOrder=30;selectionWire.visible=false;scene.add(selectionWire);
  const actionMenu=document.createElement('div');actionMenu.className='hc-object-actions';actionMenu.hidden=true;actionMenu.setAttribute('role','group');actionMenu.setAttribute('aria-label','Selected object actions');
  const actionIcons={
+   resize:'<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4M4 4l6 6m10-6-6 6M4 20l6-6m10 6-6-6"/>',
   door:'<path d="M4 21h16M6 21V3h12v18M14 12h.5"/>',
   swing:'<path d="M4 12h16M7 4l5 5 5-5zM7 20l5-5 5 5z"/>',
   hinge:'<path d="M12 4v16M4 7l5 5-5 5zM20 7l-5 5 5 5z"/>',
@@ -250,7 +268,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   dimensions:'<path d="m3 16 13-13 5 5L8 21zM8 11l3 3m0-6 2 2m1-5 3 3"/>',
   delete:'<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>'
  };
- for(const [id,title] of [['door','Open / close door'],['swing','Reverse swing direction'],['hinge','Swap hinge side'],['elevation','Window elevation'],['rotate','Rotate 90 degrees clockwise (Shift-click for fine vehicle rotation)'],['dimensions','Dimensions'],['delete','Delete'],['colour','Style / colours'],['duplicate','Duplicate'],['focus','Center view']]){
+ for(const [id,title] of [['door','Open / close door'],['swing','Reverse swing direction'],['hinge','Swap hinge side'],['elevation','Window elevation'],['rotate','Rotate 90 degrees clockwise (Shift-click for fine vehicle rotation)'],['resize','Resize using arrows'],['dimensions','Dimensions'],['delete','Delete'],['colour','Style / colours'],['duplicate','Duplicate'],['focus','Center view']]){
   const b=document.createElement('button');b.type='button';b.dataset.action=id;b.title=title;b.setAttribute('aria-label',title);b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${actionIcons[id]}</svg>`;
   b.addEventListener('click',e=>onSelectionAction?.(id==='rotate'&&e.shiftKey?'rotate-fine':id));actionMenu.append(b);
  }
@@ -269,14 +287,14 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   const cp=center.clone().project(camera),W=host.clientWidth,H=host.clientHeight;
   if(!points.length||points.every(p=>p[0]<0)||points.every(p=>p[0]>W)||points.every(p=>p[1]<0)||points.every(p=>p[1]>H)||cp.z>1){actionMenu.hidden=true;selectionWire.visible=false;return;}
   selectionBounds.copy(b).expandByScalar(.012);selectionWire.visible=true;
-  const object=model.floors[model.level]?.[model.selected], ids=actionsFor(object);
+  const object=model.floors[model.level]?.[model.selected], ids=model.resizeMode?['resize']:actionsFor(object);
   const hud=host.parentElement?.querySelector('.hc-hud'),r=host.getBoundingClientRect(),safe=hud?Math.max(8,hud.getBoundingClientRect().bottom-r.top+6):8;
   const top=Math.min(...points.map(p=>p[1])),bottom=Math.max(...points.map(p=>p[1]));
   const layout=actionLayout(ids.length,W,H,safe,(cp.x+1)*W/2,Math.min(bottom,Math.max(top,(1-cp.y)*H/2)));
   if(!layout){actionMenu.hidden=true;return;}
   actionMenu.hidden=false;actionMenu.style.width=layout.w+'px';actionMenu.style.height=layout.h+'px';
   actionMenu.style.transform=`translate3d(${Math.round(layout.x)}px,${Math.round(layout.y)}px,0)`;
-  for(const button of actionMenu.children){const id=button.dataset.action,index=ids.indexOf(id);button.hidden=index<0;if(index<0)continue;const p=layout.positions[index];button.style.left=p.x+'px';button.style.top=p.y+'px';button.style.width=button.style.height=layout.button+'px';if(id==='door'){const label=object.doorOpen===true?'Close door':'Open door';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(object.doorOpen===true));}if(id==='swing'||id==='hinge')button.setAttribute('aria-pressed',String(id==='swing'?object.swingReverse===true:object.hingeRight===true));}
+  for(const button of actionMenu.children){const id=button.dataset.action,index=ids.indexOf(id);button.hidden=index<0;if(index<0)continue;const p=layout.positions[index];button.style.left=p.x+'px';button.style.top=p.y+'px';button.style.width=button.style.height=layout.button+'px';if(id==='resize'){const label=model.resizeMode?'Finish resizing':'Resize using arrows';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(!!model.resizeMode));}if(id==='door'){const label=object.doorOpen===true?'Close door':'Open door';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(object.doorOpen===true));}if(id==='swing'||id==='hinge')button.setAttribute('aria-pressed',String(id==='swing'?object.swingReverse===true:object.hingeRight===true));}
 
  }
  function focusSelected(){const b=selectedBounds();if(!b)return;const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),r=Math.max(.65,size.length()/2);target.set(c.x,c.y,c.z);distance=Math.max(3,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.45*Math.max(1,1/camera.aspect));updateCamera();}
@@ -594,7 +612,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   frame=0;if(document.hidden){lastFrame=0;return;}
   const dt=lastFrame?clamp((now-lastFrame)/1000,.001,.05):1/60;lastFrame=now;
   const cameraMoving=animateCamera(dt),previewMoving=updatePlacementGuide(dt);
-  updateFineGrids();updateObjectActions();updateWallClearances();updateLabels();renderer.render(scene,camera);
+  updateResizeArrows();updateFineGrids();updateObjectActions();updateWallClearances();updateLabels();renderer.render(scene,camera);
   const justSettled=cameraWasMoving&&!cameraMoving;cameraWasMoving=cameraMoving;
   if(cameraMoving||previewMoving)schedule();else lastFrame=0;
   if(justSettled)onCameraSettled?.();
@@ -638,13 +656,17 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   const k=model.bounds.slice(0,2).join(':'),levelChanged=lastLevel!==viewLevel();
   if(levelChanged&&lastLevel!==-1)target.y=pivotY();
   lastLevel=viewLevel();if(k!==lotKey){lotKey=k;fit();}
-  const key=JSON.stringify([model.bounds,model.level,model.selected,model.wallMode,model.roofView,model.tool,model.floors.slice(0,model.roofView?model.floors.length:model.level+1),model.placement?null:model.ghost,model.placement||!model.ghost?null:model.ghostValid]);
+  const key=JSON.stringify([model.bounds,model.level,model.selected,model.wallMode,model.roofView,model.tool,model.resizeMode,model.floors.slice(0,model.roofView?model.floors.length:model.level+1),model.placement?null:model.ghost,model.placement||!model.ghost?null:model.ghostValid]);
   if(key!==staticKey){staticKey=key;rebuild();}
   setPlacement(model.placement);updateCamera(levelChanged);
  }
  function setRay(ev){let r=renderer.domElement.getBoundingClientRect();if(!r.width||!r.height)return false;pointer.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);scene.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);return true}
  function point(ev,height=0){if(!model||!setRay(ev))return null;plane.constant=-(model.level*STOREY+(height||(model.roofView?WALL+.04:0)));let p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?{x:p.x,y:p.z}:null}
- function hit(ev,wallOnly=false){if(model?.roofView&&wallOnly)return null;if(!setRay(ev))return null;if(!wallOnly){let h=ray.intersectObjects(handles,false)[0];if(h)return h.object.userData}let visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true};let meshes=pick.filter(m=>visible(m)&&(!wallOnly||model.floors[model.level][m.userData.i]?.type==='Wall'));let result=ray.intersectObjects(meshes,false)[0];if(result)return {...result.object.userData,point:{x:result.point.x,y:result.point.z},worldHeight:result.point.y};if(wallOnly){let p=point(ev),best=null;if(p)model.floors[model.level].forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o),along=h.axis==='x'?p.x:p.y,across=h.axis==='x'?p.y:p.x,dist=Math.abs(across-h.coord);if(along>=h.a-.18&&along<=h.b+.18&&dist<.35&&(!best||dist<best.dist))best={i,dist}});return best}return null}
+ function hit(ev,wallOnly=false){if(model?.roofView&&wallOnly)return null;if(!setRay(ev))return null;if(!wallOnly&&model?.resizeMode){updateResizeArrows();let h=ray.intersectObjects(handles,false)[0];if(h)return h.object.userData}let visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true};let meshes=pick.filter(m=>visible(m)&&(!wallOnly||model.floors[model.level][m.userData.i]?.type==='Wall'));let result=ray.intersectObjects(meshes,false)[0];if(result)return {...result.object.userData,point:{x:result.point.x,y:result.point.z},worldHeight:result.point.y};if(wallOnly){let p=point(ev),best=null;if(p)model.floors[model.level].forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o),along=h.axis==='x'?p.x:p.y,across=h.axis==='x'?p.y:p.x,dist=Math.abs(across-h.coord);if(along>=h.a-.18&&along<=h.b+.18&&dist<.35&&(!best||dist<best.dist))best={i,dist}});return best}return null}
+ // Exact grab plane for moving objects; projected axis for deliberate resize handles.
+ function objectDragPoint(ev,height){if(!model||!setRay(ev)||Math.abs(ray.ray.direction.y)<.12)return null;const p=new THREE.Vector3(),surface=new THREE.Plane(new THREE.Vector3(0,1,0),-(model.level*STOREY+height));return ray.ray.intersectPlane(surface,p)?{x:p.x,y:p.z}:null;}
+ function resizeDragDelta(anchor,axis,dx,dy){if(!anchor||!axis)return null;const a=new THREE.Vector3(...anchor),b=a.clone().add(new THREE.Vector3(...axis));a.project(camera);b.project(camera);const x=(b.x-a.x)*host.clientWidth/2,y=(a.y-b.y)*host.clientHeight/2,sq=x*x+y*y;return sq<4?null:(dx*x+dy*y)/sq;}
+ function screenDragDelta(dx,dy,height){const m=viewDistance*2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight),s=Math.sin(viewAzimuth),c=Math.cos(viewAzimuth),v=dy*m/Math.max(.35,Math.sin(viewElevation));return {x:dx*m*c+v*s,y:-dx*m*s+v*c};}
  // Wall-plane pointer coordinates; top-down fallback is horizontal only.
  function wallDragPoint(ev,h,grab,mode){
   if(!setRay(ev))return null;const normal=new THREE.Vector3(h.h?0:1,0,h.h?1:0);
@@ -708,7 +730,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
  window.addEventListener('afterprint',schedule);
  // Diagnostic marker: only set after this renderer has initialized.
  host.dataset.hcRenderer='smooth-grid-v2';
- return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview};
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview,objectDragPoint,resizeDragDelta,screenDragDelta};
 }
 
 /* IDEARE WALL EDIT 20261202 */
