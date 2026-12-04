@@ -1,14 +1,18 @@
-
 name: Deploy IDEARE to InfinityFree
 
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Test deployment without uploading"
+        description: "Simulate only (leave unchecked to actually upload)"
         required: true
         type: boolean
-        default: true
+        default: false
+      target_dir:
+        description: "Confirmed InfinityFree website folder (must end with /)"
+        required: true
+        type: string
+        default: /htdocs/
 
 permissions:
   contents: read
@@ -21,12 +25,22 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
+    timeout-minutes: 90
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      IDEARE_TARGET: ${{ inputs.target_dir }}
+      IDEARE_DRY_RUN: ${{ inputs.dry_run }}
+      IDEARE_STAGE: ${{ runner.temp }}/ideare-preview-site
     steps:
       - name: Get latest IDEARE files
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Prepare hosting-safe files and check destination
+        run: python3 .github/scripts/prepare-preview.py prepare
 
       - name: Deploy to InfinityFree
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
@@ -36,8 +50,9 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           port: 21
-          local-dir: ./
-          server-dir: /htdocs/
+          local-dir: ${{ runner.temp }}/ideare-preview-site/
+          server-dir: ${{ inputs.target_dir }}
+          state-name: .ideare-preview-deploy-state.json
           timeout: 120000
           security: strict
           dry-run: ${{ inputs.dry_run }}
@@ -45,17 +60,17 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
-            **/node_modules/**
-            **/.env*
-            **/*.sql
-            **/*.zip
-            **/*.log
-            README.md
-            config/db.php
-            config/databases.php
-            database/**
+            config/database.local.php
             private/**
             uploads/**
-            ideare-cabinet-update/**
-            ideare-popup-update/**
-            **/*backup*/**
+            **/.env*
+
+      - name: Verify uploaded files and publish commit marker
+        if: ${{ !inputs.dry_run }}
+        run: python3 .github/scripts/prepare-preview.py verify
+
+      - name: Simulation summary (no files uploaded)
+        if: ${{ inputs.dry_run }}
+        run: |
+          echo '## SIMULATION ONLY — no website files were uploaded.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Run this workflow again with dry_run unchecked to publish.' >> "$GITHUB_STEP_SUMMARY"
