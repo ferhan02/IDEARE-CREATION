@@ -1,3 +1,4 @@
+/* IDEARE_ROOF_STARTUP_HOVER_20261204 */
 /* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
 /* IDEARE_OBJECT_DRAG_ARROWS_20261204 */
 /* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
@@ -36,6 +37,17 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  const hemi=new THREE.HemisphereLight(0xfff6e9,0x9a9387,2.0),sun=new THREE.DirectionalLight(0xfff4e3,2.2);
  scene.add(hemi,sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
  const content=new THREE.Group();scene.add(content);
+ const toolHover=new THREE.Group();scene.add(toolHover);
+ const hoverFill=new THREE.MeshBasicMaterial({color:0x4b9dff,transparent:true,opacity:.30,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,side:THREE.DoubleSide,toneMapped:false});
+ let toolHoverKey='';
+ function setToolHover(target){
+  const key=target?`${target.floor}:${target.i}`:'';if(key===toolHoverKey)return;
+  toolHover.clear();toolHoverKey=key;
+  if(target&&model){scene.updateMatrixWorld(true);for(const m of pick){if(m.userData.i!==target.i||(m.userData.floor??model.level)!==target.floor||!m.geometry)continue;
+   let visible=true;for(let p=m;p;p=p.parent)if(!p.visible){visible=false;break;}if(!visible)continue;
+   const clone=new THREE.Mesh(m.geometry,hoverFill);clone.matrixAutoUpdate=false;clone.matrix.copy(m.matrixWorld);clone.renderOrder=32;toolHover.add(clone);
+  }}schedule();
+ }
  /* IDEARE_SLEDGEHAMMER_SELECTION_20261203 */
  // Independent preview group: never registered for raycasting or persisted.
  const demolitionPreview=new THREE.Group();scene.add(demolitionPreview);
@@ -332,7 +344,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   if(anchor&&axis==='z')b.x=anchor.x;
   for(const m of previewBoxes)m.visible=false;
   function block(i,x,y,z,w,h,d){const m=previewBoxes[i];if(w<.005||h<.005||d<.005)return;m.visible=true;m.position.set(x,y,z);m.scale.set(w,h,d);}
-  if(p.draw){
+  if(p.draw&&o.type!=='Roof'){
    // All geometry here is visual only. The controller's snapped ghost is the only construction candidate.
    if(o.type==='Wall'){
     const ax=anchor?.x??b.x-o.w/2,az=anchor?.y??b.z-o.h/2;
@@ -351,7 +363,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
     }
    }
   }
-  const world=new THREE.Vector3(b.x,base+.085,b.z),view=world.clone().applyMatrix4(camera.matrixWorldInverse),screen=world.project(camera);
+  const world=new THREE.Vector3(b.x,base+(o.type==='Roof'?WALL+.045:.085),b.z),view=world.clone().applyMatrix4(camera.matrixWorldInverse),screen=world.project(camera);
   const x=(screen.x+1)*host.clientWidth/2,y=(1-screen.y)*host.clientHeight/2;
   const visible=-view.z>camera.near&&screen.z<=1&&x>=0&&x<=host.clientWidth&&y>=0&&y<=host.clientHeight;
   guide.style.display=visible?'block':'none';
@@ -580,7 +592,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   // Render on this pointer animation frame. Avoid a second frame of latency and expensive badge occlusion tests.
   updateResizeArrows();updateObjectActions();updateLabels();renderer.render(scene,camera);return true;
  }
- function rebuild(){if(!model)return;liveRoots=null;liveDirty=false;clearDemolitionPreview();junctionSolids.length=0;junctionParts.length=0;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
+ function rebuild(){if(!model)return;toolHover.clear();toolHoverKey='';liveRoots=null;liveDirty=false;clearDemolitionPreview();junctionSolids.length=0;junctionParts.length=0;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
   box(content,w/2,-.23,d/2,w,.4,d,dark?'#575747':'#b8bd9c').castShadow=false;if(!model.roofView&&model.level===0){grid(content,0,0,w,d,.004,MAJOR_GRID,dark?0xb5b6a2:0x747c60,.30);fineGrid(content,0,0,w,d,.003,dark?0xb5b6a2:0x747c60);}outline(content,0,0,w,d,.012,dark?0xd4c5ae:0x5b604d);if(w>2*s&&d>2*e)outline(content,s,e,w-2*s,d-2*e,.018,0xb88b55);
   const last=model.roofView?model.floors.length-1:model.level;
   for(let l=0;l<=last;l++){let f=model.floors[l],y=l*STOREY,active=!model.roofView&&l===model.level;
@@ -589,7 +601,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
    if(model.roofView||l<model.level)drawAutomaticCeiling(f,y,dark,l);
   }
   if(model.level||model.roofView)drawUpperGrid(w,d,dark);
-  if(model.ghost&&!model.placement){let o=model.ghost,y=model.level*STOREY;if(o.type==='Wall')wallPiece(o,-1,y,true,true,null,null,model.floors[model.level]);else{floorObject(o,-1,y,true,true);if(ROOM.has(o.type)){for(let [x,z,ww,dd] of [[o.x,o.y,o.w,0],[o.x+o.w,o.y,0,o.h],[o.x,o.y+o.h,o.w,0],[o.x,o.y,0,o.h]])wallPiece({type:'Wall',x,y:z,w:ww,h:dd},-1,y,true,true,null,null,model.floors[model.level])}}}
+  if(model.ghost&&(!model.placement||model.placement.roofPreview)){let o=model.ghost,y=model.level*STOREY;if(o.type==='Wall')wallPiece(o,-1,y,true,true,null,null,model.floors[model.level]);else{floorObject(o,-1,y,true,true);if(ROOM.has(o.type)){for(let [x,z,ww,dd] of [[o.x,o.y,o.w,0],[o.x+o.w,o.y,0,o.h],[o.x,o.y+o.h,o.w,0],[o.x,o.y,0,o.h]])wallPiece({type:'Wall',x,y:z,w:ww,h:dd},-1,y,true,true,null,null,model.floors[model.level])}}}
   let radius=Math.max(w,d,12);sun.position.set(w/2-radius*.65,radius*1.6,d/2-radius*.55);sun.target.position.set(w/2,0,d/2);Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,far:radius*5});sun.shadow.camera.updateProjectionMatrix();updateCutaway();schedule();
  }
  function updateCutaway(){
@@ -624,11 +636,13 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
  }
  function stopCamera(){target.copy(viewTarget);azimuth=viewAzimuth;elevation=viewElevation;distance=viewDistance;}
  /* Render only while something is changing; no continuous idle WebGL rendering. */
+ const frameWaiters=[];
+ function nextFrame(){return new Promise((resolve,reject)=>{frameWaiters.push({resolve,reject});schedule();});}
  function schedule(){if(frame||document.hidden)return;frame=requestAnimationFrame(now=>{
   frame=0;if(document.hidden){lastFrame=0;return;}
   const dt=lastFrame?clamp((now-lastFrame)/1000,.001,.05):1/60;lastFrame=now;
   const cameraMoving=animateCamera(dt),previewMoving=updatePlacementGuide(dt);
-  updateResizeArrows();updateFineGrids();updateObjectActions();updateWallClearances();updateLabels();renderer.render(scene,camera);
+  try{updateResizeArrows();updateFineGrids();updateObjectActions();updateWallClearances();updateLabels();renderer.render(scene,camera);for(const w of frameWaiters.splice(0))w.resolve();}catch(e){const waiting=frameWaiters.splice(0);for(const w of waiting)w.reject(e);if(!waiting.length)throw e;return;}
   const justSettled=cameraWasMoving&&!cameraMoving;cameraWasMoving=cameraMoving;
   if(cameraMoving||previewMoving)schedule();else lastFrame=0;
   if(justSettled)onCameraSettled?.();
@@ -675,7 +689,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   const k=model.bounds.slice(0,2).join(':'),levelChanged=lastLevel!==viewLevel();
   if(levelChanged&&lastLevel!==-1)target.y=pivotY();
   lastLevel=viewLevel();if(k!==lotKey){lotKey=k;fit();}
-  const key=JSON.stringify([model.bounds,model.level,model.selected,model.wallMode,model.roofView,model.tool,model.resizeMode,model.floors.slice(0,model.roofView?model.floors.length:model.level+1),model.placement?null:model.ghost,model.placement||!model.ghost?null:model.ghostValid]);
+  const key=JSON.stringify([model.bounds,model.level,model.selected,model.wallMode,model.roofView,model.tool,model.resizeMode,model.floors.slice(0,model.roofView?model.floors.length:model.level+1),model.placement&&!model.placement.roofPreview?null:model.ghost,(model.placement&&!model.placement.roofPreview)||!model.ghost?null:model.ghostValid]);
   if(key!==staticKey){staticKey=key;rebuild();}
   setPlacement(model.placement);updateCamera(levelChanged);
  }
@@ -749,7 +763,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
  window.addEventListener('afterprint',schedule);
  // Diagnostic marker: only set after this renderer has initialized.
  host.dataset.hcRenderer='smooth-grid-v2';
- return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview,objectDragPoint,resizeDragDelta,screenDragDelta,setArrowState,hoverArrow,roomLabelAt};
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview,objectDragPoint,resizeDragDelta,screenDragDelta,setArrowState,hoverArrow,roomLabelAt,setToolHover,nextFrame};
 }
 
 /* IDEARE WALL EDIT 20261202 */

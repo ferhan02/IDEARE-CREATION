@@ -1,3 +1,4 @@
+/* IDEARE_ROOF_STARTUP_HOVER_20261204 */
 /* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
 /* Use the exact shared IDEARE palette from ideare-unified-theme.css. */
 #hc{--hc-bg:var(--ideare-theme-bg,var(--bg));--hc-panel:var(--ideare-theme-surface,var(--paper));--hc-text:var(--ideare-theme-ink,var(--ink));--hc-line:var(--ideare-theme-line,var(--line));--hc-accent:var(--ideare-theme-accent,var(--accent));--hc-contrast:var(--ideare-theme-accent-contrast,#fff);color:var(--hc-text);background:var(--hc-bg);padding:14px clamp(12px,2vw,32px);font-family:var(--font-body,inherit)}
@@ -261,3 +262,19 @@ html[data-ideare-page="home-configurator"] body:has(> #hc:not(.hc-partner)[data-
 
 /* Inline room name editor */
 #hc #plan .hc-inline-room-name{position:absolute;z-index:32;box-sizing:border-box;height:30px;padding:4px 8px;border:2px solid #4b9dff;border-radius:8px;background:var(--hc-panel);color:var(--hc-text);font:600 13px system-ui,sans-serif;text-align:center;box-shadow:0 3px 12px #0004;outline:none;pointer-events:auto;}
+
+/* Branded native home-editor startup. */
+#hc #hc-load{position:absolute;inset:0;top:0;left:0;transform:none;border:0;border-radius:inherit;padding:24px;display:grid;place-items:center;z-index:90;background:var(--hc-bg);color:var(--hc-text);pointer-events:auto;}
+#hc #hc-load[hidden]{display:none!important;}
+#hc .hc-loading-inner{width:min(270px,100%);display:flex;align-items:center;flex-direction:column;gap:17px;text-align:center;}
+#hc .hc-loading-mark{width:min(196px,80%);animation:hcLogoBreathe 1.8s ease-in-out infinite;}
+#hc .hc-loading-mark img{display:block;width:100%;height:auto;object-fit:contain;}
+#hc .hc-loading-track{width:132px;height:3px;background:var(--hc-line);border-radius:99px;overflow:hidden;}
+#hc .hc-loading-track span{display:block;width:45%;height:100%;background:var(--hc-accent);border-radius:99px;animation:hcLoadSweep 1.25s ease-in-out infinite;}
+#hc #hc-load-message{font-size:12px;line-height:1.55;margin:0;color:var(--hc-text);}
+#hc #hc-load[data-error] .hc-loading-track{display:none;}
+#hc #hc-load[data-error] .hc-loading-mark{animation:none;}
+#hc .hc-resume-primary{background:var(--hc-accent);color:var(--hc-contrast);border-color:var(--hc-accent);}
+@keyframes hcLogoBreathe{0%,100%{opacity:.62;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}
+@keyframes hcLoadSweep{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
+@media(prefers-reduced-motion:reduce){#hc .hc-loading-mark,#hc .hc-loading-track span{animation:none;}}
