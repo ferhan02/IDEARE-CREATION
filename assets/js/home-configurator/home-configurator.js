@@ -1,3 +1,4 @@
+/* IDEARE_ROOF_OVERHANG_CAP_MEASURE_20261204 */
 /* IDEARE_FAST_ROOF_MIXED_UNITS_20261204 */
 /* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_ROOF_STARTUP_HOVER_20261204 */
@@ -9,7 +10,7 @@ import { copy, snap, rect, roomType, resizeRoofWalls, included, transformLot as 
 import { validatePlan } from './home-plan-validation.js?v=4498217a5bf19b37';
 import {mountViewportControls} from '../studio/viewport-controls.js?v=20261203-1';
 import { createHomeScene } from './home-configurator-3d.js?v=wall-snap-turn-1';
-import {checkCandidate,checkTransition,openingSupported,geometryValid,knownType,openingHost,openingSill,openingHeight,demolitionCell,demolishSelection,demolitionTargets} from './home-configurator-collision.js?v=phase2';
+import {checkCandidate,checkTransition,openingSupported,geometryValid,knownType,openingHost,openingSill,openingHeight,demolitionCell,demolishSelection,demolitionTargets,roofMargins,ROOF_OVERHANG_MIN,ROOF_OVERHANG_MAX,ROOF_MARGIN_KEYS,roofCapColour} from './home-configurator-collision.js?v=phase2';
 import { mountBuildCatalogue, buildIcon } from './home-configurator-catalogue.js?v=door-placement-1';
 import {validUnit,unitLabel,toMetres,inputValue,formatLength,formatArea} from './home-configurator-units.js?v=1';
 import {isVehicle,snapVehicleAngle} from './home-vehicles.js?v=vehicles-1';
@@ -83,7 +84,7 @@ function placementGuide(valid){
  }
  return {x,y,anchor,draw:drawing||stamp,roofPreview:o.type==='Roof'&&drawing&&o.w>=.15&&o.h>=.15,valid:!(drawing||stamp)||valid,height:o.type==='Wall'?Math.max(.5,Math.min(2.8,Number(o.height)||2.8)):2.8};
 }
-function pushScene(){const ghostValid=!ghost||validShape(ghost);const displayFloors=rotationPreview?floors.map((f,l)=>l===rotationPreview.level?f.map((o,i)=>i===rotationPreview.i?rotationPreview.object:o):f):floors;scene?.setModel({floors:displayFloors,level,selected,ghost,ghostValid,placement:placementGuide(ghostValid),bounds:bounds(),wallMode,roofView,tool,resizeMode,liveEdit:drag?.objectEdit&&drag.moved?{i:drag.i,handle:drag.handle}:null,selectionMenu:activeStage==='build'&&!drag&&!cameraDrag,showClearances:activeStage==='build'&&!cameraDrag,formatLength:lengthText});if(tool==='Select')updateDimensionBar();return ghostValid;}
+function pushScene(){const ghostValid=!ghost||validShape(ghost);const displayFloors=rotationPreview?floors.map((f,l)=>l===rotationPreview.level?f.map((o,i)=>i===rotationPreview.i?rotationPreview.object:o):f):floors;scene?.setModel({floors:displayFloors,level,selected,ghost,ghostValid,placement:placementGuide(ghostValid),bounds:bounds(),wallMode,roofView,tool,resizeMode,liveEdit:drag?.objectEdit&&drag.moved?{i:drag.i,handle:drag.handle,linkedWalls:drag.link&&['w','e','n','s'].includes(drag.handle)}:null,drawMeasure:activeStage==='build'&&isBuild()&&!!ghost&&((!!drag&&!drag.orig&&!drag.lot&&!drag.marquee)||isStamp()),selectionMenu:activeStage==='build'&&!drag&&!cameraDrag,showClearances:activeStage==='build'&&!cameraDrag,formatLength:lengthText});if(tool==='Select')updateDimensionBar();return ghostValid;}
 function renderMotion(){
  if(activeStage!=='build'||!guideTools.has(tool)||isStamp()){render();return;}
  const valid=pushScene();
@@ -144,7 +145,7 @@ function snapRoofToWalls(o, floor, handle=null){
  }
  return result;
 }
-function newShape(a,b){if(tool==='Wall'&&!isStamp())b=snapWallEnd(a,b,wallSnapReferences());let dx=Number((b.x-a.x).toFixed(3)),dy=Number((b.y-a.y).toFixed(3)),c=variant?.color||$('finish').value;let o;if(['Wall','Fence'].includes(tool)){o=Math.abs(dx)>=Math.abs(dy)?rect(tool,a.x,a.y,dx,0,c):rect(tool,a.x,a.y,0,dy,c)}else{o=rect(tool,Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(dx),Math.abs(dy),c)}if(variant){for(const key of ['height','style','frameColor','label'])if(variant[key]!=null)o[key]=variant[key];o.catalogueId=variant.id;if(o.type==='Roof'&&variant.template?.fascia)o.fascia=variant.template.fascia;}return o.type==='Roof'?snapRoofToWalls(o,list()):o;}
+function newShape(a,b){if(tool==='Wall'&&!isStamp())b=snapWallEnd(a,b,wallSnapReferences());let dx=Number((b.x-a.x).toFixed(3)),dy=Number((b.y-a.y).toFixed(3)),c=variant?.color||$('finish').value;let o;if(['Wall','Fence'].includes(tool)){o=Math.abs(dx)>=Math.abs(dy)?rect(tool,a.x,a.y,dx,0,c):rect(tool,a.x,a.y,0,dy,c)}else{o=rect(tool,Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(dx),Math.abs(dy),c)}if(variant){for(const key of ['height','style','frameColor','label'])if(variant[key]!=null)o[key]=variant[key];o.catalogueId=variant.id;if(o.type==='Roof'&&variant.template)for(const key of [...ROOF_MARGIN_KEYS,'roofRise','roofCap','roofCapColor','fascia'])if(variant.template[key]!=null)o[key]=variant.template[key];}return o.type==='Roof'?snapRoofToWalls(o,list()):o;}
 // Openings use an actual wall hit (not its ground-plane projection), then snap along its length.
 function openingAt(ev,p){let h=scene.hit(ev,true),q=list()[h?.i];if(!q||q.type!=='Wall'||(q.height||2.8)<2.1)return null;let horizontal=Math.abs(q.w)>=Math.abs(q.h),a=Math.min(horizontal?q.x:q.y,horizontal?q.x+q.w:q.y+q.h),b=Math.max(horizontal?q.x:q.y,horizontal?q.x+q.w:q.y+q.h),width=variant?.width|| (tool==='Door'?.9:1.2);if(b-a<width)return null;let hp=h.point||p,along=Math.max(a+width/2,Math.min(b-width/2,Math.round((horizontal?hp.x:hp.y)*10)/10));let o=horizontal?rect(tool,along-width/2,q.y-.09,width,.18,variant?.color):rect(tool,q.x-.09,along-width/2,.18,width,variant?.color);o.height=variant?.height||(tool==='Door'?2.1:1.2);if(tool==='Window')o.sill=Math.max(0,Math.min((q.height||2.8)-openingHeight(o),variant?.template?.sill??.9));o.frameColor=variant?.frameColor||'#765b46';o.catalogueId=variant?.id;if(tool==='Door'&&variant?.style)o.style=variant.style;if(hingedDoor(o)&&variant?.template){for(const k of ['hingeRight','swingReverse'])if(typeof variant.template[k]==='boolean')o[k]=variant.template[k];}if(variant?.template?.label)o.label=variant.template.label;return o;}
 function stampAt(ev,p){if(['Door','Window'].includes(tool))return openingAt(ev,p);if(variant?.template){let o=copy(variant.template);delete o.owner;delete o.roomId;if(!o.catalogueId&&variant.id)o.catalogueId=variant.id;let line=['Wall','Fence'].includes(o.type);o.x=line?p.x:p.x-o.w/2;o.y=line?p.y:p.y-o.h/2;return o;}if(variant&&['Stairs','Tiles'].includes(tool)){const w=1,d=tool==='Stairs'?3.2:1;return newShape({x:snap(p.x-w/2),y:snap(p.y-d/2)},{x:snap(p.x-w/2)+w,y:snap(p.y-d/2)+d});}return null;}
@@ -181,6 +182,11 @@ function cancelEdit(){clearToolHover();scene?.setArrowState(null,null);resizeMod
   const o={...d.orig},h=d.handle;
   if(!h){o.x+=dx;o.y+=dy;return o;}
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  if(o.type==='Roof'&&h.startsWith('over-')){
+   const side=['over-w','over-e','over-n','over-s'].indexOf(h),delta=[-dx,dx,-dy,dy][side];
+   if(side>=0)o[ROOF_MARGIN_KEYS[side]]=Number(clamp(roofMargins(d.orig)[side]+delta,ROOF_OVERHANG_MIN,ROOF_OVERHANG_MAX).toFixed(6));
+   return o;
+  }
   if(h==='up'){
    const opening=['Door','Window'].includes(o.type),host=opening?openingHost(d.orig,d.before):null;
    const max=opening?Math.min(o.type==='Door'?2.7:1.85,(host?.height||2.8)-openingSill(o)):3.2;
@@ -200,7 +206,7 @@ function cancelEdit(){clearToolHover();scene?.setArrowState(null,null);resizeMod
   return o;
  }
  function editCandidateFloor(d,o){
-  if(d.orig.type==='Roof'&&d.handle&&d.link){const f=resizeRoofWalls(d.before,d.orig,o,d.handle);f[d.i]=o;const before=floors.map((v,i)=>i===level?d.before:v),next=floors.map((v,i)=>i===level?f:v);return checkTransition(before,next,bounds())?f:null;}
+  if(d.orig.type==='Roof'&&['w','e','n','s'].includes(d.handle)&&d.link){const f=resizeRoofWalls(d.before,d.orig,o,d.handle);f[d.i]=o;const before=floors.map((v,i)=>i===level?d.before:v),next=floors.map((v,i)=>i===level?f:v);return checkTransition(before,next,bounds())?f:null;}
   if(!checkCandidate(o,level,floors,bounds(),list()[d.i]))return null;
   const f=list().slice();f[d.i]=o;return f;
  }
@@ -389,7 +395,7 @@ function dimensionSpecs(o){
  if(line){add('length','Length',Math.hypot(o.w,o.h),.5,100,!editable);add('height','Height',type==='Wall'?Number(o.height)||2.8:1.1,0,3.2,true);}
  else if(opening){add('openingWidth','Width',Math.max(o.w,o.h),.4,100);add('height','Height',openingHeight(o),.4,type==='Door'?2.7:1.85);if(type==='Window')add('sill','Elevation',openingSill(o),0,2.4);}
  else {const min=['Stairs','Pool'].includes(type)?.5:.15;add('w',type==='Roof'?'Wall span W':'Width',o.w,min,100,!editable);add('h',type==='Roof'?'Wall span D':'Depth',o.h,min,100,!editable);
-  if(type==='Roof'){add('roofRise','Height (rise)',o.style==='gable'?Math.min(2.6,Math.max(.55,Number(o.roofRise)||Math.min(o.w,o.h)*.30)):.18,.55,2.6,o.style!=='gable');add('roofBase','Elevation',2.84,0,3.2,true);}
+  if(type==='Roof'){add('roofRise','Height (rise)',o.style==='gable'?Math.min(2.6,Math.max(.55,Number(o.roofRise)||Math.min(o.w,o.h)*.30)):.18,.55,2.6,o.style!=='gable');add('roofBase','Elevation',2.84,0,3.2,true);roofMargins(o).forEach((m,i)=>add(ROOF_MARGIN_KEYS[i],['Overhang W','Overhang E','Overhang N','Overhang S'][i],m,ROOF_OVERHANG_MIN,ROOF_OVERHANG_MAX));}
   else if(['Column','Plant'].includes(type))add('height','Height',Number(o.height)||(type==='Column'?2.8:1),.15,3.2);
   else if(type==='Stairs')add('height','Rise',3.2,0,3.2,true);
   else if(type==='Foundation')add('height','Height',Number(o.height)||.18,0,.6,true);
@@ -412,6 +418,14 @@ function updateDimensionBar(){
  bar.hidden=!show;if(!show){dimensionKey='';dimensionSession=null;return;}
  const specs=dimensionSpecs(o),key=[level,selected,o.type,o.style,measurementUnit,specs.map(s=>s.key+':'+s.locked).join(',')].join('|');
  $('selection').textContent=o.label||o.type;$('roof-options').hidden=o.type!=='Roof';
+  if(o.type==='Roof'){
+   const cap=$('hc-roof-cap'),colour=$('hc-roof-cap-color'),auto=$('hc-roof-cap-auto');
+   cap.value=o.roofCap||'angular';colour.value=roofCapColour(o);
+   cap.disabled=colour.disabled=auto.disabled=!!drag||!!cameraDrag;
+   auto.title=o.roofCapColor?'Reset to automatic matching colour':'Automatic matching colour active';
+   const setFinish=(key,value)=>{const q=list()[selected];if(q?.type!=='Roof'||drag||cameraDrag)return;const next={...q};if(value===null)delete next[key];else next[key]=value;if(JSON.stringify(next)===JSON.stringify(q))return;if(!checkCandidate(next,level,floors,bounds(),q)){showEditorNotice('Roof finish blocked by another element or boundary.');return;}record();list()[selected]=next;render();};
+   cap.onchange=()=>setFinish('roofCap',cap.value);colour.onchange=()=>setFinish('roofCapColor',colour.value);auto.onclick=()=>setFinish('roofCapColor',null);
+  }
  if(key!==dimensionKey){dimensionSession=null;dimensionKey=key;fieldsEl.replaceChildren();status.textContent='';
   for(const spec of specs){const label=document.createElement('label'),caption=document.createElement('span'),input=document.createElement('input');caption.textContent=spec.label+' ('+(spec.angle?'°':unitLabel(measurementUnit))+')';input.type=spec.angle||measurementUnit==='mm'?'number':'text';input.inputMode=spec.angle||measurementUnit==='mm'?'decimal':'text';input.step='any';if(!spec.angle&&measurementUnit==='ft-in')input.placeholder=`7' 6"`;input.dataset.dimension=spec.key;input.readOnly=spec.locked;input.setAttribute('aria-label',caption.textContent);label.append(caption,input);fieldsEl.append(label);
    input.addEventListener('focus',()=>{dimensionSession={input,key,recorded:false};movement.clear();clearToolHover();});

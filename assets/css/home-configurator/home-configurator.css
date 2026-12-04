@@ -1,3 +1,4 @@
+/* IDEARE_ROOF_OVERHANG_CAP_MEASURE_20261204 */
 /* IDEARE_FAST_ROOF_MIXED_UNITS_20261204 */
 /* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_ROOF_STARTUP_HOVER_20261204 */
@@ -303,3 +304,15 @@ html[data-ideare-page="home-configurator"] body:has(> #hc:not(.hc-partner)[data-
 #hc #hc-dimension-fields input{min-width:0;}
 #hc #hc-context.hc-dimensions #roof-options::after{content:'Roof extends beyond each wall line; dimensions refer to the supporting wall span.';display:block;text-align:center;font-size:10px;color:var(--muted);margin-top:4px;}
 @media(max-width:600px){#hc #hc-dimension-fields label{flex-basis:94px;min-width:80px;}}
+
+/* IDEARE roof capping, smaller overhang controls and live dimension witnesses. */
+#hc .hc-draw-measure{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:hidden;display:none;}
+#hc .hc-draw-measure path{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #16120f);}
+#hc .hc-draw-measure text{fill:#fff;stroke:#28241f;stroke-width:4px;paint-order:stroke fill;stroke-linejoin:round;font:600 12px system-ui,sans-serif;font-variant-numeric:tabular-nums;}
+#hc #hc-context.hc-dimensions #roof-options::after{content:'Large arrows: wall span. Small arrows: eaves / rake overhang (from wall centreline).';}
+#hc .hc-roof-cap-controls{display:flex;align-items:end;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:6px;}
+#hc .hc-roof-cap-controls label{display:flex;flex-direction:column;align-items:stretch;gap:3px;font-size:10px;}
+#hc .hc-roof-cap-controls select,#hc .hc-roof-cap-controls input,#hc .hc-roof-cap-controls button{min-height:30px;height:30px;margin:0;font-size:11px;}
+#hc .hc-roof-cap-controls input[type=color]{width:46px;padding:2px;}
+#hc #hc-context.hc-dimensions:has(#roof-options:not([hidden])){max-width:min(760px,calc(100% - 20px));max-height:48%;overflow:auto;}
+@media print{#hc .hc-draw-measure{display:none!important;}}

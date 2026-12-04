@@ -1,3 +1,4 @@
+/* IDEARE_ROOF_OVERHANG_CAP_MEASURE_20261204 */
 /* IDEARE_FAST_ROOF_MIXED_UNITS_20261204 */
 /* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 // Concept geometry in metres. Contact is allowed; positive-volume intersections are not.
@@ -7,6 +8,17 @@ import {isVehicle,validVehicle,vehicleBounds,vehicleOverlap} from './home-vehicl
 import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout} from './home-object-actions.js?v=radial-1';
 const EPS=.006, STOREY=3.2;
 export const ROOF_OVERHANG=.30; // from wall centreline, including half wall thickness
+export const ROOF_OVERHANG_MIN=.09, ROOF_OVERHANG_MAX=1.2;
+export const ROOF_MARGIN_KEYS=['roofWest','roofEast','roofNorth','roofSouth'];
+export const ROOF_CAP_STYLES=['rounded','angular','folded'];
+export function roofMargins(o){return ROOF_MARGIN_KEYS.map(k=>Number.isFinite(o[k])?Math.max(ROOF_OVERHANG_MIN,Math.min(ROOF_OVERHANG_MAX,o[k])):ROOF_OVERHANG);}
+export function validRoofFinish(o){
+ return ROOF_MARGIN_KEYS.every(k=>!Object.hasOwn(o,k)||(o.type==='Roof'&&Number.isFinite(o[k])&&o[k]>=ROOF_OVERHANG_MIN&&o[k]<=ROOF_OVERHANG_MAX))&&
+ (!Object.hasOwn(o,'roofCap')||(o.type==='Roof'&&ROOF_CAP_STYLES.includes(o.roofCap)))&&
+ (!Object.hasOwn(o,'roofCapColor')||(o.type==='Roof'&&typeof o.roofCapColor==='string'&&/^#[0-9a-f]{6}$/i.test(o.roofCapColor)));
+}
+export function roofOuter(o){const [west,east,north,south]=roofMargins(o);return {x:o.x-west,z:o.y-north,r:o.x+o.w+east,b:o.y+o.h+south};}
+export function roofCapColour(o){if(/^#[0-9a-f]{6}$/i.test(o.roofCapColor||''))return o.roofCapColor;const c=/^#[0-9a-f]{6}$/i.test(o.color||'')?o.color:'#826e5b';return '#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.80).toString(16).padStart(2,'0')).join('');}
 const ROOMS=new Set(['Room','Wet kitchen','Ground-floor suite']);
 const OPENINGS=new Set(['Door','Window']);
 const LINE=new Set(['Wall','Fence']);
@@ -18,7 +30,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const horizontal=o=>Math.abs(o.w)>=Math.abs(o.h);
 const intersects=(a,b,c,d)=>Math.min(b,d)-Math.max(a,c)>EPS;
 function wallRange(o){const h=horizontal(o),v=h?o.x:o.y,d=h?o.w:o.h;return {h,coord:h?o.y:o.x,a:Math.min(v,v+d),b:Math.max(v,v+d)};}
-export function footprint(o){if(isVehicle(o))return vehicleBounds(o);let x=Math.min(o.x,o.x+o.w),r=Math.max(o.x,o.x+o.w),z=Math.min(o.y,o.y+o.h),b=Math.max(o.y,o.y+o.h);if(LINE.has(o.type)){const w=o.type==='Wall'?.09:.06;if(horizontal(o)){z-=w;b+=w;}else{x-=w;r+=w;}if(o.type==='Fence'){if(horizontal(o)){x-=w;r+=w;}else{z-=w;b+=w;}}}else if(o.type==='Roof'){const pad=ROOF_OVERHANG+(o.style==='gable'?.06:0);x-=pad;r+=pad;z-=pad;b+=pad;}return {x,r,z,b};}
+export function footprint(o){if(isVehicle(o))return vehicleBounds(o);let x=Math.min(o.x,o.x+o.w),r=Math.max(o.x,o.x+o.w),z=Math.min(o.y,o.y+o.h),b=Math.max(o.y,o.y+o.h);if(LINE.has(o.type)){const w=o.type==='Wall'?.09:.06;if(horizontal(o)){z-=w;b+=w;}else{x-=w;r+=w;}if(o.type==='Fence'){if(horizontal(o)){x-=w;r+=w;}else{z-=w;b+=w;}}}else if(o.type==='Roof'){const bnd=roofOuter(o),pad=o.style==='gable'?.06:0;x=bnd.x-pad;r=bnd.r+pad;z=bnd.z-pad;b=bnd.b+pad;}return {x,r,z,b};}
 // IDEARE wall editing: canonical opening sill and supporting wall geometry.
 export const openingSill=o=>o.type==='Window'?(Number.isFinite(o.sill)?o.sill:.9):0;
 export const openingHeight=o=>clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85);
@@ -99,10 +111,10 @@ export function demolishSelection(floor,items){
  return {floor:kept,wallPieces,objects,dependent:result.length-kept.length,invalid};
 }
 
-function height(o,l){let y=l*STOREY;switch(o.type){case 'Vehicle':return [y,y+o.height+.075];case 'Column':case 'Plant':return [y,y+clamp(Number(o.height)||(o.type==='Column'?2.8:1),.15,3.2)];case 'Wall':return [y,y+clamp(Number(o.height)||2.8,.5,2.8)];case 'Fence':return [y,y+1.1];case 'Stairs':return [y,y+STOREY];case 'Roof':return [y+2.8,y+2.84+(o.style==='gable'?clamp(Number(o.roofRise)||Math.min(o.w,o.h)*.3,.55,2.6)+.12:.18)];case 'Foundation':return [y-.02,y+clamp(Number(o.height)||.18,.1,.6)-.02];case 'Pool':return [y-1.5,y+.035];case 'Door':return [y,y+clamp(Number(o.height)||2.1,.4,2.7)];case 'Window':return [y+openingSill(o),y+openingSill(o)+openingHeight(o)];case 'Tiles':return [y+.04,y+.075];default:return [y-.135,y+.035];}}
+function height(o,l){let y=l*STOREY;switch(o.type){case 'Vehicle':return [y,y+o.height+.075];case 'Column':case 'Plant':return [y,y+clamp(Number(o.height)||(o.type==='Column'?2.8:1),.15,3.2)];case 'Wall':return [y,y+clamp(Number(o.height)||2.8,.5,2.8)];case 'Fence':return [y,y+1.1];case 'Stairs':return [y,y+STOREY];case 'Roof':return [y+2.8,y+2.84+(o.style==='gable'?clamp(Number(o.roofRise)||Math.min(o.w,o.h)*.3,.55,2.6)+.22:.27)];case 'Foundation':return [y-.02,y+clamp(Number(o.height)||.18,.1,.6)-.02];case 'Pool':return [y-1.5,y+.035];case 'Door':return [y,y+clamp(Number(o.height)||2.1,.4,2.7)];case 'Window':return [y+openingSill(o),y+openingSill(o)+openingHeight(o)];case 'Tiles':return [y+.04,y+.075];default:return [y-.135,y+.035];}}
 function hosts(w,o){if(w.type!=='Wall'||!OPENINGS.has(o.type))return false;const a=wallRange(w),h=horizontal(o),mid=h?o.x+o.w/2:o.y+o.h/2,c=h?o.y+o.h/2:o.x+o.w/2,half=(h?o.w:o.h)/2,top=openingSill(o)+openingHeight(o);return a.h===h&&Math.abs(a.coord-c)<.025&&mid-half>=a.a-EPS&&mid+half<=a.b+EPS&&top<=clamp(Number(w.height)||2.8,.5,2.8)+EPS;}
 export function openingSupported(o,floor){return !OPENINGS.has(o.type)||floor.some(w=>hosts(w,o));}
-export function geometryValid(o,l,bounds){if(!o||!knownType(o.type)||!['x','y','w','h'].every(k=>Number.isFinite(o[k])))return false;if(isVehicle(o)&&!validVehicle(o))return false;if(!validDoorPose(o))return false;if(o.roofRise!=null&&(o.type!=='Roof'||o.style!=='gable'||!Number.isFinite(o.roofRise)||o.roofRise<.55||o.roofRise>2.6))return false;if(o.type==='Window'&&(!Number.isFinite(openingSill(o))||openingSill(o)<0||openingSill(o)+openingHeight(o)>2.8+EPS||(o.sill!=null&&!Number.isFinite(o.sill))))return false;if(l>0&&GROUND.has(o.type))return false;const [w,d,s,e]=bounds;if(![w,d,s,e].every(Number.isFinite)||s<0||e<0||w<2*s||d<2*e)return false;for(const leaf of doorSweep(o)){const b=vehicleBounds(leaf);if(b.x<s-EPS||b.z<e-EPS||b.r>w-s+EPS||b.b>d-e+EPS)return false;}const {x,z,r,b}=footprint(o);if(x<s-EPS||z<e-EPS||r>w-s+EPS||b>d-e+EPS)return false;if(LINE.has(o.type))return Math.hypot(o.w,o.h)>=.15&&Math.min(Math.abs(o.w),Math.abs(o.h))<EPS;const min=['Pool','Stairs'].includes(o.type)?.5:.15;return o.w>=min&&o.h>=min;}
+export function geometryValid(o,l,bounds){if(!o||!knownType(o.type)||!['x','y','w','h'].every(k=>Number.isFinite(o[k])))return false;if(isVehicle(o)&&!validVehicle(o))return false;if(!validDoorPose(o)||!validRoofFinish(o))return false;if(o.roofRise!=null&&(o.type!=='Roof'||o.style!=='gable'||!Number.isFinite(o.roofRise)||o.roofRise<.55||o.roofRise>2.6))return false;if(o.type==='Window'&&(!Number.isFinite(openingSill(o))||openingSill(o)<0||openingSill(o)+openingHeight(o)>2.8+EPS||(o.sill!=null&&!Number.isFinite(o.sill))))return false;if(l>0&&GROUND.has(o.type))return false;const [w,d,s,e]=bounds;if(![w,d,s,e].every(Number.isFinite)||s<0||e<0||w<2*s||d<2*e)return false;for(const leaf of doorSweep(o)){const b=vehicleBounds(leaf);if(b.x<s-EPS||b.z<e-EPS||b.r>w-s+EPS||b.b>d-e+EPS)return false;}const {x,z,r,b}=footprint(o);if(x<s-EPS||z<e-EPS||r>w-s+EPS||b>d-e+EPS)return false;if(LINE.has(o.type))return Math.hypot(o.w,o.h)>=.15&&Math.min(Math.abs(o.w),Math.abs(o.h))<EPS;const min=['Pool','Stairs'].includes(o.type)?.5:.15;return o.w>=min&&o.h>=min;}
 // Open doors reserve the sampled swept area. Supporting slabs and their own host are not obstacles.
 function swingConflict(door,ld,other,lo){if(ld!==lo||door.doorOpen!==true||!hingedDoor(door)||SLABS.has(other.type)||hosts(other,door))return false;const dh=height(door,ld),oh=height(other,lo);if(!intersects(...dh,...oh)&&other.type!=='Pool')return false;const B=footprint(other);for(const leaf of doorSweep(door)){const A=vehicleBounds(leaf);if(intersects(A.x,A.r,B.x,B.r)&&intersects(A.z,A.b,B.z,B.b)&&vehicleOverlap(leaf,A,other,B,EPS))return true;}if(other.doorOpen===true&&hingedDoor(other)){const Q=doorSweep(other);for(const p of doorSweep(door)){const A=vehicleBounds(p);for(const q of Q){const B=vehicleBounds(q);if(intersects(A.x,A.r,B.x,B.r)&&intersects(A.z,A.b,B.z,B.b)&&vehicleOverlap(p,A,q,B,EPS))return true;}}}return false;}
 export function pairConflict(a,la,b,lb){if(swingConflict(a,la,b,lb)||swingConflict(b,lb,a,la))return true;const A=footprint(a),B=footprint(b);if(!intersects(A.x,A.r,B.x,B.r)||!intersects(A.z,A.b,B.z,B.b))return false;const same=la===lb,ta=a.type,tb=b.type;

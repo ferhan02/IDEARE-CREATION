@@ -1,3 +1,4 @@
+/* IDEARE_ROOF_OVERHANG_CAP_MEASURE_20261204 */
 /* IDEARE_FAST_ROOF_MIXED_UNITS_20261204 */
 /* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_ROOF_STARTUP_HOVER_20261204 */
@@ -9,7 +10,7 @@ import * as THREE from 'three';
 import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=radial-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
 import {vehicleAsset,cloneVehicle} from './home-vehicle-models.js?v=vehicles-1';
-import {openingSill,openingHost,ROOF_OVERHANG} from './home-configurator-collision.js?v=phase2';
+import {openingSill,openingHost,ROOF_OVERHANG,roofMargins,roofOuter,roofCapColour} from './home-configurator-collision.js?v=phase2';
 import {ceilingCells} from './home-plan-ceilings.js?v=roof-level-1';
 import {upperGridCells,gridSegments} from './home-plan-active-grid.js?v=active-grid-1';
 import {floorSpec,floorSurface} from './home-floor-materials.js?v=1';
@@ -20,33 +21,66 @@ import {floorSpec,floorSurface} from './home-floor-materials.js?v=1';
 const STOREY = 3.2, WALL = 2.8, THICK = .18;
 const WALL_BASE_RATIO=.10;
 const PREVIEW_OK=0x72c9a2, PREVIEW_BAD=0xef6861;
-// Roof footprint is the supporting wall centreline; eaves extend on all four sides.
+// Independent eaves/rakes. The support triangle and pitch do not depend on the overhang.
 function roofParts(o,y){
- const e=ROOF_OVERHANG,w=o.w,d=o.h,cx=o.x+w/2,cz=o.y+d/2,base=y+WALL+.04,parts=[];
- const add=(x,y,z,w,h,d,rx=0,ry=0,rz=0,kind='box',trim=false)=>parts.push({x,y,z,w,h,d,rx,ry,rz,kind,trim});
+ const [west,east,north,south]=roofMargins(o),w=o.w,d=o.h,cx=o.x+w/2,cz=o.y+d/2,base=y+WALL+.04,parts=[];
+ const outer=roofOuter(o),ow=outer.r-outer.x,od=outer.b-outer.z,ox=(outer.x+outer.r)/2,oz=(outer.z+outer.b)/2;
+ const cap=['rounded','angular','folded'].includes(o.roofCap)?o.roofCap:'angular';
+ const add=(x,y,z,w,h,d,rx=0,ry=0,rz=0,kind='box',trim=false)=>{if(w>0&&h>0&&d>0)parts.push({x,y,z,w,h,d,rx,ry,rz,kind,trim});};
  if(o.style==='gable'){
-  const alongX=w>=d,span=alongX?d:w,outer=span+2*e,run=outer/2;
-  const rise=Math.min(2.6,Math.max(.55,Number(o.roofRise)||span*.30)),angle=Math.atan2(rise,run),slope=Math.hypot(run,rise);
-  for(const side of [-1,1])add(cx+(alongX?0:side*run/2),base+rise/2+.06,cz+(alongX?side*run/2:0),alongX?w+2*e:slope,.12,alongX?slope:d+2*e,alongX?side*angle:0,0,alongX?0:-side*angle);
-  // Gable end remains over the wall, rather than filling the overhanging soffit.
-  const faceSpan=span+.18,low=rise*(1-faceSpan/outer),tip=rise-low;
+  const alongX=w>=d,span=alongX?d:w,run=span/2+ROOF_OVERHANG;
+  const rise=Math.min(2.6,Math.max(.55,Number(o.roofRise)||span*.30)),pitch=rise/run,angle=Math.atan(pitch);
+  const axisCenter=alongX?ox:oz,axisLength=alongX?ow:od;
+  // Both slopes meet at the fixed ridge. Extend the inclined planes past the wall without moving the gable.
+  for(const side of [-1,1]){
+   const margin=alongX?(side<0?north:south):(side<0?west:east),reach=span/2+margin,slope=Math.hypot(reach,reach*pitch),midY=base+rise-reach*pitch/2+.06;
+   const px=alongX?axisCenter:cx+side*reach/2,pz=alongX?cz+side*reach/2:axisCenter;
+   const rx=alongX?side*angle:0,rz=alongX?0:-side*angle;
+   add(px,midY,pz,alongX?axisLength:slope,.12,alongX?slope:axisLength,rx,0,rz);
+   // Barge trim follows the rake at both gable ends. It covers the cut edges of the sloping panels.
+   const trimW=Math.min(.08,axisLength/4);
+   for(const end of [-1,1]){
+    const at=axisCenter+end*(axisLength/2-trimW/2);
+    add(alongX?at:px,midY+.035,alongX?pz:at,alongX?trimW:slope,.16,alongX?slope:trimW,rx,0,rz,'box','cap');
+   }
+   if(/^#[0-9a-f]{6}$/i.test(o.fascia||'')){
+    const edge=alongX?cz+side*reach:cx+side*reach,t=.075;
+    add(alongX?axisCenter:edge-side*t/2,base+rise-reach*pitch+.015,alongX?edge-side*t/2:axisCenter,alongX?axisLength:t,.11,alongX?t:axisLength,0,0,0,'box',true);
+   }
+  }
+  // The wall-end infill retains the original support width and height at every overhang setting.
+  const faceSpan=span+.18,low=rise-faceSpan/2*pitch,tip=rise-low;
   for(const side of [-1,1]){
    const x=cx+(alongX?side*w/2:0),z=cz+(alongX?0:side*d/2);
    add(x,base+low/2-.02,z,alongX?.18:faceSpan,low+.04,alongX?faceSpan:.18);
    add(x,base+low,z,faceSpan,tip,.18,0,alongX?Math.PI/2:0,0,'gable');
   }
-  // Close the narrow gap beneath the eaves along the two supporting side walls.
   for(const side of [-1,1])add(cx+(alongX?0:side*w/2),base+low/2-.02,cz+(alongX?side*d/2:0),alongX?w:.18,low+.04,alongX?.18:d);
- }else add(cx,base+.07,cz,w+2*e,.22,d+2*e);
- if(/^#[0-9a-f]{6}$/i.test(o.fascia||'')){
-  // Eave trim stays on the outer perimeter; on a gable only the horizontal eaves get fascia.
-  const t=.075;for(const side of [-1,1]){
-   if(o.style!=='gable'||w>=d)add(cx,base+.035,cz+side*(d/2+e-t/2),w+2*e,.09,t,0,0,0,'box',true);
-   if(o.style!=='gable'||w<d)add(cx+side*(w/2+e-t/2),base+.035,cz,t,.09,d+2*e,0,0,0,'box',true);
+  // A single continuous solid ridge cap masks the seam between the roof panels.
+  add(alongX?axisCenter:cx,base+rise-.035,alongX?cz:axisCenter,Math.min(.34,(alongX?od:ow)*.85),.245,axisLength,0,alongX?Math.PI/2:0,0,'cap-'+cap,'cap');
+ }else{
+  add(ox,base+.07,oz,ow,.22,od);
+  const t=Math.min(.14,ow/4,od/4);
+  // Flat roofs use perimeter coping, not a pitched ridge cap.
+  for(const side of [-1,1]){
+   add(ox,base+.165,oz+side*(od/2-t/2),t,.10,ow,0,Math.PI/2,0,'cap-'+cap,'cap');
+   add(ox+side*(ow/2-t/2),base+.165,oz,t,.10,od-2*t,0,0,0,'cap-'+cap,'cap');
+   if(/^#[0-9a-f]{6}$/i.test(o.fascia||'')){
+    add(ox,base+.045,oz+side*(od/2-.0375),ow,.09,.075,0,0,0,'box',true);
+    add(ox+side*(ow/2-.0375),base+.045,oz,.075,.09,od,0,0,0,'box',true);
+   }
   }
  }
  return parts;
 }
+function roofCapGeometry(kind){
+ const shape=new THREE.Shape();shape.moveTo(-.5,0);shape.lineTo(.5,0);shape.lineTo(.5,.26);
+ if(kind==='cap-rounded'){for(let i=1;i<=16;i++){const a=Math.PI*i/16;shape.lineTo(.5*Math.cos(a),.26+.74*Math.sin(a));}}
+ else if(kind==='cap-folded'){shape.lineTo(.40,.60);shape.lineTo(.18,1);shape.lineTo(-.18,1);shape.lineTo(-.40,.60);shape.lineTo(-.5,.26);}
+ else{shape.lineTo(0,1);shape.lineTo(-.5,.26);}
+ shape.closePath();const g=new THREE.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,curveSegments:8});g.translate(0,0,-.5);return g;
+}
+function roofPartGeometry(kind){return kind==='gable'?roofGableGeometry():kind.startsWith('cap-')?roofCapGeometry(kind):new THREE.BoxGeometry(1,1,1);}
 function roofGableGeometry(){const shape=new THREE.Shape();shape.moveTo(-.5,0);shape.lineTo(.5,0);shape.lineTo(0,1);shape.closePath();const g=new THREE.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);return g;}
 function applyRoofPart(mesh,p){mesh.position.set(p.x,p.y,p.z);mesh.rotation.set(p.rx,p.ry,p.rz);mesh.scale.set(p.w,p.h,p.d);}
 
@@ -119,16 +153,50 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  // Reuse roof geometry throughout the gesture: no house rebuild or mesh allocation per pointer move.
  const roofPreviewGroup=new THREE.Group();scene.add(roofPreviewGroup);
  const roofGableUnit=roofGableGeometry();
- const roofPreviewParts=Array.from({length:12},()=>{const m=new THREE.Mesh(previewBoxGeometry,previewFill);m.visible=false;m.renderOrder=8;roofPreviewGroup.add(m);return m;});
+ const roofCapUnits=Object.fromEntries(['cap-rounded','cap-angular','cap-folded'].map(k=>[k,roofCapGeometry(k)]));
+ const roofPreviewParts=Array.from({length:20},()=>{const m=new THREE.Mesh(previewBoxGeometry,previewFill);m.visible=false;m.renderOrder=8;roofPreviewGroup.add(m);return m;});
  function showRoofPreview(o,y){
   const parts=o?roofParts(o,y):[];
-  roofPreviewParts.forEach((m,i)=>{const p=parts[i];m.visible=!!p;if(p){m.geometry=p.kind==='gable'?roofGableUnit:previewBoxGeometry;applyRoofPart(m,p);}});
+  roofPreviewParts.forEach((m,i)=>{const p=parts[i];m.visible=!!p;if(p){m.geometry=p.kind==='gable'?roofGableUnit:roofCapUnits[p.kind]||previewBoxGeometry;applyRoofPart(m,p);}});
  }
  // A screen-aligned marker never leans with the perspective camera. Its foot follows the world grid.
  const guide=document.createElement('div');guide.setAttribute('aria-hidden','true');
  Object.assign(guide.style,{position:'absolute',left:'0',top:'0',width:'22px',height:'88px',pointerEvents:'none',zIndex:'3',display:'none',willChange:'transform',color:'#fff8eb'});
  guide.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 88" width="22" height="88" style="display:block;overflow:visible;filter:drop-shadow(0 1px 2px #0008)"><path d="M11 13V78" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="11" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M7 76L11 82L15 76" fill="currentColor"/><circle cx="11" cy="84" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
  host.append(guide);
+ // Persistent screen-space drawing dimensions, never included in picking or saved geometry.
+ const drawMeasureLayer=document.createElementNS('http://www.w3.org/2000/svg','svg');drawMeasureLayer.classList.add('hc-draw-measure');drawMeasureLayer.setAttribute('aria-hidden','true');host.append(drawMeasureLayer);
+ const drawMeasureItems=Array.from({length:2},()=>{
+  const group=document.createElementNS(drawMeasureLayer.namespaceURI,'g'),line=document.createElementNS(drawMeasureLayer.namespaceURI,'path'),text=document.createElementNS(drawMeasureLayer.namespaceURI,'text');
+  group.append(line,text);drawMeasureLayer.append(group);text.setAttribute('text-anchor','middle');return {group,line,text};
+ });
+ function updateDrawingDimensions(){
+  const o=model?.ghost,show=model?.drawMeasure&&o&&model.tool!=='Select';drawMeasureLayer.style.display=show?'block':'none';if(!show)return;
+  const W=host.clientWidth,H=host.clientHeight;if(!W||!H)return;drawMeasureLayer.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const floor=model.level*STOREY,y=floor+(o.type==='Roof'?WALL+.06:o.type==='Wall'?Math.min(2.8,Number(o.height)||2.8)+.06:.12);
+  const b=o.type==='Roof'?roofOuter(o):{x:o.x,z:o.y,r:o.x+o.w,b:o.y+o.h};
+  const cx=(b.x+b.r)/2,cz=(b.z+b.b)/2;
+  const proj=([x,y,z])=>{const v=new THREE.Vector3(x,y,z),vCam=v.clone().applyMatrix4(camera.matrixWorldInverse);if(vCam.z>=-camera.near)return null;v.project(camera);return [(v.x+1)*W/2,(1-v.y)*H/2];};
+  let specs=[];
+  if(['Wall','Fence'].includes(o.type))specs=[[[o.x,y,o.y],[o.x+o.w,y,o.y+o.h],Math.hypot(o.w,o.h)]];
+  else if(['Door','Window'].includes(o.type)){
+   const horizontal=Math.abs(o.w)>=Math.abs(o.h),lo=floor+openingSill(o),height=clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85);
+   const a=horizontal?[o.x,lo+height,cz]:[cx,lo+height,o.y],end=horizontal?[o.x+o.w,lo+height,cz]:[cx,lo+height,o.y+o.h];specs=[[a,end,Math.max(o.w,o.h)],[end,[end[0],lo,end[2]],height]];
+  }else if(isVehicle(o)){
+   const v=vehicleCorners(o);specs=[[ [v[0].x,y,v[0].z],[v[1].x,y,v[1].z],Math.hypot(v[1].x-v[0].x,v[1].z-v[0].z) ],[[v[1].x,y,v[1].z],[v[2].x,y,v[2].z],Math.hypot(v[2].x-v[1].x,v[2].z-v[1].z)]];
+  }else specs=[[[b.x,y,b.z],[b.r,y,b.z],Math.abs(b.r-b.x)],[[b.r,y,b.z],[b.r,y,b.b],Math.abs(b.b-b.z)]];
+  const center=proj([cx,y,cz]);
+  for(let i=0;i<drawMeasureItems.length;i++){
+   const item=drawMeasureItems[i],s=specs[i];item.group.style.display='none';if(!s||s[2]<.01)continue;
+   const a=proj(s[0]),b=proj(s[1]);if(!a||!b)continue;const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<8)continue;
+   let nx=-dy/len,ny=dx/len;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+   if(center&&((mx-center[0])*nx+(my-center[1])*ny)<0){nx=-nx;ny=-ny;}else if(!center&&ny>0){nx=-nx;ny=-ny;}
+   const off=24+i*3,ax=a[0]+nx*off,ay=a[1]+ny*off,bx=b[0]+nx*off,by=b[1]+ny*off;
+   const path=`M${a[0]} ${a[1]}L${ax+nx*5} ${ay+ny*5}M${b[0]} ${b[1]}L${bx+nx*5} ${by+ny*5}M${ax} ${ay}L${bx} ${by}M${ax-nx*5} ${ay-ny*5}L${ax+nx*5} ${ay+ny*5}M${bx-nx*5} ${by-ny*5}L${bx+nx*5} ${by+ny*5}`;
+   item.line.setAttribute('d',path);item.text.setAttribute('x',String(Math.max(35,Math.min(W-35,(ax+bx)/2+nx*12))));item.text.setAttribute('y',String(Math.max(14,Math.min(H-8,(ay+by)/2+ny*12+4))));
+   item.text.textContent=model.formatLength?.(s[2])||Math.round(s[2]*1000)+' mm';item.group.style.display='';
+  }
+ }
  const matCache=new Map();
  function material(color,opacity=1){let k=color+'|'+opacity;if(!matCache.has(k))matCache.set(k,new THREE.MeshStandardMaterial({color,roughness:.86,transparent:opacity<1,opacity}));return matCache.get(k)}
  // One reusable set of procedural, seamless ripple maps. No external textures.
@@ -301,12 +369,23 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    const target=new THREE.Mesh(new THREE.BoxGeometry(.50,.98,.50),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));target.position.y=.54;target.userData={i,handle:name,dragHeight:height,anchor,axis};g.add(target);handles.push(target);
   }
   for(const [px,pz,name,dx,dz] of specs)arrow(px,pz,name,dx,dz,h);
+  if(o.type==='Roof'){
+   const [west,east,north,south]=roofMargins(o),alongX=w>=d,span=alongX?d:w,pitch=Math.min(2.6,Math.max(.55,Number(o.roofRise)||span*.30))/(span/2+ROOF_OVERHANG);
+   const eaveY=m=>o.style==='gable'?WALL+.04+pitch*(ROOF_OVERHANG-m)+.20:WALL+.30;
+   const rakeY=o.style==='gable'?WALL+.04+pitch*(span*.22+ROOF_OVERHANG)+.20:WALL+.30;
+   // Distinct positions, not just different sizes: avoid overlapping the wall-span handles.
+   const zx=cz+d*.28,xz=cx+w*.28;
+   arrow(x-west,zx,'over-w',-1,0,alongX?rakeY:eaveY(west));
+   arrow(x+w+east,zx,'over-e',1,0,alongX?rakeY:eaveY(east));
+   arrow(xz,z-north,'over-n',0,-1,alongX?eaveY(north):rakeY);
+   arrow(xz,z+d+south,'over-s',0,1,alongX?eaveY(south):rakeY);
+  }
   if(opening||['Column','Plant'].includes(o.type)){const top=opening?sill+openingH:clamp(Number(o.height)||(o.type==='Column'?2.8:1),.15,3.2);arrow(cx,cz,'up',0,0,top,1);}
  }
  let hoveredArrow=null,heldArrow=null;
  function setArrowState(hover,held){if(hoveredArrow===hover&&heldArrow===held)return;hoveredArrow=hover;heldArrow=held;updateResizeArrows();schedule();}
  function hoverArrow(ev){if(!model?.resizeMode||!setRay(ev)){setArrowState(null,null);return null;}updateResizeArrows();const name=ray.intersectObjects(handles,false)[0]?.object.userData.handle||null;setArrowState(name,null);return name;}
- function updateResizeArrows(){for(const target of handles){const g=target.parent;if(!g)continue;const distance=camera.position.distanceTo(g.position),metresPerPixel=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);g.scale.setScalar(clamp(metresPerPixel*49,.22,3.4));const name=target.userData.handle,colour=name===heldArrow?0x1677ec:name===hoveredArrow?0x4b9dff:0xffffff;for(const part of g.children)if(part!==target&&part.material?.color)part.material.color.setHex(colour);g.updateMatrixWorld(true);}}
+ function updateResizeArrows(){for(const target of handles){const g=target.parent;if(!g)continue;const distance=camera.position.distanceTo(g.position),metresPerPixel=2*distance*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);const name=target.userData.handle;g.scale.setScalar(clamp(metresPerPixel*(name.startsWith('over-')?29:49),name.startsWith('over-')?.12:.22,name.startsWith('over-')?2:3.4));const colour=name===heldArrow?0x1677ec:name===hoveredArrow?0x4b9dff:0xffffff;for(const part of g.children)if(part!==target&&part.material?.color)part.material.color.setHex(colour);g.updateMatrixWorld(true);}}
  /* IDEARE object selection: screen-space actions, no opaque corner blocks. */
  const selectionBounds=new THREE.Box3();
  const selectionWire=new THREE.Box3Helper(selectionBounds,0x2eaf83);
@@ -444,7 +523,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   }else if(o.type==='Roof'){
    const bottom=y+WALL+.04;let group2=new THREE.Group();content.add(group2);roofs.push({group:group2,active,ghost,i});
    for(const p of roofParts(o,y)){
-    const mesh=new THREE.Mesh(p.kind==='gable'?roofGableGeometry():new THREE.BoxGeometry(1,1,1),material(p.trim?o.fascia:color,opacity));
+    const mesh=new THREE.Mesh(roofPartGeometry(p.kind),material(p.trim==='cap'?roofCapColour(o):p.trim?o.fascia:color,opacity));
     applyRoofPart(mesh,p);mesh.castShadow=opacity===1;mesh.receiveShadow=true;group2.add(mesh);register(mesh,i,active&&!ghost);
    }
   }else if(o.type==='Foundation'){let depth=clamp(Number(o.height)||.18,.1,.6);register(box(group,cx,y+depth/2-.02,cz,w,depth,d,color,opacity),i,active&&!ghost);if(active&&!ghost&&!model.roofView&&model.level===0)grid(group,x,z,w,d,y+depth+.005,.5,0x847564,.3);
@@ -627,11 +706,13 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
  let liveRoots=null,liveDirty=false;
  function redrawLive(next){
   const edit=next.liveEdit,o=next.floors[next.level]?.[edit?.i];
-  if(!edit||!o||!liveRoots||liveRoots.i!==edit.i||liveRoots.level!==next.level||!['Column','Plant','Vehicle','Fence','Pool','Stairs','Tiles'].includes(o.type)||model?.resizeMode!==next.resizeMode)return false;
+  if(!edit||!o||!liveRoots||liveRoots.i!==edit.i||liveRoots.level!==next.level||(!['Column','Plant','Vehicle','Fence','Pool','Stairs','Tiles','Roof'].includes(o.type)||(o.type==='Roof'&&edit.linkedWalls))||model?.resizeMode!==next.resizeMode)return false;
   const removed=new Set(),cached=new Set(matCache.values());
   for(const root of liveRoots.roots){root.traverse(obj=>{removed.add(obj);if(obj.userData.ideareSharedVehicle)return;if(obj.geometry)obj.geometry.dispose();for(const m of Array.isArray(obj.material)?obj.material:[obj.material])if(m&&!cached.has(m)&&!m.userData?.cached){m.map?.dispose();m.dispose();}});content.remove(root);}
   pick=pick.filter(m=>!removed.has(m));handles=handles.filter(m=>!removed.has(m));labels=labels.filter(m=>!removed.has(m.sprite));minorGrids=minorGrids.filter(m=>!removed.has(m.mesh));
-  model=next;const start=content.children.length;floorObject(o,edit.i,next.level*STOREY,true);liveRoots={i:edit.i,level:next.level,roots:content.children.slice(start)};liveDirty=true;
+  roofs=roofs.filter(r=>!removed.has(r.group));
+  if(o.type==='Roof')renderer.shadowMap.autoUpdate=false;
+  model=next;const start=content.children.length,first=pick.length;floorObject(o,edit.i,next.level*STOREY,true);if(o.type==='Roof')for(let j=first;j<pick.length;j++)pick[j].userData.floor=next.level;liveRoots={i:edit.i,level:next.level,roots:content.children.slice(start)};liveDirty=true;
   // Render on this pointer animation frame. Avoid a second frame of latency and expensive badge occlusion tests.
   updateResizeArrows();updateObjectActions();updateLabels();renderer.render(scene,camera);return true;
  }
@@ -639,7 +720,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   box(content,w/2,-.23,d/2,w,.4,d,dark?'#575747':'#b8bd9c').castShadow=false;if(!model.roofView&&model.level===0){grid(content,0,0,w,d,.004,MAJOR_GRID,dark?0xb5b6a2:0x747c60,.30);fineGrid(content,0,0,w,d,.003,dark?0xb5b6a2:0x747c60);}outline(content,0,0,w,d,.012,dark?0xd4c5ae:0x5b604d);if(w>2*s&&d>2*e)outline(content,s,e,w-2*s,d-2*e,.018,0xb88b55);
   const last=model.roofView?model.floors.length-1:model.level;
   for(let l=0;l<=last;l++){let f=model.floors[l],y=l*STOREY,active=!model.roofView&&l===model.level;
-   f.forEach((o,i)=>{if(o.type==='Wall'||(o.type==='Roof'&&!model.roofView))return;const first=pick.length,start=content.children.length;floorObject(o,i,y,o.type==='Roof'?model.roofView:active);if(active&&i===model.selected)liveRoots={i,level:l,roots:content.children.slice(start)};if(o.type==='Roof')for(let j=first;j<pick.length;j++)pick[j].userData.floor=l;});
+   f.forEach((o,i)=>{if(o.type==='Wall'||(o.type==='Roof'&&!model.roofView))return;const first=pick.length,start=content.children.length;floorObject(o,i,y,o.type==='Roof'?model.roofView:active);if((active||(o.type==='Roof'&&model.roofView&&l===model.level))&&i===model.selected)liveRoots={i,level:l,roots:content.children.slice(start)};if(o.type==='Roof')for(let j=first;j<pick.length;j++)pick[j].userData.floor=l;});
    floorWalls(f,y,active);
    if(model.roofView||l<model.level)drawAutomaticCeiling(f,y,dark,l);
   }
@@ -695,7 +776,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   frame=0;if(document.hidden){lastFrame=0;return;}
   const dt=lastFrame?clamp((now-lastFrame)/1000,.001,.05):1/60;lastFrame=now;
   const cameraMoving=animateCamera(dt),previewMoving=updatePlacementGuide(dt);
-  try{updateResizeArrows();updateFineGrids();updateObjectActions();updateWallClearances();updateLabels();renderer.render(scene,camera);for(const w of frameWaiters.splice(0))w.resolve();}catch(e){const waiting=frameWaiters.splice(0);for(const w of waiting)w.reject(e);if(!waiting.length)throw e;return;}
+  try{updateResizeArrows();updateFineGrids();updateObjectActions();updateWallClearances();updateLabels();updateDrawingDimensions();renderer.render(scene,camera);for(const w of frameWaiters.splice(0))w.resolve();}catch(e){const waiting=frameWaiters.splice(0);for(const w of waiting)w.reject(e);if(!waiting.length)throw e;return;}
   const justSettled=cameraWasMoving&&!cameraMoving;cameraWasMoving=cameraMoving;
   if(cameraMoving||previewMoving)schedule();else lastFrame=0;
   if(justSettled)onCameraSettled?.();
@@ -714,12 +795,12 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   if(objects.length){
    left=front=Infinity;right=back=-Infinity;
    for(const {o,l} of objects){
-    const pad=o.type==='Roof'?ROOF_OVERHANG+(o.style==='gable'?.06:0):o.type==='Wall'?.10:o.type==='Fence'?.08:0;
-    left=Math.min(left,Math.min(o.x,o.x+o.w)-pad);
-    right=Math.max(right,Math.max(o.x,o.x+o.w)+pad);
-    front=Math.min(front,Math.min(o.y,o.y+o.h)-pad);
-    back=Math.max(back,Math.max(o.y,o.y+o.h)+pad);
-    const h=o.type==='Roof'?WALL+.04+(o.style==='gable'?Math.min(2.6,Math.max(.55,Number(o.roofRise)||Math.min(o.w,o.h)*.30))+.15:.18):o.type==='Stairs'?STOREY:o.type==='Wall'?clamp(Number(o.height)||WALL,.5,WALL):o.type==='Fence'?1.1:['Column','Plant'].includes(o.type)?clamp(Number(o.height)||1,.15,3.2):o.type==='Door'||o.type==='Window'?WALL:.6;
+    const pad=o.type==='Roof'?(o.style==='gable'?.06:0):o.type==='Wall'?.10:o.type==='Fence'?.08:0;const edge=o.type==='Roof'?roofOuter(o):{x:Math.min(o.x,o.x+o.w),r:Math.max(o.x,o.x+o.w),z:Math.min(o.y,o.y+o.h),b:Math.max(o.y,o.y+o.h)};
+    left=Math.min(left,edge.x-pad);
+    right=Math.max(right,edge.r+pad);
+    front=Math.min(front,edge.z-pad);
+    back=Math.max(back,edge.b+pad);
+    const h=o.type==='Roof'?WALL+.04+(o.style==='gable'?Math.min(2.6,Math.max(.55,Number(o.roofRise)||Math.min(o.w,o.h)*.30))+.23:.27):o.type==='Stairs'?STOREY:o.type==='Wall'?clamp(Number(o.height)||WALL,.5,WALL):o.type==='Fence'?1.1:['Column','Plant'].includes(o.type)?clamp(Number(o.height)||1,.15,3.2):o.type==='Door'||o.type==='Window'?WALL:.6;
     top=Math.max(top,l*STOREY+h);
    }
   }
