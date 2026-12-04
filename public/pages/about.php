@@ -40,7 +40,7 @@ foreach (['Design & Build', 'Property'] as $group) {
         <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('Homepage Hero.png') ?>" alt="" fetchpriority="high" decoding="async"></div>
         <div class="ae-hero-plane" aria-hidden="true"></div>
         <div class="ae-wrap ae-hero-copy">
-            <p class="ae-kicker ideare-about-brand" data-ae-reveal><img src="<?= $aeImage('ideare-symbol.png') ?>" alt="" aria-hidden="true">IDEARE Creation Design &amp; Build</p>
+            <p class="ae-kicker ideare-about-brand" data-ae-reveal><span class="ideare-brand-lockup"><img class="ideare-symbol" src="<?= $aeImage('ideare-symbol.png') ?>" alt="" aria-hidden="true"><img class="ideare-wordmark" src="<?= $aeImage('ideare-logo.png') ?>" alt="IDEARE Creation Design &amp; Build"></span></p>
             <h1 id="ae-title" class="ae-display" data-ae-reveal>Built on experience.<br><em>Driven by ideas.</em></h1>
             <p class="ae-lead" data-ae-reveal>Construction, interior design and in-house manufacturing, brought together to create spaces that belong to you.</p>
             <div class="ae-actions" data-ae-reveal><a class="ae-button" href="#our-story">Discover our story <span aria-hidden="true">↘</span></a><a class="ae-link" href="#portfolio">Selected works <span aria-hidden="true">↗</span></a></div>
