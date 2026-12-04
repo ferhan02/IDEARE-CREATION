@@ -1,3 +1,4 @@
+/* IDEARE_FAST_ROOF_MIXED_UNITS_20261204 */
 /* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_ROOF_STARTUP_HOVER_20261204 */
 /* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
@@ -10,7 +11,7 @@ import {mountViewportControls} from '../studio/viewport-controls.js?v=20261203-1
 import { createHomeScene } from './home-configurator-3d.js?v=wall-snap-turn-1';
 import {checkCandidate,checkTransition,openingSupported,geometryValid,knownType,openingHost,openingSill,openingHeight,demolitionCell,demolishSelection,demolitionTargets} from './home-configurator-collision.js?v=phase2';
 import { mountBuildCatalogue, buildIcon } from './home-configurator-catalogue.js?v=door-placement-1';
-import {validUnit,toMetres,inputValue,formatLength,formatArea} from './home-configurator-units.js?v=1';
+import {validUnit,unitLabel,toMetres,inputValue,formatLength,formatArea} from './home-configurator-units.js?v=1';
 import {isVehicle,snapVehicleAngle} from './home-vehicles.js?v=vehicles-1';
 import {hingedDoor,operableDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,rotatablePlaced,resizablePlaced} from './home-object-actions.js?v=radial-1';
 (()=>{'use strict';const $=id=>document.getElementById(id),stage=$('plan'),fields=['lw','lh','side','end','shape','terrain','site','utilities','finish'];let floors=[[]],level=0,selected=-1,tool='Select',drag=null,ghost=null,undo=[],redo=[],settings={},wallMode='cutaway',roofView=false,scene=null,cameraDrag=null,touchPoints=new Map();const val=id=>+$(id).value, list=()=>floors[level];
@@ -31,29 +32,32 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&autosaveRe
 window.addEventListener('pagehide',()=>saveDraft());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft()});
 // Unit changes never rewrite the canonical metre values or recorded geometry.
-let measurementUnit='m';
+let measurementUnit='mm';
 try{measurementUnit=validUnit(localStorage.getItem('ideare-home-units'));}catch(_){}
 const measurementFields=['lw','lh','side','end'];
 const lengthText=n=>formatLength(n,measurementUnit),areaText=n=>formatArea(n,measurementUnit);
 function limits(id){return id==='lw'||id==='lh'?[6,100]:[0,100];}
 function refreshMeasurements(){
  $('hc-units').value=measurementUnit;
- document.querySelectorAll('[data-hc-unit]').forEach(e=>e.textContent=measurementUnit);
- for(const id of measurementFields){const el=$(id+'-display'),[min,max]=limits(id);el.min=inputValue(min,measurementUnit);el.max=inputValue(max,measurementUnit);el.value=inputValue(val(id),measurementUnit);el.setCustomValidity('');}
+ document.querySelectorAll('[data-hc-unit]').forEach(e=>e.textContent=unitLabel(measurementUnit));
+ for(const id of measurementFields){const el=$(id+'-display'),[min,max]=limits(id);el.type=measurementUnit==='mm'?'number':'text';el.inputMode=measurementUnit==='mm'?'decimal':'text';el.min=measurementUnit==='mm'?inputValue(min,measurementUnit):'';el.max=measurementUnit==='mm'?inputValue(max,measurementUnit):'';el.placeholder=measurementUnit==='mm'?'mm':`7' 6"`;el.value=inputValue(val(id),measurementUnit);el.setCustomValidity('');}
  document.querySelectorAll('#presets button').forEach((b,i)=>{const m=models[i];b.textContent=`${m[0]} · ${areaText(m[1]*m[2]*m[4])}`;});
 }
 for(const id of measurementFields){
  const el=$(id+'-display');
- function readMeasurement(commit){const [min,max]=limits(id),n=el.valueAsNumber;
-  if(!Number.isFinite(n)){if(commit){el.value=inputValue(val(id),measurementUnit);el.setCustomValidity('');}return;}
-  const metres=toMetres(n,measurementUnit),clamped=Math.max(min,Math.min(max,metres));
-  // While editing allow intermediate numbers; commit/clamp on blur or change.
-  if(!commit&&(n<Number(el.min)||n>Number(el.max))){el.setCustomValidity(`Enter ${el.min}–${el.max} ${measurementUnit}.`);return;}
-  el.setCustomValidity('');
-  if(commit&&n===Number(inputValue(val(id),measurementUnit))){el.value=inputValue(val(id),measurementUnit);return;}
-  if(clamped!==val(id)){$(id).value=String(clamped);render();}
+ function readMeasurement(commit){
+  const [min,max]=limits(id),previous=val(id),shown=inputValue(previous,measurementUnit);
+  if(el.value.trim()===shown){el.setCustomValidity('');return;}
+  const metres=toMetres(el.value,measurementUnit);
+  if(!Number.isFinite(metres)||metres<min||metres>max){
+   if(commit){el.value=shown;el.setCustomValidity('');}
+   else el.setCustomValidity(`Enter ${inputValue(min,measurementUnit)} – ${inputValue(max,measurementUnit)}.`);
+   return;
+  }
+  el.setCustomValidity('');if(Math.abs(metres-previous)>1e-9){$(id).value=String(metres);render();}
   if(commit)el.value=inputValue(val(id),measurementUnit);
  }
+
  el.addEventListener('input',()=>readMeasurement(false));el.addEventListener('change',()=>readMeasurement(true));el.addEventListener('blur',()=>readMeasurement(true));
 }
 $('hc-units').addEventListener('change',()=>{measurementUnit=validUnit($('hc-units').value);try{localStorage.setItem('ideare-home-units',measurementUnit);}catch(_){}refreshMeasurements();catalogue?.refreshUnits();render();});
@@ -79,18 +83,18 @@ function placementGuide(valid){
  }
  return {x,y,anchor,draw:drawing||stamp,roofPreview:o.type==='Roof'&&drawing&&o.w>=.15&&o.h>=.15,valid:!(drawing||stamp)||valid,height:o.type==='Wall'?Math.max(.5,Math.min(2.8,Number(o.height)||2.8)):2.8};
 }
-function pushScene(){const ghostValid=!ghost||validShape(ghost);const displayFloors=rotationPreview?floors.map((f,l)=>l===rotationPreview.level?f.map((o,i)=>i===rotationPreview.i?rotationPreview.object:o):f):floors;scene?.setModel({floors:displayFloors,level,selected,ghost,ghostValid,placement:placementGuide(ghostValid),bounds:bounds(),wallMode,roofView,tool,resizeMode,liveEdit:drag?.objectEdit&&drag.moved?{i:drag.i,handle:drag.handle}:null,selectionMenu:activeStage==='build'&&!drag&&!cameraDrag,showClearances:activeStage==='build'&&!cameraDrag,formatLength:lengthText});updateDimensionBar();return ghostValid;}
+function pushScene(){const ghostValid=!ghost||validShape(ghost);const displayFloors=rotationPreview?floors.map((f,l)=>l===rotationPreview.level?f.map((o,i)=>i===rotationPreview.i?rotationPreview.object:o):f):floors;scene?.setModel({floors:displayFloors,level,selected,ghost,ghostValid,placement:placementGuide(ghostValid),bounds:bounds(),wallMode,roofView,tool,resizeMode,liveEdit:drag?.objectEdit&&drag.moved?{i:drag.i,handle:drag.handle}:null,selectionMenu:activeStage==='build'&&!drag&&!cameraDrag,showClearances:activeStage==='build'&&!cameraDrag,formatLength:lengthText});if(tool==='Select')updateDimensionBar();return ghostValid;}
 function renderMotion(){
  if(activeStage!=='build'||!guideTools.has(tool)||isStamp()){render();return;}
  const valid=pushScene();
- const hint=$('hint'),message=drag&&ghost?(valid?dimensions(ghost)+' · Release to build':'Drag to position · Esc to cancel'):'Drag from the guide to draw '+(tool==='Tiles'?'a floor':tool.toLowerCase())+' · 100 mm fine grid · Esc to cancel';
+ const hint=$('hint'),message=drag&&ghost?(valid?dimensions(ghost)+' · Release to build':'Drag to position · Esc to cancel'):'Drag from the guide to draw '+(tool==='Tiles'?'a floor':tool.toLowerCase())+' · '+lengthText(.1)+' fine grid · Esc to cancel';
  const warning='';
  if(hint.textContent!==warning+message)hint.textContent=warning+message;
  updateHeld();
 }
 function render(){let [w,h,s,e]=bounds();
 if(roofView&&!roofToolAllowed(tool,variant))resetLevelTool();
-if(level>0&&['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant','Vehicle'].includes(tool)){tool='Select';variant=null;ghost=null;catalogue?.clear();} pushScene();updateHeld();$('floorLabel').textContent=roofView?'Roof level':level===0?'Ground floor':'Floor '+level;$('prev').disabled=!roofView&&level===0;$('next').disabled=roofView;$('next').title=level===floors.length-1?'Go to roof level':'Go up one storey';$('prev').title=roofView?'Return to highest storey':'Go down one storey';$('next').setAttribute('aria-label',$('next').title);$('prev').setAttribute('aria-label',$('prev').title);$('addFloor').disabled=floors.length>=8;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;let o=list()[selected];updateDimensionBar();$('eyedropper').setAttribute('aria-pressed',String(tool==='Eyedropper'));$('hc-select').setAttribute('aria-pressed',String(tool==='Select'));$('hc-delete-tool').setAttribute('aria-pressed',String(tool==='Delete'));$('hc-paint-tool').setAttribute('aria-pressed',String(tool==='Paint'||tool==='Design'));$('hc-move').setAttribute('aria-pressed',String(tool==='Move lot'||tool==='Move house'));catalogue?.refresh();$('hint').textContent=(activeStage!=='build'?'Drag to pan · Right drag to orbit · Scroll to zoom':tool==='Select'?(resizeMode?'Pull an arrow to resize · Esc to exit':roofView?'Roof level · Select or resize a roof, or use the Roofs catalogue. Go down to edit interiors.':'Click to select · Drag an object to move · Use Resize arrows for dimensions. Walls and rooms stay fixed.'):tool==='Eyedropper'?'Click any element to pick up a copy.':tool==='Design'?(variant?.target?'Click an existing '+variant.target.toLowerCase()+' · Esc to cancel':'Click an element to recolour it.'):tool==='Move house'||tool==='Move lot'?'Drag to reposition the '+lotMode+' across all storeys; Esc exits.':tool==='Paint'?'Click a wall to apply the chosen paint.':isStamp()?'Move the item to position · Left click to place · Esc to cancel':tool==='Break wall'?`Click a wall to remove a ${lengthText(1)} segment.`:tool==='Delete'?'Click an element or drag a selection box, then confirm deletion. Click a wall to remove 500 mm; Shift-click for a whole wall side or room floor. Drag to preview the selection.':guideTools.has(tool)?(drag&&ghost?(validShape(ghost)?dimensions(ghost)+' · Release to build':'Drag to position · Esc to cancel'):'Drag from the guide to draw '+(tool==='Tiles'?'a floor':tool.toLowerCase())+' · 100 mm fine grid · Esc to cancel'):'Drag on the grid to place '+tool.toLowerCase()+'.');document.querySelectorAll('#presets button').forEach((b,i)=>{let m=models[i];b.disabled=m[1]+.18>w-2*s||m[2]+.18>h-2*e});document.querySelectorAll('#modules button').forEach((b,i)=>b.disabled=!moduleSpot(modules[i]));queueSave();}
+if(level>0&&['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant','Vehicle'].includes(tool)){tool='Select';variant=null;ghost=null;catalogue?.clear();} pushScene();updateHeld();$('floorLabel').textContent=roofView?'Roof level':level===0?'Ground floor':'Floor '+level;$('prev').disabled=!roofView&&level===0;$('next').disabled=roofView;$('next').title=level===floors.length-1?'Go to roof level':'Go up one storey';$('prev').title=roofView?'Return to highest storey':'Go down one storey';$('next').setAttribute('aria-label',$('next').title);$('prev').setAttribute('aria-label',$('prev').title);$('addFloor').disabled=floors.length>=8;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;let o=list()[selected];updateDimensionBar();$('eyedropper').setAttribute('aria-pressed',String(tool==='Eyedropper'));$('hc-select').setAttribute('aria-pressed',String(tool==='Select'));$('hc-delete-tool').setAttribute('aria-pressed',String(tool==='Delete'));$('hc-paint-tool').setAttribute('aria-pressed',String(tool==='Paint'||tool==='Design'));$('hc-move').setAttribute('aria-pressed',String(tool==='Move lot'||tool==='Move house'));catalogue?.refresh();$('hint').textContent=(activeStage!=='build'?'Drag to pan · Right drag to orbit · Scroll to zoom':tool==='Select'?(resizeMode?'Pull an arrow to resize · Esc to exit':roofView?'Roof level · Select or resize a roof, or use the Roofs catalogue. Go down to edit interiors.':'Click to select · Drag an object to move · Use Resize arrows for dimensions. Walls and rooms stay fixed.'):tool==='Eyedropper'?'Click any element to pick up a copy.':tool==='Design'?(variant?.target?'Click an existing '+variant.target.toLowerCase()+' · Esc to cancel':'Click an element to recolour it.'):tool==='Move house'||tool==='Move lot'?'Drag to reposition the '+lotMode+' across all storeys; Esc exits.':tool==='Paint'?'Click a wall to apply the chosen paint.':isStamp()?'Move the item to position · Left click to place · Esc to cancel':tool==='Break wall'?`Click a wall to remove a ${lengthText(1)} segment.`:tool==='Delete'?'Click an element or drag a selection box, then confirm deletion. Click a wall to remove 500 mm; Shift-click for a whole wall side or room floor. Drag to preview the selection.':guideTools.has(tool)?(drag&&ghost?(validShape(ghost)?dimensions(ghost)+' · Release to build':'Drag to position · Esc to cancel'):'Drag from the guide to draw '+(tool==='Tiles'?'a floor':tool.toLowerCase())+' · '+lengthText(.1)+' fine grid · Esc to cancel'):'Drag on the grid to place '+tool.toLowerCase()+'.');document.querySelectorAll('#presets button').forEach((b,i)=>{let m=models[i];b.disabled=m[1]+.18>w-2*s||m[2]+.18>h-2*e});document.querySelectorAll('#modules button').forEach((b,i)=>b.disabled=!moduleSpot(modules[i]));queueSave();}
 // Finance is a review-only concern: it never changes the design or catalogue availability.
 
 function setStage(next){
@@ -356,12 +360,12 @@ dialog.addEventListener('close',()=>{if(rotationPreview){rotationPreview=null;re
 function windowElevation(i){
  const original=list()[i],floor=level,host=openingHost(original,list());if(original?.type!=='Window'||!host){showEditorNotice('Select a supported window.');return;}
  const max=Math.max(0,host.height-host.openingHeight),unit=measurementUnit;openDialog('Window elevation');dialogText('Adjust the sill height from the floor. The window must stay within its supporting wall.');
- const label=document.createElement('label');label.textContent='Sill height ('+unit+')';const field=document.createElement('input');field.type='number';field.min='0';field.max=inputValue(max,unit);field.step='any';field.value=inputValue(openingSill(original),unit);label.append(field);content.append(label);
+ const label=document.createElement('label');label.textContent='Sill height ('+unitLabel(unit)+')';const field=document.createElement('input');field.type=unit==='mm'?'number':'text';field.min='0';field.max=unit==='mm'?inputValue(max,unit):'';field.step='any';field.value=inputValue(openingSill(original),unit);label.append(field);content.append(label);
  const range=document.createElement('input');range.type='range';range.min='0';range.max=String(max);range.step='any';range.value=String(openingSill(original));range.setAttribute('aria-label','Drag to raise or lower window');content.append(range);
  const status=document.createElement('p');status.setAttribute('role','status');content.append(status);let next=original;
  function preview(value){const n=Number(value);const valid=Number.isFinite(n)&&n>=-.00005&&n<=max+.00005;const candidate={...original,sill:Math.min(max,Math.max(0,n))};const ok=valid&&checkCandidate(candidate,floor,floors,bounds(),original);apply.disabled=!ok;status.textContent=ok?lengthText(candidate.sill)+' above floor':'Blocked or outside the supporting wall.';if(ok){next=candidate;rotationPreview={level:floor,i,object:next};pushScene();}else if(rotationPreview){rotationPreview=null;pushScene();}}
  const apply=dialogButton('Apply elevation',()=>{if(level!==floor||list()[i]!==original||!checkCandidate(next,floor,floors,bounds(),original))return;if(Math.abs(next.sill-openingSill(original))>1e-7){record();list()[i]=next;}rotationPreview=null;dialog.close();render();});
- dialogButton('Cancel',()=>dialog.close());field.addEventListener('input',()=>{const value=toMetres(field.valueAsNumber,unit);if(Number.isFinite(value))range.value=String(value);preview(value);});range.addEventListener('input',()=>{field.value=inputValue(range.valueAsNumber,unit);preview(range.valueAsNumber);});status.textContent=lengthText(openingSill(original))+' above floor';
+ dialogButton('Cancel',()=>dialog.close());field.addEventListener('input',()=>{const value=toMetres(field.value,unit);if(Number.isFinite(value))range.value=String(value);preview(value);});range.addEventListener('input',()=>{field.value=inputValue(range.valueAsNumber,unit);preview(range.valueAsNumber);});status.textContent=lengthText(openingSill(original))+' above floor';
 }
 function changeDoorPose(i,action){const o=list()[i];if(!operableDoor(o)||(action!=='door'&&!hingedDoor(o)))return;const next={...o};if(action==='door')next.doorOpen=o.doorOpen!==true;else if(action==='swing')next.swingReverse=o.swingReverse!==true;else if(action==='hinge'&&o.style!=='double')next.hingeRight=o.hingeRight!==true;else return;if(!checkCandidate(next,level,floors,bounds(),o)){showEditorNotice(hingedDoor(o)?'Door swing blocked by another element or the land boundary.':'Door movement blocked by another element or the land boundary.');return;}record();list()[i]=next;render();}
 // A wall-mounted opening may turn onto a nearby perpendicular wall, but never float.
@@ -384,7 +388,7 @@ function dimensionSpecs(o){
  const add=(key,label,value,min,max,locked=false,angle=false)=>out.push({key,label,value,min,max,locked,angle});
  if(line){add('length','Length',Math.hypot(o.w,o.h),.5,100,!editable);add('height','Height',type==='Wall'?Number(o.height)||2.8:1.1,0,3.2,true);}
  else if(opening){add('openingWidth','Width',Math.max(o.w,o.h),.4,100);add('height','Height',openingHeight(o),.4,type==='Door'?2.7:1.85);if(type==='Window')add('sill','Elevation',openingSill(o),0,2.4);}
- else {const min=['Stairs','Pool'].includes(type)?.5:.15;add('w','Width',o.w,min,100,!editable);add('h','Depth',o.h,min,100,!editable);
+ else {const min=['Stairs','Pool'].includes(type)?.5:.15;add('w',type==='Roof'?'Wall span W':'Width',o.w,min,100,!editable);add('h',type==='Roof'?'Wall span D':'Depth',o.h,min,100,!editable);
   if(type==='Roof'){add('roofRise','Height (rise)',o.style==='gable'?Math.min(2.6,Math.max(.55,Number(o.roofRise)||Math.min(o.w,o.h)*.30)):.18,.55,2.6,o.style!=='gable');add('roofBase','Elevation',2.84,0,3.2,true);}
   else if(['Column','Plant'].includes(type))add('height','Height',Number(o.height)||(type==='Column'?2.8:1),.15,3.2);
   else if(type==='Stairs')add('height','Rise',3.2,0,3.2,true);
@@ -409,12 +413,12 @@ function updateDimensionBar(){
  const specs=dimensionSpecs(o),key=[level,selected,o.type,o.style,measurementUnit,specs.map(s=>s.key+':'+s.locked).join(',')].join('|');
  $('selection').textContent=o.label||o.type;$('roof-options').hidden=o.type!=='Roof';
  if(key!==dimensionKey){dimensionSession=null;dimensionKey=key;fieldsEl.replaceChildren();status.textContent='';
-  for(const spec of specs){const label=document.createElement('label'),caption=document.createElement('span'),input=document.createElement('input');caption.textContent=spec.label+' ('+(spec.angle?'°':measurementUnit)+')';input.type='number';input.step='any';input.dataset.dimension=spec.key;input.readOnly=spec.locked;input.setAttribute('aria-label',caption.textContent);label.append(caption,input);fieldsEl.append(label);
+  for(const spec of specs){const label=document.createElement('label'),caption=document.createElement('span'),input=document.createElement('input');caption.textContent=spec.label+' ('+(spec.angle?'°':unitLabel(measurementUnit))+')';input.type=spec.angle||measurementUnit==='mm'?'number':'text';input.inputMode=spec.angle||measurementUnit==='mm'?'decimal':'text';input.step='any';if(!spec.angle&&measurementUnit==='ft-in')input.placeholder=`7' 6"`;input.dataset.dimension=spec.key;input.readOnly=spec.locked;input.setAttribute('aria-label',caption.textContent);label.append(caption,input);fieldsEl.append(label);
    input.addEventListener('focus',()=>{dimensionSession={input,key,recorded:false};movement.clear();clearToolHover();});
    input.addEventListener('input',()=>{
     if(dimensionKey!==key||drag||cameraDrag||input.readOnly)return;
     const current=list()[selected],s=dimensionSpecs(current).find(v=>v.key===spec.key);if(!s)return;
-    const raw=input.valueAsNumber,value=s.angle?raw:toMetres(raw,measurementUnit);
+    const value=s.angle?input.valueAsNumber:toMetres(input.value,measurementUnit);
     const fail=message=>{input.setAttribute('aria-invalid','true');status.textContent=message;};
     if(!Number.isFinite(value)||value<s.min-1e-8||value>s.max+1e-8){fail('Enter a valid '+s.label.toLowerCase()+'.');return;}
     const v=Math.max(s.min,Math.min(s.max,value));if(Math.abs(v-s.value)<1e-8){input.removeAttribute('aria-invalid');status.textContent='';return;}
@@ -431,7 +435,7 @@ function updateDimensionBar(){
    input.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();input.blur();}});
   }
  }
- for(const s of specs){const input=fieldsEl.querySelector('[data-dimension="'+s.key+'"]');if(!input)continue;input.disabled=!!drag||!!cameraDrag;input.min=s.angle?String(s.min):inputValue(s.min,measurementUnit);input.max=s.angle?String(s.max):inputValue(s.max,measurementUnit);if(document.activeElement!==input)input.value=dimensionDisplay(s);}
+ for(const s of specs){const input=fieldsEl.querySelector('[data-dimension="'+s.key+'"]');if(!input)continue;input.disabled=!!drag||!!cameraDrag;input.min=s.angle?String(s.min):measurementUnit==='mm'?inputValue(s.min,measurementUnit):'';input.max=s.angle?String(s.max):measurementUnit==='mm'?inputValue(s.max,measurementUnit):'';if(document.activeElement!==input)input.value=dimensionDisplay(s);}
 }
 function focusDimension(key){updateDimensionBar();const field=(key&&$('hc-dimension-fields').querySelector('[data-dimension="'+key+'"]'))||$('hc-dimension-fields').querySelector('input:not([readonly]):not([disabled])');if(field){field.focus();field.select();}}
 

@@ -1,3 +1,4 @@
+/* IDEARE_FAST_ROOF_MIXED_UNITS_20261204 */
 /* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_ROOF_STARTUP_HOVER_20261204 */
 /* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
@@ -8,7 +9,7 @@ import * as THREE from 'three';
 import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=radial-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
 import {vehicleAsset,cloneVehicle} from './home-vehicle-models.js?v=vehicles-1';
-import {openingSill,openingHost} from './home-configurator-collision.js?v=phase2';
+import {openingSill,openingHost,ROOF_OVERHANG} from './home-configurator-collision.js?v=phase2';
 import {ceilingCells} from './home-plan-ceilings.js?v=roof-level-1';
 import {upperGridCells,gridSegments} from './home-plan-active-grid.js?v=active-grid-1';
 import {floorSpec,floorSurface} from './home-floor-materials.js?v=1';
@@ -19,6 +20,36 @@ import {floorSpec,floorSurface} from './home-floor-materials.js?v=1';
 const STOREY = 3.2, WALL = 2.8, THICK = .18;
 const WALL_BASE_RATIO=.10;
 const PREVIEW_OK=0x72c9a2, PREVIEW_BAD=0xef6861;
+// Roof footprint is the supporting wall centreline; eaves extend on all four sides.
+function roofParts(o,y){
+ const e=ROOF_OVERHANG,w=o.w,d=o.h,cx=o.x+w/2,cz=o.y+d/2,base=y+WALL+.04,parts=[];
+ const add=(x,y,z,w,h,d,rx=0,ry=0,rz=0,kind='box',trim=false)=>parts.push({x,y,z,w,h,d,rx,ry,rz,kind,trim});
+ if(o.style==='gable'){
+  const alongX=w>=d,span=alongX?d:w,outer=span+2*e,run=outer/2;
+  const rise=Math.min(2.6,Math.max(.55,Number(o.roofRise)||span*.30)),angle=Math.atan2(rise,run),slope=Math.hypot(run,rise);
+  for(const side of [-1,1])add(cx+(alongX?0:side*run/2),base+rise/2+.06,cz+(alongX?side*run/2:0),alongX?w+2*e:slope,.12,alongX?slope:d+2*e,alongX?side*angle:0,0,alongX?0:-side*angle);
+  // Gable end remains over the wall, rather than filling the overhanging soffit.
+  const faceSpan=span+.18,low=rise*(1-faceSpan/outer),tip=rise-low;
+  for(const side of [-1,1]){
+   const x=cx+(alongX?side*w/2:0),z=cz+(alongX?0:side*d/2);
+   add(x,base+low/2-.02,z,alongX?.18:faceSpan,low+.04,alongX?faceSpan:.18);
+   add(x,base+low,z,faceSpan,tip,.18,0,alongX?Math.PI/2:0,0,'gable');
+  }
+  // Close the narrow gap beneath the eaves along the two supporting side walls.
+  for(const side of [-1,1])add(cx+(alongX?0:side*w/2),base+low/2-.02,cz+(alongX?side*d/2:0),alongX?w:.18,low+.04,alongX?.18:d);
+ }else add(cx,base+.07,cz,w+2*e,.22,d+2*e);
+ if(/^#[0-9a-f]{6}$/i.test(o.fascia||'')){
+  // Eave trim stays on the outer perimeter; on a gable only the horizontal eaves get fascia.
+  const t=.075;for(const side of [-1,1]){
+   if(o.style!=='gable'||w>=d)add(cx,base+.035,cz+side*(d/2+e-t/2),w+2*e,.09,t,0,0,0,'box',true);
+   if(o.style!=='gable'||w<d)add(cx+side*(w/2+e-t/2),base+.035,cz,t,.09,d+2*e,0,0,0,'box',true);
+  }
+ }
+ return parts;
+}
+function roofGableGeometry(){const shape=new THREE.Shape();shape.moveTo(-.5,0);shape.lineTo(.5,0);shape.lineTo(0,1);shape.closePath();const g=new THREE.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);return g;}
+function applyRoofPart(mesh,p){mesh.position.set(p.x,p.y,p.z);mesh.rotation.set(p.rx,p.ry,p.rz);mesh.scale.set(p.w,p.h,p.d);}
+
 const MAJOR_GRID=.5, MINOR_GRID=.1;
 const ease=(dt,seconds)=>1-Math.exp(-dt/seconds);
 const near=(a,b,eps=.001)=>Math.abs(a-b)<=eps;
@@ -85,6 +116,14 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  const previewFill=new THREE.MeshBasicMaterial({color:PREVIEW_OK,transparent:true,opacity:.32,depthWrite:false});
  const previewEdge=new THREE.LineBasicMaterial({color:PREVIEW_OK,transparent:true,opacity:.92,depthWrite:false});
  const previewBoxes=Array.from({length:5},()=>{const m=new THREE.Mesh(previewBoxGeometry,previewFill);m.add(new THREE.LineSegments(previewEdgeGeometry,previewEdge));m.visible=false;m.renderOrder=8;previewGroup.add(m);return m;});
+ // Reuse roof geometry throughout the gesture: no house rebuild or mesh allocation per pointer move.
+ const roofPreviewGroup=new THREE.Group();scene.add(roofPreviewGroup);
+ const roofGableUnit=roofGableGeometry();
+ const roofPreviewParts=Array.from({length:12},()=>{const m=new THREE.Mesh(previewBoxGeometry,previewFill);m.visible=false;m.renderOrder=8;roofPreviewGroup.add(m);return m;});
+ function showRoofPreview(o,y){
+  const parts=o?roofParts(o,y):[];
+  roofPreviewParts.forEach((m,i)=>{const p=parts[i];m.visible=!!p;if(p){m.geometry=p.kind==='gable'?roofGableUnit:previewBoxGeometry;applyRoofPart(m,p);}});
+ }
  // A screen-aligned marker never leans with the perspective camera. Its foot follows the world grid.
  const guide=document.createElement('div');guide.setAttribute('aria-hidden','true');
  Object.assign(guide.style,{position:'absolute',left:'0',top:'0',width:'22px',height:'88px',pointerEvents:'none',zIndex:'3',display:'none',willChange:'transform',color:'#fff8eb'});
@@ -318,10 +357,13 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  function focusSelected(){const b=selectedBounds();if(!b)return;const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),r=Math.max(.65,size.length()/2);target.set(c.x,c.y,c.z);distance=Math.max(3,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.45*Math.max(1,1/camera.aspect));updateCamera();}
 
  function guideColor(){return model.ghostValid===false?PREVIEW_BAD:PREVIEW_OK;}
- function clearPlacement(){buildGuide=null;guide.style.display='none';for(const m of previewBoxes)m.visible=false;}
+ function clearPlacement(){buildGuide=null;guide.style.display='none';for(const m of previewBoxes)m.visible=false;showRoofPreview(null,0);if(!renderer.shadowMap.autoUpdate){renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;}}
  function setPlacement(p){
   if(!p){clearPlacement();return;}
   const o=model.ghost,anchor=p.anchor;
+  showRoofPreview(p.roofPreview?o:null,model.level*STOREY);
+  if(p.roofPreview&&renderer.shadowMap.autoUpdate){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;}
+  else if(!p.roofPreview&&!renderer.shadowMap.autoUpdate){renderer.shadowMap.autoUpdate=true;renderer.shadowMap.needsUpdate=true;}
   const axis=o.type==='Wall'?(Math.abs(o.w)>=Math.abs(o.h)?'x':'z'):'';
   const key=[model.level,model.tool,p.draw,axis,anchor?.x,anchor?.y,anchor?'drag':'stamp'].join('|');
   // Reset on new gesture, axis change or storey change; don't interpolate a diagonal wall.
@@ -338,7 +380,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  }
  function updatePlacementGuide(dt=1){
   if(!buildGuide)return false;
-  const b=buildGuide,{p,o,axis}=b,k=reducedMotion()?1:ease(dt,.045),base=b.level*STOREY;
+  const b=buildGuide,{p,o,axis}=b,k=(o.type==='Roof'||reducedMotion())?1:ease(dt,.045),base=b.level*STOREY;
   b.x=approach(b.x,p.x,k);b.z=approach(b.z,p.y,k);
   const anchor=p.anchor;
   if(anchor&&axis==='x')b.z=anchor.y;
@@ -401,9 +443,9 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    const h=clamp(Number(o.height)||1,.15,3.2);const tree=o.style==='tree';if(tree)register(box(group,cx,y+h*.29,cz,Math.min(.18,w*.18),h*.58,Math.min(.18,d*.18),'#80664c',opacity),i,active&&!ghost);const foliage=new THREE.Mesh(new THREE.SphereGeometry(1,16,10),material(color,opacity));foliage.scale.set(w*.5,h*(tree?.36:.5),d*.5);foliage.position.set(cx,y+h*(tree?.64:.5),cz);foliage.castShadow=true;foliage.receiveShadow=true;group.add(foliage);register(foliage,i,active&&!ghost);
   }else if(o.type==='Roof'){
    const bottom=y+WALL+.04;let group2=new THREE.Group();content.add(group2);roofs.push({group:group2,active,ghost,i});
-   if(o.style==='gable'){let ridgeAlongX=w>=d,span=ridgeAlongX?d:w,rise=Math.min(2.6,Math.max(.55,Number(o.roofRise)||span*.30)),angle=Math.atan2(rise,span/2),slope=Math.hypot(span/2,rise);for(let side of [-1,1]){let m=box(group2,cx+(ridgeAlongX?0:side*w/4),bottom+rise/2,cz+(ridgeAlongX?side*d/4:0),ridgeAlongX?w+.25:slope,.12,ridgeAlongX?slope:d+.25,color,opacity);if(ridgeAlongX)m.rotation.x=side*angle;else m.rotation.z=-side*angle;register(m,i,active&&!ghost)}let gable=new THREE.Shape();gable.moveTo(-span/2,0);gable.lineTo(span/2,0);gable.lineTo(0,rise);gable.closePath();for(let side of [-1,1]){let mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(gable,{depth:.12,bevelEnabled:false}),material(color,opacity));mesh.position.set(cx+(ridgeAlongX?side*w/2:0),bottom,cz+(ridgeAlongX?0:side*d/2));if(ridgeAlongX)mesh.rotation.y=Math.PI/2;group2.add(mesh);register(mesh,i,active&&!ghost)}}else register(box(group2,cx,bottom+.09,cz,w+.2,.18,d+.2,color,opacity),i,active&&!ghost);
-   if(/^#[0-9a-f]{6}$/i.test(o.fascia||'')){
-    const trim=o.fascia,th=.075;for(const [xx,zz,ww,dd] of [[cx,z,w,th],[cx,z+d,w,th],[x,cz,th,d],[x+w,cz,th,d]])register(box(group2,xx,bottom+.045,zz,ww,.09,dd,trim,opacity),i,active&&!ghost);
+   for(const p of roofParts(o,y)){
+    const mesh=new THREE.Mesh(p.kind==='gable'?roofGableGeometry():new THREE.BoxGeometry(1,1,1),material(p.trim?o.fascia:color,opacity));
+    applyRoofPart(mesh,p);mesh.castShadow=opacity===1;mesh.receiveShadow=true;group2.add(mesh);register(mesh,i,active&&!ghost);
    }
   }else if(o.type==='Foundation'){let depth=clamp(Number(o.height)||.18,.1,.6);register(box(group,cx,y+depth/2-.02,cz,w,depth,d,color,opacity),i,active&&!ghost);if(active&&!ghost&&!model.roofView&&model.level===0)grid(group,x,z,w,d,y+depth+.005,.5,0x847564,.3);
   }else if(o.type==='Pool'){
@@ -593,7 +635,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   // Render on this pointer animation frame. Avoid a second frame of latency and expensive badge occlusion tests.
   updateResizeArrows();updateObjectActions();updateLabels();renderer.render(scene,camera);return true;
  }
- function rebuild(){if(!model)return;toolHover.clear();toolHoverKey='';liveRoots=null;liveDirty=false;clearDemolitionPreview();junctionSolids.length=0;junctionParts.length=0;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
+ function rebuild(){if(!model)return;renderer.shadowMap.needsUpdate=true;toolHover.clear();toolHoverKey='';liveRoots=null;liveDirty=false;clearDemolitionPreview();junctionSolids.length=0;junctionParts.length=0;disposeContent();let [w,d,s,e]=model.bounds,dark=themeDark();scene.background=new THREE.Color(dark?'#25221f':'#e9e3da');hemi.intensity=dark?1.7:2.0;sun.intensity=dark?1.8:2.2;
   box(content,w/2,-.23,d/2,w,.4,d,dark?'#575747':'#b8bd9c').castShadow=false;if(!model.roofView&&model.level===0){grid(content,0,0,w,d,.004,MAJOR_GRID,dark?0xb5b6a2:0x747c60,.30);fineGrid(content,0,0,w,d,.003,dark?0xb5b6a2:0x747c60);}outline(content,0,0,w,d,.012,dark?0xd4c5ae:0x5b604d);if(w>2*s&&d>2*e)outline(content,s,e,w-2*s,d-2*e,.018,0xb88b55);
   const last=model.roofView?model.floors.length-1:model.level;
   for(let l=0;l<=last;l++){let f=model.floors[l],y=l*STOREY,active=!model.roofView&&l===model.level;
@@ -602,7 +644,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
    if(model.roofView||l<model.level)drawAutomaticCeiling(f,y,dark,l);
   }
   if(model.level||model.roofView)drawUpperGrid(w,d,dark);
-  if(model.ghost&&(!model.placement||model.placement.roofPreview)){let o=model.ghost,y=model.level*STOREY;if(o.type==='Wall')wallPiece(o,-1,y,true,true,null,null,model.floors[model.level]);else{floorObject(o,-1,y,true,true);if(ROOM.has(o.type)){for(let [x,z,ww,dd] of [[o.x,o.y,o.w,0],[o.x+o.w,o.y,0,o.h],[o.x,o.y+o.h,o.w,0],[o.x,o.y,0,o.h]])wallPiece({type:'Wall',x,y:z,w:ww,h:dd},-1,y,true,true,null,null,model.floors[model.level])}}}
+  if(model.ghost&&!model.placement){let o=model.ghost,y=model.level*STOREY;if(o.type==='Wall')wallPiece(o,-1,y,true,true,null,null,model.floors[model.level]);else{floorObject(o,-1,y,true,true);if(ROOM.has(o.type)){for(let [x,z,ww,dd] of [[o.x,o.y,o.w,0],[o.x+o.w,o.y,0,o.h],[o.x,o.y+o.h,o.w,0],[o.x,o.y,0,o.h]])wallPiece({type:'Wall',x,y:z,w:ww,h:dd},-1,y,true,true,null,null,model.floors[model.level])}}}
   let radius=Math.max(w,d,12);sun.position.set(w/2-radius*.65,radius*1.6,d/2-radius*.55);sun.target.position.set(w/2,0,d/2);Object.assign(sun.shadow.camera,{left:-radius,right:radius,top:radius,bottom:-radius,far:radius*5});sun.shadow.camera.updateProjectionMatrix();updateCutaway();schedule();
  }
  function updateCutaway(){
@@ -672,7 +714,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   if(objects.length){
    left=front=Infinity;right=back=-Infinity;
    for(const {o,l} of objects){
-    const pad=o.type==='Roof'?.25:o.type==='Wall'?.10:o.type==='Fence'?.08:0;
+    const pad=o.type==='Roof'?ROOF_OVERHANG+(o.style==='gable'?.06:0):o.type==='Wall'?.10:o.type==='Fence'?.08:0;
     left=Math.min(left,Math.min(o.x,o.x+o.w)-pad);
     right=Math.max(right,Math.max(o.x,o.x+o.w)+pad);
     front=Math.min(front,Math.min(o.y,o.y+o.h)-pad);
@@ -692,6 +734,9 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   updateCamera();
  }
  function setModel(next){
+  // A roof gesture never mutates the committed floor arrays. Skip serialization and rebuild checks for these pointer-only updates.
+  if(staticKey&&!liveDirty&&next.tool==='Roof'&&model?.tool==='Roof'&&next.placement?.draw&&model.placement?.draw&&next.floors===model.floors&&next.level===model.level&&next.selected===model.selected&&next.wallMode===model.wallMode&&next.roofView===model.roofView&&next.bounds.every((n,i)=>n===model.bounds[i])){model=next;setPlacement(next.placement);schedule();return;}
+
   // Live object edits update only their geometry; rebuild all derived geometry on release.
   if(next.liveEdit&&redrawLive(next))return;
   if(liveDirty){staticKey='';liveDirty=false;}
@@ -700,12 +745,12 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   const k=model.bounds.slice(0,2).join(':'),levelChanged=lastLevel!==viewLevel();
   if(levelChanged&&lastLevel!==-1)target.y=pivotY();
   lastLevel=viewLevel();if(k!==lotKey){lotKey=k;fit();}
-  const key=JSON.stringify([model.bounds,model.level,model.selected,model.wallMode,model.roofView,model.tool,model.resizeMode,model.floors.slice(0,model.roofView?model.floors.length:model.level+1),model.placement&&!model.placement.roofPreview?null:model.ghost,(model.placement&&!model.placement.roofPreview)||!model.ghost?null:model.ghostValid]);
+  const key=JSON.stringify([model.bounds,model.level,model.selected,model.wallMode,model.roofView,model.tool,model.resizeMode,model.floors.slice(0,model.roofView?model.floors.length:model.level+1),model.placement?null:model.ghost,model.placement||!model.ghost?null:model.ghostValid]);
   if(key!==staticKey){staticKey=key;rebuild();}
   setPlacement(model.placement);updateCamera(levelChanged);
  }
- function setRay(ev){let r=renderer.domElement.getBoundingClientRect();if(!r.width||!r.height)return false;pointer.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);scene.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);return true}
- function point(ev,height=0){if(!model||!setRay(ev))return null;plane.constant=-(model.level*STOREY+(height||(model.roofView?WALL+.04:0)));let p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?{x:p.x,y:p.z}:null}
+ function setRay(ev,syncScene=true){let r=renderer.domElement.getBoundingClientRect();if(!r.width||!r.height)return false;pointer.set((ev.clientX-r.left)/r.width*2-1,-(ev.clientY-r.top)/r.height*2+1);if(syncScene)scene.updateMatrixWorld(true);ray.setFromCamera(pointer,camera);return true}
+ function point(ev,height=0){if(!model||!setRay(ev,false))return null;plane.constant=-(model.level*STOREY+(height||(model.roofView?WALL+.04:0)));let p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?{x:p.x,y:p.z}:null}
  function hit(ev,wallOnly=false){if(model?.roofView&&wallOnly)return null;if(!setRay(ev))return null;if(!wallOnly&&model?.resizeMode){updateResizeArrows();let h=ray.intersectObjects(handles,false)[0];if(h)return h.object.userData}let visible=m=>{for(let p=m;p;p=p.parent)if(!p.visible)return false;return true};let meshes=pick.filter(m=>visible(m)&&(!wallOnly||model.floors[model.level][m.userData.i]?.type==='Wall'));let result=ray.intersectObjects(meshes,false)[0];if(result)return {...result.object.userData,point:{x:result.point.x,y:result.point.z},worldHeight:result.point.y};if(wallOnly){let p=point(ev),best=null;if(p)model.floors[model.level].forEach((o,i)=>{if(o.type!=='Wall')return;let h=wallInfo(o),along=h.axis==='x'?p.x:p.y,across=h.axis==='x'?p.y:p.x,dist=Math.abs(across-h.coord);if(along>=h.a-.18&&along<=h.b+.18&&dist<.35&&(!best||dist<best.dist))best={i,dist}});return best}return null}
  // Exact grab plane for moving objects; projected axis for deliberate resize handles.
  function objectDragPoint(ev,height){if(!model||!setRay(ev)||Math.abs(ray.ray.direction.y)<.12)return null;const p=new THREE.Vector3(),surface=new THREE.Plane(new THREE.Vector3(0,1,0),-(model.level*STOREY+height));return ray.ray.intersectPlane(surface,p)?{x:p.x,y:p.z}:null;}

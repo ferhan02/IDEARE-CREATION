@@ -1,16 +1,26 @@
-// Display units only. The saved plan, Three.js scene and estimate always use metres.
-export const HOME_UNITS = Object.freeze({
- m: {factor:1, decimals:4},
- mm: {factor:1000, decimals:1},
- ft: {factor:1/0.3048, decimals:5},
- in: {factor:1/0.0254, decimals:4}
-});
-export const validUnit = u => Object.hasOwn(HOME_UNITS,u) ? u : 'm';
-export function toDisplay(metres,unit='m') {return metres*HOME_UNITS[validUnit(unit)].factor;}
-export function toMetres(value,unit='m') {return value/HOME_UNITS[validUnit(unit)].factor;}
-export function inputValue(metres,unit='m') {return String(Number(toDisplay(metres,unit).toFixed(HOME_UNITS[validUnit(unit)].decimals)));}
-export function formatLength(metres,unit='m') {unit=validUnit(unit);const decimals=unit==='mm'?1:unit==='m'?3:2;return `${Number(toDisplay(metres,unit).toFixed(decimals))} ${unit}`;}
-export function formatArea(m2,unit='m') {unit=validUnit(unit);const factor=HOME_UNITS[unit].factor;return `${(m2*factor*factor).toLocaleString('en-MY',{maximumFractionDigits:unit==='mm'?0:2})} ${unit}²`;}
+/* IDEARE_FAST_ROOF_MIXED_UNITS_20261204 */
+// Presentation units only; all plan geometry stays in metres.
+export const HOME_UNITS=Object.freeze({mm:{factor:1000,decimals:1},'ft-in':{factor:1/.3048,decimals:6}});
+export const validUnit=u=>['ft-in','ft','in'].includes(u)?'ft-in':'mm';
+export const unitLabel=u=>validUnit(u)==='ft-in'?'ft / in':'mm';
+export function toDisplay(metres,unit='mm'){return metres*HOME_UNITS[validUnit(unit)].factor;}
+function inchNumber(s){s=s.trim();if(!s)return 0;const f=s.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/);if(f)return Number(f[1]||0)+Number(f[2])/Number(f[3]);return /^\d+(?:\.\d*)?$|^\.\d+$/.test(s)?Number(s):NaN;}
+export function toMetres(value,unit='mm'){
+ const s=String(value??'').trim().replace(/[′’]/g,"'").replace(/[″“”]/g,'"').replace(/\bfeet\b|\bfoot\b|\bft\b/gi,"'").replace(/\binches\b|\binch\b|\bin\b/gi,'"');
+ if(!s)return NaN;
+ if(validUnit(unit)==='mm')return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s)/1000:NaN;
+ const match=s.match(/^(\d+(?:\.\d*)?)\s*'\s*(.*?)\s*"?$/);
+ if(match){const inches=inchNumber(match[2].replace(/"$/,''));return Number.isFinite(inches)?Number(match[1])*.3048+inches*.0254:NaN;}
+ if(s.endsWith('"'))return inchNumber(s.slice(0,-1))*.0254;
+ return /^\d+(?:\.\d*)?$|^\.\d+$/.test(s)?Number(s)*.3048:NaN;
+}
+export function inputValue(metres,unit='mm'){
+ if(validUnit(unit)==='mm')return String(Number((metres*1000).toFixed(1)));
+ const total=Math.round(Math.abs(metres)/.0254*100)/100,feet=Math.floor(total/12),inch=Number((total-feet*12).toFixed(2));
+ return `${metres<0?'-':''}${feet}' ${inch}"`;
+}
+export function formatLength(metres,unit='mm'){return inputValue(metres,unit)+(validUnit(unit)==='mm'?' mm':'');}
+export function formatArea(m2,unit='mm'){const metric=validUnit(unit)==='mm',factor=metric?1000:1/.3048;return `${(m2*factor*factor).toLocaleString('en-MY',{maximumFractionDigits:metric?0:2})} ${metric?'mm':'ft'}²`;}
 export function catalogueDetail(item,unit='m') {
  const len=m=>formatLength(m,unit);
  if(item.tool==='Vehicle'&&item.template)return `${len(item.template.w)} × ${len(item.template.h)}`;

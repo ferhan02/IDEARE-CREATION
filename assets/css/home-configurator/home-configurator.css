@@ -1,3 +1,4 @@
+/* IDEARE_FAST_ROOF_MIXED_UNITS_20261204 */
 /* IDEARE_PREVIEW_READY_DIMENSIONS_20261204 */
 /* IDEARE_ROOF_STARTUP_HOVER_20261204 */
 /* IDEARE_SOFT_DRAG_ROOM_LABEL_NO_PRICING_20261204 */
@@ -294,3 +295,11 @@ html[data-ideare-page="home-configurator"] body:has(> #hc:not(.hc-partner)[data-
 #hc #hc-dimension-status:empty{display:none;}
 #hc #hc-context.hc-dimensions #roof-options{padding:0;justify-self:center;}
 @media(max-width:600px){#hc #hc-context.hc-dimensions{bottom:8px;padding:7px;max-width:calc(100% - 18px);}#hc #hc-dimension-fields{gap:5px;}#hc #hc-dimension-fields label{flex-basis:77px;}#hc #hc-dimension-fields input{font-size:12px;height:31px;}}
+
+/* Always-available measurement selector and mixed-unit fields. */
+#hc.hc-native-studio #hc-units{min-width:72px;max-width:none;width:auto;min-height:32px;padding:5px 8px;font-size:12px;flex:0 0 auto;}
+#hc #hc-dimension-fields label{flex-basis:120px;max-width:145px;}
+#hc #hc-dimension-fields label span{white-space:normal;}
+#hc #hc-dimension-fields input{min-width:0;}
+#hc #hc-context.hc-dimensions #roof-options::after{content:'Roof extends beyond each wall line; dimensions refer to the supporting wall span.';display:block;text-align:center;font-size:10px;color:var(--muted);margin-top:4px;}
+@media(max-width:600px){#hc #hc-dimension-fields label{flex-basis:94px;min-width:80px;}}
