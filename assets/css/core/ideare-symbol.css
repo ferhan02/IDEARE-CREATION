@@ -40,3 +40,32 @@ html[data-ideare-page] .ae-page .ae-hero .ideare-about-brand .ideare-brand-locku
    in the existing pseudo-element so startup/error messages remain intact. */
 #id3-app #canvas-loader:not([hidden])::before {content:'';display:block;width:150px;max-width:100%;height:77px;margin:0 auto 10px;background:url('../../images/ideare-symbol.png') center top/55px 43px no-repeat,url('../../images/ideare-logo.png') center bottom/150px auto no-repeat;filter:brightness(0);}
 html[data-theme="dark"] #id3-app #canvas-loader:not([hidden])::before {filter:none;}
+
+/* IDEARE COMBINED ARTWORK V1: one supplied logo, no duplicate marks. */
+html[data-ideare-page] .ideare-brand-lockup img.ideare-combined-logo {
+  display:block;object-fit:contain;flex:none;background:transparent!important;
+  width:100%;height:auto;max-width:100%;filter:brightness(0)!important;
+}
+html[data-ideare-page][data-theme="dark"] .ideare-brand-lockup img.ideare-combined-logo {filter:none!important;}
+html[data-ideare-page] .site-header .logo-link .ideare-brand-lockup .ideare-combined-logo {
+  width:clamp(156px,13vw,206px)!important;height:auto!important;
+  max-width:206px!important;max-height:43px!important;
+}
+@media(max-width:900px){
+  html[data-ideare-page] .site-header .logo-link .ideare-brand-lockup .ideare-combined-logo {
+    width:158px!important;max-width:158px!important;max-height:34px!important;
+  }
+}
+.site-footer .ideare-footer-brand .ideare-brand-lockup .ideare-combined-logo {width:142px;height:auto;max-width:142px;max-height:30px;}
+html[data-ideare-page] .ae-page .ae-hero .ideare-about-brand .ideare-brand-lockup img.ideare-combined-logo {
+  width:clamp(166px,20vw,258px);height:auto;max-width:100%;max-height:56px;filter:none!important;
+}
+html[data-ideare-page] #hc .hc-loading-mark {width:min(240px,90%);}
+html[data-ideare-page] #hc .hc-loading-mark .ideare-brand-lockup .ideare-combined-logo {width:100%!important;height:auto!important;max-width:100%!important;max-height:none!important;}
+/* Keep the cabinet renderer's status message independent of the logo. */
+#id3-app #canvas-loader:not([hidden])::before {
+  width:190px;max-width:100%;height:42px;margin:0 auto 12px;
+  background:url('../../images/ideare-combined.png') center/contain no-repeat;
+  filter:brightness(0);
+}
+html[data-theme="dark"] #id3-app #canvas-loader:not([hidden])::before {filter:none;}
