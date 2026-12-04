@@ -71,7 +71,7 @@
         const introCopy = make('div', 'portfolio-intro-copy');
         introCopy.append(
             make('p', 'portfolio-kicker', 'PORTFOLIO  /  SELECTED WORK'),
-            make('h1', 'portfolio-heading', 'Spaces made memorable.'),
+            make(document.documentElement.dataset.idearePage === 'about' ? 'h2' : 'h1', 'portfolio-heading', 'Spaces made memorable.'),
             make(
                 'p',
                 'portfolio-description',
@@ -79,6 +79,7 @@
             )
         );
 
+        introCopy.querySelector('.portfolio-heading').id = 'portfolio-heading';
         const introSide = make('div', 'portfolio-intro-side');
         introSide.append(
             make('span', 'portfolio-intro-rule'),

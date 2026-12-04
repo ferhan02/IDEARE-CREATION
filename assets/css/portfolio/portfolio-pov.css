@@ -1,6 +1,6 @@
 /* Replacement for the retired curved POV layout. Scope to homepage carousel;
    expanded project images, modal and Inspiration are intentionally untouched. */
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] {
   --grid-gap: clamp(8px, 1vw, 16px);
   --grid-card-h: clamp(112px, calc((100svh - var(--ideare-measured-header, var(--ideare-nav-height, 70px)) - 145px - 2 * var(--grid-gap)) / 3), 270px);
   --grid-card-w: calc(var(--grid-card-h) * 16 / 9);
@@ -9,22 +9,22 @@ html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portf
   padding-block: clamp(10px, 1.6svh, 20px) !important;
   min-width: 0;
 }
-html[data-ideare-page="portfolio"] body #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-shell {width:100%;max-width:none;min-width:0;}
-html[data-ideare-page="portfolio"] body #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-intro {display:block;text-align:center;margin:0 auto 16px;padding-inline:16px;}
-html[data-ideare-page="portfolio"] body #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-heading {max-width:none;font-size:clamp(29px,2.65vw,46px)!important;margin:0;line-height:1.08;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-shell {width:100%;max-width:none;min-width:0;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-intro {display:block;text-align:center;margin:0 auto 16px;padding-inline:16px;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-heading {max-width:none;font-size:clamp(29px,2.65vw,46px)!important;margin:0;line-height:1.08;}
 #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-heading::after {content:'';display:block;width:42px;height:1px;background:var(--portfolio-gold);margin:14px auto 0;}
 #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-intro-side,#portfolio[data-portfolio-layout="uniform-grid"] .portfolio-gallery-footer {display:none!important;}
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-viewport {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-viewport {
   box-sizing:border-box;width:100%;max-width:100%;min-width:0;height:auto!important;max-height:none!important;
   overflow-x:auto!important;overflow-y:hidden!important;padding:8px 0!important;scrollbar-width:none;overscroll-behavior-inline:contain;
   touch-action:pan-y;cursor:grab;scroll-behavior:auto!important;user-select:none;
 }
 #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-viewport::-webkit-scrollbar {display:none;}
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-track {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-track {
   display:block!important;width:max-content!important;min-width:0!important;max-width:none!important;height:auto!important;max-height:none!important;
   transform:none!important;animation:none!important;overflow:visible!important;margin-inline:auto!important;
 }
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-track-group {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-track-group {
   box-sizing:content-box;display:grid!important;grid-auto-flow:column!important;
   grid-template-rows:repeat(3,var(--grid-card-h))!important;
   grid-template-columns:repeat(var(--portfolio-columns),var(--grid-card-w))!important;
@@ -33,7 +33,7 @@ html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portf
   height:auto!important;max-height:none!important;align-items:stretch!important;justify-items:stretch!important;
   padding:0 calc(var(--grid-inset) + var(--grid-tail-stagger, var(--grid-stagger))) 0 var(--grid-inset)!important;margin:0!important;transform:none!important;overflow:visible!important;
 }
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-track-group > .portfolio-project {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-track-group > .portfolio-project {
   box-sizing:border-box;position:relative!important;inset:auto!important;grid-area:var(--project-grid-row, auto) / var(--project-grid-column, auto)!important;
   width:var(--grid-card-w)!important;height:var(--grid-card-h)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;
   margin:0!important;padding:0;align-self:stretch!important;justify-self:stretch!important;flex:none!important;aspect-ratio:16/9!important;
@@ -46,12 +46,12 @@ html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portf
 #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-project-meta {font-size:8px;}
 /* Side arrows overlay the gallery, not the scrollable track. The empty space
    between them is pointer-transparent, keeping all card/drag handlers intact. */
-html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-gallery {position:relative;}
-html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-gallery {position:relative;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls {
   position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
   padding:0 clamp(10px,1.65vw,30px);box-sizing:border-box;pointer-events:none;
 }
-html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button {
   --button-border:var(--portfolio-line);--button-border-hover:var(--portfolio-gold);
   pointer-events:auto;display:grid;place-items:center;flex:0 0 auto;
   width:clamp(42px,3.4vw,60px);height:clamp(42px,3.4vw,60px);padding:0;
@@ -62,61 +62,61 @@ html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-gri
   cursor:pointer;touch-action:manipulation;user-select:none;
   transition:transform .32s cubic-bezier(.2,1.5,.45,1),background-color .22s ease,color .22s ease,box-shadow .22s ease,border-color .22s ease !important;
 }
-html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls svg {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls svg {
   width:46%;height:46%;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1);
 }
-html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button:disabled {opacity:.42;cursor:default;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button:disabled {opacity:.42;cursor:default;}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button:hover:not(:disabled) {
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button:hover:not(:disabled) {
     transform:scale(1.10)!important;color:var(--portfolio-gold);
     box-shadow:0 5px 18px #0003,0 0 0 1px var(--portfolio-gold),0 0 22px var(--ideare-control-glow,transparent)!important;
   }
-  html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button[data-direction="prev"]:hover:not(:disabled) svg {transform:translateX(-3px);}
-  html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button[data-direction="next"]:hover:not(:disabled) svg {transform:translateX(3px);}
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button[data-direction="prev"]:hover:not(:disabled) svg {transform:translateX(-3px);}
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button[data-direction="next"]:hover:not(:disabled) svg {transform:translateX(3px);}
 }
-html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button:focus-visible {outline:2px solid var(--portfolio-gold);outline-offset:4px;}
-html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button:active:not(:disabled) {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button:focus-visible {outline:2px solid var(--portfolio-gold);outline-offset:4px;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls button:active:not(:disabled) {
   transform:scale(.86,.91)!important;transition:transform .095s ease-out!important;
 }
 @media (max-width:767px) {
-  html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls {padding-inline:8px;}
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls {padding-inline:8px;}
 }
 @media (prefers-reduced-motion:reduce) {
-  html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls :is(button,button:active:not(:disabled),svg) {transition:none!important;transform:none!important;}
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-grid-side-controls :is(button,button:active:not(:disabled),svg) {transition:none!important;transform:none!important;}
 }
 #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-viewport.is-gallery-dragging,#portfolio[data-portfolio-layout="uniform-grid"] .portfolio-viewport.is-gallery-dragging * {cursor:grabbing!important;user-select:none!important;}
-@media(max-width:767px){html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"]{--grid-card-h:clamp(125px,36vw,190px);}}
+@media(max-width:767px){html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"]{--grid-card-h:clamp(125px,36vw,190px);}}
 @media(prefers-reduced-motion:no-preference){#portfolio[data-portfolio-layout="uniform-grid"] .portfolio-project{scale:1;transition:scale .4s cubic-bezier(.2,1.5,.4,1)!important;}#portfolio[data-portfolio-layout="uniform-grid"] .portfolio-viewport:not(.is-gallery-dragging) .portfolio-project:active{scale:.96 .93;transition:scale .12s ease!important;}}
 
 /* Editorial running-bond arrangement: shift only the middle row horizontally.
    Reserve its exact offset in the scrollable track so the final card is reachable.
    Never change row height, card dimensions, or project order. */
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-track-group > .portfolio-project.is-editorial-middle {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-track-group > .portfolio-project.is-editorial-middle {
   left: var(--grid-stagger) !important;
 }
 /* Photos first: all captions, metadata and shade are invisible at rest.
    Keyboard focus gets the same treatment as hover; touch opens normally. */
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project-copy {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project-copy {
   opacity:0 !important; transform:translateY(8px) !important;
   pointer-events:none; transition:opacity .28s ease, transform .38s cubic-bezier(.2,.75,.25,1) !important;
   padding:clamp(10px,1.25vw,20px) !important;
 }
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project-shade {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project-shade {
   opacity:0 !important; transition:opacity .3s ease !important;
   background:linear-gradient(0deg,rgba(0,0,0,.83),rgba(0,0,0,.25) 52%,transparent 85%) !important;
 }
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project-title {font-size:clamp(14px,1.3vw,21px)!important;}
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project-placeholder > * {opacity:0;transition:opacity .28s ease;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project-title {font-size:clamp(14px,1.3vw,21px)!important;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project-placeholder > * {opacity:0;transition:opacity .28s ease;}
 @media (hover:hover) and (pointer:fine) {
-  html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-viewport:not(.is-gallery-dragging) .portfolio-project:hover .portfolio-project-copy {opacity:1!important;transform:none!important;}
-  html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-viewport:not(.is-gallery-dragging) .portfolio-project:hover .portfolio-project-shade {opacity:1!important;}
-  html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-viewport:not(.is-gallery-dragging) .portfolio-project:hover .portfolio-project-placeholder > * {opacity:1;}
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-viewport:not(.is-gallery-dragging) .portfolio-project:hover .portfolio-project-copy {opacity:1!important;transform:none!important;}
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-viewport:not(.is-gallery-dragging) .portfolio-project:hover .portfolio-project-shade {opacity:1!important;}
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-viewport:not(.is-gallery-dragging) .portfolio-project:hover .portfolio-project-placeholder > * {opacity:1;}
 }
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project:focus-visible .portfolio-project-copy {opacity:1!important;transform:none!important;}
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project:focus-visible .portfolio-project-shade {opacity:1!important;}
-html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project:focus-visible .portfolio-project-placeholder > * {opacity:1;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project:focus-visible .portfolio-project-copy {opacity:1!important;transform:none!important;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project:focus-visible .portfolio-project-shade {opacity:1!important;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project:focus-visible .portfolio-project-placeholder > * {opacity:1;}
 @media(prefers-reduced-motion:reduce){
-  html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project :is(.portfolio-project-copy,.portfolio-project-shade,.portfolio-project-placeholder > *) {transition:none!important;}
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project :is(.portfolio-project-copy,.portfolio-project-shade,.portfolio-project-placeholder > *) {transition:none!important;}
 }
 
 /* IDEARE PORTFOLIO CENTER 20261202 */

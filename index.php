@@ -20,13 +20,13 @@ try {
 
 // The public exhibition is curated independently of staff demo entries.
 // Add images to the named folders; the gallery automatically discovers them.
-// IDEARE PAGE SPLIT: portfolio data now belongs to its dedicated page.
+// IDEARE: selected works are part of the About page.
 
 require __DIR__ . '/includes/customer/header.php';
 ?>
 <script>
 (() => {
-  const routes = {'#portfolio':'public/pages/portfolio.php','#about':'public/pages/about.php'};
+  const routes = {'#portfolio':'public/pages/about.php#portfolio','#about':'public/pages/about.php'};
   if (routes[location.hash]) location.replace(routes[location.hash]);
 })();
 </script>
@@ -39,7 +39,7 @@ require __DIR__ . '/includes/customer/header.php';
                 <h1 id="home-hero-title">Spaces that inspire.<br><span>Built to belong.</span></h1>
                 <p class="home-hero-lead">From architecture and construction to bespoke interiors and furnishings, we bring every part of your vision together.</p>
                 <div class="actions home-hero-actions">
-                    <a class="btn primary" href="public/pages/portfolio.php">Explore Our Projects</a>
+                    <a class="btn primary" href="public/pages/about.php#portfolio">Explore Our Projects</a>
                     <a class="btn home-hero-ghost" href="public/pages/about.php">Discover IDEARE <span aria-hidden="true">↗</span></a>
                 </div>
             </div>

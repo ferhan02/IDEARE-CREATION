@@ -31,10 +31,12 @@ function mountGrid() {
     card.style.setProperty('--project-grid-column', Math.floor(index / 3) + 1);
     card.classList.toggle('is-editorial-middle', row === 2);
   });
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = new URL('../../css/portfolio/portfolio-pov.css?v=page-split1', import.meta.url).href;
-  document.head.append(css);
+  const css = document.querySelector('link[href*="/portfolio/portfolio-pov.css"]') || document.createElement('link');
+  if (!css.isConnected) {
+    css.rel = 'stylesheet';
+    css.href = new URL('../../css/portfolio/portfolio-pov.css?v=about-merge1', import.meta.url).href;
+    document.head.append(css);
+  }
   const controls = document.createElement('div');
   controls.className = 'portfolio-grid-controls portfolio-grid-side-controls';
   controls.setAttribute('role','group');

@@ -1,133 +1,106 @@
 <?php
-$pageTitle = 'About Us | IDEARE Creation Design & Build';
-$pageStyles = ['assets/css/homepage/homepage.css', 'assets/css/pages/about.css', 'assets/css/pages/separated-pages.css', 'assets/css/pages/section-chapters.css?v=20261204-chapters1'];
-$pageScripts = ['assets/js/pages/homepage.js', 'assets/js/pages/section-chapters.js?v=20261204-chapters1'];
+/* IDEARE ABOUT REDESIGN V1 */
+$pageTitle = 'About Us & Selected Works | IDEARE Creation Design & Build';
+$pageStyles = [
+    'assets/css/pages/section-chapters.css?v=20261204-chapters1',
+    'assets/css/portfolio/portfolio-showcase.css',
+    'assets/css/portfolio/portfolio-showcase-overrides.css',
+    'assets/css/portfolio/portfolio-theme.css',
+    'assets/css/pages/separated-pages.css?v=about-merge1',
+    'assets/css/portfolio/portfolio-pov.css?v=about-merge1',
+    'assets/css/pages/about-editorial.css?v=about-merge1',
+];
+$pageScripts = [
+    'assets/js/pages/about-story.js?v=about-merge1',
+    'assets/js/portfolio/portfolio-showcase.js?v=about-merge1',
+];
 require __DIR__ . '/../../includes/customer/header.php';
+$aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
+$aeImage = static function (string $name) use ($customerRoot): string {
+    return htmlspecialchars($customerRoot . 'assets/images/' . implode('/', array_map('rawurlencode', explode('/', $name))), ENT_QUOTES, 'UTF-8');
+};
+// A lightweight server-rendered fallback if the portfolio feed is unavailable.
+$aeFallback = [];
+$aeBase = dirname(__DIR__, 2) . '/assets/images/Portfolio';
+foreach (['Design & Build', 'Property'] as $group) {
+    foreach (glob($aeBase . '/' . $group . '/*', GLOB_ONLYDIR) ?: [] as $folder) {
+        if (is_link($folder)) continue;
+        $files = array_values(array_filter(glob($folder . '/*') ?: [], static fn($f) => is_file($f) && !is_link($f) && preg_match('/\.(jpe?g|png|webp|avif|jfif)$/i', $f)));
+        if (!$files) continue;
+        usort($files, static fn($a,$b) => strnatcasecmp(basename($a),basename($b)));
+        $aeFallback[] = ['title'=>basename($folder), 'image'=>'Portfolio/'.$group.'/'.basename($folder).'/'.basename($files[0])];
+    }
+}
 ?>
-<main class="ideare-about-page">
-    <section class="home-studio home-section" id="about" aria-labelledby="home-about-title">
-        <div class="studio-photo studio-photo-light" aria-hidden="true"></div>
-        <div class="studio-photo studio-photo-dark" aria-hidden="true"></div>
-        <div class="studio-image-wash" aria-hidden="true"></div>
-        <div class="site-wrap studio-content">
-            <div class="studio-story home-reveal">
-                <h1 id="home-about-title" class="studio-heading">Built on<br>experience.<br><span>Driven by ideas.</span></h1>
-                <p class="studio-description">IDEARE Creation Design and Build brings construction, interior design and in-house manufacturing together under one roof — from the first concept to the finished space.</p>
-                <div class="actions studio-actions">
-                    <a class="btn primary" href="services.php">Explore our services <span aria-hidden="true">↗</span></a>
-                </div>
-            </div>
-            <aside class="studio-established home-reveal" aria-label="Established 27 September 2007">
-                <span class="studio-established-label">Established</span>
-                <strong>2007<span>.</span></strong>
-                <p>27 September 2007</p>
-                <div class="studio-established-rule"></div>
-                <span class="studio-established-detail">Construction <span aria-hidden="true">/</span> Interior Design <span aria-hidden="true">/</span> In-house Manufacturing</span>
-            </aside>
+<main class="ideare-about-page ae-page">
+    <nav class="ae-chapter-nav" aria-label="About page chapters">
+        <a href="#about" data-ae-nav>About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-expertise" data-ae-nav>Expertise</a><a href="#our-values" data-ae-nav>Our values</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a>
+    </nav>
+    <section id="about" class="ae-chapter ae-hero" aria-labelledby="ae-title">
+        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('Homepage Hero.png') ?>" alt="" fetchpriority="high" decoding="async"></div>
+        <div class="ae-hero-plane" aria-hidden="true"></div>
+        <div class="ae-wrap ae-hero-copy">
+            <p class="ae-kicker" data-ae-reveal>IDEARE Creation Design &amp; Build</p>
+            <h1 id="ae-title" class="ae-display" data-ae-reveal>Built on experience.<br><em>Driven by ideas.</em></h1>
+            <p class="ae-lead" data-ae-reveal>Construction, interior design and in-house manufacturing, brought together to create spaces that belong to you.</p>
+            <div class="ae-actions" data-ae-reveal><a class="ae-button" href="#our-story">Discover our story <span aria-hidden="true">↘</span></a><a class="ae-link" href="#portfolio">Selected works <span aria-hidden="true">↗</span></a></div>
         </div>
+        <a class="ae-next" href="#our-story" aria-label="Explore our story"><span></span> Discover IDEARE</a>
     </section>
-
-    <section class="ia-section" aria-labelledby="ia-story-title">
-        <div class="site-wrap ia-split">
-            <div>
-                <p class="eyebrow">Our story</p>
-                <h2 id="ia-story-title">From small beginnings to bigger possibilities.</h2>
+    <section id="our-story" class="ae-chapter ae-story" aria-labelledby="ae-story-title">
+        <div class="ae-wrap ae-story-grid">
+            <div class="ae-history" data-ae-reveal>
+                <p class="ae-kicker">Our story</p>
+                <div class="ae-year" aria-label="Established in 2007">2007<span>.</span></div>
+                <p class="ae-date">27 September 2007</p>
+                <div class="ae-history-line" aria-hidden="true"></div>
+                <p class="ae-small">From a small awarded contract to a wider range of construction and interior design work.</p>
             </div>
-            <div class="ia-prose">
-                <p>IDEARE Creation Design and Build was incorporated on <strong>27 September 2007</strong> and began its business as a construction and interior design company. Starting with a small awarded contract, we have grown at a steady pace, progressing to medium and large scale contracts.</p>
-                <p>In line with our core business, we also provide project management consultancy, particularly in construction and interior design. We bring planning, coordination and execution together to support the development of each project.</p>
-                <p>Our growth reflects our commitment to practical planning, creative thinking and professional execution, from initial requirements through to completion.</p>
+            <div class="ae-story-copy">
+                <h2 id="ae-story-title" class="ae-display" data-ae-reveal>From small beginnings.<br><em>To bigger possibilities.</em></h2>
+                <p class="ae-lead" data-ae-reveal>IDEARE began as a construction and interior design company and has grown steadily into medium and large scale contracts.</p>
+                <p data-ae-reveal>Our project management consultancy, design expertise and in-house manufacturing help us connect the details from planning through to execution. We focus on practical solutions shaped around each client's space, requirements and budget.</p>
+                <a class="ae-link" href="#our-expertise" data-ae-reveal>Discover our integrated approach <span aria-hidden="true">↘</span></a>
             </div>
         </div>
     </section>
-
-    <section class="ia-section ia-tint" aria-labelledby="ia-capabilities-title">
-        <div class="site-wrap">
-            <div class="ia-section-heading">
-                <div>
-                    <p class="eyebrow">What we do</p>
-                    <h2 id="ia-capabilities-title">One team. More possibilities.</h2>
-                </div>
-                <p>Our in-house manufacturing and construction capabilities allow us to coordinate key parts of a project within one company.</p>
+    <section id="our-expertise" class="ae-chapter ae-expertise" aria-labelledby="ae-expertise-title">
+        <div class="ae-wrap ae-expertise-wrap">
+            <header class="ae-expertise-heading" data-ae-reveal><p class="ae-kicker">Our integrated expertise</p><h2 id="ae-expertise-title" class="ae-display">Different disciplines.<br><em>One shared vision.</em></h2></header>
+            <div class="ae-expertise-grid" data-ae-reveal>
+                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('Services/Construction.png') ?>" alt="Construction work illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Build.</h3><p>Construction, development and coordinated project implementation.</p></div></article>
+                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('Services/Consultation.png') ?>" alt="Design and consultation illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Design.</h3><p>Space planning, interior design and thoughtful material decisions.</p></div></article>
+                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('Services/Cabinetry.png') ?>" alt="Cabinetry manufacturing illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Create.</h3><p>Custom cabinetry, furnishings and in-house manufacturing.</p></div></article>
             </div>
-            <div class="ia-capability-grid">
-                <article class="ia-capability"><h3>Construction &amp; Development</h3><p>Construction works, project development and implementation.</p></article>
-                <article class="ia-capability"><h3>Interior Design</h3><p>Space planning, interior design and coordinated finishing works.</p></article>
-                <article class="ia-capability"><h3>Custom Manufacturing</h3><p>Made-to-measure cabinetry, sofa and upholstery work, roller blinds, curtains, and metal fabrication.</p></article>
-                <article class="ia-capability"><h3>Project &amp; Maintenance Management</h3><p>Project management consultancy, implementation oversight and maintenance management.</p></article>
+            <div class="ae-expertise-foot" data-ae-reveal><p>One team, with project management and maintenance expertise connecting the disciplines.</p><a class="ae-link" href="services.php">Explore our services <span aria-hidden="true">↗</span></a></div>
+        </div>
+    </section>
+    <section id="our-values" class="ae-chapter ae-values" aria-labelledby="ae-values-title">
+        <div class="ae-wrap ae-values-grid">
+            <div><p class="ae-kicker" data-ae-reveal>Our philosophy</p><h2 id="ae-values-title" class="ae-display" data-ae-reveal>Good design deserves<br><em>good execution.</em></h2><p class="ae-lead" data-ae-reveal>Innovation, creativity and professionalism guide how we approach the work entrusted to us.</p><p data-ae-reveal>We believe in careful planning, responsible use of resources and modern construction methods where practical, creating lasting value for our clients and the communities we serve.</p></div>
+            <div class="ae-value-list" data-ae-reveal>
+                <details open><summary>Time.<span aria-hidden="true"></span></summary><p>We work towards completing each project in line with the agreed schedule.</p></details>
+                <details><summary>Quality.<span aria-hidden="true"></span></summary><p>We strive for high standards of workmanship and considered finishes.</p></details>
+                <details><summary>Progress.<span aria-hidden="true"></span></summary><p>We embrace relevant technology and modern project management methods to improve results.</p></details>
             </div>
         </div>
     </section>
-
-
-    <!-- Company profile reference: operational capabilities and company information.
-         Older printed branch/headquarters addresses are intentionally omitted pending verification. -->
-    <section class="ia-section" aria-labelledby="ia-delivery-title">
-        <div class="site-wrap ia-split">
-            <div>
-                <p class="eyebrow">Our way of working</p>
-                <h2 id="ia-delivery-title">From consultation to the finished space.</h2>
+    <section id="portfolio" class="ae-chapter ae-portfolio home-section" aria-labelledby="portfolio-heading" data-portfolio-gallery>
+        <div class="ae-wrap ae-fallback">
+            <p class="ae-kicker">Selected works</p><h2 id="portfolio-heading" class="ae-display">Spaces made memorable.</h2>
+            <p>Explore our project collection.</p>
+            <div class="ae-fallback-track" aria-label="Project photographs" data-scroll-native>
+                <?php foreach ($aeFallback as $item): ?>
+                    <a href="<?= $aeImage($item['image']) ?>" target="_blank" rel="noopener"><img src="<?= $aeImage($item['image']) ?>" alt="" loading="lazy" decoding="async"><span><?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?></span></a>
+                <?php endforeach; ?>
             </div>
-            <div class="ia-prose">
-                <p>We work as a <strong>one-stop centre</strong> for consultation, construction, interior design, custom furniture and finishing works. Our team develops solutions around each client’s space, requirements and budget.</p>
-                <p>From early 3D design and material selection to fabrication and installation, our aim is to keep design decisions connected to how the final space will be built and used.</p>
-                <p>Our showroom helps clients explore design possibilities and finishes, while our workshop supports the production of made-to-measure cabinetry and interior fittings.</p>
-            </div>
+            <?php if (!$aeFallback): ?><p>Project photographs are being prepared.</p><?php endif; ?>
         </div>
     </section>
-
-
-    <section class="ia-section" aria-labelledby="ia-philosophy-title">
-        <div class="site-wrap ia-split">
-            <div>
-                <p class="eyebrow">Our philosophy</p>
-                <h2 id="ia-philosophy-title">Innovation, creativity and professionalism.</h2>
-            </div>
-            <div class="ia-prose">
-                <p>Our corporate philosophy is to make the best use of our resources to deliver the construction work entrusted to us. We approach projects with careful feasibility and viability studies, investment appraisal, planning and hands-on management.</p>
-                <p>We also embrace relevant construction technology and modern project management methods wherever they can improve results. Our aim is to create lasting value — a <strong>win-win outcome</strong> for our clients, the public and IDEARE.</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="ia-section ia-commitment" aria-labelledby="ia-commitment-title">
-        <div class="site-wrap">
-            <div class="ia-section-heading">
-                <div>
-                    <p class="eyebrow">Our commitment</p>
-                    <h2 id="ia-commitment-title">What you can expect from us.</h2>
-                </div>
-                <p>Every project is guided by the same core commitments to time, quality and considered execution.</p>
-            </div>
-            <div class="ia-commitment-grid">
-                <article><span>On schedule</span><h3>Timely delivery</h3><p>We work towards completing each project in line with the agreed schedule.</p></article>
-                <article><span>Quality</span><h3>Excellent workmanship</h3><p>We strive for consistently high standards in our work and finishes.</p></article>
-                <article><span>Technology</span><h3>Modern methods</h3><p>We use advanced construction methods and technologies wherever practical.</p></article>
-            </div>
-        </div>
-    </section>
-
-
-    <section class="ia-section" aria-labelledby="ia-details-title">
-        <div class="site-wrap ia-split">
-            <div>
-                <p class="eyebrow">Company information</p>
-                <h2 id="ia-details-title">Get to know IDEARE.</h2>
-            </div>
-            <div class="ia-prose">
-                <p><strong>Business name</strong><br>IDEARE Creation Design and Build</p>
-                <p><strong>Business registration</strong><br>PG0559039-W <small>(as shown in the company profile)</small></p>
-                <p><strong>Established</strong><br>27 September 2007</p>
-                <p><strong>Company profile contact</strong><br><a href="tel:+60122267004">012-226 7004</a><br><a href="mailto:idearecreation27@gmail.com">idearecreation27@gmail.com</a></p>
-                <p><strong>Visit us</strong><br>For the current office and cabinetry workshop location, please use our <a href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>pages/where-we-are.php">Find Our Location</a> page.</p>
-            </div>
-        </div>
-    </section>
-
-    <section class="ia-cta" aria-labelledby="ia-cta-title">
-        <div class="site-wrap ia-cta-inner">
-            <div><p class="eyebrow">Build with IDEARE</p><h2 id="ia-cta-title">Have a project in mind?</h2><p>From construction to custom interiors, speak with our team about bringing your ideas to life.</p></div>
-            <a class="btn primary" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Chat on WhatsApp</a>
+    <section id="connect" class="ae-chapter ae-connect" aria-labelledby="ae-connect-title">
+        <div class="ae-wrap ae-connect-grid">
+            <div><p class="ae-kicker" data-ae-reveal>Build with IDEARE</p><h2 id="ae-connect-title" class="ae-display" data-ae-reveal>Let's build something<br><em>that belongs to you.</em></h2><p class="ae-lead" data-ae-reveal>From the first conversation to the finished space, let's bring your ideas to life.</p><div class="ae-actions" data-ae-reveal><a class="ae-button" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Discuss your project <span aria-hidden="true">↗</span></a><a class="ae-link" href="<?= $aeRoot ?>pages/where-we-are.php">Visit us <span aria-hidden="true">↗</span></a></div></div>
+            <dl class="ae-company" data-ae-reveal><div><dt>Company</dt><dd>IDEARE Creation Design and Build</dd></div><div><dt>Registration</dt><dd>PG0559039-W <small>(company profile)</small></dd></div><div><dt>Established</dt><dd>27 September 2007</dd></div><div><dt>Contact</dt><dd><a href="tel:+60122267004">012-226 7004</a><br><a href="mailto:idearecreation27@gmail.com">idearecreation27@gmail.com</a></dd></div></dl>
         </div>
     </section>
 </main>

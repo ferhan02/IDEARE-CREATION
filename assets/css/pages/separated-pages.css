@@ -13,7 +13,7 @@ html[data-ideare-page="about"] .studio-heading {
   color: var(--studio-ink);
 }
 html[data-ideare-page="about"] .studio-heading span {color:var(--studio-accent);}
-html[data-ideare-page="portfolio"] .ideare-portfolio-page > #portfolio {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) .ideare-portfolio-page > #portfolio {
   min-height: calc(100svh - var(--ideare-nav-height,70px));
   box-sizing: border-box;
   display: flex;
@@ -21,18 +21,18 @@ html[data-ideare-page="portfolio"] .ideare-portfolio-page > #portfolio {
   justify-content: center;
   --portfolio-exit-progress: 0;
 }
-html[data-ideare-page="portfolio"] #portfolio .portfolio-heading {margin-top:0;}
-html[data-ideare-page="portfolio"] .portfolio-exhibition-intro h1 {font-size:clamp(38px,5vw,76px);line-height:1.05;margin:0;}
-html[data-ideare-page="portfolio"] .portfolio-exhibition-intro h1 em {font-style:normal;color:var(--pex-accent);}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio .portfolio-heading {margin-top:0;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) .portfolio-exhibition-intro h1 {font-size:clamp(38px,5vw,76px);line-height:1.05;margin:0;}
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) .portfolio-exhibition-intro h1 em {font-style:normal;color:var(--pex-accent);}
 html[data-theme="dark"][data-ideare-page="about"] .studio-heading {text-shadow:0 3px 4px rgba(0,0,0,.75),0 11px 22px rgba(0,0,0,.6);}
 @media(max-width:767px){html[data-ideare-page="about"] .studio-heading{font-size:clamp(40px,10vw,65px);}}
 /* IDEARE CARD FIXES 20261204: remove number overlays, including the server-rendered fallback. */
-html[data-ideare-page="portfolio"] #portfolio :is(.portfolio-project-count,.portfolio-exhibit-number,.portfolio-photo-counter,.portfolio-photo-count-static) { display: none !important; }
-html[data-ideare-page="portfolio"] #portfolio .portfolio-project-bottom { justify-content: flex-end; }
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio :is(.portfolio-project-count,.portfolio-exhibit-number,.portfolio-photo-counter,.portfolio-photo-count-static) { display: none !important; }
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio .portfolio-project-bottom { justify-content: flex-end; }
 
 /* Portfolio captions: category above, project name and action on one baseline.
    Preserve the existing bottom inset, hover/focus animation and drag behavior. */
-html[data-ideare-page="portfolio"] #portfolio.portfolio-showcase .portfolio-project-copy {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio.portfolio-showcase .portfolio-project-copy {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
   grid-template-rows: auto auto;
@@ -41,20 +41,20 @@ html[data-ideare-page="portfolio"] #portfolio.portfolio-showcase .portfolio-proj
   gap: 3px clamp(6px, .65vw, 12px);
   text-align: left;
 }
-html[data-ideare-page="portfolio"] #portfolio.portfolio-showcase .portfolio-project-meta {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio.portfolio-showcase .portfolio-project-meta {
   grid-column: 1 / -1;
   grid-row: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-html[data-ideare-page="portfolio"] #portfolio.portfolio-showcase .portfolio-project-title {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio.portfolio-showcase .portfolio-project-title {
   grid-column: 1;
   grid-row: 2;
   min-width: 0;
   max-width: none;
   overflow-wrap: anywhere;
 }
-html[data-ideare-page="portfolio"] #portfolio.portfolio-showcase .portfolio-project-bottom {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio.portfolio-showcase .portfolio-project-bottom {
   grid-column: 2;
   grid-row: 2;
   align-self: end;
@@ -63,28 +63,28 @@ html[data-ideare-page="portfolio"] #portfolio.portfolio-showcase .portfolio-proj
   justify-content: flex-end;
   margin: 0;
 }
-html[data-ideare-page="portfolio"] #portfolio.portfolio-showcase .portfolio-project-action {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio.portfolio-showcase .portfolio-project-action {
   white-space: nowrap;
   text-align: right;
 }
 
 /* Compact cards still have to fit longer project names beside the action. */
-html[data-ideare-page="portfolio"] #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-project {
+html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio[data-portfolio-layout="uniform-grid"] .portfolio-project {
   container: portfolio-card / inline-size;
 }
 @container portfolio-card (max-width: 280px) {
-  html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project .portfolio-project-copy {
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project .portfolio-project-copy {
     padding: 8px !important;
     column-gap: 6px;
   }
-  html[data-ideare-page="portfolio"] body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project .portfolio-project-title {
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) body #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] .portfolio-project .portfolio-project-title {
     font-size: clamp(12px, 5.5cqw, 15px) !important;
     line-height: 1.12;
   }
-  html[data-ideare-page="portfolio"] #portfolio.portfolio-showcase .portfolio-project-action {
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio.portfolio-showcase .portfolio-project-action {
     font-size: 8px;
   }
-  html[data-ideare-page="portfolio"] #portfolio.portfolio-showcase .portfolio-project-meta {
+  html:is([data-ideare-page="portfolio"],[data-ideare-page="about"]) #portfolio.portfolio-showcase .portfolio-project-meta {
     line-height: 1.25;
   }
 }
