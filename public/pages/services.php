@@ -1,8 +1,8 @@
 <?php
 /** IDEARE | Services. Three process stages per service, with optional local photography. */
 $pageTitle = 'Services | IDEARE Creation';
-$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup'];
-$pageScripts = ['assets/js/pages/services.js?v=20261203-ui-cleanup'];
+$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1'];
+$pageScripts = ['assets/js/pages/services.js?v=20261203-ui-cleanup', 'assets/js/pages/section-chapters.js?v=20261204-chapters1'];
 require __DIR__ . '/../../includes/customer/header.php';
 
 $siteRoot = dirname(__DIR__, 2);
@@ -12,7 +12,7 @@ $siteAsset = static function (string $path) use ($siteRoot, $customerRoot): ?str
 $processDir = 'assets/images/Services/Process/';
 $services = [
     'consulting' => [
-        'name' => 'Consulting', 'number' => '01', 'eyebrow' => 'Discover the possibilities',
+        'name' => 'Consulting', 'eyebrow' => 'Discover the possibilities',
         'description' => 'We listen to your ideas, understand your requirements and help you determine the most suitable direction for your project.',
         'coverPath' => 'assets/images/Services/Consultation.png',
         'steps' => [
@@ -25,7 +25,7 @@ $services = [
         ],
     ],
     'architecture' => [
-        'name' => 'Architecture', 'number' => '02', 'eyebrow' => 'Planning with purpose',
+        'name' => 'Architecture', 'eyebrow' => 'Planning with purpose',
         'description' => 'We develop thoughtful architectural solutions that combine spatial functionality, technical planning and design.',
         'coverPath' => 'assets/images/Services/Process/Architecture/00-overview.webp',
         'steps' => [
@@ -39,7 +39,7 @@ $services = [
         'note' => 'Regulated architectural services and statutory submissions require appropriately qualified professionals and a separately agreed scope.',
     ],
     'interior-design' => [
-        'name' => 'Interior Design', 'number' => '03', 'eyebrow' => 'Spaces shaped for living',
+        'name' => 'Interior Design', 'eyebrow' => 'Spaces shaped for living',
         'description' => 'We create functional and beautiful interiors through thoughtful space planning, carefully selected materials, refined finishes and custom cabinetry.',
         'coverPath' => 'assets/images/Services/Interior.png',
         'steps' => [
@@ -54,7 +54,7 @@ $services = [
         'note' => 'Cabinet design, manufacturing and installation are part of our Interior Design offering where included in the agreed project scope.',
     ],
     'construction' => [
-        'name' => 'Construction', 'number' => '04', 'eyebrow' => 'Built with care',
+        'name' => 'Construction', 'eyebrow' => 'Built with care',
         'description' => 'We undertake building construction and renovation works, transforming approved plans into completed spaces through careful coordination, skilled workmanship and quality execution.',
         'coverPath' => 'assets/images/Services/Construction.png',
         'steps' => [
