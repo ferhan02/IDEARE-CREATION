@@ -297,18 +297,22 @@ html[data-theme="dark"] #cabinet-designer {
                     <polygon points="232.7,216.6 265.0,228.2 259.6,231.3 227.2,219.6" fill="var(--hc-art-side)" stroke="none" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="225.2,220.8 257.5,232.4 252.1,235.5 219.7,223.8" fill="var(--hc-art-side)" stroke="none" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="217.7,225.0 250.0,236.6 244.6,239.7 212.2,228.0" fill="var(--hc-art-side)" stroke="none" stroke-width="0.8" stroke-linejoin="round" />
+                    <g id="ideare-ground-planter-a" transform="translate(-86.3 49.3)">
                     <polygon points="213.1,96.6 199.5,104.3 199.5,100.1 213.1,92.5" fill="var(--hc-art-wood)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="180.4,97.4 199.5,104.3 199.5,100.1 180.4,93.3" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="194.0,85.6 213.1,92.5 199.5,100.1 180.4,93.3" fill="var(--hc-art-mid)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polyline points="196.3,92.7 196.3,71.1" fill="none" stroke="var(--hc-art-line)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     <ellipse cx="196.3" cy="68.6" rx="13" ry="17" fill="var(--hc-art-green)" stroke="var(--hc-art-line)" stroke-width=".7"/>
                     <polyline points="196.3,76.9 196.3,63.7" fill="none" stroke="var(--hc-art-line)" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/>
+                    </g>
+                    <g id="ideare-ground-planter-b" transform="translate(-110 52.3)">
                     <polygon points="193.8,116.6 180.2,124.3 180.2,120.1 193.8,112.5" fill="var(--hc-art-wood)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="161.1,117.4 180.2,124.3 180.2,120.1 161.1,113.3" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="174.7,105.6 193.8,112.5 180.2,120.1 161.1,113.3" fill="var(--hc-art-mid)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polyline points="177.0,112.7 177.0,91.1" fill="none" stroke="var(--hc-art-line)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     <ellipse cx="177.0" cy="88.7" rx="13" ry="17" fill="var(--hc-art-green)" stroke="var(--hc-art-line)" stroke-width=".7"/>
                     <polyline points="177.0,97.0 177.0,83.7" fill="none" stroke="var(--hc-art-line)" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round" opacity=".4"/>
+                    </g>
                     <polygon points="562.8,223.8 549.2,231.4 549.2,227.3 562.8,219.6" fill="var(--hc-art-wood)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="530.1,224.6 549.2,231.4 549.2,227.3 530.1,220.4" fill="var(--hc-art-side)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />
                     <polygon points="543.7,212.8 562.8,219.6 549.2,227.3 530.1,220.4" fill="var(--hc-art-mid)" stroke="var(--hc-art-line)" stroke-width="0.8" stroke-linejoin="round" />

@@ -142,3 +142,23 @@ html[data-ideare-page="home"] body main > #services-overview[data-services-cards
   border-top-color: transparent;
   background-clip: border-box;
 }
+
+/* IDEARE DARK HERO SEAM V2 */
+/* One continuous fade: no second black gradient beneath the theme fade.
+   The opaque end is independent of scroll progress and image brightness. */
+html[data-ideare-page="home"][data-theme="dark"] body main > #home.home-hero::after {
+  opacity: 1;
+  background: linear-gradient(to bottom, transparent 42%, var(--bg) 100%);
+  background: linear-gradient(to bottom,
+    transparent 42%,
+    color-mix(in srgb, var(--bg) 24%, transparent) 58%,
+    color-mix(in srgb, var(--bg) 68%, transparent) 78%,
+    color-mix(in srgb, var(--bg) 96%, transparent) 94%,
+    var(--bg) 99%, var(--bg) 100%);
+}
+html[data-ideare-page="home"][data-theme="dark"] body main > #services-overview[data-services-cards] {
+  --service-bg: var(--bg);
+  background-color: var(--bg);
+  border-top: 0;
+}
+/* IDEARE DARK HERO SEAM V2 END */
