@@ -1,0 +1,33 @@
+/* IDEARE: homepage-only layered exit. The section boxes remain in normal flow,
+   so the existing wheel controller and anchors always see the original stops. */
+html[data-ideare-page="home"] #home.home-hero > .ideare-hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: none;
+  pointer-events: none;
+  /* Inherit the existing desktop/tablet/phone image and shading verbatim. */
+  background: inherit;
+  transform: translate3d(0, var(--ideare-scene-y, 0px), 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ideare-page="home"] #home.home-hero[data-ideare-exit-active] > .ideare-hero-scene {
+    display: block;
+    will-change: transform;
+  }
+  html[data-ideare-page="home"] #home.home-hero[data-ideare-exit-active] > .home-hero-inner {
+    transform: translate3d(0, var(--ideare-copy-y, 0px), 0);
+    opacity: var(--ideare-copy-alpha, 1);
+    will-change: transform, opacity;
+  }
+  /* Preserve keyboard access even if a hero button receives focus mid-exit. */
+  html[data-ideare-page="home"] #home.home-hero[data-ideare-exit-active] > .home-hero-inner:focus-within {
+    opacity: 1;
+  }
+  html[data-ideare-page="home"] #home.home-hero[data-ideare-exit-active] > .home-hero-inner:has(:focus-visible) {
+    transform: none;
+  }
+}
+/* Keep the existing hero ::after fade on the untransformed section box.
+   Its opaque theme endpoint follows the Services edge at normal scroll speed,
+   while the photograph beneath it travels more slowly. */

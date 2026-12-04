@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'IDEARE | Architecture, Interior Design & Build';
-$pageStyles = ['assets/css/homepage/homepage.css', 'assets/css/homepage/service-cards-ten.css?v=20261203-ten-services'];
-$pageScripts = ['assets/js/pages/homepage.js']; // Service cards are rendered directly in PHP.
+$pageStyles = ['assets/css/homepage/homepage.css', 'assets/css/homepage/service-cards-ten.css?v=20261203-ten-services', 'assets/css/homepage/hero-exit.css?v=20261204-exit1'];
+$pageScripts = ['assets/js/pages/homepage.js', 'assets/js/pages/hero-exit.js?v=20261204-exit1']; // Service cards are rendered directly in PHP.
 require_once __DIR__ . '/includes/customer/public-tools.php';
 $featuredIdeas = [];
 // Project exhibition artwork is read from the named image folders below.
