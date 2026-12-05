@@ -1,0 +1,130 @@
+/* IDEARE Phase 3 — homepage only. Concept board: warm architectural photography,
+   quiet display type, champagne rules and generous but viewport-aware compositions. */
+html[data-ideare-page="home"] {
+  --eh-champagne:#c9aa8c;
+  --eh-ivory:#f8f2e8;
+  --eh-espresso:#271f19;
+  --eh-edge:clamp(22px,5.4vw,104px);
+  --eh-serif:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif);
+}
+/* Keep all three existing background layers so hero-exit.js inherits them. */
+html[data-ideare-page="home"] body main > #home.home-hero {
+  background-color:var(--eh-espresso);
+  background-image:linear-gradient(90deg,rgba(24,17,12,.84) 0%,rgba(24,17,12,.68) 29%,rgba(24,17,12,.26) 64%,rgba(24,17,12,.04) 100%),linear-gradient(0deg,rgba(31,22,15,.36),transparent 35%),url('../../images/Homepage%20Hero.png');
+  background-position:center,center,center calc(50% + var(--hero-image-shift,0px));
+}
+html[data-ideare-page="home"] body #home .home-hero-inner {
+  width:min(1640px,calc(100% - 2 * var(--eh-edge)));
+  max-width:none;padding-block:clamp(45px,9svh,110px);
+}
+html[data-ideare-page="home"] body #home .home-hero-copy {max-width:min(820px,74%);}
+html[data-ideare-page="home"] body #home .home-hero-copy::before {display:none;}
+html[data-ideare-page="home"] body #home .home-hero-kicker {
+  color:#e2c9af;font-size:10px;font-weight:650;letter-spacing:.22em;
+  margin-bottom:clamp(15px,2.6svh,28px);
+}
+html[data-ideare-page="home"] body #home #home-hero-title {
+  font-family:var(--font-body,Manrope,sans-serif)!important;
+  font-size:clamp(49px,5.15vw,90px);font-weight:500!important;
+  letter-spacing:-.057em;line-height:1.07;max-width:none;
+  text-shadow:0 2px 20px rgba(0,0,0,.22);margin-bottom:clamp(18px,3svh,28px);
+}
+html[data-ideare-page="home"][data-theme] body #home #home-hero-title#home-hero-title > span {
+  font-family:var(--eh-serif)!important;font-weight:500!important;font-style:italic!important;
+  color:#dcc1a4!important;letter-spacing:-.035em;line-height:1.16;
+}
+html[data-ideare-page="home"] body #home .home-hero-lead {max-width:535px;color:#f0e7da;font-size:clamp(15px,1.12vw,19px);line-height:1.65;}
+/* Reference-board CTA treatment, without replacing existing destinations. */
+html[data-ideare-page="home"] body :is(#home,#home-connect) .actions .btn {
+  min-height:46px;border-radius:2px!important;padding:12px 23px;
+  font-size:11px;font-weight:750;letter-spacing:.11em;text-transform:uppercase;
+  box-shadow:none!important;
+}
+html[data-ideare-page="home"][data-theme] body :is(#home,#home-connect) .actions .btn.primary {
+  background:var(--eh-champagne)!important;border-color:var(--eh-champagne)!important;color:#241b15!important;
+}
+html[data-ideare-page="home"][data-theme] body :is(#home,#home-connect) .actions .btn.primary:hover {background:#e0c4a5!important;border-color:#e0c4a5!important;}
+html[data-ideare-page="home"][data-theme] body :is(#home,#home-connect) .actions .home-hero-ghost {
+  background:rgba(39,31,25,.18)!important;color:var(--eh-ivory)!important;border-color:rgba(248,242,232,.58)!important;backdrop-filter:none;
+}
+html[data-ideare-page="home"][data-theme] body :is(#home,#home-connect) .actions .home-hero-ghost:hover {background:rgba(248,242,232,.12)!important;border-color:var(--eh-ivory)!important;}
+html[data-ideare-page="home"] body #home .home-hero-scroll {color:var(--eh-ivory);font-size:10px;letter-spacing:.15em;text-transform:uppercase;}
+/* One shared seam colour in either mode; no second dark band or border. */
+html[data-ideare-page="home"][data-theme] body main > #home.home-hero::after {
+  opacity:1;background:linear-gradient(to bottom,transparent 57%,var(--bg) 100%);
+  background:linear-gradient(to bottom,transparent 57%,color-mix(in srgb,var(--bg) 30%,transparent) 74%,color-mix(in srgb,var(--bg) 85%,transparent) 93%,var(--bg) 99%,var(--bg) 100%);
+}
+html[data-ideare-page="home"][data-theme] body main > #services-overview[data-services-cards] {--service-bg:var(--bg);background:var(--bg);border-top:0;}
+/* All ten service images remain. Fine frames and serif captions replace
+   the chunky card presentation; no grid/hover expansion logic changes. */
+html[data-ideare-page="home"] body #services-overview .service-story-header h2 {
+  font-family:var(--eh-serif)!important;font-weight:500!important;letter-spacing:-.035em;
+  font-size:clamp(38px,4vw,66px);line-height:1.04;
+}
+html[data-ideare-page="home"] body #services-overview .service-story-header .service-story-eyebrow {color:var(--accent);margin-bottom:9px!important;letter-spacing:.19em;}
+html[data-ideare-page="home"] body #services-overview .eh-service-link {
+  display:inline-flex;align-items:center;gap:12px;color:var(--accent);font-size:12px;font-weight:700;
+  margin-top:10px;padding-bottom:3px;border-bottom:1px solid currentColor;
+}
+html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card {
+  border-radius:3px;border-color:rgba(222,201,178,.42);box-shadow:none;
+}
+html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card h3 {
+  font-family:var(--eh-serif)!important;font-weight:500!important;letter-spacing:-.015em;
+  font-size:clamp(19px,1.65vw,28px);line-height:1.14;
+}
+html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card::before {
+  background:linear-gradient(180deg,rgba(25,18,12,.02) 12%,rgba(25,18,12,.12) 36%,rgba(25,18,12,.78) 76%,rgba(25,18,12,.94) 100%);
+}
+@media(hover:hover) and (pointer:fine) {
+  html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card:hover {border-color:var(--eh-champagne);box-shadow:0 6px 18px rgba(0,0,0,.14);}
+}
+/* Preserve existing interactive journey/orbit and configurator landing. */
+html[data-ideare-page="home"] body #project-journey .pj-heading h2,
+html[data-ideare-page="home"] body #inspiration .ci-heading :is(h1,h2) {font-weight:500;letter-spacing:-.04em;}
+html[data-ideare-page="home"] body #cabinet-designer .hc-home-card {border-radius:3px;--hc-panel-surface:var(--paper);--hc-line:var(--line);--hc-text:var(--ink);--hc-muted:var(--muted);--hc-accent:var(--accent);}
+/* Editorial statement: a split image/text composition, not a project gallery. */
+html[data-ideare-page="home"] body main > .eh-approach {
+  display:grid;align-items:center;background:var(--paper);color:var(--ink);padding:clamp(38px,6svh,82px) var(--eh-edge);border-block:1px solid var(--line);
+}
+.eh-approach-inner {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,105px);align-items:center;width:min(1440px,100%);margin:auto;}
+.eh-approach-photo {margin:0;position:relative;min-width:0;}
+.eh-approach-photo img {display:block;width:100%;height:clamp(280px,53svh,580px);object-fit:cover;border:1px solid var(--line);border-radius:2px;}
+.eh-approach-photo figcaption {color:var(--muted);font-size:11px;margin-top:9px;}
+.eh-overline {font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 0 18px;}
+html[data-ideare-page="home"] body :is(.eh-approach,#home-connect) .eh-display {font-family:var(--eh-serif)!important;font-size:clamp(42px,5vw,84px);font-weight:500!important;line-height:1.05;letter-spacing:-.035em;margin:0 0 22px;}
+html[data-ideare-page="home"] body :is(.eh-approach,#home-connect) .eh-display em {font-family:var(--eh-serif)!important;font-style:italic;font-weight:500;color:var(--accent);}
+.eh-copy {min-width:0;}
+.eh-copy > p:not(.eh-overline) {font-size:clamp(15px,1.2vw,19px);line-height:1.65;max-width:520px;color:var(--muted);margin:0 0 18px;}
+.eh-text-link {display:inline-flex;gap:14px;border-bottom:1px solid currentColor;padding:6px 0;font-size:12px;font-weight:700;color:var(--accent);}
+/* Closing composition echoes the lower-right panel of the concept board. */
+html[data-ideare-page="home"] body main > #home-connect {
+  isolation:isolate;position:relative;display:flex;align-items:center;overflow:hidden;
+  background:var(--eh-espresso);color:var(--eh-ivory);padding:clamp(45px,8svh,100px) var(--eh-edge);
+  --accent:#dcc1a4;--muted:#eee1d0;
+}
+#home-connect .eh-connect-image {position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:65% center;}
+#home-connect::before {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(30,22,16,.94),rgba(30,22,16,.78) 35%,rgba(30,22,16,.29) 75%,rgba(30,22,16,.13));}
+#home-connect .eh-copy {width:min(1440px,100%);margin:auto;}
+#home-connect .eh-copy > * {max-width:690px;}
+#home-connect .eh-display {color:var(--eh-ivory);}
+#home-connect .eh-image-note {position:absolute;right:var(--eh-edge);bottom:16px;color:#eee1d0;font-size:10px;background:rgba(30,22,16,.78);padding:5px 8px;}
+html[data-ideare-page="home"] body :is(.eh-approach,#home-connect) a:focus-visible {outline:2px solid var(--accent);outline-offset:4px;}
+@media(max-width:767px) {
+  html[data-ideare-page="home"] body #home .home-hero-copy {max-width:100%;}
+  html[data-ideare-page="home"] body #home #home-hero-title {font-size:clamp(40px,10vw,64px);}
+  html[data-ideare-page="home"] body #home .home-hero-inner {padding-block:65px 100px;}
+  html[data-ideare-page="home"] body #home .home-hero-scroll {bottom:16px;}
+  html[data-ideare-page="home"] body #services-overview .service-story-header h2 {font-size:clamp(35px,9vw,51px);}
+  .eh-approach-inner {grid-template-columns:1fr;gap:27px;}
+  .eh-approach-photo img {height:clamp(220px,45svh,360px);}
+  html[data-ideare-page="home"] body main > .eh-approach {min-height:0;}
+  html[data-ideare-page="home"] body main > #home-connect {padding-bottom:80px;}
+  #home-connect::before {background:linear-gradient(90deg,rgba(30,22,16,.89),rgba(30,22,16,.54));}
+  #home-connect .actions {flex-wrap:wrap;}
+}
+@media(max-height:680px) and (min-width:768px) {
+  html[data-ideare-page="home"] body #home .home-hero-inner {padding-block:36px 56px;}
+  html[data-ideare-page="home"] body #home #home-hero-title {font-size:clamp(44px,4.9vw,74px);}
+}
+@media(prefers-reduced-motion:reduce) {html[data-ideare-page="home"] body :is(.eh-approach,#home-connect) * {transition:none!important;}}

@@ -35,9 +35,9 @@ require __DIR__ . '/includes/customer/header.php';
     <section class="home-hero" id="home" aria-labelledby="home-hero-title">
         <div class="site-wrap home-hero-inner">
             <div class="home-hero-copy">
-                <p class="home-hero-kicker">IDEARE <span aria-hidden="true">/</span> Architecture &amp; Interior Design</p>
+                <p class="home-hero-kicker">Creation Design &amp; Build</p>
                 <h1 id="home-hero-title">Spaces that inspire.<br><span>Built to belong.</span></h1>
-                <p class="home-hero-lead">From architecture and construction to bespoke interiors and furnishings, we bring every part of your vision together.</p>
+                <p class="home-hero-lead">Architecture, interiors and build solutions that bring design, function and life together.</p>
                 <div class="actions home-hero-actions">
                     <a class="btn primary" href="public/pages/about.php#portfolio">Explore Our Projects</a>
                     <a class="btn home-hero-ghost" href="public/pages/about.php">Discover IDEARE <span aria-hidden="true">↗</span></a>
@@ -58,10 +58,10 @@ require __DIR__ . '/includes/customer/header.php';
     <section class="service-story home-section" id="services-overview" data-services-cards aria-labelledby="service-story-heading">
         <div class="site-wrap service-story-header">
             <div>
-                <h2 id="service-story-heading">Everything you need.<br><em>One team.</em></h2>
+                <p class="service-story-eyebrow">Our services</p><h2 id="service-story-heading">Everything you need.<br><em>One team.</em></h2>
             </div>
             <div class="service-story-header-side">
-                <p>From a first design conversation to the final finishing detail, our expertise brings every part of your space together — thoughtfully and seamlessly.</p>
+                <p>From concept to completion, our integrated design and build services bring every detail together.</p><a class="eh-service-link" href="public/pages/services.php">Explore all services <span aria-hidden="true">↗</span></a>
             </div>
         </div>
 
@@ -198,7 +198,36 @@ require __DIR__ . '/includes/customer/header.php';
     </section>
 
     <!-- Former top hero content moved to the Cabinet Designer position. -->
+    <section class="home-section eh-approach" id="home-approach" aria-labelledby="eh-approach-title">
+        <div class="eh-approach-inner">
+            <figure class="eh-approach-photo">
+                <img src="assets/images/Concepts/Japandi/Japandi%20Living%20Room.png" alt="Warm natural materials and restrained interior styling" loading="lazy" decoding="async">
+                <figcaption>Interior design inspiration</figcaption>
+            </figure>
+            <div class="eh-copy">
+                <p class="eh-overline">Our approach</p>
+                <h2 class="eh-display" id="eh-approach-title">Design with <em>purpose.</em></h2>
+                <p>Thoughtful spaces begin with understanding the people who use them. We bring design, construction and craftsmanship together to create spaces that feel right for everyday life.</p>
+                <a class="eh-text-link" href="public/pages/about.php">Discover IDEARE <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+    </section>
+
     <?php require __DIR__ . '/home-configurator/homepage-section.php'; ?>
+
+    <section class="home-section eh-connect" id="home-connect" aria-labelledby="eh-connect-title">
+        <img class="eh-connect-image" src="assets/images/Concepts/Wabi%20Sabi/Wabi-Sabi%20Living%20Room.png" alt="" loading="lazy" decoding="async">
+        <div class="eh-copy">
+            <p class="eh-overline">Let's create together</p>
+            <h2 class="eh-display" id="eh-connect-title"><em>Spaces for<br>a better everyday.</em></h2>
+            <p>Tell us about your project, and let's shape a space that fits your life, your vision and your future.</p>
+            <div class="actions">
+                <a class="btn primary" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20would%20like%20to%20discuss%20my%20project." target="_blank" rel="noopener noreferrer">Start a conversation <span aria-hidden="true">↗</span></a>
+                <a class="btn home-hero-ghost" href="public/pages/about.php#portfolio">View projects</a>
+            </div>
+        </div>
+        <span class="eh-image-note">Interior design inspiration</span>
+    </section>
 
 </main>
 <?php require __DIR__ . '/includes/customer/footer.php'; ?>
