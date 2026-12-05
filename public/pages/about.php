@@ -38,11 +38,11 @@ foreach (['Design & Build', 'Property'] as $group) {
         <a href="#about" data-ae-nav>About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-expertise" data-ae-nav>Expertise</a><a href="#our-values" data-ae-nav>Our values</a><a href="#credentials" data-ae-nav>Credentials</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a>
     </nav>
     <section id="about" class="ae-chapter ae-hero" aria-labelledby="ae-title">
-        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('Homepage Hero.png') ?>" alt="" fetchpriority="high" decoding="async"></div>
+        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('Concepts/Wabi Sabi/Wabi-Sabi Living Room.png') ?>" alt="" fetchpriority="high" decoding="async"></div>
         <div class="ae-hero-plane" aria-hidden="true"></div>
         <div class="ae-wrap ae-hero-copy">
             <p class="ae-kicker ideare-about-brand" data-ae-reveal><span class="ideare-brand-lockup"><img class="ideare-combined-logo" src="<?= $aeImage('ideare-combined.png') ?>" alt="IDEARE Creation Design &amp; Build"></span></p>
-            <h1 id="ae-title" class="ae-display" data-ae-reveal>Built on experience.<br><em>Driven by ideas.</em></h1>
+            <h1 id="ae-title" class="ae-display" data-ae-reveal>Crafted by people,<br><em>not process.</em></h1>
             <p class="ae-lead" data-ae-reveal>Construction, interior design and in-house manufacturing, brought together to create spaces that belong to you.</p>
             <div class="ae-actions" data-ae-reveal><a class="ae-button" href="#our-story">Discover our story <span aria-hidden="true">↘</span></a><a class="ae-link" href="#portfolio">Selected works <span aria-hidden="true">↗</span></a></div>
         </div>

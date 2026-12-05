@@ -33,9 +33,9 @@ require __DIR__ . '/includes/customer/header.php';
     <section class="material-library-hero">
         <div class="site-wrap">
             <p class="eyebrow">Material library</p>
-            <h1>Choose a material catalogue.</h1>
+            <h1>Materials that shape a space.</h1>
             <p class="lead">
-                Browse laminate finishes separately from stone surfaces so each catalogue stays focused and easier to search.
+                Explore laminate finishes and stone surfaces to find the right palette for your space. Interior imagery is illustrative; browse the catalogues for actual finish samples.
             </p>
         </div>
     </section>

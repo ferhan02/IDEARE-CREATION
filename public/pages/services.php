@@ -94,7 +94,7 @@ $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
     <div class="sx-hero-inner site-wrap">
       <div class="sx-hero-copy">
         <p class="sx-overline"><span class="sx-overline-rule"></span> IDEARE / OUR SERVICES</p>
-        <h1 id="sx-title">FROM VISION<br><em>TO REALITY.</em></h1>
+        <h1 id="sx-title">From concept<br><em>to completion.</em></h1>
         <p class="sx-hero-lead">Every space begins with an idea. Discover how IDEARE brings planning, design and construction together to create carefully considered spaces.</p>
         <div class="sx-hero-actions"><a class="sx-btn sx-btn-primary" href="#services-presentation">Explore our services <span aria-hidden="true">↘</span></a><a class="sx-btn sx-btn-quiet" href="<?= $h($contactUrl) ?>">Chat on WhatsApp <span aria-hidden="true">↗</span></a></div>
         <div class="sx-hero-signature"><span>CONSULTING</span><i></i><span>ARCHITECTURE</span><i></i><span>INTERIOR DESIGN</span><i></i><span>CONSTRUCTION</span></div>
@@ -157,7 +157,7 @@ $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
 
   <section class="sx-guidance" id="services-guidance" aria-labelledby="sx-guidance-title">
     <div class="site-wrap sx-guidance-inner">
-      <header><p class="sx-overline"><span class="sx-overline-rule"></span> YOUR STARTING POINT</p><h2 id="sx-guidance-title">WHAT ARE <em>YOU PLANNING?</em></h2><p>Not every project needs every service. Tell us what you are planning and explore a suitable starting point.</p></header>
+      <header><p class="sx-overline"><span class="sx-overline-rule"></span> YOUR STARTING POINT</p><h2 id="sx-guidance-title">What are <em>you planning?</em></h2><p>Not every project needs every service. Tell us what you are planning and explore a suitable starting point.</p></header>
       <div class="sx-guidance-grid">
         <div class="sx-choice-list" role="group" aria-label="What are you planning?">
           <button type="button" class="sx-choice is-selected" data-sx-choice="cabinetry" aria-pressed="true"><strong>Custom Cabinetry</strong><small>Kitchen cabinets, wardrobes or storage.</small></button>

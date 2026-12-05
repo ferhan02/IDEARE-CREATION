@@ -97,4 +97,9 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <?php if (($idearePage ?? '') === 'home'): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/editorial-home.css?v=phase3-1">
 <?php endif; ?>
+<!-- IDEARE INNER PAGES PHASE 4 BEGIN -->
+<?php if (in_array(($idearePage ?? ''), ['about', 'services', 'portfolio', 'materials', 'location'], true) || str_ends_with(($currentRoute ?? ''), '/pages/inspiration.php')): ?>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/pages/editorial-inner.css?v=phase4-1">
+<?php endif; ?>
+<!-- IDEARE INNER PAGES PHASE 4 END -->
 </body></html>

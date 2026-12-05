@@ -158,7 +158,7 @@ $customerRoot = $customerRoot ?? (
 <link rel="icon" type="image/png" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/images/ideare-favicon.png?v=symbol1">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/ideare-symbol.css?v=combined-lockup1">
 <!-- IDEARE EDITORIAL TYPE PHASE 1 BEGIN -->
-<?php if (in_array(($idearePage ?? ''), ['home', 'about', 'services', 'portfolio'], true)): ?>
+<?php if ((in_array(($idearePage ?? ''), ['home', 'about', 'services', 'portfolio', 'materials', 'location'], true) || str_ends_with(($currentRoute ?? ''), '/pages/inspiration.php'))): ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&amp;display=swap">
