@@ -17,7 +17,7 @@ $pageScripts = [
 $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
 $pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
 $pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
-$pageStyles[] = 'assets/css/pages/about-values-reference.css?v=values-reference1';
+$pageStyles[] = 'assets/css/pages/about-values-reference.css?v=values-flat2';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -84,7 +84,7 @@ foreach (['Design & Build', 'Property'] as $group) {
                 </ul>
             </div>
             <figure class="ae-reference-values-photo ae-diagonal">
-                <img src="<?= $aeImage('editorial-optimized/about-values-architecture.webp') ?>?v=values1" alt="Sunlight and leaf shadows across a warm plaster facade and timber soffit" width="238" height="238" loading="lazy" decoding="async">
+                <img src="<?= $aeImage('editorial-optimized/about-values-architecture-original.png') ?>?v=e2d0f089e830" alt="Sunlight and leaf shadows across a warm plaster facade and timber soffit" width="1254" height="1254" loading="lazy" decoding="async">
             </figure>
         </div>
     </section>

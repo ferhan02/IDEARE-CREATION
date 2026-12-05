@@ -1,27 +1,14 @@
-/* IDEARE — What we believe, from the About concept board.
+/* IDEARE — What we believe, flat editorial background and original image.
    Only the existing #our-values chapter is affected. */
 html[data-theme][data-ideare-page="about"] body main.ae-page > #our-values.ae-reference-values {
-  --values-paper:#d5c5b6;
-  --values-shade-top:rgba(94,75,59,.46);
-  --values-shade-edge:rgba(117,96,79,.19);
-  --values-shade-bottom:rgba(116,94,76,.30);
-  --values-highlight:rgba(247,232,216,.43);
+  --values-paper:#f1e9dc;
   --values-ink:#28221c;
   --values-copy:#40372e;
   --values-accent:#795537;
   --values-line:#9b826b;
   --values-pad:clamp(24px,4.5svh,60px);
   background:var(--values-paper);
-  background-image:
-    url('../../images/editorial-optimized/about-plaster-grain.webp'),
-    radial-gradient(ellipse 58% 65% at 0% 0%,var(--values-shade-top),transparent 100%),
-    linear-gradient(90deg,var(--values-shade-edge),transparent 34%),
-    radial-gradient(ellipse 75% 55% at 100% 100%,var(--values-shade-bottom),transparent 100%),
-    radial-gradient(ellipse 74% 61% at 72% 39%,var(--values-highlight),transparent 100%);
-  background-size:384px 384px,100% 100%,100% 100%,100% 100%,100% 100%;
-  background-position:0 0,center,center,center,center;
-  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;
-  background-blend-mode:soft-light,normal,normal,normal,normal;
+  background-image:none;
   color:var(--values-ink);
   padding:var(--values-pad) 0;
   min-height:calc(100svh - var(--ideare-chapter-header,115px));
@@ -29,10 +16,6 @@ html[data-theme][data-ideare-page="about"] body main.ae-page > #our-values.ae-re
 }
 html[data-theme="dark"][data-ideare-page="about"] body main.ae-page > #our-values.ae-reference-values {
   --values-paper:#30261f;
-  --values-shade-top:rgba(8,5,3,.33);
-  --values-shade-edge:rgba(15,10,7,.20);
-  --values-shade-bottom:rgba(8,5,3,.27);
-  --values-highlight:rgba(157,119,87,.16);
   --values-ink:#f4ece0;
   --values-copy:#e2d3c1;
   --values-accent:#c9aa8c;
@@ -85,12 +68,13 @@ html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-ref
   font-weight:400;color:var(--values-copy);margin:0;
 }
 html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-photo {
-  position:relative;width:100%;height:clamp(230px,calc(100svh - var(--ideare-chapter-header,115px) - 2 * var(--values-pad)),760px);
-  min-width:0;margin:0;overflow:hidden;background:#665447;
+  position:relative;width:min(100%,clamp(230px,calc(100svh - var(--ideare-chapter-header,115px) - 2 * var(--values-pad)),760px));
+  height:auto;aspect-ratio:1;justify-self:end;
+  min-width:0;margin:0;overflow:hidden;background:transparent;
   border:1px solid var(--values-line);border-radius:0;
 }
 html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-photo img {
-  position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;
+  position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:center;filter:none;transform:none;image-rendering:auto;
 }
 @media (max-width:767px), (max-width:1100px) and (orientation:portrait) {
   html[data-theme][data-ideare-page="about"] body main.ae-page > #our-values.ae-reference-values {
@@ -102,5 +86,5 @@ html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-ref
   html[data-theme][data-ideare-page="about"] body main.ae-page #our-values #ae-values-title {font-size:clamp(36px,8vw,65px);}
   html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list h3 {font-size:clamp(25px,5.5vw,38px);}
   html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list p {font-size:clamp(15px,3.7vw,19px);}
-  html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-photo {height:auto;aspect-ratio:1;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-photo {width:100%;max-width:760px;height:auto;aspect-ratio:1;justify-self:center;}
 }
