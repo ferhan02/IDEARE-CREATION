@@ -1,174 +1,4 @@
-/* IDEARE Phase 4 | Inner pages only. Loaded conditionally after shared styles.
-   The following shared palette is also compatible with the separate Phase 2 patch. */
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) {
-  --identity-espresso: #271f19;
-  --identity-chrome-line: #5c4d40;
-  --identity-ivory: #f4ece0;
-  --identity-chrome-muted: #d4c4b2;
-  --identity-champagne: #c9aa8c;
-  --identity-cta-ink: #241b15;
-  --identity-radius: 3px;
-  --identity-frame-radius: 4px;
-  --identity-photo-line: rgba(226,205,181,.44);
-  --identity-photo-ink: #fff6e9;
-  --identity-photo-muted: #e1d3c1;
-  --ideare-phrase-gold-on-dark: #d9b99a;
-}
-html[data-theme="light"][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) {
-  --bg: #f1e9dc;
-  --paper: #f8f2e8;
-  --surface: var(--paper);
-  --ink: #2a211b;
-  --text: var(--ink);
-  --muted: #625347;
-  --line: #cbbba9;
-  --border: var(--line);
-  --accent: #795537;
-  --accent2: #e7d9c8;
-  --shadow: 0 8px 26px rgba(52,38,24,.08);
-  --ui-control-bg: #f8f2e8;
-  --ui-control-hover: #e7d9c8;
-  --ideare-control-border: #9b826b;
-  --ideare-control-border-hover: #795537;
-  --ideare-control-glow: rgba(121,85,55,.10);
-  --ideare-control-glow-soft: transparent;
-  --ideare-focus: rgba(121,85,55,.18);
-  --ideare-theme-raised: #e7d9c8;
-  --ideare-theme-accent-contrast: #fff9f0;
-  --ideare-theme-glow: rgba(121,85,55,.12);
-  --ideare-phrase-gold: #795537;
-}
-html[data-theme="dark"][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) {
-  --bg: #241c17;
-  --paper: #30261f;
-  --surface: var(--paper);
-  --ink: #f4ece0;
-  --text: var(--ink);
-  --muted: #d0bfad;
-  --line: #655347;
-  --border: var(--line);
-  --accent: #d9b99a;
-  --accent2: #3b3027;
-  --shadow: 0 8px 28px rgba(0,0,0,.22);
-  --ui-control-bg: #352a22;
-  --ui-control-hover: #44362b;
-  --ideare-control-border: #9c826b;
-  --ideare-control-border-hover: #d9b99a;
-  --ideare-control-glow: rgba(217,185,154,.12);
-  --ideare-control-glow-soft: transparent;
-  --ideare-focus: rgba(217,185,154,.22);
-  --ideare-theme-raised: #3b3027;
-  --ideare-theme-accent-contrast: #241b15;
-  --ideare-theme-glow: rgba(217,185,154,.12);
-  --ideare-phrase-gold: #d9b99a;
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) {
-  --ideare-theme-bg: var(--bg);
-  --ideare-theme-surface: var(--paper);
-  --ideare-theme-ink: var(--ink);
-  --ideare-theme-muted: var(--muted);
-  --ideare-theme-accent: var(--accent);
-  --ideare-theme-line: var(--line);
-  --ui-header: var(--identity-espresso);
-}
-/* The dark framing in BOTH themes is deliberate: the concept board uses a
-   dark header even with parchment content. Do not change header geometry. */
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body :is(.site-header,.site-footer) {
-  color: var(--identity-ivory);
-  background: var(--identity-espresso)!important;
-  border-color: var(--identity-chrome-line)!important;
-  --ink: var(--identity-ivory);
-  --muted: var(--identity-chrome-muted);
-  --line: var(--identity-chrome-line);
-  --accent: var(--identity-champagne);
-  --paper: var(--identity-espresso);
-  --ui-control-bg: #332820;
-  --ui-control-hover: #443429;
-  --ideare-control-border: #9c826b;
-  --ideare-control-border-hover: var(--identity-champagne);
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body :is(.site-header,.site-footer) .ideare-brand-lockup img.ideare-combined-logo {
-  filter: none!important;
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body .site-header .site-nav a {
-  color: var(--identity-chrome-muted);
-  font-weight: 600;
-  letter-spacing: .015em;
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body .site-header .site-nav a:is(:hover,:focus-visible,[aria-current="page"]) {
-  color: var(--identity-ivory);
-  text-decoration: underline;
-  text-decoration-color: var(--identity-champagne);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 7px;
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body .site-header :is(.site-theme-toggle,.nav-toggle),
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body .site-footer .footer-location-link {
-  color: var(--identity-ivory)!important;
-  background: transparent!important;
-  border-color: var(--ideare-control-border)!important;
-  border-radius: var(--identity-radius)!important;
-  box-shadow: none!important;
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body :is(.site-header,.site-footer) :is(.site-theme-toggle,.nav-toggle,.footer-location-link):hover {
-  color: var(--identity-ivory)!important;
-  background: var(--ui-control-hover)!important;
-  border-color: var(--identity-champagne)!important;
-}
-@media (max-width:1199px) {
-  html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body .site-header .site-nav {
-    background: var(--identity-espresso)!important;
-    border-color: var(--identity-chrome-line)!important;
-    border-radius: 0 0 4px 4px;
-  }
-}
-/* A shared architectural CTA family: flat champagne, crisp outline, no halo.
-   Only presentation CTAs, not generic controls or semantic actions. */
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body main :is(a.btn:not(.danger,.approve,.disabled,[disabled]),.ae-button,.sx-btn) {
-  border-radius: var(--identity-radius)!important;
-  font-weight: 650;
-  letter-spacing: .035em;
-  box-shadow: none!important;
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body main :is(a.btn.primary:not(.danger,.approve),a.btn.btn-primary:not(.danger,.approve),.ae-button,.sx-btn-primary) {
-  background: var(--identity-champagne)!important;
-  border-color: var(--identity-champagne)!important;
-  color: var(--identity-cta-ink)!important;
-  filter: none;
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body main :is(a.btn.primary:not(.danger,.approve),a.btn.btn-primary:not(.danger,.approve),.ae-button,.sx-btn-primary):hover:not(:disabled) {
-  background: #dfc5a9!important;
-  border-color: #dfc5a9!important;
-  color: var(--identity-cta-ink)!important;
-  filter: none;
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body main :is(a.btn:not(.primary,.btn-primary,.home-hero-ghost,.danger,.approve,.disabled,[disabled]),.sx-btn-quiet) {
-  background: transparent!important;
-  color: var(--ink)!important;
-  border-color: var(--ideare-control-border)!important;
-}
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body main :is(a.btn:not(.primary,.btn-primary,.home-hero-ghost,.danger,.approve,.disabled,[disabled]),.sx-btn-quiet):hover:not(:disabled) {
-  background: var(--ui-control-hover)!important;
-  border-color: var(--accent)!important;
-}
-html[data-theme][data-ideare-page="home"] body #home .home-hero-ghost {
-  background: rgba(39,31,25,.32)!important;
-  color: var(--identity-photo-ink)!important;
-  border-color: var(--identity-photo-line)!important;
-  backdrop-filter: none;
-}
-html[data-theme][data-ideare-page="home"] body #home .home-hero-ghost:hover {
-  background: rgba(39,31,25,.72)!important;
-  border-color: var(--identity-champagne)!important;
-}
-/* Visible focus even after removing decorative hover glows. */
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body :is(.site-header,.site-footer) :is(a,button):focus-visible,
-html[data-theme][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body main :is(a.btn,.ae-button,.ae-link,.sx-btn):focus-visible {
-  outline: 2px solid var(--accent)!important;
-  outline-offset: 4px;
-}
-html[data-theme][data-ideare-page="home"] body #home :is(a,button):focus-visible {outline-color:var(--identity-champagne)!important;}
-
+/* IDEARE Phase 6: shared identity moved to core/editorial-identity.css. */
 /* The reference board uses an editorial hierarchy: expressive serif display
    headings, clear sans-serif copy and precise lines, not decorative UI chrome. */
 html[data-ideare-page] {--ep-serif:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif);--ep-edge:clamp(18px,5vw,86px);}
@@ -233,7 +63,7 @@ html:is([data-ideare-page="about"],[data-ideare-page="portfolio"]) body #portfol
 html[data-ideare-page="about"] body .ae-page > .ae-connect {
   --ae-ink:#f8f2e8;--ae-muted:#e1d3c1;--ae-accent:#d9b99a;--ae-line:#a08a74;
   color:var(--ae-ink);background:#30261f;
-  background-image:linear-gradient(100deg,rgba(39,31,25,.96),rgba(39,31,25,.92) 50%,rgba(39,31,25,.79)),url('../../images/Concepts/Organic%20Modern/Organic%20Modern%20Living%20Room.png');
+  background-image:linear-gradient(100deg,rgba(39,31,25,.96),rgba(39,31,25,.92) 50%,rgba(39,31,25,.79)),url('../../images/editorial-optimized/Concepts/Organic%20Modern/Organic%20Modern%20Living%20Room.webp');
   background-size:cover;background-position:center;
 }
 html[data-ideare-page="about"] body .ae-page > .ae-connect::after {display:none;}
@@ -273,8 +103,8 @@ html[data-ideare-page="materials"] body .material-library-hero {padding-block:cl
 html[data-ideare-page="materials"] body .material-library-hero h1 {font-size:clamp(42px,5.2vw,76px);margin-bottom:12px;}
 html[data-ideare-page="materials"] body .material-library-choices {padding-block:0 clamp(16px,3svh,34px);}
 html[data-theme][data-ideare-page="materials"] body .material-library-card {min-height:0;gap:clamp(12px,2svh,20px);padding:clamp(16px,2.1vw,30px);border-radius:3px;background:var(--paper)!important;border-color:var(--line);box-shadow:none;}
-html[data-ideare-page="materials"] body .material-library-card::before {content:'';display:block;flex:none;aspect-ratio:2.85;height:auto;background:center 55%/cover no-repeat url('../../images/Concepts/Japandi/Japandi%20Kitchen.png');border:1px solid var(--line);}
-html[data-ideare-page="materials"] body .material-library-card-stone::before {background-image:url('../../images/Concepts/Modern%20Luxury/Modern%20Luxury%20Kitchen.png');}
+html[data-ideare-page="materials"] body .material-library-card::before {content:'';display:block;flex:none;aspect-ratio:2.85;height:auto;background:center 55%/cover no-repeat url('../../images/editorial-optimized/Concepts/Japandi/Japandi%20Kitchen.webp');border:1px solid var(--line);}
+html[data-ideare-page="materials"] body .material-library-card-stone::before {background-image:url('../../images/editorial-optimized/Concepts/Modern%20Luxury/Modern%20Luxury%20Kitchen.webp');}
 html[data-ideare-page="materials"] body .material-library-card h2 {font-size:clamp(29px,3.5vw,50px);margin-bottom:8px;}
 html[data-ideare-page="materials"] body .material-library-card .material-library-arrow {border-radius:2px;}
 html[data-ideare-page="materials"] body .material-library-card:hover .material-library-arrow {color:var(--ideare-theme-accent-contrast);}

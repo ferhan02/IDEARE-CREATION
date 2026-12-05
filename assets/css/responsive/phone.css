@@ -26,7 +26,7 @@ html[data-ideare-page] .actions .btn { min-height: 44px; justify-content: center
 html[data-ideare-page="home"] .home-hero {
   min-height: max(630px,calc(100svh - var(--ideare-nav-height)));
   align-items: flex-end;
-  background-image: linear-gradient(0deg,rgba(7,12,14,.89) 0%,rgba(7,12,14,.64) 41%,rgba(7,12,14,.20) 100%), url('../../images/Homepage%20Hero.png');
+  background-image: linear-gradient(0deg,rgba(7,12,14,.89) 0%,rgba(7,12,14,.64) 41%,rgba(7,12,14,.20) 100%), url('../../images/editorial-optimized/Homepage%20Hero.webp');
   background-size: cover; background-position: center, 67% center;
 }
 html[data-ideare-page="home"] .home-hero-inner {

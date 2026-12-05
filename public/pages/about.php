@@ -38,7 +38,7 @@ foreach (['Design & Build', 'Property'] as $group) {
         <a href="#about" data-ae-nav>About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-expertise" data-ae-nav>Expertise</a><a href="#our-values" data-ae-nav>Our values</a><a href="#credentials" data-ae-nav>Credentials</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a>
     </nav>
     <section id="about" class="ae-chapter ae-hero" aria-labelledby="ae-title">
-        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('Concepts/Wabi Sabi/Wabi-Sabi Living Room.png') ?>" alt="" fetchpriority="high" decoding="async"></div>
+        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('editorial-optimized/Concepts/Wabi Sabi/Wabi-Sabi Living Room.webp') ?>" alt="" fetchpriority="high" decoding="async"></div>
         <div class="ae-hero-plane" aria-hidden="true"></div>
         <div class="ae-wrap ae-hero-copy">
             <p class="ae-kicker ideare-about-brand" data-ae-reveal><span class="ideare-brand-lockup"><img class="ideare-combined-logo" src="<?= $aeImage('ideare-combined.png') ?>" alt="IDEARE Creation Design &amp; Build"></span></p>
@@ -69,9 +69,9 @@ foreach (['Design & Build', 'Property'] as $group) {
         <div class="ae-wrap ae-expertise-wrap">
             <header class="ae-expertise-heading" data-ae-reveal><p class="ae-kicker">Our integrated expertise</p><h2 id="ae-expertise-title" class="ae-display">Different disciplines.<br><em>One shared vision.</em></h2></header>
             <div class="ae-expertise-grid" data-ae-reveal>
-                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('Services/Construction.png') ?>" alt="Construction work illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Build.</h3><p>Construction, development and coordinated project implementation.</p></div></article>
-                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('Services/Consultation.png') ?>" alt="Design and consultation illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Design.</h3><p>Space planning, interior design and thoughtful material decisions.</p></div></article>
-                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('Services/Cabinetry.png') ?>" alt="Cabinetry manufacturing illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Create.</h3><p>Custom cabinetry, furnishings and in-house manufacturing.</p></div></article>
+                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('editorial-optimized/Services/Construction.webp') ?>" alt="Construction work illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Build.</h3><p>Construction, development and coordinated project implementation.</p></div></article>
+                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('editorial-optimized/Services/Consultation.webp') ?>" alt="Design and consultation illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Design.</h3><p>Space planning, interior design and thoughtful material decisions.</p></div></article>
+                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('editorial-optimized/Services/Cabinetry.webp') ?>" alt="Cabinetry manufacturing illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Create.</h3><p>Custom cabinetry, furnishings and in-house manufacturing.</p></div></article>
             </div>
             <div class="ae-expertise-foot" data-ae-reveal><p>One team, with project management and maintenance expertise connecting the disciplines.</p><a class="ae-link" href="services.php">Explore our services <span aria-hidden="true">↗</span></a></div>
         </div>

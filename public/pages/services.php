@@ -14,7 +14,7 @@ $services = [
     'consulting' => [
         'name' => 'Consulting', 'eyebrow' => 'Discover the possibilities',
         'description' => 'We listen to your ideas, understand your requirements and help you determine the most suitable direction for your project.',
-        'coverPath' => 'assets/images/Services/Consultation.png',
+        'coverPath' => 'assets/images/editorial-optimized/Services/Consultation.webp',
         'steps' => [
             ['title' => 'Brief', 'file' => 'Consulting/01-brief.webp', 'subject' => 'Client consultation or project discussion',
              'doing' => 'We discuss your goals, preferences, requirements and budget.', 'expect' => 'A clear starting brief and shared priorities.'],
@@ -41,7 +41,7 @@ $services = [
     'interior-design' => [
         'name' => 'Interior Design', 'eyebrow' => 'Spaces shaped for living',
         'description' => 'We create functional and beautiful interiors through thoughtful space planning, carefully selected materials, refined finishes and custom cabinetry.',
-        'coverPath' => 'assets/images/Services/Interior.png',
+        'coverPath' => 'assets/images/editorial-optimized/Services/Interior.webp',
         'steps' => [
             ['title' => 'Conceptualization', 'file' => 'Interior-Design/01-conceptualization.webp', 'subject' => 'Interior inspiration, moodboards and design concepts',
              'doing' => 'We explore interior styles, layouts, your preferences and design possibilities.', 'expect' => 'A shared creative direction for your space.'],
@@ -56,7 +56,7 @@ $services = [
     'construction' => [
         'name' => 'Construction', 'eyebrow' => 'Built with care',
         'description' => 'We undertake building construction and renovation works, transforming approved plans into completed spaces through careful coordination, skilled workmanship and quality execution.',
-        'coverPath' => 'assets/images/Services/Construction.png',
+        'coverPath' => 'assets/images/editorial-optimized/Services/Construction.webp',
         'steps' => [
             ['title' => 'Preparation', 'file' => 'Construction/01-preparation.webp', 'subject' => 'Construction site assessment and preparation',
              'doing' => 'We assess site conditions, confirm construction requirements, establish the agreed scope and plan the work.',
@@ -100,8 +100,8 @@ $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
         <div class="sx-hero-signature"><span>CONSULTING</span><i></i><span>ARCHITECTURE</span><i></i><span>INTERIOR DESIGN</span><i></i><span>CONSTRUCTION</span></div>
       </div>
       <div class="sx-hero-visual" aria-label="Illustrative visual of building and interior work">
-        <?php if ($siteAsset('assets/images/Services/Construction.png')): ?>
-        <img class="sx-hero-image" src="<?= $h($siteAsset('assets/images/Services/Construction.png')) ?>" alt="Illustrative construction site visual" fetchpriority="high" decoding="async" width="870" height="1060">
+        <?php if ($siteAsset('assets/images/editorial-optimized/Services/Construction.webp')): ?>
+        <img class="sx-hero-image" src="<?= $h($siteAsset('assets/images/editorial-optimized/Services/Construction.webp')) ?>" alt="Illustrative construction site visual" fetchpriority="high" decoding="async" width="870" height="1060">
         <?php endif; ?>
         <span class="sx-hero-visual-wash" aria-hidden="true"></span>
         <div class="sx-hero-vertical" aria-hidden="true">DESIGN · BUILD · CREATE</div>

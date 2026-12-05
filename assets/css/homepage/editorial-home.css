@@ -10,7 +10,7 @@ html[data-ideare-page="home"] {
 /* Keep all three existing background layers so hero-exit.js inherits them. */
 html[data-ideare-page="home"] body main > #home.home-hero {
   background-color:var(--eh-espresso);
-  background-image:linear-gradient(90deg,rgba(24,17,12,.84) 0%,rgba(24,17,12,.68) 29%,rgba(24,17,12,.26) 64%,rgba(24,17,12,.04) 100%),linear-gradient(0deg,rgba(31,22,15,.36),transparent 35%),url('../../images/Homepage%20Hero.png');
+  background-image:linear-gradient(90deg,rgba(24,17,12,.84) 0%,rgba(24,17,12,.68) 29%,rgba(24,17,12,.26) 64%,rgba(24,17,12,.04) 100%),linear-gradient(0deg,rgba(31,22,15,.36),transparent 35%),url('../../images/editorial-optimized/Homepage%20Hero.webp');
   background-position:center,center,center calc(50% + var(--hero-image-shift,0px));
 }
 html[data-ideare-page="home"] body #home .home-hero-inner {

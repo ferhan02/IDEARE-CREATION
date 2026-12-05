@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'IDEARE | Architecture, Interior Design & Build';
-$pageStyles = ['assets/css/homepage/homepage.css', 'assets/css/homepage/service-cards-ten.css?v=20261203-ten-services', 'assets/css/homepage/hero-exit.css?v=20261204-exit1'];
+$pageStyles = ['assets/css/homepage/homepage.css?v=phase6-1', 'assets/css/homepage/service-cards-ten.css?v=20261203-ten-services', 'assets/css/homepage/hero-exit.css?v=20261204-exit1'];
 $pageScripts = ['assets/js/pages/homepage.js', 'assets/js/pages/hero-exit.js?v=20261204-exit1']; // Service cards are rendered directly in PHP.
 require_once __DIR__ . '/includes/customer/public-tools.php';
 $featuredIdeas = [];
@@ -31,7 +31,7 @@ require __DIR__ . '/includes/customer/header.php';
 })();
 </script>
 <main>
-    <!-- HOME: Full-bleed photograph is loaded from assets/images/Homepage Hero.png. -->
+    <!-- HOME: Full-bleed photograph is loaded from assets/images/editorial-optimized/Homepage Hero.webp. -->
     <section class="home-hero" id="home" aria-labelledby="home-hero-title">
         <div class="site-wrap home-hero-inner">
             <div class="home-hero-copy">
@@ -67,70 +67,70 @@ require __DIR__ . '/includes/customer/header.php';
 
         <div class="site-wrap service-story-grid" aria-label="Our ten services">
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Consultation.png" alt="Client consultation" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Consultation.webp" alt="Client consultation" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>3D Design &amp; Consultation</h3>
                     <p>Visual planning and design advice tailored to your layout, priorities and budget.</p>
                 </div>
             </article>
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Construction.png" alt="Construction site" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Construction.webp" alt="Construction site" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Construction</h3>
                     <p>Building and development works, from project preparation to practical completion.</p>
                 </div>
             </article>
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Cabinetry.png" alt="Custom cabinetry installation" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Cabinetry.webp" alt="Custom cabinetry installation" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Custom Cabinetry</h3>
                     <p>Kitchen cabinets, built-in storage and made-to-measure furniture produced for each space.</p>
                 </div>
             </article>
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Aluminium.png" alt="Aluminium, glass and metal fabrication" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Aluminium.webp" alt="Aluminium, glass and metal fabrication" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Aluminium, Glass &amp; Metal</h3>
                     <p>Aluminium and glass works alongside welding and related fabrication.</p>
                 </div>
             </article>
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Flooring.png" alt="Flooring materials and installation" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Flooring.webp" alt="Flooring materials and installation" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Flooring</h3>
                     <p>Timber-look and other flooring options selected to suit the use and character of each space.</p>
                 </div>
             </article>
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Interior.png" alt="Completed interior and wall finishes" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Interior.webp" alt="Completed interior and wall finishes" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Wall Finishes</h3>
                     <p>Wallpaper and decorative wall treatments as part of a coordinated interior scheme.</p>
                 </div>
             </article>
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Sofas.png" alt="Custom sofas and upholstery" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Sofas.webp" alt="Custom sofas and upholstery" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Sofas &amp; Upholstery</h3>
                     <p>Custom sofa and seating design with a focus on comfort, function and interior coordination.</p>
                 </div>
             </article>
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Blinds.png" alt="Window blinds and curtains" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Blinds.webp" alt="Window blinds and curtains" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Blinds &amp; Curtains</h3>
                     <p>Roller and automated blinds, curtains and other window-covering solutions.</p>
                 </div>
             </article>
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Pool%20Installation.png" alt="Completed swimming pool" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Pool%20Installation.webp" alt="Completed swimming pool" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Pool Installation</h3>
                     <p>Swimming pool planning and installation coordinated with the outdoor space.</p>
                 </div>
             </article>
             <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/Services/Electrical.png" alt="Electrical installation work" loading="lazy" decoding="async"></div>
+                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Electrical.webp" alt="Electrical installation work" loading="lazy" decoding="async"></div>
                 <div class="service-card-body">
                     <h3>Electrical Works</h3>
                     <p>Electrical installation and lighting coordination for functional, well-planned spaces.</p>
@@ -201,7 +201,7 @@ require __DIR__ . '/includes/customer/header.php';
     <section class="home-section eh-approach" id="home-approach" aria-labelledby="eh-approach-title">
         <div class="eh-approach-inner">
             <figure class="eh-approach-photo">
-                <img src="assets/images/Concepts/Japandi/Japandi%20Living%20Room.png" alt="Warm natural materials and restrained interior styling" loading="lazy" decoding="async">
+                <img src="assets/images/editorial-optimized/Concepts/Japandi/Japandi%20Living%20Room.webp" alt="Warm natural materials and restrained interior styling" loading="lazy" decoding="async">
                 <figcaption>Interior design inspiration</figcaption>
             </figure>
             <div class="eh-copy">
@@ -216,7 +216,7 @@ require __DIR__ . '/includes/customer/header.php';
     <?php require __DIR__ . '/home-configurator/homepage-section.php'; ?>
 
     <section class="home-section eh-connect" id="home-connect" aria-labelledby="eh-connect-title">
-        <img class="eh-connect-image" src="assets/images/Concepts/Wabi%20Sabi/Wabi-Sabi%20Living%20Room.png" alt="" loading="lazy" decoding="async">
+        <img class="eh-connect-image" src="assets/images/editorial-optimized/Concepts/Wabi%20Sabi/Wabi-Sabi%20Living%20Room.webp" alt="" loading="lazy" decoding="async">
         <div class="eh-copy">
             <p class="eh-overline">Let's create together</p>
             <h2 class="eh-display" id="eh-connect-title"><em>Spaces for<br>a better everyday.</em></h2>

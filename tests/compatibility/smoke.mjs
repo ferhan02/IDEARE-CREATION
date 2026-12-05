@@ -88,21 +88,34 @@ async function hiddenFlag(page,selector){await page.waitForFunction(s=>document.
 async function visible(page,s){await page.locator(s).first().waitFor({state:'visible',timeout:12000});}
 async function goto(page,route){const r=await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded',timeout:30000});check(r&&r.ok(),`HTTP ${r?.status()||'no response'} for ${route}`);}
 async function theme(page){const t=page.locator('[data-theme-toggle]').first();const nav=page.locator('.nav-toggle');if(!await t.isVisible()&&await nav.isVisible()){if(await nav.getAttribute('aria-expanded')!=='true')await nav.click();await waitAttr(page,'.nav-toggle','aria-expanded','true');}await t.waitFor({state:'visible',timeout:5000});const before=await page.locator('html').getAttribute('data-theme');const next=before==='dark'?'light':'dark';await t.click();await waitAttr(page,'html','data-theme',next);await page.reload({waitUntil:'domcontentloaded'});await waitAttr(page,'html','data-theme',next);return 'Theme toggle (including mobile menu) and reload persistence';}
+// IDEARE Phase 6 regression coverage
+async function palette(p){
+  // Wait for late styles before reading computed values.
+  await p.waitForFunction(()=>[...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>l.href.includes('editorial-polish.css')&&l.sheet));
+  const actual=await p.evaluate(()=>({theme:document.documentElement.dataset.theme,bg:getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),header:getComputedStyle(document.querySelector('.site-header')).backgroundColor}));
+  check(actual.bg===(actual.theme==='dark'?'#241c17':'#f1e9dc'),'Marketing palette mismatch: '+JSON.stringify(actual));
+  check(actual.header==='rgb(39, 31, 25)','Header is not espresso: '+actual.header);
+}
 const cases=[
  {name:'home',route:'index.php',run:async(p,v)=>{
-   await visible(p,'#services-overview[data-services-cards]');check(await p.locator('#services-overview .service-card').count()===8,'Eight service cards missing');
+   await visible(p,'#services-overview[data-services-cards]');check(await p.locator('#services-overview .service-card').count()===10,'Ten service cards missing');
    await checkLayout(p,v.mode,v.width);
    const nav=p.locator('.nav-toggle');if(await nav.isVisible()){await nav.click();await waitAttr(p,'.nav-toggle','aria-expanded','true');await p.keyboard.press('Escape');await waitAttr(p,'.nav-toggle','aria-expanded','false');}
    const orbit=p.locator('.ci-orbit-frame');await orbit.waitFor({state:'visible',timeout:20000});await orbit.scrollIntoViewIfNeeded();await orbit.focus();await p.keyboard.press('ArrowRight');
    const orbitCard=p.locator('.ci-orbit-card[aria-current="true"]');await orbitCard.waitFor({state:'visible'});
-   const target=p.locator('[data-portfolio-open]').first();await target.waitFor({state:'visible',timeout:20000});await target.click();await waitAttr(p,'.portfolio-modal','aria-hidden','false');await p.keyboard.press('Escape');await waitAttr(p,'.portfolio-modal','aria-hidden','true');
-   return await theme(p);
+   check(await p.locator('#home a[href="public/pages/about.php#portfolio"]').count()===1,'Hero project link does not target merged portfolio');
+   await palette(p);
+   const result=await theme(p);await palette(p);return result;
  }},
- {name:'services',route:'public/pages/services.php',run:async p=>{await visible(p,'.sx-page');await p.locator('[data-sx-service="construction"]').click();await p.waitForFunction(()=>document.querySelector('[data-sx-name]')?.textContent.trim()==='Construction');await p.locator('[data-sx-card="1"]').click();await waitAttr(p,'[data-sx-card="1"]','aria-pressed','true');return 'Service tab and process card';}},
- {name:'about',route:'public/pages/about.php',run:async p=>{await visible(p,'main');return 'About page rendered';}},
+ {name:'services',route:'public/pages/services.php',run:async p=>{await visible(p,'.sx-page');await palette(p);await p.locator('[data-sx-service="construction"]').click();await p.waitForFunction(()=>document.querySelector('[data-sx-name]')?.textContent.trim()==='Construction');await p.locator('[data-sx-card="1"]').click();await waitAttr(p,'[data-sx-card="1"]','aria-pressed','true');return 'Service tab and process card';}},
+ {name:'about',route:'public/pages/about.php',run:async p=>{await visible(p,'.ae-page');await visible(p,'#credentials .ideare-credentials');await palette(p);const target=p.locator('#portfolio [data-portfolio-open]').first();await target.waitFor({state:'visible',timeout:20000});await target.scrollIntoViewIfNeeded();await target.click();await waitAttr(p,'.portfolio-modal','aria-hidden','false');await p.keyboard.press('Escape');await waitAttr(p,'.portfolio-modal','aria-hidden','true');return 'About, credentials, merged portfolio modal';}},
+ {name:'inspiration',route:'pages/inspiration.php?style=japandi',run:async p=>{await visible(p,'.ci-detail-heading h1');await visible(p,'.ci-concept-card');await palette(p);check((await p.locator('.ci-detail-heading h1').innerText()).includes('Japandi'),'Unexpected style');await p.locator('.ci-concept-card').first().click();await visible(p,'dialog.ci-dialog[open]');await p.keyboard.press('Escape');return 'Inspiration gallery and dialog';}},
+ {name:'materials',route:'material-catalogue.php',run:async p=>{await visible(p,'.material-library-card');check(await p.locator('.material-library-card').count()===2,'Material catalogue choices missing');await palette(p);return 'Material library choices';}},
+ {name:'hpl',route:'hpl-catalogue.php',run:async p=>{await visible(p,'.catalogue-hero');await visible(p,'.catalogue-browser');await palette(p);return 'HPL catalogue renders';}},
+ {name:'stone',route:'stone-catalogue.php',run:async p=>{await visible(p,'.catalogue-hero');await visible(p,'.catalogue-browser');await palette(p);return 'Stone catalogue renders';}},
  {name:'cabinet',route:'cabinet-designer/cabinet-designer.php',run:async p=>{await visible(p,'#id3-app');await hiddenFlag(p,'#canvas-loader');await p.locator('[data-step="2"]').click();await waitAttr(p,'#id3-app','data-studio-step','2');await visible(p,'[data-panel="2"]');await p.locator('[data-step="3"]').click();await waitAttr(p,'#id3-app','data-studio-step','3');await visible(p,'#designer-canvas');return 'Cabinet API/renderer startup and stages 2–3';}},
  {name:'home-configurator',route:'home-configurator/build.php',run:async p=>{await visible(p,'#hc');await hiddenFlag(p,'#hc-load');await p.locator('#hc-units').selectOption('mm');await p.locator('#stage-next').click();await waitAttr(p,'#hc','data-stage','build');await p.locator('#view').click();await waitAttr(p,'#view','data-wall-mode','full');await p.waitForFunction(()=>{try{return JSON.parse(localStorage.getItem('ideare-home-plan')).editor.wallMode==='full';}catch{return false;}});await p.reload({waitUntil:'domcontentloaded'});await hiddenFlag(p,'#hc-load');await waitAttr(p,'#hc','data-stage','build');await waitAttr(p,'#view','data-wall-mode','full');check(await p.locator('#hc-units').inputValue()==='mm','Unit did not persist');return '3D startup, units, wall toggle and draft restore';}},
- {name:'location',route:'pages/where-we-are.php',run:async p=>{await visible(p,'main');return 'Location page rendered; map provider checked manually';}}
+ {name:'location',route:'pages/where-we-are.php',run:async p=>{await visible(p,'main');await palette(p);return 'Location page rendered; map provider checked manually';}}
 ];
 async function saveReport(){await writeFile(path.join(out,'report.json'),JSON.stringify(report,null,2));}
 for(const [name,engine,options] of browsers){

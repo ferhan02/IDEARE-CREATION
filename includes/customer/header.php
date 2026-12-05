@@ -49,7 +49,7 @@ $customerRoot = $customerRoot ?? (
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/base.css">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/desktop.css" media="(min-width: 1200px)">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/tablet.css" media="(min-width: 768px) and (width < 1200px)">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/phone.css" media="(width < 768px)">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/responsive/phone.css?v=phase6-1" media="(width < 768px)">
 <?php if (in_array($idearePage, ['designer','home-configurator'], true)): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/studio/design-studio-popups.css?v=20261127-popup1">
 <script defer src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/studio/design-studio.js?v=20261201-phase2"></script>
@@ -110,6 +110,7 @@ $customerRoot = $customerRoot ?? (
 /* Also handle decorative labels created dynamically by homepage components. */
 (function () {
   'use strict';
+  if (['designer','home-configurator','materials','location'].includes(document.documentElement.dataset.idearePage)) return;
   const matches = [
     /^IDEARE\s*\/\s*ARCHITECTURE\s*&\s*INTERIOR\s*DESIGN$/i,
     /^SCROLL TO EXPLORE$/i,
@@ -165,6 +166,14 @@ $customerRoot = $customerRoot ?? (
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/editorial-type.css?v=20261204-editorial1">
 <?php endif; ?>
 <!-- IDEARE EDITORIAL TYPE PHASE 1 END -->
+<!-- IDEARE PHASE 6 HEAD BEGIN -->
+<?php if (in_array(($idearePage ?? ''), ['home','about','services','portfolio','materials','location'], true) || str_ends_with(($currentRoute ?? ''), '/pages/inspiration.php')): ?>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/editorial-identity.css?v=phase6-1">
+<?php endif; ?>
+<?php if (($idearePage ?? '') === 'home'): ?>
+<link rel="preload" as="image" fetchpriority="high" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/images/editorial-optimized/Homepage%20Hero.webp">
+<?php endif; ?>
+<!-- IDEARE PHASE 6 HEAD END -->
 </head>
 <body>
 <header class="site-header">
@@ -176,9 +185,9 @@ $customerRoot = $customerRoot ?? (
     <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="customer-site-navigation" aria-expanded="false">☰</button>
 
     <nav class="site-nav" id="customer-site-navigation" aria-label="Customer navigation">
-      <a href="<?= $customerRoot ?>index.php">Home</a>
-      <a href="<?= $customerRoot ?>public/pages/about.php">About Us</a>
-      <a href="<?= $customerRoot ?>public/pages/services.php">Services</a>
+      <a href="<?= $customerRoot ?>index.php"<?= ($idearePage ?? '') === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
+      <a href="<?= $customerRoot ?>public/pages/about.php"<?= ($idearePage ?? '') === 'about' ? ' aria-current="page"' : '' ?>>About Us</a>
+      <a href="<?= $customerRoot ?>public/pages/services.php"<?= ($idearePage ?? '') === 'services' ? ' aria-current="page"' : '' ?>>Services</a>
       <a data-icon="cabinet" href="<?= $customerRoot ?>index.php#cabinet-designer">Home/Cabinet Designer</a>
       <button class="theme-toggle site-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M8.2 14.7A7 7 0 1 1 15.8 14.7C14.7 15.5 14 16.5 14 18h-4c0-1.5-.7-2.5-1.8-3.3Z"/></svg>

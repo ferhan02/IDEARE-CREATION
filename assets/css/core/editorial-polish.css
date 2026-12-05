@@ -1,0 +1,55 @@
+/* IDEARE Phase 6 — precise final polish. Marketing pages only.
+   Retain the concept board, layout, original image colours and wheel controller. */
+html[data-theme][data-ideare-page] {
+  scrollbar-color: #a88b70 #e7d9c8;
+}
+html[data-theme="dark"][data-ideare-page] { scrollbar-color: #a88b70 #271f19; }
+/* The chrome is opaque; blurring the full-width sticky header is redundant. */
+html[data-theme][data-ideare-page] body .site-header {
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+}
+html[data-theme][data-ideare-page] body .site-header .site-nav a[aria-current="page"] {
+  color:var(--identity-ivory,#f4ece0);
+  text-decoration:underline; text-decoration-color:var(--identity-champagne,#c9aa8c);
+  text-decoration-thickness:1px; text-underline-offset:7px;
+}
+/* Preserve readable champagne CTAs over photography in both modes. */
+html[data-theme][data-ideare-page="home"] body main > #home-connect {
+  --ink:#f8f2e8; --accent:#dcc1a4; --muted:#eee1d0;
+  --ideare-control-border:#a08a74; --ui-control-hover:#443429;
+}
+html[data-theme][data-ideare-page="home"] body main > #home-connect .actions .btn.home-hero-ghost {
+  color:#f8f2e8!important; background:rgba(39,31,25,.38)!important; border-color:#b6a08a!important;
+}
+html[data-theme][data-ideare-page="home"] body main > #home-connect .actions .btn.home-hero-ghost:hover { background:rgba(39,31,25,.72)!important; }
+html[data-theme][data-ideare-page="home"] body main > #home-connect .eh-display em {color:#f8f2e8;}
+/* One continuous seam, independent of the scroll-exit scene's offset. */
+html[data-theme][data-ideare-page="home"] body main > #home.home-hero::after {
+  opacity:1; background:linear-gradient(to bottom,transparent 52%,var(--bg) 100%);
+  background:linear-gradient(to bottom,transparent 52%,color-mix(in srgb,var(--bg) 26%,transparent) 72%,color-mix(in srgb,var(--bg) 86%,transparent) 94%,var(--bg) 99%,var(--bg) 100%);
+}
+html[data-theme][data-ideare-page="home"] body main > #services-overview[data-services-cards] {background:var(--bg);border-top:0;}
+/* Only typography/flow: no fixed heights or overflow masking at narrow widths. */
+html[data-ideare-page] body main :is(.eh-copy,.ae-story-copy,.sx-hero-copy,.sx-guidance-result,.ci-detail-heading,.material-library-card,.visit-info) {min-width:0;overflow-wrap:break-word;}
+html[data-ideare-page] body main :is(.eh-copy,.ae-hero-copy,.sx-hero-copy,.visit-info) :is(h1,h2) {text-wrap:balance;}
+html[data-ideare-page] body main :is(.eh-copy,.ae-hero-copy,.sx-hero-copy,.visit-info) :is(.actions,.ae-actions,.sx-hero-actions,.visit-actions) {min-width:0;flex-wrap:wrap;}
+/* Maintain original material swatches. No filters, tint or colour remapping. */
+html[data-theme][data-ideare-page="materials"] body .catalogue-filter-panel :is(input,select) {background-color:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important;}
+html[data-theme][data-ideare-page="materials"] body .catalogue-filter-panel {background:var(--paper)!important;backdrop-filter:none;-webkit-backdrop-filter:none;}
+html[data-theme][data-ideare-page="materials"] body .material-card .material-image-wrap img {filter:none;}
+/* The active choice stays distinguishable without relying on motion. */
+html[data-theme][data-ideare-page] body main :is(.ae-link,.eh-text-link,.eh-service-link,.sx-aside-link):focus-visible {outline:2px solid var(--accent);outline-offset:4px;}
+@media(max-width:767px) {
+  html[data-ideare-page="home"] body #home .home-hero-actions .btn {max-width:100%;white-space:normal;text-align:center;}
+  html[data-ideare-page="home"] body #home #home-hero-title {overflow-wrap:normal;}
+  html[data-ideare-page="about"] body .ae-page .ae-chapter-nav {gap:2px 10px;}
+  html[data-ideare-page="location"] body .visit-actions {grid-template-columns:minmax(0,1fr);}
+  html[data-ideare-page="materials"] body .material-library-meta {flex-wrap:wrap;gap:8px;}
+  /* Allow long contact/CTA labels to wrap instead of clipping on small screens. */
+  html[data-ideare-page] body main :is(.ae-button,.sx-btn,.eh-text-link,.visit-actions .btn) {max-width:100%;white-space:normal;}
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-ideare-page] {scroll-behavior:auto!important;}
+  html[data-ideare-page] body :is(.site-header,.site-footer) {transition:none!important;}
+  html[data-ideare-page] body main :is(.eh-text-link,.eh-service-link,.ae-link,.ae-button,.sx-btn) > span[aria-hidden="true"] {transition:none!important;translate:none;}
+}
