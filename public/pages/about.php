@@ -43,7 +43,7 @@ foreach (['Design & Build', 'Property'] as $group) {
             <p class="ae-reference-paragraph" data-ae-reveal>We are a design and build studio that believes meaningful spaces come from human insight, thoughtful design and meticulous execution.</p>
             <p class="ae-reference-paragraph" data-ae-reveal>At IDEARE, we bring together architecture, interior design and construction in one seamless journey, with a focus on spaces that truly belong to the people who live, work and grow in them.</p>
         </div>
-        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('editorial-optimized/about-concept-staircase.webp') ?>" alt="" width="861" height="1011" fetchpriority="high" decoding="async"></div>
+        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('editorial-optimized/about-concept-staircase.webp') ?>?v=eadd37c5c618" alt="" width="1091" height="1402" fetchpriority="high" decoding="async"></div>
     </section>
     <section id="our-story" class="ae-chapter ae-story" aria-labelledby="ae-story-title">
         <nav class="ae-chapter-nav ae-reference-nav" aria-label="About page chapters">
