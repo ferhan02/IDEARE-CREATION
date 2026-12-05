@@ -16,6 +16,7 @@ $pageScripts = [
 ];
 $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
 $pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
+$pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -45,21 +46,20 @@ foreach (['Design & Build', 'Property'] as $group) {
         </div>
         <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('editorial-optimized/about-concept-staircase.webp') ?>?v=eadd37c5c618" alt="" width="1091" height="1402" fetchpriority="high" decoding="async"></div>
     </section>
-    <section id="our-story" class="ae-chapter ae-story" aria-labelledby="ae-story-title">
-        <div class="ae-wrap ae-story-grid">
-            <div class="ae-history" data-ae-reveal>
+    <section id="our-story" class="ae-chapter ae-story ae-reference-story" aria-labelledby="ae-story-title">
+        <div class="ae-wrap ae-reference-story-wrap">
+            <div class="ae-reference-story-meta" data-ae-reveal>
                 <p class="ae-kicker">Our story</p>
-                <div class="ae-year" aria-label="Established in 2007">2007<span>.</span></div>
-                <p class="ae-date">27 September 2007</p>
-                <div class="ae-history-line" aria-hidden="true"></div>
-                <p class="ae-small">From a small awarded contract to a wider range of construction and interior design work.</p>
+                <p class="ae-kicker">Since <time datetime="2007-09-27">2007</time></p>
             </div>
-            <div class="ae-story-copy">
-                <h2 id="ae-story-title" class="ae-display" data-ae-reveal>From small beginnings.<br><em>To bigger possibilities.</em></h2>
-                <p class="ae-lead" data-ae-reveal>IDEARE began as a construction and interior design company and has grown steadily into medium and large scale contracts.</p>
-                <p data-ae-reveal>Our project management consultancy, design expertise and in-house manufacturing help us connect the details from planning through to execution. We focus on practical solutions shaped around each client's space, requirements and budget.</p>
-                <a class="ae-link" href="#our-expertise" data-ae-reveal>Discover our integrated approach <span aria-hidden="true">↘</span></a>
+            <div class="ae-reference-story-grid">
+                <h2 id="ae-story-title" class="ae-display" data-ae-reveal>From small<br>beginnings.<br><em>To bigger<br>possibilities.</em></h2>
+                <div class="ae-reference-story-prose" data-ae-reveal>
+                    <p>IDEARE began as a construction and interior design company and has grown steadily into medium and large-scale contracts.</p>
+                    <p>Our design expertise, project management and in-house manufacturing connect every detail from planning through to execution.</p>
+                </div>
             </div>
+            <div class="ae-reference-story-rule ae-history-line" aria-hidden="true"></div>
         </div>
     </section>
     <section id="our-expertise" class="ae-chapter ae-expertise" aria-labelledby="ae-expertise-title">

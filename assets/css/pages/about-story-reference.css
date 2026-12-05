@@ -1,0 +1,78 @@
+/* IDEARE — Our Story, matched to the supplied editorial reference.
+   Scoped to this chapter only; the sticky header and wheel controller are unchanged. */
+html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story.ae-reference-story {
+  --story-bg:#f1e9dc;
+  --story-ink:#2a211b;
+  --story-copy:#625347;
+  --story-accent:#795537;
+  --story-line:#cbbba9;
+  background:var(--story-bg);
+  color:var(--story-ink);
+  padding:clamp(38px,6vw,115px) 0 clamp(18px,2vw,38px);
+  border:0;
+  gap:0;
+}
+html[data-theme="dark"][data-ideare-page="about"] body main.ae-page > #our-story.ae-reference-story {
+  --story-bg:#271f19;
+  --story-ink:#f4ece3;
+  --story-copy:#cbc3bb;
+  --story-accent:#cbaf98;
+  --story-line:#4a423b;
+}
+/* The reference uses one uninterrupted background, not an angular plane. */
+html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story.ae-reference-story::after {
+  content:none;display:none;animation:none!important;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-wrap {
+  width:86.4%;max-width:1800px;margin-inline:auto;min-width:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-meta {
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  margin:0 0 clamp(26px,4.75vw,92px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-meta .ae-kicker {
+  margin:0;color:var(--story-copy);font-size:clamp(11px,1.25vw,18px);
+  font-weight:500;line-height:1.4;letter-spacing:.25em;text-transform:uppercase;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-grid {
+  display:grid;grid-template-columns:minmax(0,59fr) minmax(0,41fr);
+  align-items:center;gap:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story #ae-story-title {
+  font-family:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif)!important;
+  font-size:clamp(38px,min(4.8vw,11svh),94px);
+  font-weight:500!important;font-style:normal;line-height:1.1;
+  letter-spacing:-.035em;text-wrap:initial;overflow-wrap:normal;
+  color:var(--story-ink);margin:0;padding:0;min-width:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story #ae-story-title em {
+  font-family:inherit!important;font-style:italic!important;font-weight:500!important;
+  color:var(--story-accent);line-height:inherit;letter-spacing:inherit;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-prose {
+  min-width:0;max-width:none;padding:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-prose p {
+  color:var(--story-copy);font-size:clamp(15px,1.5vw,28px);font-weight:400;
+  line-height:1.8;letter-spacing:normal;margin:0;max-width:none;
+  overflow-wrap:break-word;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-prose p + p {
+  margin-top:clamp(20px,2.7vw,52px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-rule {
+  height:1px;width:100%;border:0;background:var(--story-line);
+  margin:clamp(28px,5vw,96px) 0 0;transform-origin:left;
+}
+@media (max-width:767px), (max-width:1100px) and (orientation:portrait) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story.ae-reference-story {
+    padding:clamp(36px,8vw,64px) 0 clamp(30px,6vw,48px);min-height:0;
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-wrap {width:calc(100% - 44px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-meta {margin-bottom:28px;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-meta .ae-kicker {font-size:11px;letter-spacing:.19em;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-grid {grid-template-columns:minmax(0,1fr);gap:28px;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-story #ae-story-title {font-size:clamp(36px,8.5vw,64px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-prose p {font-size:clamp(15px,3.6vw,19px);line-height:1.7;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-story .ae-reference-story-rule {margin-top:32px;}
+}
