@@ -7,7 +7,7 @@ on:
         description: "Simulate only (leave unchecked to actually upload)"
         required: true
         type: boolean
-        default: false
+        default: true
       target_dir:
         description: "Confirmed InfinityFree website folder (must end with /)"
         required: true
@@ -32,12 +32,15 @@ jobs:
       FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
       IDEARE_TARGET: ${{ inputs.target_dir }}
       IDEARE_DRY_RUN: ${{ inputs.dry_run }}
-      IDEARE_STAGE: ${{ runner.temp }}/ideare-preview-site
     steps:
       - name: Get latest IDEARE files
         uses: actions/checkout@v6
         with:
           persist-credentials: false
+
+      - name: Set staging folder
+        run: |
+          echo "IDEARE_STAGE=${RUNNER_TEMP}/ideare-preview-site" >> "$GITHUB_ENV"
 
       - name: Prepare hosting-safe files and check destination
         run: python3 .github/scripts/prepare-preview.py prepare
