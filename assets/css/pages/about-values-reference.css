@@ -1,0 +1,106 @@
+/* IDEARE — What we believe, from the About concept board.
+   Only the existing #our-values chapter is affected. */
+html[data-theme][data-ideare-page="about"] body main.ae-page > #our-values.ae-reference-values {
+  --values-paper:#d5c5b6;
+  --values-shade-top:rgba(94,75,59,.46);
+  --values-shade-edge:rgba(117,96,79,.19);
+  --values-shade-bottom:rgba(116,94,76,.30);
+  --values-highlight:rgba(247,232,216,.43);
+  --values-ink:#28221c;
+  --values-copy:#40372e;
+  --values-accent:#795537;
+  --values-line:#9b826b;
+  --values-pad:clamp(24px,4.5svh,60px);
+  background:var(--values-paper);
+  background-image:
+    url('../../images/editorial-optimized/about-plaster-grain.webp'),
+    radial-gradient(ellipse 58% 65% at 0% 0%,var(--values-shade-top),transparent 100%),
+    linear-gradient(90deg,var(--values-shade-edge),transparent 34%),
+    radial-gradient(ellipse 75% 55% at 100% 100%,var(--values-shade-bottom),transparent 100%),
+    radial-gradient(ellipse 74% 61% at 72% 39%,var(--values-highlight),transparent 100%);
+  background-size:384px 384px,100% 100%,100% 100%,100% 100%,100% 100%;
+  background-position:0 0,center,center,center,center;
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-blend-mode:soft-light,normal,normal,normal,normal;
+  color:var(--values-ink);
+  padding:var(--values-pad) 0;
+  min-height:calc(100svh - var(--ideare-chapter-header,115px));
+  border:0;gap:0;
+}
+html[data-theme="dark"][data-ideare-page="about"] body main.ae-page > #our-values.ae-reference-values {
+  --values-paper:#30261f;
+  --values-shade-top:rgba(8,5,3,.33);
+  --values-shade-edge:rgba(15,10,7,.20);
+  --values-shade-bottom:rgba(8,5,3,.27);
+  --values-highlight:rgba(157,119,87,.16);
+  --values-ink:#f4ece0;
+  --values-copy:#e2d3c1;
+  --values-accent:#c9aa8c;
+  --values-line:#8b7663;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #our-values.ae-reference-values::after {
+  content:none;display:none;animation:none!important;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-wrap {
+  display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);
+  align-items:center;gap:clamp(24px,4vw,76px);
+  width:86.4%;max-width:1800px;margin-inline:auto;min-width:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-copy {min-width:0;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-kicker {
+  color:var(--values-ink);font-size:clamp(11px,.9vw,15px);font-weight:650;
+  letter-spacing:.22em;line-height:1.4;margin:0 0 clamp(14px,2.7svh,30px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values #ae-values-title {
+  font-family:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif)!important;
+  font-size:clamp(38px,min(5.2vw,8.5svh),88px);font-weight:500!important;
+  line-height:1.1;letter-spacing:-.035em;text-wrap:initial;
+  color:var(--values-accent);margin:0 0 clamp(22px,4svh,44px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values #ae-values-title em {
+  font:inherit!important;font-style:italic!important;color:inherit;
+  letter-spacing:inherit;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list {
+  display:grid;gap:clamp(15px,2.8svh,30px);margin:0;padding:0;list-style:none;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list li {
+  display:grid;grid-template-columns:clamp(52px,6vw,108px) minmax(0,1fr);gap:clamp(14px,2.1vw,38px);
+  align-items:stretch;min-width:0;margin:0;padding:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-value-icon {
+  display:grid;place-items:center;border-right:1px solid var(--values-line);
+  color:var(--values-accent);padding-right:clamp(9px,1.2vw,22px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-value-icon svg {
+  display:block;width:clamp(28px,3vw,55px);height:auto;aspect-ratio:1;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list h3 {
+  font-family:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif)!important;
+  font-weight:500!important;font-style:italic;font-size:clamp(25px,min(2.5vw,4.1svh),44px);
+  line-height:1.15;letter-spacing:-.025em;color:var(--values-ink);margin:0 0 5px;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list p {
+  font-size:clamp(15px,min(1.35vw,2.6svh),23px);line-height:1.48;
+  font-weight:400;color:var(--values-copy);margin:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-photo {
+  position:relative;width:100%;height:clamp(230px,calc(100svh - var(--ideare-chapter-header,115px) - 2 * var(--values-pad)),760px);
+  min-width:0;margin:0;overflow:hidden;background:#665447;
+  border:1px solid var(--values-line);border-radius:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-photo img {
+  position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center;
+}
+@media (max-width:767px), (max-width:1100px) and (orientation:portrait) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #our-values.ae-reference-values {
+    --values-pad:clamp(36px,8vw,64px);min-height:0;
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-wrap {
+    width:calc(100% - 44px);grid-template-columns:minmax(0,1fr);gap:32px;
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-values #ae-values-title {font-size:clamp(36px,8vw,65px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list h3 {font-size:clamp(25px,5.5vw,38px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list p {font-size:clamp(15px,3.7vw,19px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-photo {height:auto;aspect-ratio:1;}
+}

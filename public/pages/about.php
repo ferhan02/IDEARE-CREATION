@@ -17,6 +17,7 @@ $pageScripts = [
 $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
 $pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
 $pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
+$pageStyles[] = 'assets/css/pages/about-values-reference.css?v=values-reference1';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -62,14 +63,29 @@ foreach (['Design & Build', 'Property'] as $group) {
             <div class="ae-reference-story-rule ae-history-line" aria-hidden="true"></div>
         </div>
     </section>
-    <section id="our-values" class="ae-chapter ae-values" aria-labelledby="ae-values-title">
-        <div class="ae-wrap ae-values-grid">
-            <div><p class="ae-kicker" data-ae-reveal>Our philosophy</p><h2 id="ae-values-title" class="ae-display" data-ae-reveal>Good design deserves<br><em>good execution.</em></h2><p class="ae-lead" data-ae-reveal>Innovation, creativity and professionalism guide how we approach the work entrusted to us.</p><p data-ae-reveal>We believe in careful planning, responsible use of resources and modern construction methods where practical, creating lasting value for our clients and the communities we serve.</p></div>
-            <div class="ae-value-list" data-ae-reveal>
-                <details open><summary>Time.<span aria-hidden="true"></span></summary><p>We work towards completing each project in line with the agreed schedule.</p></details>
-                <details><summary>Quality.<span aria-hidden="true"></span></summary><p>We strive for high standards of workmanship and considered finishes.</p></details>
-                <details><summary>Progress.<span aria-hidden="true"></span></summary><p>We embrace relevant technology and modern project management methods to improve results.</p></details>
+    <section id="our-values" class="ae-chapter ae-values ae-reference-values" aria-labelledby="ae-values-title">
+        <div class="ae-wrap ae-reference-values-wrap">
+            <div class="ae-reference-values-copy">
+                <p class="ae-kicker" data-ae-reveal>What we believe / Our values</p>
+                <h2 id="ae-values-title" class="ae-display" data-ae-reveal><em>What we believe.</em></h2>
+                <ul class="ae-reference-values-list" aria-label="Our core values">
+                    <li data-ae-reveal>
+                        <span class="ae-value-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m24 9 18 9-18 9-18-9zM6 24l18 9 18-9M6 30l18 9 18-9"/></svg></span>
+                        <div><h3>People First</h3><p>Spaces for real lives and lasting value.</p></div>
+                    </li>
+                    <li data-ae-reveal>
+                        <span class="ae-value-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40V24m0 7C10 31 7 24 8 14c11 0 16 5 16 17ZM24 25C23 12 31 6 41 6c0 13-6 20-17 23m0 2L14 20m10 8L34 13"/></svg></span>
+                        <div><h3>Thoughtful Design</h3><p>Purposeful, functional and timeless.</p></div>
+                    </li>
+                    <li data-ae-reveal>
+                        <span class="ae-value-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 24c-4-6-7-9-12-9a9 9 0 0 0 0 18c5 0 8-3 12-9s7-9 12-9a9 9 0 0 1 0 18c-5 0-8-3-12-9Z"/></svg></span>
+                        <div><h3>Enduring Quality</h3><p>Built with care, detail and responsibility.</p></div>
+                    </li>
+                </ul>
             </div>
+            <figure class="ae-reference-values-photo ae-diagonal">
+                <img src="<?= $aeImage('editorial-optimized/about-values-architecture.webp') ?>?v=values1" alt="Sunlight and leaf shadows across a warm plaster facade and timber soffit" width="238" height="238" loading="lazy" decoding="async">
+            </figure>
         </div>
     </section>
     <section id="credentials" class="ae-chapter ae-credentials" aria-labelledby="ae-credentials-title">
