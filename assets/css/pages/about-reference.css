@@ -85,14 +85,6 @@ html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-referen
   position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;
   object-fit:cover;object-position:right 63%;transform:none;filter:none;
 }
-/* Keep the chapter links available without adding a second bar over the hero. */
-html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story > .ae-reference-nav {
-  position:static;inset:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
-  width:min(1440px,calc(100% - 36px));margin:0 auto clamp(20px,4vh,44px);padding:0 0 12px;
-  background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);gap:6px clamp(12px,2vw,30px);
-}
-html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story > .ae-reference-nav a {color:var(--muted);text-shadow:none;}
-html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story > .ae-reference-nav a:is(:hover,:focus-visible,[aria-current]) {color:var(--ink);}
 @media(max-width:767px), (max-width:1100px) and (orientation:portrait){
   html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero {
     grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "photo";min-height:0;
@@ -101,5 +93,62 @@ html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story > .ae-
   html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero #ae-title {font-size:clamp(35px,8.4vw,64px);}
   html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero .ae-reference-paragraph {font-size:clamp(15px,3.8vw,19px);line-height:1.56;}
   html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero > .ae-hero-image {aspect-ratio:287/337;height:auto;border-left:0;}
-  html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story > .ae-reference-nav {justify-content:flex-start;}
+}
+
+/* IDEARE ABOUT STICKY NAV V1 — a second row of the existing sticky header.
+   The wheel controller measures the complete header; no new scroll listener,
+   fixed overlay, or duplicate anchor offset. */
+html[data-theme][data-ideare-page="about"] {
+  --ae-header-nav-min:44px;
+  /* Initial anchor fallback before the existing wheel script measures it. */
+  --ideare-chapter-header:calc(var(--ideare-nav-height,70px) + var(--ae-header-nav-min) + 1px);
+  scroll-padding-top:0;
+}
+html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  justify-content:safe center;
+  gap:clamp(14px,2vw,34px);
+  width:100%;min-width:0;min-height:var(--ae-header-nav-min);
+  padding:0 clamp(16px,4vw,64px);
+  margin:0;
+  background:var(--identity-espresso,#271f19);
+  border-top:1px solid var(--identity-chrome-line,#5c4d40);
+  box-sizing:border-box;
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;
+  scroll-behavior:auto;
+}
+html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav::-webkit-scrollbar {display:none;}
+html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav a {
+  flex:0 0 auto;position:relative;display:inline-flex;align-items:center;
+  min-height:43px;white-space:nowrap;padding:0 3px;
+  color:var(--identity-chrome-muted,#d4c4b2);
+  font-size:13px;font-weight:500;line-height:1.25;
+  text-decoration:none;text-shadow:none;
+}
+html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav a::after {
+  content:'';position:absolute;left:3px;right:3px;bottom:7px;height:1px;
+  background:var(--identity-champagne,#c9aa8c);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 180ms ease;
+}
+html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav a:is(:hover,:focus-visible,[aria-current="location"]) {color:var(--identity-ivory,#f4ece0);}
+html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav a:is(:hover,:focus-visible,[aria-current="location"])::after {transform:scaleX(1);}
+html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav a:focus-visible {outline:2px solid var(--identity-champagne,#c9aa8c)!important;outline-offset:-3px;}
+@media(max-width:1199px) {
+  /* The existing collapsed main menu opens below the complete header. */
+  html[data-theme][data-ideare-page="about"] body .site-header .site-nav {
+    max-height:calc(100vh - var(--ideare-chapter-header) - 1px);
+    max-height:calc(100svh - var(--ideare-chapter-header) - 1px);
+    overflow-y:auto;
+  }
+}
+@media(max-width:767px) {
+  html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav {justify-content:flex-start;gap:18px;padding-inline:16px;}
+  html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav a {font-size:12px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav a::after {transition:none;}
 }

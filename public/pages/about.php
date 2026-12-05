@@ -11,11 +11,11 @@ $pageStyles = [
     'assets/css/pages/about-editorial.css?v=about-merge1',
 ];
 $pageScripts = [
-    'assets/js/pages/about-story.js?v=about-merge1',
+    'assets/js/pages/about-story.js?v=sticky-nav1',
     'assets/js/portfolio/portfolio-showcase.js?v=about-merge1',
 ];
 $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
-$pageStyles[] = 'assets/css/pages/about-reference.css?v=parchment2';
+$pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -46,9 +46,6 @@ foreach (['Design & Build', 'Property'] as $group) {
         <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('editorial-optimized/about-concept-staircase.webp') ?>?v=eadd37c5c618" alt="" width="1091" height="1402" fetchpriority="high" decoding="async"></div>
     </section>
     <section id="our-story" class="ae-chapter ae-story" aria-labelledby="ae-story-title">
-        <nav class="ae-chapter-nav ae-reference-nav" aria-label="About page chapters">
-        <a href="#about" data-ae-nav>About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-expertise" data-ae-nav>Expertise</a><a href="#our-values" data-ae-nav>Our values</a><a href="#credentials" data-ae-nav>Credentials</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a>
-    </nav>
         <div class="ae-wrap ae-story-grid">
             <div class="ae-history" data-ae-reveal>
                 <p class="ae-kicker">Our story</p>

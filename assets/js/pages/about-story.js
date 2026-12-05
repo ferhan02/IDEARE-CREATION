@@ -9,7 +9,15 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const header = document.querySelector('.site-header');
   const chapters = [...page.querySelectorAll(':scope > .ae-chapter')];
-  const nav = [...page.querySelectorAll('[data-ae-nav]')];
+  // IDEARE ABOUT STICKY NAV V1 — the chapter links now live in the header.
+  const chapterBar = header?.querySelector('.ae-header-nav');
+  const nav = [...(chapterBar || page).querySelectorAll('[data-ae-nav]')];
+  function keepActiveVisible(link) {
+    if (!chapterBar || chapterBar.scrollWidth <= chapterBar.clientWidth) return;
+    const item = link.getBoundingClientRect(), bar = chapterBar.getBoundingClientRect();
+    if (item.left < bar.left + 8) chapterBar.scrollLeft += item.left - bar.left - 8;
+    else if (item.right > bar.right - 8) chapterBar.scrollLeft += item.right - bar.right + 8;
+  }
   let frame = 0, io = null, lastCurrent = '';
   const mark = section => section.setAttribute('data-ae-seen','');
   for (const section of chapters) section.querySelectorAll('[data-ae-reveal]').forEach((el,i) => el.style.setProperty('--ae-delay',`${Math.min(i,4)*65}ms`));
@@ -30,7 +38,10 @@
     if (nearest && nearest.id !== lastCurrent) {
       lastCurrent = nearest.id;
       for (const link of nav) {
-        if (link.hash === '#'+lastCurrent) link.setAttribute('aria-current','location');
+        if (link.hash === '#'+lastCurrent) {
+          link.setAttribute('aria-current','location');
+          keepActiveVisible(link);
+        }
         else link.removeAttribute('aria-current');
       }
     }
