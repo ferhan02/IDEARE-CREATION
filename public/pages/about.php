@@ -17,6 +17,7 @@ $pageScripts = [
 $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
 $pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
 $pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
+$pageStyles[] = 'assets/css/pages/about-expertise-reference.css?v=expertise-reference1';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {

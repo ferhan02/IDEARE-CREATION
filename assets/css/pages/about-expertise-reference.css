@@ -1,0 +1,117 @@
+/* IDEARE — carry the About introduction's plaster surface and editorial
+   hierarchy into Expertise. Only this chapter is affected. */
+html[data-theme][data-ideare-page="about"] body main.ae-page > #our-expertise.ae-expertise {
+  --expertise-paper:#d5c5b6;
+  --expertise-shade-top:rgba(94,75,59,.46);
+  --expertise-shade-edge:rgba(117,96,79,.19);
+  --expertise-shade-bottom:rgba(116,94,76,.30);
+  --expertise-highlight:rgba(247,232,216,.43);
+  --ae-ink:#28221c;
+  --ae-muted:#40372e;
+  --ae-accent:#795537;
+  --ae-line:#a5917e;
+  --expertise-serif:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif);
+  color:var(--ae-ink);
+  background-color:var(--expertise-paper);
+  background-image:
+    url('../../images/editorial-optimized/about-plaster-grain.webp'),
+    radial-gradient(ellipse 58% 65% at 0% 0%,var(--expertise-shade-top),transparent 100%),
+    linear-gradient(90deg,var(--expertise-shade-edge),transparent 34%),
+    radial-gradient(ellipse 75% 55% at 100% 100%,var(--expertise-shade-bottom),transparent 100%),
+    radial-gradient(ellipse 74% 61% at 72% 39%,var(--expertise-highlight),transparent 100%);
+  background-size:384px 384px,100% 100%,100% 100%,100% 100%,100% 100%;
+  background-position:0 0,center,center,center,center;
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-blend-mode:soft-light,normal,normal,normal,normal;
+  padding:clamp(24px,4svh,48px) 0;
+  border:0;
+}
+html[data-theme="dark"][data-ideare-page="about"] body main.ae-page > #our-expertise.ae-expertise {
+  --expertise-paper:#30261f;
+  --expertise-shade-top:rgba(8,5,3,.33);
+  --expertise-shade-edge:rgba(15,10,7,.20);
+  --expertise-shade-bottom:rgba(8,5,3,.27);
+  --expertise-highlight:rgba(157,119,87,.16);
+  --ae-ink:#f4ece0;
+  --ae-muted:#e2d3c1;
+  --ae-accent:#c9aa8c;
+  --ae-line:#75604e;
+}
+/* Same side margins as Our Story; no coloured card backgrounds. */
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-wrap {
+  width:86.4%;max-width:1800px;margin-inline:auto;min-width:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-heading {
+  margin:0 0 clamp(20px,3.2svh,36px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-kicker {
+  color:var(--ae-ink);font-size:clamp(10px,.85vw,15px);font-weight:650;
+  letter-spacing:.24em;line-height:1.4;margin:0 0 clamp(12px,2svh,24px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise #ae-expertise-title {
+  font-family:var(--expertise-serif)!important;font-style:normal;font-weight:500!important;
+  font-size:clamp(35px,min(4.6vw,7.5svh),82px);line-height:1.08;
+  letter-spacing:-.04em;color:var(--ae-ink);text-wrap:initial;overflow-wrap:normal;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise #ae-expertise-title em {
+  font-family:inherit!important;font-style:italic!important;font-weight:500!important;
+  color:var(--ae-accent);line-height:inherit;letter-spacing:inherit;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-grid {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.2vw,40px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline {
+  min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.6svh,18px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline-image {
+  height:clamp(120px,min(26svh,15vw),285px);width:100%;min-width:0;
+  border:1px solid var(--ae-line);border-radius:0;clip-path:none;
+  background:var(--expertise-paper);overflow:hidden;
+}
+/* Preserve the existing diagonal entrance on the image frame, but remove
+   the extra scroll-driven zoom which crops the people in the photographs. */
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline-image img {
+  width:100%;height:100%;object-fit:cover;object-position:50% 56%;
+  transform:none;filter:none;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline:nth-child(2) .ae-discipline-image img {object-position:50% 50%;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline:hover .ae-discipline-image img {transform:scale(1.035);}
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline-copy {padding:0;min-width:0;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline h3 {
+  font-family:var(--expertise-serif)!important;font-weight:500!important;
+  font-size:clamp(28px,min(3vw,5.4svh),54px);line-height:1.12;
+  letter-spacing:-.035em;color:var(--ae-ink);margin:0 0 6px;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise :is(.ae-discipline,.ae-expertise-foot) p {
+  color:var(--ae-muted);font-size:clamp(14px,min(1.25vw,2.4svh),21px);
+  font-weight:400;line-height:1.55;overflow-wrap:break-word;
+}
+/* A fine editorial rule links the three disciplines and the existing CTA. */
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-foot {
+  border-top:1px solid var(--ae-line);padding-top:clamp(10px,1.8svh,20px);
+  margin-top:clamp(18px,3svh,34px);gap:16px;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-foot p {max-width:75ch;min-width:0;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-foot .ae-link {
+  color:var(--ae-ink);border-color:var(--ae-accent);flex-shrink:0;
+  font-size:clamp(13px,1vw,17px);font-weight:600;min-height:44px;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-foot .ae-link:is(:hover,:focus-visible) {color:var(--ae-accent);}
+@media(max-width:767px), (max-width:1100px) and (orientation:portrait) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #our-expertise.ae-expertise {min-height:0;padding:clamp(36px,8vw,64px) 0;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-wrap {width:calc(100% - 44px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise #ae-expertise-title {font-size:clamp(34px,7.4vw,62px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-grid {grid-template-columns:minmax(0,1fr);gap:28px;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline-image {height:auto;aspect-ratio:16/9;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline h3 {font-size:clamp(31px,5vw,44px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise :is(.ae-discipline,.ae-expertise-foot) p {font-size:clamp(15px,2.5vw,19px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-expertise-foot {flex-direction:column;align-items:flex-start;gap:6px;}
+}
+@media(min-width:600px) and (max-width:767px), (min-width:768px) and (max-width:1100px) and (orientation:portrait) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:24px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-expertise .ae-discipline-image img {transform:none;transition:none!important;}
+}
