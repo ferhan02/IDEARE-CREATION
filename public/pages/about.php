@@ -15,7 +15,7 @@ $pageScripts = [
     'assets/js/portfolio/portfolio-showcase.js?v=about-merge1',
 ];
 $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
-$pageStyles[] = 'assets/css/pages/about-reference.css?v=reference1';
+$pageStyles[] = 'assets/css/pages/about-reference.css?v=parchment2';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {

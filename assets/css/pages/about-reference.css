@@ -1,7 +1,11 @@
 /* IDEARE: match the original editorial concept board, About hero only.
    Keep chapter geometry stable for the existing wheel controller. */
 html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero {
-  --ae-reference-paper: #ded1c0;
+  --ae-reference-paper: #d5c5b6;
+  --ae-reference-shade-top: rgba(94,75,59,.46);
+  --ae-reference-shade-edge: rgba(117,96,79,.19);
+  --ae-reference-shade-bottom: rgba(116,94,76,.30);
+  --ae-reference-highlight: rgba(247,232,216,.43);
   --ae-reference-text: #28221c;
   --ae-reference-copy: #40372e;
   --ae-reference-edge: #b6a695;
@@ -20,6 +24,10 @@ html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-referen
 }
 html[data-theme="dark"][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero {
   --ae-reference-paper:#30261f;
+  --ae-reference-shade-top:rgba(8,5,3,.33);
+  --ae-reference-shade-edge:rgba(15,10,7,.20);
+  --ae-reference-shade-bottom:rgba(8,5,3,.27);
+  --ae-reference-highlight:rgba(157,119,87,.16);
   --ae-reference-text:#f4ece0;
   --ae-reference-copy:#e2d3c1;
   --ae-reference-edge:#655347;
@@ -34,7 +42,18 @@ html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-referen
   margin:0;
   padding:clamp(32px,6vh,88px) clamp(24px,4.5vw,86px) clamp(32px,6vh,88px) clamp(26px,7vw,134px);
   background:var(--ae-reference-paper);
-  background-image:linear-gradient(115deg,rgba(255,255,255,.035),transparent 65%,rgba(83,62,43,.045));
+  /* Warm parchment / fine plaster: grain over a soft, asymmetric light field.
+     Keep this on the copy panel only; no filter or overlay on the text/photo. */
+  background-image:
+    url('../../images/editorial-optimized/about-plaster-grain.webp'),
+    radial-gradient(ellipse 58% 65% at 0% 0%,var(--ae-reference-shade-top),transparent 100%),
+    linear-gradient(90deg,var(--ae-reference-shade-edge),transparent 34%),
+    radial-gradient(ellipse 75% 55% at 100% 100%,var(--ae-reference-shade-bottom),transparent 100%),
+    radial-gradient(ellipse 74% 61% at 72% 39%,var(--ae-reference-highlight),transparent 100%);
+  background-size:384px 384px,100% 100%,100% 100%,100% 100%,100% 100%;
+  background-position:0 0,center,center,center,center;
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat,no-repeat;
+  background-blend-mode:soft-light,normal,normal,normal,normal;
   color:var(--ae-reference-text);
   box-sizing:border-box;
 }
