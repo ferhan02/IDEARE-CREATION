@@ -71,11 +71,11 @@ foreach (['Design & Build', 'Property'] as $group) {
                 <h2 id="ae-values-title" class="ae-display" data-ae-reveal><em>What we believe.</em></h2>
                 <ul class="ae-reference-values-list" aria-label="Our core values">
                     <li data-ae-reveal>
-                        <span class="ae-value-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m24 9 18 9-18 9-18-9zM6 24l18 9 18-9M6 30l18 9 18-9"/></svg></span>
+                        <span class="ae-value-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="13" r="7"/><path d="M3 38v-5a12 12 0 0 1 12-12h6a12 12 0 0 1 12 12v5M31 6a7 7 0 0 1 0 14M36 23a12 12 0 0 1 9 12v3"/></svg></span>
                         <div><h3>People First</h3><p>Spaces for real lives and lasting value.</p></div>
                     </li>
                     <li data-ae-reveal>
-                        <span class="ae-value-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40V24m0 7C10 31 7 24 8 14c11 0 16 5 16 17ZM24 25C23 12 31 6 41 6c0 13-6 20-17 23m0 2L14 20m10 8L34 13"/></svg></span>
+                        <span class="ae-value-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3v4"/><circle cx="24" cy="11" r="3.5"/><path d="M21.3 13.4 6 45l7-6 11-23 11 23 7 6-15.3-31.6M8 31q16 10 32 0"/></svg></span>
                         <div><h3>Thoughtful Design</h3><p>Purposeful, functional and timeless.</p></div>
                     </li>
                     <li data-ae-reveal>
