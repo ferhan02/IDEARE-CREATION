@@ -17,7 +17,6 @@ $pageScripts = [
 $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
 $pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
 $pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
-$pageStyles[] = 'assets/css/pages/about-expertise-reference.css?v=expertise-reference1';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -61,17 +60,6 @@ foreach (['Design & Build', 'Property'] as $group) {
                 </div>
             </div>
             <div class="ae-reference-story-rule ae-history-line" aria-hidden="true"></div>
-        </div>
-    </section>
-    <section id="our-expertise" class="ae-chapter ae-expertise" aria-labelledby="ae-expertise-title">
-        <div class="ae-wrap ae-expertise-wrap">
-            <header class="ae-expertise-heading" data-ae-reveal><p class="ae-kicker">Our integrated expertise</p><h2 id="ae-expertise-title" class="ae-display">Different disciplines.<br><em>One shared vision.</em></h2></header>
-            <div class="ae-expertise-grid" data-ae-reveal>
-                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('editorial-optimized/Services/Construction.webp') ?>" alt="Construction work illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Build.</h3><p>Construction, development and coordinated project implementation.</p></div></article>
-                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('editorial-optimized/Services/Consultation.webp') ?>" alt="Design and consultation illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Design.</h3><p>Space planning, interior design and thoughtful material decisions.</p></div></article>
-                <article class="ae-discipline"><div class="ae-discipline-image ae-diagonal"><img src="<?= $aeImage('editorial-optimized/Services/Cabinetry.webp') ?>" alt="Cabinetry manufacturing illustration" loading="lazy" decoding="async"></div><div class="ae-discipline-copy"><h3>Create.</h3><p>Custom cabinetry, furnishings and in-house manufacturing.</p></div></article>
-            </div>
-            <div class="ae-expertise-foot" data-ae-reveal><p>One team, with project management and maintenance expertise connecting the disciplines.</p><a class="ae-link" href="services.php">Explore our services <span aria-hidden="true">↗</span></a></div>
         </div>
     </section>
     <section id="our-values" class="ae-chapter ae-values" aria-labelledby="ae-values-title">
