@@ -1,0 +1,60 @@
+/* IDEARE — Connect chapter only. Original supplied architectural photograph. */
+html[data-theme][data-ideare-page="about"] body main.ae-page > #connect.ae-connect {
+  --ae-ink:#f8f2e8;
+  --ae-muted:#eee3d7;
+  --ae-accent:#d9b99a;
+  --ae-line:#c9aa8c;
+  color:var(--ae-ink);
+  background-color:#30261f;
+  background-image:linear-gradient(90deg,rgba(25,18,13,.54) 0%,rgba(25,18,13,.36) 42%,rgba(25,18,13,.10) 68%,rgba(25,18,13,0) 100%),url('../../images/editorial-optimized/about-connect-dining.webp?v=d8bf3ced55a0');
+  background-size:cover;
+  background-position:right bottom;
+  background-repeat:no-repeat;
+  background-attachment:scroll;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #connect.ae-connect::after {
+  display:none;content:none;animation:none!important;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-connect-grid {
+  width:86.4%;max-width:1800px;
+  grid-template-columns:minmax(0,1fr);gap:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-connect-grid > div {
+  min-width:0;max-width:min(100%,54vw,950px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-kicker {color:#f8f2e8;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect #ae-connect-title {
+  color:#f8f2e8;font-family:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif)!important;
+  font-weight:500!important;font-size:clamp(40px,min(4.7vw,9svh),88px);
+  text-wrap:initial;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect #ae-connect-title em {font-family:inherit!important;font-style:italic!important;color:#e7c7a5;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-lead {
+  color:#f8f2e8;max-width:42ch;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-button {
+  background:#c9aa8c;color:#241b15;border:1px solid #c9aa8c;border-radius:2px;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-button:hover {background:#e7c7a5;color:#241b15;border-color:#e7c7a5;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-link {
+  color:#f8f2e8;border:1px solid #c9aa8c;padding:12px 21px;border-radius:2px;
+  background:rgba(25,18,13,.30);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-link:hover {background:#f8f2e8;color:#241b15;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #connect a:focus-visible {outline:2px solid #f8f2e8;outline-offset:4px;}
+@media(max-width:1100px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #connect.ae-connect {
+    background-image:linear-gradient(90deg,rgba(25,18,13,.72),rgba(25,18,13,.52) 55%,rgba(25,18,13,.20)),url('../../images/editorial-optimized/about-connect-dining.webp?v=d8bf3ced55a0');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-connect-grid > div {max-width:min(100%,700px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #connect #ae-connect-title {font-size:clamp(38px,6.4vw,72px);}
+}
+@media(max-width:767px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #connect.ae-connect {
+    background-position:80% bottom;
+    background-image:linear-gradient(90deg,rgba(25,18,13,.78),rgba(25,18,13,.67)),url('../../images/editorial-optimized/about-connect-dining.webp?v=d8bf3ced55a0');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-connect-grid {width:calc(100% - 44px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #connect #ae-connect-title {font-size:clamp(36px,8vw,58px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-actions {gap:12px;}
+}

@@ -19,6 +19,7 @@ $pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
 $pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
 $pageStyles[] = 'assets/css/pages/about-values-reference.css?v=values-flat2';
 $pageStyles[] = 'assets/css/pages/about-credentials-reference.css?v=company-profile2';
+$pageStyles[] = 'assets/css/pages/about-connect-reference.css?v=d8bf3ced55a0';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
