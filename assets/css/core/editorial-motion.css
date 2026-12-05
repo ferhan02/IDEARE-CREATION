@@ -1,0 +1,111 @@
+/* IDEARE Phase 5 — architectural motion, not a second scrolling system.
+   The footer loads this only on public marketing routes. No section dimensions,
+   carousel transforms, map frames or material image colours are changed. */
+@keyframes im-rise {
+  from { opacity: .12; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes im-diagonal {
+  0% { opacity: .24; clip-path: polygon(0 0,0 0,0 0,0 100%); }
+  52% { opacity: 1; clip-path: polygon(0 0,76% 0,48% 100%,0 100%); }
+  100% { opacity: 1; clip-path: polygon(0 0,100% 0,100% 100%,0 100%); }
+}
+@keyframes im-soft-image { from { opacity: .35; } to { opacity: 1; } }
+@keyframes im-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-ideare-page] {
+    --im-ease: cubic-bezier(.22, .8, .22, 1);
+    --im-text: 480ms;
+    --im-image: 760ms;
+  }
+  /* Hero: one stagger, not a nested entrance on both copy and children.
+     The existing hero-exit script still owns the scroll-linked parent layer. */
+  html[data-ideare-page="home"] body #home .home-hero-copy { animation: none; }
+  html[data-ideare-page="home"] body #home .home-hero-copy > :is(.home-hero-kicker,h1,.home-hero-lead,.home-hero-actions) {
+    animation: im-rise 580ms var(--im-ease) backwards;
+  }
+  html[data-ideare-page="home"] body #home .home-hero-copy > h1 { animation-delay: 65ms; }
+  html[data-ideare-page="home"] body #home .home-hero-copy > .home-hero-lead { animation-delay: 130ms; }
+  html[data-ideare-page="home"] body #home .home-hero-copy > .home-hero-actions { animation-delay: 195ms; }
+  html[data-ideare-page="home"] body #home .home-hero-copy:focus-within > * { animation: none; }
+
+  /* One-shot entrances. data-im-enter is set only when visible, never used
+     to hide a pending element. The fill mode releases transforms at the end. */
+  html[data-ideare-page] body main [data-im-enter="copy"] > :is(h1,h2,p,.eyebrow,.eh-overline,.actions,.eh-text-link,.sx-overline,.sx-hero-actions,.sx-hero-signature,.visit-address,.visit-actions),
+  html[data-ideare-page] body main [data-im-enter="heading"],
+  html[data-ideare-page] body main [data-im-enter="card"] {
+    animation: im-rise var(--im-text) var(--im-ease) backwards;
+    animation-delay: var(--im-delay, 0ms);
+  }
+  html[data-ideare-page] body main [data-im-enter="copy"] > :is(h1,h2) { animation-delay: 45ms; }
+  html[data-ideare-page] body main [data-im-enter="copy"] > p:not(:first-child) { animation-delay: 100ms; }
+  html[data-ideare-page] body main [data-im-enter="copy"] > :is(.actions,.eh-text-link,.sx-hero-actions,.visit-address) { animation-delay: 145ms; }
+  html[data-ideare-page] body main [data-im-enter="copy"] > :is(.sx-hero-signature,.visit-actions) { animation-delay: 190ms; }
+  html[data-ideare-page] body main [data-im-enter="image"],
+  html[data-ideare-page] body main [data-im-enter="material"]::before {
+    animation: im-diagonal var(--im-image) var(--im-ease) backwards;
+    animation-delay: var(--im-delay, 0ms);
+  }
+  html[data-ideare-page] body main [data-im-enter="material"] > * {
+    animation: im-rise var(--im-text) var(--im-ease) backwards;
+    animation-delay: calc(var(--im-delay, 0ms) + 80ms);
+  }
+  /* Do not override the old About controller: refine its existing triggers.
+     Phase 4 removed the permanent angular crop, so the final wipe is rectangular. */
+  html[data-ideare-page="about"] body .ae-motion .ae-chapter[data-ae-seen] [data-ae-reveal] {
+    animation: im-rise 530ms var(--im-ease) backwards;
+    animation-delay: var(--ae-delay, 0ms);
+  }
+  html[data-ideare-page="about"] body .ae-motion .ae-chapter[data-ae-seen] .ae-diagonal {
+    animation: im-diagonal 820ms var(--im-ease) backwards;
+  }
+  html[data-ideare-page="about"] body .ae-motion .ae-chapter[data-ae-seen] .ae-history-line {
+    animation: im-rule 640ms var(--im-ease) backwards;
+  }
+  html[data-ideare-page="about"] body .ae-motion :is(.ae-story,.ae-values)[data-ae-seen]::after {
+    animation-duration: 660ms;
+    animation-timing-function: var(--im-ease);
+  }
+  /* Existing Services controller swaps content and removes its transition
+     class after 550ms. Finish the new entrance inside that existing window. */
+  html[data-ideare-page="services"] body .sx-service-stage.is-transitioning :is(.sx-service-aside,.sx-process-area) {
+    animation: im-rise 340ms var(--im-ease) backwards;
+  }
+  html[data-ideare-page="services"] body .sx-service-stage.is-transitioning .sx-process-area { animation-delay: 55ms; }
+  html[data-ideare-page="services"] body .sx-hero-image { animation: im-diagonal 820ms var(--im-ease) backwards; }
+  /* A keyboard-focused target must not be obscured by a reveal. */
+  html[data-ideare-page] body main [data-im-enter]:focus-within,
+  html[data-ideare-page] body main [data-im-enter]:focus-within > *,
+  html[data-ideare-page] body main [data-im-enter]:focus-within::before,
+  html[data-ideare-page="about"] body .ae-motion .ae-chapter:focus-within [data-ae-reveal],
+  html[data-ideare-page="services"] body .sx-service-stage.is-transitioning :is(.sx-service-aside,.sx-process-area):focus-within { animation: none; }
+
+  /* Tiny, tactile CTA accents. No magnetic cursor, floating cards, or motion
+     on the actual draggable gallery, orbit or configurator controls. */
+  html[data-ideare-page] body main :is(.eh-text-link,.eh-service-link,.ae-link,.ae-button,.sx-btn,.visit-actions .btn) > span[aria-hidden="true"] {
+    display: inline-block;
+    transition: translate 180ms var(--im-ease);
+  }
+  html[data-ideare-page] body main :is(.eh-text-link,.eh-service-link,.ae-link,.ae-button,.sx-btn,.visit-actions .btn):active { scale: .985; }
+  @media (hover: hover) and (pointer: fine) {
+    html[data-ideare-page] body main :is(.eh-text-link,.eh-service-link,.ae-link,.ae-button,.sx-btn,.visit-actions .btn):is(:hover,:focus-visible) > span[aria-hidden="true"] { translate: 3px -2px; }
+  }
+  /* Shorter fades on phones; avoid animating large clip-path surfaces on mobile. */
+  @media (max-width: 767px), (pointer: coarse) {
+    html[data-ideare-page] { --im-text: 320ms; --im-image: 360ms; }
+    html[data-ideare-page] body main [data-im-enter="image"],
+    html[data-ideare-page] body main [data-im-enter="material"]::before,
+    html[data-ideare-page="about"] body .ae-motion .ae-chapter[data-ae-seen] .ae-diagonal,
+    html[data-ideare-page="services"] body .sx-hero-image { animation-name: im-soft-image; animation-duration: 360ms; }
+    html[data-ideare-page="about"] body .ae-motion .ae-chapter[data-ae-seen] [data-ae-reveal] { animation-duration: 360ms; }
+    html[data-ideare-page="home"] body #home .home-hero-copy > :is(.home-hero-kicker,h1,.home-hero-lead,.home-hero-actions) { animation-duration: 400ms; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-ideare-page] body main [data-im-enter],
+  html[data-ideare-page] body main [data-im-enter] > *,
+  html[data-ideare-page] body main [data-im-enter]::before { animation: none!important; }
+  html[data-ideare-page="home"] body #home .home-hero-copy,
+  html[data-ideare-page="home"] body #home .home-hero-copy > * { animation: none!important; }
+}

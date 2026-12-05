@@ -102,4 +102,10 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/pages/editorial-inner.css?v=phase4-1">
 <?php endif; ?>
 <!-- IDEARE INNER PAGES PHASE 4 END -->
+<!-- IDEARE MOTION PHASE 5 BEGIN -->
+<?php if (in_array(($idearePage ?? ''), ['home', 'about', 'services', 'portfolio', 'materials', 'location'], true) || str_ends_with(($currentRoute ?? ''), '/pages/inspiration.php')): ?>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/editorial-motion.css?v=phase5-1">
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/editorial-motion.js?v=phase5-1"></script>
+<?php endif; ?>
+<!-- IDEARE MOTION PHASE 5 END -->
 </body></html>
