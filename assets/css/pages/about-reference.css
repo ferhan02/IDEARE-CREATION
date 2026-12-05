@@ -1,0 +1,86 @@
+/* IDEARE: match the original editorial concept board, About hero only.
+   Keep chapter geometry stable for the existing wheel controller. */
+html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero {
+  --ae-reference-paper: #ded1c0;
+  --ae-reference-text: #28221c;
+  --ae-reference-copy: #40372e;
+  --ae-reference-edge: #b6a695;
+  display:grid;
+  grid-template-columns:minmax(0,57fr) minmax(0,43fr);
+  grid-template-areas:"copy photo";
+  align-items:stretch;
+  justify-content:stretch;
+  padding:0;
+  min-height:calc(100vh - var(--ideare-chapter-header,70px));
+  min-height:calc(100svh - var(--ideare-chapter-header,70px));
+  background:var(--ae-reference-paper);
+  color:var(--ae-reference-text);
+  border:0;
+  gap:0;
+}
+html[data-theme="dark"][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero {
+  --ae-reference-paper:#30261f;
+  --ae-reference-text:#f4ece0;
+  --ae-reference-copy:#e2d3c1;
+  --ae-reference-edge:#655347;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero > .ae-hero-copy {
+  grid-area:copy;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  width:100%;max-width:none;min-width:0;
+  margin:0;
+  padding:clamp(32px,6vh,88px) clamp(24px,4.5vw,86px) clamp(32px,6vh,88px) clamp(26px,7vw,134px);
+  background:var(--ae-reference-paper);
+  background-image:linear-gradient(115deg,rgba(255,255,255,.035),transparent 65%,rgba(83,62,43,.045));
+  color:var(--ae-reference-text);
+  box-sizing:border-box;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero > .ae-hero-copy > * {width:auto;max-width:100%;min-width:0;}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero .ae-kicker {
+  color:var(--ae-reference-text);font-size:clamp(10px,.85vw,15px);font-weight:650;letter-spacing:.24em;line-height:1.4;
+  margin:0 0 clamp(16px,2.5vh,30px);text-transform:uppercase;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero #ae-title {
+  font-family:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif)!important;
+  font-size:clamp(39px,min(5.6vw,10vh),98px);
+  font-style:normal!important;font-weight:500!important;line-height:1.04;letter-spacing:-.045em;
+  text-wrap:initial;overflow-wrap:normal;
+  color:var(--ae-reference-text);
+  margin:0 0 clamp(20px,3.5vh,46px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero .ae-reference-paragraph {
+  color:var(--ae-reference-copy);font-size:clamp(15px,min(1.75vw,2.85vh),26px);font-weight:400;line-height:1.52;
+  max-width:690px;margin:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero .ae-reference-paragraph + .ae-reference-paragraph {margin-top:clamp(12px,2vh,24px);}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero > .ae-hero-image {
+  grid-area:photo;position:relative;inset:auto;order:initial;z-index:0;
+  width:100%;height:auto;min-height:0;margin:0;align-self:stretch;
+  border:0;border-left:1px solid var(--ae-reference-edge);border-radius:0;
+  clip-path:none;overflow:hidden;background:#665447;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero > .ae-hero-image img {
+  position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;
+  object-fit:cover;object-position:right 63%;transform:none;filter:none;
+}
+/* Keep the chapter links available without adding a second bar over the hero. */
+html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story > .ae-reference-nav {
+  position:static;inset:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  width:min(1440px,calc(100% - 36px));margin:0 auto clamp(20px,4vh,44px);padding:0 0 12px;
+  background:none;color:var(--ink);border:0;border-bottom:1px solid var(--line);gap:6px clamp(12px,2vw,30px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story > .ae-reference-nav a {color:var(--muted);text-shadow:none;}
+html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story > .ae-reference-nav a:is(:hover,:focus-visible,[aria-current]) {color:var(--ink);}
+@media(max-width:767px), (max-width:1100px) and (orientation:portrait){
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero {
+    grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "photo";min-height:0;
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero > .ae-hero-copy {padding:clamp(36px,8vw,64px) clamp(22px,7vw,48px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero #ae-title {font-size:clamp(35px,8.4vw,64px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero .ae-reference-paragraph {font-size:clamp(15px,3.8vw,19px);line-height:1.56;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #about.ae-reference-hero > .ae-hero-image {aspect-ratio:287/337;height:auto;border-left:0;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #our-story > .ae-reference-nav {justify-content:flex-start;}
+}

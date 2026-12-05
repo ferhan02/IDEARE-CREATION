@@ -15,6 +15,7 @@ $pageScripts = [
     'assets/js/portfolio/portfolio-showcase.js?v=about-merge1',
 ];
 $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
+$pageStyles[] = 'assets/css/pages/about-reference.css?v=reference1';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -34,21 +35,20 @@ foreach (['Design & Build', 'Property'] as $group) {
 }
 ?>
 <main class="ideare-about-page ae-page">
-    <nav class="ae-chapter-nav" aria-label="About page chapters">
-        <a href="#about" data-ae-nav>About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-expertise" data-ae-nav>Expertise</a><a href="#our-values" data-ae-nav>Our values</a><a href="#credentials" data-ae-nav>Credentials</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a>
-    </nav>
-    <section id="about" class="ae-chapter ae-hero" aria-labelledby="ae-title">
-        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('editorial-optimized/Concepts/Wabi Sabi/Wabi-Sabi Living Room.webp') ?>" alt="" fetchpriority="high" decoding="async"></div>
-        <div class="ae-hero-plane" aria-hidden="true"></div>
+    <section id="about" class="ae-chapter ae-hero ae-reference-hero" aria-labelledby="ae-title">
+        <!-- IDEARE ABOUT REFERENCE V1 -->
         <div class="ae-wrap ae-hero-copy">
-            <p class="ae-kicker ideare-about-brand" data-ae-reveal><span class="ideare-brand-lockup"><img class="ideare-combined-logo" src="<?= $aeImage('ideare-combined.png') ?>" alt="IDEARE Creation Design &amp; Build"></span></p>
-            <h1 id="ae-title" class="ae-display" data-ae-reveal>Crafted by people,<br><em>not process.</em></h1>
-            <p class="ae-lead" data-ae-reveal>Construction, interior design and in-house manufacturing, brought together to create spaces that belong to you.</p>
-            <div class="ae-actions" data-ae-reveal><a class="ae-button" href="#our-story">Discover our story <span aria-hidden="true">↘</span></a><a class="ae-link" href="#portfolio">Selected works <span aria-hidden="true">↗</span></a></div>
+            <p class="ae-kicker" data-ae-reveal>About IDEARE</p>
+            <h1 id="ae-title" class="ae-display" data-ae-reveal>Crafted by people,<br>not process.</h1>
+            <p class="ae-reference-paragraph" data-ae-reveal>We are a design and build studio that believes meaningful spaces come from human insight, thoughtful design and meticulous execution.</p>
+            <p class="ae-reference-paragraph" data-ae-reveal>At IDEARE, we bring together architecture, interior design and construction in one seamless journey, with a focus on spaces that truly belong to the people who live, work and grow in them.</p>
         </div>
-        <a class="ae-next" href="#our-story" aria-label="Explore our story"><span></span> Discover IDEARE</a>
+        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('editorial-optimized/about-concept-staircase.webp') ?>" alt="" width="861" height="1011" fetchpriority="high" decoding="async"></div>
     </section>
     <section id="our-story" class="ae-chapter ae-story" aria-labelledby="ae-story-title">
+        <nav class="ae-chapter-nav ae-reference-nav" aria-label="About page chapters">
+        <a href="#about" data-ae-nav>About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-expertise" data-ae-nav>Expertise</a><a href="#our-values" data-ae-nav>Our values</a><a href="#credentials" data-ae-nav>Credentials</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a>
+    </nav>
         <div class="ae-wrap ae-story-grid">
             <div class="ae-history" data-ae-reveal>
                 <p class="ae-kicker">Our story</p>
