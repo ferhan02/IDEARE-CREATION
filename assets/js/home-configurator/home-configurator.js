@@ -8,14 +8,14 @@
 /* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
 /* IDEARE Phase 4: pure plan operations are imported rather than embedded in editor state. */
 import { copy, snap, rect, roomType, resizeRoofWalls, included, transformLot as transformPlanLot, snapWallStart, snapWallEnd, rotatePlacedQuarter } from './home-plan-geometry.js?v=4bfc90c15089e1f7';
-import { validatePlan } from './home-plan-validation.js?v=4498217a5bf19b37';
+import { validatePlan } from './home-plan-validation.js?v=single-doors-1';
 import {mountViewportControls} from '../studio/viewport-controls.js?v=20261203-1';
-import { createHomeScene } from './home-configurator-3d.js?v=wall-snap-turn-1';
-import {checkCandidate,checkTransition,openingSupported,geometryValid,knownType,openingHost,openingSill,openingHeight,demolitionCell,demolishSelection,demolitionTargets,roofMargins,ROOF_OVERHANG_MIN,ROOF_OVERHANG_MAX,ROOF_MARGIN_KEYS,roofCapColour} from './home-configurator-collision.js?v=phase2';
-import { mountBuildCatalogue, buildIcon } from './home-configurator-catalogue.js?v=door-placement-1';
+import { createHomeScene } from './home-configurator-3d.js?v=single-doors-1';
+import {checkCandidate,checkTransition,openingSupported,geometryValid,knownType,openingHost,openingSill,openingHeight,demolitionCell,demolishSelection,demolitionTargets,roofMargins,ROOF_OVERHANG_MIN,ROOF_OVERHANG_MAX,ROOF_MARGIN_KEYS,roofCapColour} from './home-configurator-collision.js?v=single-doors-1';
+import { mountBuildCatalogue, buildIcon } from './home-configurator-catalogue.js?v=single-doors-1';
 import {validUnit,unitLabel,toMetres,inputValue,formatLength,formatArea} from './home-configurator-units.js?v=1';
 import {isVehicle,snapVehicleAngle} from './home-vehicles.js?v=vehicles-1';
-import {hingedDoor,operableDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,rotatablePlaced,resizablePlaced} from './home-object-actions.js?v=radial-1';
+import {hingedDoor,operableDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,rotatablePlaced,resizablePlaced} from './home-object-actions.js?v=single-doors-1';
 (()=>{'use strict';const $=id=>document.getElementById(id),stage=$('plan'),fields=['lw','lh','side','end','shape','terrain','site','utilities','finish'];let floors=[[]],level=0,selected=-1,tool='Select',drag=null,ghost=null,undo=[],redo=[],settings={},wallMode='cutaway',roofView=false,scene=null,cameraDrag=null,touchPoints=new Map();const val=id=>+$(id).value, list=()=>floors[level];
 /* IDEARE ROOF LEVEL 20261202 */
 const roofItem=(t,item)=>t==='Roof'||item?.target==='Roof';

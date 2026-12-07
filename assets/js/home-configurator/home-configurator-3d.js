@@ -7,10 +7,11 @@
 /* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
 /* IDEARE_WALL_MAGNET_QUARTER_TURN_20261203 */
 import * as THREE from 'three';
-import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=radial-1';
+import {doorLayout,doorParts} from './home-door-styles.js?v=single-doors-1';
+import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=single-doors-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
 import {vehicleAsset,cloneVehicle} from './home-vehicle-models.js?v=vehicles-1';
-import {openingSill,openingHost,ROOF_OVERHANG,roofMargins,roofOuter,roofCapColour} from './home-configurator-collision.js?v=phase2';
+import {openingSill,openingHost,ROOF_OVERHANG,roofMargins,roofOuter,roofCapColour} from './home-configurator-collision.js?v=single-doors-1';
 import {ceilingCells} from './home-plan-ceilings.js?v=roof-level-1';
 import {upperGridCells,gridSegments} from './home-plan-active-grid.js?v=active-grid-1';
 import {floorSpec,floorSurface} from './home-floor-materials.js?v=1';
@@ -563,7 +564,14 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
      add(a+.035,spring/2,.07,spring,.20,frame);add(b-.035,spring/2,.07,spring,.20,frame);
      for(let j=0;j<18;j++){const u=a+len*j/18,v=a+len*(j+1)/18,t=(u+v)/2,top=spring+radius*Math.sqrt(Math.max(0,1-((t-mid)/(len/2))**2));add(t,top-.035,(v-u)+.006,.07,.20,frame);}
     }else{add(a+.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(b-.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(mid,high-.035,len,.07,.20,o.frameColor||'#765b46');}if(o.type==='Window'){add(mid,low+.035,len,.07,.20,o.frameColor||'#765b46');add(mid,low+hh/2,Math.max(.05,len-.12),Math.max(.05,hh-.12),.055,o.color||'#92c2d1',.55);add(mid,low+hh/2,.045,hh,.16,o.frameColor||'#765b46') }else if(hingedDoor(o)){
-     const col=o.color||'#ad8261',leaves=doorLeaves(o);for(const leaf of leaves){const pivot=new THREE.Group();pivot.position.set(leaf.x,0,leaf.z);pivot.rotation.y=-Math.atan2(leaf.dz,leaf.dx);wg.add(pivot);const span=leaf.width;register(box(pivot,span/2,hh/2,0,Math.max(.04,span-.015),Math.max(.05,hh-.09),.06,col,opacity),i,active&&!ghost);register(box(pivot,Math.max(.025,span-.09),Math.min(hh-.12,1.03),0,.065,.04,.13,'#c3ae8b',opacity),i,active&&!ghost);}
+     const col=o.color||'#ad8261',leaves=doorLeaves(o),parts=doorParts(o),layout=doorLayout(o),frame=o.frameColor||'#765b46';
+     const clear=Math.max(.01,len-.14),left=clear*layout.left,right=clear*layout.right,top=(hh-.09)*layout.top,leafH=Math.max(.05,hh-.09-top);
+     for(const [start,width] of [[a+.07,left],[b-.07-right,right]])if(width>.04){add(start+width/2,hh/2,width,hh-.09,.035,'#b9d1d3',.48);add(start===a+.07?start+width:start,hh/2,.045,hh,.15,frame);for(const q of [1,2])add(start+width/2,hh*q/3,width,.035,.07,frame);}
+     if(top>.02){add(a+.07+left+(clear-left-right)/2,hh-.07-top/2,clear-left-right,top,.035,'#b9d1d3',.48);add(a+.07+left+(clear-left-right)/2,hh-.07-top,clear-left-right,.045,.15,frame);}
+     for(const leaf of leaves){const pivot=new THREE.Group();pivot.position.set(leaf.x,0,leaf.z);pivot.rotation.y=-Math.atan2(leaf.dz,leaf.dx);wg.add(pivot);const span=leaf.width;
+      if(parts){const width=Math.max(.04,span-.015);for(const part of parts)register(box(pivot,(part.x+part.w/2)*width,.045+(part.y+part.h/2)*leafH,part.z,part.w*width,part.h*leafH,part.depth,part.color,opacity*part.alpha),i,active&&!ghost);}
+      else{register(box(pivot,span/2,hh/2,0,Math.max(.04,span-.015),Math.max(.05,hh-.09),.06,col,opacity),i,active&&!ghost);register(box(pivot,Math.max(.025,span-.09),Math.min(hh-.12,1.03),0,.065,.04,.13,'#c3ae8b',opacity),i,active&&!ghost);}
+     }
     }else if(o.style==='sliding'){
       // Two independent glazed panels. The right leaf slides behind the fixed left leaf.
       const frame=o.frameColor||'#765b46',glass=o.color||'#92c2d1',span=Math.max(.05,(len-.14)/2),leafH=Math.max(.05,hh-.09);

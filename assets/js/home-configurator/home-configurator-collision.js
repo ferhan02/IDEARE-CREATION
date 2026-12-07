@@ -5,7 +5,7 @@
 // The editor uses axis-aligned wall segments and rectangular footprints, like the
 // cabinet designer's footprint + vertical-envelope validation.
 import {isVehicle,validVehicle,vehicleBounds,vehicleOverlap} from './home-vehicles.js?v=vehicles-1';
-import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout} from './home-object-actions.js?v=radial-1';
+import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout} from './home-object-actions.js?v=single-doors-1';
 const EPS=.006, STOREY=3.2;
 export const ROOF_OVERHANG=.30; // from wall centreline, including half wall thickness
 export const ROOF_OVERHANG_MIN=.09, ROOF_OVERHANG_MAX=1.2;

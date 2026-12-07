@@ -592,6 +592,8 @@ const catalogue = {
   }
  ]
 };
+import {referenceDoors,referenceDoorArt} from './home-door-styles.js?v=single-doors-1';
+catalogue.doors.push(...referenceDoors);
 const doorGroups={doors:['door-room','door-exterior','door-garages'],'door-room':['door-single','door-double','door-sliding','door-folding']};
 const doorNames={'door-room':'Room','door-exterior':'Entry','door-garages':'Garage','door-single':'Single','door-double':'Double','door-sliding':'Sliding','door-folding':'Folding'};
 const doorParent=id=>Object.keys(doorGroups).find(k=>doorGroups[k].includes(id))||null;
@@ -607,6 +609,7 @@ const doorItems={
 /* IDEARE_PERSISTENT_BUILD_DOORS_20261203 */
 // Actual door thumbnails use a shared viewBox, material colours and front elevations.
 function doorArt(item){
+ const reference=referenceDoorArt(item);if(reference)return reference;
  const style=item.style||'single',garage=style==='garage',glass=['sliding','folding'].includes(style),double=style==='double',entry=item.id==='door-entry';
  const c=item.color,f=item.frameColor||(glass?'#414247':entry?'#514b44':'#8e7a65');
  const width=Number(item.width)|| (garage?2.4:glass?2.0:double?1.6:.9),height=Number(item.height)|| (garage?2.3:2.1);
