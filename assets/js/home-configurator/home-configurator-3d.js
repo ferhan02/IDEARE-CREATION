@@ -145,6 +145,8 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  const reducedMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
  const viewTarget=new THREE.Vector3();
  let viewAzimuth=azimuth,viewElevation=elevation,viewDistance=distance,cameraReady=false,cameraWasMoving=false;
+ // Keyboard translation is integrated by the renderer, not a second animation loop.
+ let walkX=0,walkZ=0,walkVX=0,walkVZ=0;
  // Persistent preview geometry is separate from the committed building, picks and history.
  const previewGroup=new THREE.Group();scene.add(previewGroup);
  const previewBoxGeometry=new THREE.BoxGeometry(1,1,1),previewEdgeGeometry=new THREE.EdgesGeometry(previewBoxGeometry);
@@ -759,14 +761,36 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
   }
   schedule();
  }
+ // Camera-only motion: floating-point translation, never plan/grid snapping.
+ // Integrate exponential velocity exactly over dt for consistent speed at 30/60/144 Hz.
+ function advanceWalk(dt){
+  const magnitude=Math.hypot(walkX,walkZ),speed=clamp(viewDistance*.85,3.5,65);
+  const vx=magnitude?walkX/magnitude*speed:0,vz=magnitude?walkZ/magnitude*speed:0;
+  const tau=magnitude?.045:.060;
+  const immediate=reducedMotion();
+  const blend=immediate?1:-Math.expm1(-dt/tau);
+  const dx=immediate?vx*dt:vx*dt+(walkVX-vx)*tau*blend;
+  const dz=immediate?vz*dt:vz*dt+(walkVZ-vz)*tau*blend;
+  walkVX+=(vx-walkVX)*blend;walkVZ+=(vz-walkVZ)*blend;
+  if(!magnitude&&Math.hypot(walkVX,walkVZ)<.015){walkVX=0;walkVZ=0;}
+  if(dx||dz){
+   const c=Math.cos(viewAzimuth),s=Math.sin(viewAzimuth),mx=dx*c-dz*s,mz=-dx*s-dz*c;
+   // Move both the displayed camera pivot and its destination by the same
+   // displacement. No second easing pass, grid quantisation or spring-back.
+   target.x+=mx;target.z+=mz;viewTarget.x+=mx;viewTarget.z+=mz;
+  }
+  return !!(magnitude||walkVX||walkVZ);
+ }
  function animateCamera(dt){
   const k=reducedMotion()?1:ease(dt,.055);
   viewTarget.set(approach(viewTarget.x,target.x,k),approach(viewTarget.y,target.y,k),approach(viewTarget.z,target.z,k));
   viewAzimuth=approach(viewAzimuth,azimuth,k);viewElevation=approach(viewElevation,elevation,k);viewDistance=approach(viewDistance,distance,k);
+  const walking=advanceWalk(dt);
   applyCamera();
-  return viewTarget.distanceToSquared(target)>0||viewAzimuth!==azimuth||viewElevation!==elevation||viewDistance!==distance;
+  return walking||viewTarget.distanceToSquared(target)>0||viewAzimuth!==azimuth||viewElevation!==elevation||viewDistance!==distance;
  }
- function stopCamera(){target.copy(viewTarget);azimuth=viewAzimuth;elevation=viewElevation;distance=viewDistance;}
+ function stopWalk(){const moving=!!(walkX||walkZ||walkVX||walkVZ);walkX=walkZ=walkVX=walkVZ=0;if(moving)schedule();}
+ function stopCamera(){stopWalk();target.copy(viewTarget);azimuth=viewAzimuth;elevation=viewElevation;distance=viewDistance;}
  /* Render only while something is changing; no continuous idle WebGL rendering. */
  const frameWaiters=[];
  function nextFrame(){return new Promise((resolve,reject)=>{frameWaiters.push({resolve,reject});schedule();});}
@@ -900,7 +924,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
 
  function orbit(dx,dy){azimuth-=dx*.007;elevation=clamp(elevation+dy*.006,0,Math.PI/2-.0001);updateCamera()}
  function pan(dx,dy){let m=distance*2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,host.clientHeight);let right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(Math.sin(azimuth),0,Math.cos(azimuth));target.addScaledVector(right,-dx*m);target.addScaledVector(forward,-dy*m/Math.max(.45,Math.sin(elevation)));updateCamera()}
- function walk(x,z,dt){const right=new THREE.Vector3(Math.cos(azimuth),0,-Math.sin(azimuth)),forward=new THREE.Vector3(-Math.sin(azimuth),0,-Math.cos(azimuth));let speed=clamp(distance*.45,2,32)*dt/Math.max(1,Math.hypot(x,z));target.addScaledVector(right,x*speed);target.addScaledVector(forward,z*speed);updateCamera()}
+ function walk(x,z){walkX=clamp(Number(x)||0,-1,1);walkZ=clamp(Number(z)||0,-1,1);schedule();}
  function zoom(factor){distance=clamp(distance*factor,2.5,Math.max(160,Math.hypot(...(model?.bounds.slice(0,2)||[20,30]))*5));updateCamera()}
  new ResizeObserver(resize).observe(host);new MutationObserver(()=>{rebuild();schedule()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});resize();
  // Ensure the canvas is ready before the browser's print snapshot.
@@ -908,7 +932,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
  window.addEventListener('afterprint',schedule);
  // Diagnostic marker: only set after this renderer has initialized.
  host.dataset.hcRenderer='smooth-grid-v2';
- return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview,objectDragPoint,resizeDragDelta,screenDragDelta,setArrowState,hoverArrow,roomLabelAt,setToolHover,nextFrame,waitForPreview};
+ return {setModel,point,hit,orbit,pan,zoom,fit,recenter,walk,stopWalk,stopCamera,focusSelected,wallDragPoint,marqueeHits,setDemolitionPreview,objectDragPoint,resizeDragDelta,screenDragDelta,setArrowState,hoverArrow,roomLabelAt,setToolHover,nextFrame,waitForPreview};
 }
 
 /* IDEARE WALL EDIT 20261202 */

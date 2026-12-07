@@ -14,7 +14,7 @@
     '<span class="hc-camera-mouse"><b>Left drag</b> Pan · <b>Right drag</b> Orbit</span>' +
     '<span class="hc-camera-mouse"><b>Scroll</b> Zoom · <b>WASD</b> Move</span>' +
     '<span class="hc-camera-touch"><b>Two fingers</b> Pan · <b>Pinch</b> Zoom</span>' +
-    '<span class="hc-camera-mouse"><b>Esc</b> Cancel</span>';
+    '<span class="hc-camera-mouse"><b>Esc</b> Cancel · <b>Del</b> Delete selected</span>';
   stage.append(camera);
   hint.removeAttribute('title');
   let hintTimer = 0, fadeTimer = 0, lastMessage = null, lastStage = null;

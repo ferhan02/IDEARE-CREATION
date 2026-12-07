@@ -342,19 +342,14 @@ stage.addEventListener('pointermove',ev=>{if(!scene)return;lastPointer=ev;if(tou
 });
 function finish(ev,cancel=false){stage.classList.remove('hc-collision-blocked');if(touchPoints.has(ev.pointerId)){touchPoints.delete(ev.pointerId);if(pair){if(touchPoints.size<2)pair=null;return}}if(cameraDrag&&cameraDrag.id===ev.pointerId){cameraDrag=null;stage.style.cursor=tool==='Select'?'grab':'crosshair';if(!cancel){lastPointer=ev;updatePreview(ev)}render();return}if(!drag||drag.id!==ev.pointerId)return;if(cancel){cancelEdit();render();return}if(drag.marquee){endMarquee(ev);return;}if(drag.objectEdit){endObjectEdit(ev);return;}if(drag.opening){endOpening(ev);return;}if(drag.lot||drag.demolish){if(JSON.stringify(floors)!==JSON.stringify(drag.beforeAll)){undo.push(drag.snapshot);if(undo.length>80)undo.shift();redo=[]}drag=null;render();return;}if(!drag.orig){if(drag.stamp){const p=point(ev)||(['Door','Window'].includes(tool)?scene.hit(ev,true)?.point:null);ghost=p?stampAt(ev,p):null;}else if(guideTools.has(tool)||tool==='Roof'){const p=point(ev);ghost=p?newShape(drag.p,p):null;}if(validShape(ghost)){record();place(ghost)}else { /* Invalid placement: no header error; the preview already indicates invalid geometry. */ }ghost=null;}else{if(!checkTransition(floors.map((v,i)=>i===level?drag.before:v),floors,bounds()))floors[level]=drag.before;else if(JSON.stringify(drag.before)!==JSON.stringify(list())){undo.push(drag.snapshot);if(undo.length>80)undo.shift();redo=[]}}drag=null;lastPointer=ev;updatePreview(ev);render()}
 stage.addEventListener('pointerup',e=>finish(e));stage.addEventListener('pointercancel',e=>finish(e,true));stage.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId||cameraDrag?.id===e.pointerId)finish(e,true)});stage.addEventListener('pointerleave',()=>{if(!drag&&!cameraDrag){clearToolHover();scene?.setArrowState(null,null);lastPointer=null;ghost=null;render()}});stage.addEventListener('wheel',e=>{e.preventDefault();if(drag?.objectEdit||drag?.opening)return;scene?.zoom(Math.exp(Math.max(-150,Math.min(150,e.deltaY))*.0025));lastPointer=e;if(!drag&&!cameraDrag){updatePreview(e);render()}},{passive:false});
-function keyboardTick(t){
- const dt=Math.max(0,Math.min(.05,(t-(keyboardTick.last??t))/1000));keyboardTick.last=t;
- if(movement.size){
-  if(!keyboardMovementAllowed())stopKeyboardMovement();
-  else{
-   const x=Number(movement.has('d'))-Number(movement.has('a')),z=Number(movement.has('w'))-Number(movement.has('s'));
-   if(x||z){scene.walk(x,z,dt);if(lastPointer&&!drag&&!cameraDrag&&isBuild()&&activeStage==='build'){const old=JSON.stringify(ghost);updatePreview(lastPointer);if(old!==JSON.stringify(ghost))render();}}
-   else scene.stopCamera();
-  }
- }
- requestAnimationFrame(keyboardTick);
+// The renderer owns the only camera animation clock. Key events change the
+// desired direction; no per-frame scene rebuild or grid-snapped ghost update.
+// The existing onCameraSettled callback refreshes placement/hover once stopped.
+function syncKeyboardMovement(){
+ const x=Number(movement.has('d'))-Number(movement.has('a'));
+ const z=Number(movement.has('w'))-Number(movement.has('s'));
+ scene?.walk(x,z);
 }
-requestAnimationFrame(keyboardTick);
 fields.forEach(k=>$(k).addEventListener('input',render));$('prev').onclick=()=>changeLevel(-1);$('next').onclick=()=>changeLevel(1);$('addFloor').onclick=()=>{if(floors.length>=8)return;cancelEdit();record();const top=floors.length-1,roof=floors[top].filter(o=>o.type==='Roof');floors[top]=floors[top].filter(o=>o.type!=='Roof');floors.push(roof);level=floors.length-1;roofView=false;resetLevelTool();render()};$('undo').onclick=()=>{cancelEdit();if(undo.length){redo.push(copy(state()));restore(undo.pop())}};$('redo').onclick=()=>{cancelEdit();if(redo.length){undo.push(copy(state()));restore(redo.pop())}};$('custom-finish').addEventListener('input',()=>{let c=$('custom-finish').value,sel=$('finish');let opt=sel.querySelector('[data-custom]');if(!opt){opt=new Option('Custom colour',c);opt.dataset.custom='1';sel.add(opt)}opt.value=c;sel.value=c;render()});$('finish').addEventListener('change',()=>{$('custom-finish').value=$('finish').value});$('applyFinish').onclick=()=>{if(list()[selected]){record();list()[selected].color=$('finish').value;if(['Door','Window'].includes(list()[selected].type))list()[selected].frameColor=$('finish').value;render()}};syncWallToggle();$('view').onclick=()=>{wallMode=wallModes[(wallModes.indexOf(wallMode)+1)%wallModes.length];syncWallToggle();render()};$('fit').onclick=()=>scene?.recenter();$('save').onclick=()=>saveDraft(true);$('share').onclick=async()=>{let url=location.href.split('#')[0]+'#plan='+encodeURIComponent(JSON.stringify(state()));try{await navigator.clipboard.writeText(url);$('status').textContent='Share link copied.'}catch(e){prompt('Copy your share link',url)}};$('report').onclick=()=>{if(!$('lead').reportValidity()){$('lead').scrollIntoView({behavior:'smooth'});return}window.print()};$('lead').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));try{let r=await fetch('submit.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contact:data,plan:state()})});let j=await r.json();if(!r.ok)throw Error(j.error||'Submission failed');$('leadStatus').textContent='Concept received. Reference: '+j.reference}catch(err){$('leadStatus').textContent=err.message}};const layout=document.querySelector('#hc .hc-layout');const fitDock=()=>{layout.style.setProperty('--hc-workspace-top',Math.ceil(layout.getBoundingClientRect().top+window.scrollY)+'px');layout.style.setProperty('--hc-footer-height',Math.ceil(document.querySelector('.site-footer')?.getBoundingClientRect().height||0)+'px');};fitDock();window.addEventListener('resize',fitDock);const dockObserver=new ResizeObserver(fitDock);dockObserver.observe(document.querySelector('#hc .hc-head'));dockObserver.observe(document.querySelector('#hc .hc-steps'));if(document.querySelector('.site-footer'))dockObserver.observe(document.querySelector('.site-footer'));refreshMeasurements();catalogue=mountBuildCatalogue({getUnit:()=>measurementUnit,activate:i=>selectTool(i.tool,i),cancel:()=>selectTool('Select'),onAction:id=>$(id)?.click(),available:i=>i.action==='addFloor'?floors.length<8:roofItem(i.tool,i)||(roofView?roofToolAllowed(i.tool,i):level===0||!['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite','Plant','Vehicle'].includes(i.tool))});$('eyedropper').onclick=()=>selectTool(tool==='Eyedropper'?'Select':'Eyedropper');$('hc-select').onclick=()=>selectTool('Select');$('hc-delete-tool').onclick=()=>selectTool(tool==='Delete'?'Select':'Delete');$('hc-paint-tool').onclick=()=>{if(activeStage==='build'){selectTool('Design');if(list()[selected])showDesign(selected)}};
 // Lot tools use the same model and history as the ordinary editor.
 const dialog=$('hc-lot-dialog'), content=$('hc-dialog-content');
@@ -506,11 +501,11 @@ const editingTarget=el=>el?.isContentEditable||el?.closest?.('input,textarea,sel
 // Camera keys are tracked independently of whichever element receives keyup.
 function cameraKeyId(e){return e.code&&e.code!=='Unidentified'?e.code:null;}
 function keyboardMovementAllowed(){
- return !!scene&&autosaveReady&&!document.hidden&&document.hasFocus()&&!$('hc').inert&&!dialog.open&&!editingTarget(document.activeElement)&&!drag?.objectEdit&&!drag?.opening&&!cameraDrag;
+ return !!scene&&autosaveReady&&!document.hidden&&document.hasFocus()&&!$('hc').inert&&!dialog.open&&!editingTarget(document.activeElement)&&!drag&&!cameraDrag&&!roomEditor;
 }
 function stopKeyboardMovement(force=false){
  const wasMoving=movement.size>0;movement.clear();cameraKeyCodes.clear();
- if(wasMoving||force){keyboardTick.last=null;scene?.stopCamera();}
+ if(wasMoving||force)scene?.stopCamera();else scene?.stopWalk();
 }
 function pressCameraKey(e,k){
  if(!keyboardMovementAllowed()||editingTarget(e.target)||e.ctrlKey||e.metaKey||e.altKey||e.isComposing){stopKeyboardMovement();return;}
@@ -518,15 +513,15 @@ function pressCameraKey(e,k){
  // A repeat from a key held during a focus change must not restart navigation.
  if(e.repeat)return;
  const id=cameraKeyId(e);if(id)cameraKeyCodes.set(id,k);
- movement.add(k);
+ movement.add(k);syncKeyboardMovement();
 }
 function releaseCameraKey(e){
  const id=cameraKeyId(e),k=(id&&cameraKeyCodes.get(id))||e.key?.toLowerCase();
  if(id)cameraKeyCodes.delete(id);
  if(!cameraKeys.has(k)||!movement.has(k))return;
  if(![...cameraKeyCodes.values()].includes(k))movement.delete(k);
- if(!movement.size)stopKeyboardMovement(true);
- else if((movement.has('d')===movement.has('a'))&&(movement.has('w')===movement.has('s')))scene?.stopCamera();
+ // Releasing the last key decelerates briefly; focus/visibility loss hard-stops.
+ syncKeyboardMovement();
 }
 // Capture phase runs even when inputs or another UI component stop propagation.
 window.addEventListener('keyup',releaseCameraKey,true);
@@ -534,12 +529,17 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)stopKeyboardMovement();
 },true);
 document.addEventListener('focusin',e=>{if(editingTarget(e.target)||dialog.open||!stage.contains(e.target))stopKeyboardMovement();},true);
-document.addEventListener('pointerdown',e=>{if(!stage.contains(e.target))stopKeyboardMovement();},true);
+// A pointer gesture owns the viewport until it ends; don't move the camera
+// beneath a placement, resize, selection, or drag.
+document.addEventListener('pointerdown',()=>stopKeyboardMovement(),true);
 document.addEventListener('visibilitychange',()=>stopKeyboardMovement(),true);
 window.addEventListener('pagehide',()=>stopKeyboardMovement(),true);
 window.addEventListener('pageshow',()=>stopKeyboardMovement(),true);
 for(const event of ['fullscreenchange','webkitfullscreenchange','pointerlockchange'])document.addEventListener(event,()=>stopKeyboardMovement(),true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(dialog.open)return;if(drag||tool!=='Select'||cameraDrag){e.preventDefault();cancelEdit();if(cameraDrag){let id=cameraDrag.id;cameraDrag=null;if(stage.hasPointerCapture?.(id))stage.releasePointerCapture(id)}selectTool('Select');return}if(resizeMode){resizeMode=false;render();return}if(selected!==-1&&activeStage==='build'){selected=-1;render();return}if(finalizing&&$('hc-final-panel').contains(document.activeElement))setFinalize(false);return}if(editingTarget(e.target)||dialog.open||e.altKey)return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(activeStage==='build'&&['z','y'].includes(k)){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click()}return;}if(cameraKeys.has(k)){pressCameraKey(e,k)}else if(k==='delete'&&activeStage==='build'){e.preventDefault();$('status').textContent='Use the Sledgehammer (K) to remove building elements.';}else if(activeStage==='build'&&['e','i','h','r','k','u','y'].includes(k)){e.preventDefault();if(e.repeat)return;if(k==='e'||k==='i')$('eyedropper').click();else if(k==='h')$('hc-select').click();else if(k==='r')$('hc-paint-tool').click();else if(k==='k')$('hc-delete-tool').click();else startLot(k==='u'?'house':'lot')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(dialog.open)return;if(drag||tool!=='Select'||cameraDrag){e.preventDefault();cancelEdit();if(cameraDrag){let id=cameraDrag.id;cameraDrag=null;if(stage.hasPointerCapture?.(id))stage.releasePointerCapture(id)}selectTool('Select');return}if(resizeMode){resizeMode=false;render();return}if(selected!==-1&&activeStage==='build'){selected=-1;render();return}if(finalizing&&$('hc-final-panel').contains(document.activeElement))setFinalize(false);return}if(editingTarget(e.target)||dialog.open||e.altKey)return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey){if(activeStage==='build'&&['z','y'].includes(k)){e.preventDefault();$(k==='y'||e.shiftKey?'redo':'undo').click()}return;}if(cameraKeys.has(k)){pressCameraKey(e,k)}else if(k==='delete'&&activeStage==='build'){
+ if(e.repeat||e.isComposing||e.defaultPrevented||editingTarget(document.activeElement)||!autosaveReady||$('hc').inert||tool!=='Select'||drag||cameraDrag||roomEditor||!list()[selected])return;
+ e.preventDefault();cancelEdit();record();removeAt(selected);render();$('status').textContent='Selection removed. Undo restores it.';
+}else if(activeStage==='build'&&['e','i','h','r','k','u','y'].includes(k)){e.preventDefault();if(e.repeat)return;if(k==='e'||k==='i')$('eyedropper').click();else if(k==='h')$('hc-select').click();else if(k==='r')$('hc-paint-tool').click();else if(k==='k')$('hc-delete-tool').click();else startLot(k==='u'?'house':'lot')}});
 window.addEventListener('blur',()=>{stopKeyboardMovement(true);cancelEdit();const id=cameraDrag?.id;cameraDrag=null;if(id!=null&&stage.hasPointerCapture?.(id))stage.releasePointerCapture(id);touchPoints.clear();pair=null;render()});
 const loader=$('hc-load'),studio=$('hc');loader.dataset.started='1';
  function loading(show,message='Preparing your design studio…'){if(show)stopKeyboardMovement();loader.hidden=!show;loader.setAttribute('aria-busy',String(show));$('hc-load-message').textContent=message;studio.inert=show;}
