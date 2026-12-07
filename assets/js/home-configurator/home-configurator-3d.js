@@ -7,6 +7,7 @@
 /* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
 /* IDEARE_WALL_MAGNET_QUARTER_TURN_20261203 */
 import * as THREE from 'three';
+import {isGate,gateBasis,gateLeaves,gatePanel,gatePosts,gateReference,gateHeight} from './home-gate-styles.js?v=1';
 import {doorLayout,doorParts,slidingGeometry,foldingLeaves,foldingParts,foldingTrackColour,referenceArch,archGeometry,entryReference,entryFixedParts,entryLeafParts,entryLeafHeight} from './home-door-styles.js?v=single-doors-1';
 import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=single-doors-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
@@ -433,7 +434,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   if(!layout){actionMenu.hidden=true;return;}
   actionMenu.hidden=false;actionMenu.style.width=layout.w+'px';actionMenu.style.height=layout.h+'px';
   actionMenu.style.transform=`translate3d(${Math.round(layout.x)}px,${Math.round(layout.y)}px,0)`;
-  for(const button of actionMenu.children){const id=button.dataset.action,index=ids.indexOf(id);button.hidden=index<0;if(index<0)continue;const p=layout.positions[index];button.style.left=p.x+'px';button.style.top=p.y+'px';button.style.width=button.style.height=layout.button+'px';if(id==='resize'){const label=model.resizeMode?'Finish resizing':'Resize using arrows';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(!!model.resizeMode));}if(id==='door'){const label=object.doorOpen===true?'Close door':'Open door';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(object.doorOpen===true));}if(id==='swing'||id==='hinge')button.setAttribute('aria-pressed',String(id==='swing'?object.swingReverse===true:object.hingeRight===true));}
+  for(const button of actionMenu.children){const id=button.dataset.action,index=ids.indexOf(id);button.hidden=index<0;if(index<0)continue;const p=layout.positions[index];button.style.left=p.x+'px';button.style.top=p.y+'px';button.style.width=button.style.height=layout.button+'px';if(id==='resize'){const label=model.resizeMode?'Finish resizing':'Resize using arrows';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(!!model.resizeMode));}if(id==='door'){const label=(object.doorOpen===true?'Close ':'Open ')+(isGate(object)?'gate':'door');button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(object.doorOpen===true));}if(id==='swing'||id==='hinge')button.setAttribute('aria-pressed',String(id==='swing'?object.swingReverse===true:object.hingeRight===true));}
 
  }
  function focusSelected(){const b=selectedBounds();if(!b)return;const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()),r=Math.max(.65,size.length()/2);target.set(c.x,c.y,c.z);distance=Math.max(3,r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.45*Math.max(1,1/camera.aspect));updateCamera();}
@@ -517,6 +518,18 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
   const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.position.set(o.x+o.w/2,y+.0755,o.y+o.h/2);mesh.receiveShadow=true;group.add(mesh);register(mesh,i,active);
  }
  function floorObject(o,i,y,active,ghost=false){if(isVehicle(o)){renderVehicle(o,i,y,active,ghost);return;}if(o.type==='Roof'&&!model.roofView)return;let x=o.x,z=o.y,w=o.w,d=o.h;
+  if(isGate(o)){
+   const b=gateBasis(o);if(b.len<.25)return;
+   const group=new THREE.Group();group.position.set(b.x,y,b.z);group.rotation.y=-Math.atan2(b.dz,b.dx);content.add(group);
+   const opacity=ghost?.55:1,h=gateHeight(o);
+   for(const p of gatePosts(o,b.len))register(box(group,p.u,p.y,p.z,p.w,p.h,p.d,p.color,opacity),i,active&&!ghost);
+   for(const leaf of gateLeaves(o,b.len)){
+    const pivot=new THREE.Group();pivot.position.set(leaf.u,.06,leaf.z);pivot.rotation.y=-Math.atan2(leaf.dz,leaf.du);group.add(pivot);
+    for(const p of gatePanel(o,leaf.width,h)){const m=box(pivot,p.x,p.y,p.z,p.w,p.h,p.d,p.color,opacity);m.rotation.z=p.angle;register(m,i,active&&!ghost);}
+   }
+   if(gateReference(o).mechanism==='slide')register(box(group,b.len/2,.018,.22,b.len,.036,.055,'#817d75',opacity),i,active&&!ghost);
+   if(active&&i===model.selected&&!ghost)corners(o,i,y);return;
+  }
   if(o.type==='Fence'){let horizontal=Math.abs(w)>=Math.abs(d),len=Math.abs(horizontal?w:d),a=Math.min(horizontal?x:z,horizontal?x+w:z+d),coord=horizontal?z:x;if(len<.01)return;let group=new THREE.Group();content.add(group);let color=o.color||'#a98d70',opacity=ghost?.55:1;let n=o.style==='gate'?Math.max(1,Math.ceil(len/.22)):Math.max(1,Math.ceil(len/1.2));for(let k=0;k<=n;k++){let at=a+len*k/n;register(box(group,horizontal?at:coord,y+.55,horizontal?coord:at,.12,1.1,.12,color,opacity),i,active&&!ghost)}for(let h of (o.style==='gate'?[.17,.96]:[.35,.85]))register(box(group,horizontal?a+len/2:coord,y+h,horizontal?coord:a+len/2,horizontal?len:.09,.09,horizontal?.09:len,color,opacity),i,active&&!ghost);if(active&&i===model.selected&&!ghost)corners(o,i,y);return;}
   if(w<.01||d<.01)return;let color=ghost&&model.placement?guideColor():(o.color||'#d9c7ac'),opacity=ghost?(model.placement ? .35 : .55):1,cx=x+w/2,cz=z+d/2;const group=new THREE.Group();content.add(group);
   if(o.type==='Column'){

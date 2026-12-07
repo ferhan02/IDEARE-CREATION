@@ -24,6 +24,7 @@ export function formatArea(m2,unit='mm'){const metric=validUnit(unit)==='mm',fac
 export function catalogueDetail(item,unit='m') {
  const len=m=>formatLength(m,unit);
  if(item.tool==='Vehicle'&&item.template)return `${len(item.template.w)} × ${len(item.template.h)}`;
+ if(item.tool==='Fence'&&item.id?.startsWith('gate-my-'))return `${len(item.width)} × ${len(item.height)}`;
  if(item.tool==='Wall')return len(item.height||2.8);
  if(item.tool==='Break wall')return `${len(1)} section`;
  if(item.tool==='Door')return `${len(item.width||.9)} × ${len(item.height||2.1)}`;
@@ -37,7 +38,7 @@ export function catalogueSpecs(item,unit='m') {
  case 'Window':return `${len(item.width||1.2)} W × ${len(item.height||1.2)} H · sill ${len(.9)}`;
  case 'Wall':return `${len(item.height||2.8)} high · ${len(.18)} thick`;
  case 'Foundation':return `${len(item.height||.18)} high · custom footprint`;
- case 'Fence':return `${len(1.1)} high · custom length`;
+ case 'Fence':return item.id?.startsWith('gate-my-')?`${len(item.width)} W × ${len(item.height)} H · ${item.mechanism==='fold'?'Folding':item.mechanism==='slide'?'Sliding':'Swing'}`:`${len(1.1)} high · custom length`;
  case 'Stairs':return `${len(3.2)} storey rise · custom footprint`;
  case 'Roof':return `Custom width and depth · ${item.style==='gable'?'gable':'flat'} roof`;
  default:return catalogueDetail(item,unit);

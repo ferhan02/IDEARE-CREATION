@@ -50,7 +50,7 @@ foreach($floors as $level=>$floor){
         if(array_key_exists('stairAxis',$o)&&($o['type']!=='Stairs'||!in_array($o['stairAxis'],['x','z'],true)))fail('Invalid stair direction',422);
         if(array_key_exists('stairReverse',$o)&&($o['type']!=='Stairs'||!is_bool($o['stairReverse'])))fail('Invalid stair direction',422);
         if(array_key_exists('floorTurn',$o)&&($o['type']!=='Tiles'||!is_int($o['floorTurn'])||$o['floorTurn']<0||$o['floorTurn']>3))fail('Invalid floor orientation',422);
-        foreach(['doorOpen','hingeRight','swingReverse'] as $key){if(array_key_exists($key,$o)&&($o['type']!=='Door'||!in_array($o['style']??'single',$key==='doorOpen'?['','single','double','sliding','folding']:['','single','double'],true)||!is_bool($o[$key])))fail('Invalid door pose',422);}
+        foreach(['doorOpen','hingeRight','swingReverse'] as $key){if(array_key_exists($key,$o)&&(!(($o['type']==='Door'&&in_array($o['style']??'single',$key==='doorOpen'?['','single','double','sliding','folding']:['','single','double'],true))||($key==='doorOpen'&&$o['type']==='Fence'&&($o['style']??'')==='gate'&&preg_match('/^gate-my-(0[1-9]|1[0-8])$/',(string)($o['catalogueId']??''))))||!is_bool($o[$key])))fail('Invalid door pose',422);}
         if(array_key_exists('sill',$o)){ $sill=$o['sill']; $height=$o['height']??1.2; if($o['type']!=='Window'||(!is_int($sill)&&!is_float($sill))||!is_finite((float)$sill)||$sill<0||(!is_int($height)&&!is_float($height))||!is_finite((float)$height)||$sill+max(.4,min(1.85,$height))>2.806)fail('Invalid window elevation',422); }
         $count++;
     }

@@ -593,9 +593,10 @@ const catalogue = {
  ]
 };
 import {referenceDoors,referenceDoorArt} from './home-door-styles.js?v=single-doors-1';
-catalogue.doors.push(...referenceDoors);
-const doorGroups={doors:['door-room','door-exterior','door-garages'],'door-room':['door-single','door-double','door-sliding','door-folding','door-arch']};
-const doorNames={'door-room':'Room','door-exterior':'Entry','door-garages':'Garage','door-single':'Single','door-double':'Double','door-sliding':'Sliding','door-folding':'Folding','door-arch':'Arch'};
+import {gateItems,gateArt} from './home-gate-styles.js?v=1';
+catalogue.doors.push(...referenceDoors,...gateItems);
+const doorGroups={doors:['door-room','door-exterior','door-garages','door-gate'],'door-room':['door-single','door-double','door-sliding','door-folding','door-arch']};
+const doorNames={'door-room':'Room','door-exterior':'Entry','door-garages':'Garage','door-single':'Single','door-double':'Double','door-sliding':'Sliding','door-folding':'Folding','door-arch':'Arch','door-gate':'Gate'};
 const doorParent=id=>Object.keys(doorGroups).find(k=>doorGroups[k].includes(id))||null;
 const doorItems={
  'door-single':catalogue.doors.filter(i=>!i.entry&&!['door-entry','door-garage'].includes(i.id)&&(!i.style||i.style==='single')),
@@ -604,6 +605,7 @@ const doorItems={
  'door-folding':catalogue.doors.filter(i=>i.style==='folding'),
  'door-arch':catalogue.doors.filter(i=>i.style==='arch'),
  'door-exterior':catalogue.doors.filter(i=>i.entry||i.id==='door-entry'),
+ 'door-gate':gateItems,
  'door-garages':catalogue.doors.filter(i=>i.style==='garage')
 };
 // Front-on architectural illustrations, with full-height proportions and contextual walls.
@@ -623,7 +625,7 @@ function doorArt(item){
  else {const panel=iw/count;for(let j=0;j<count;j++){const px=ix+j*panel,pad=Math.min(4,panel*.18),handle=double&&j===1?px+pad+1:px+panel-pad-3;art+=`<rect x="${px+pad}" y="${iy+5}" width="${Math.max(1,panel-pad*2)}" height="${ih*.36}" rx=".7" fill="none" stroke="#fff" stroke-opacity=".42"/><rect x="${px+pad}" y="${iy+ih*.57}" width="${Math.max(1,panel-pad*2)}" height="${ih*.34}" rx=".7" fill="none" stroke="#30281f" stroke-opacity=".33"/><path d="M${handle} ${iy+ih*.48}h3" stroke="#c4aa85" stroke-width="2.1" stroke-linecap="round"/>`;if(j)art+=`<path d="M${px} ${iy}v${ih}" stroke="${f}" stroke-width="1.6"/>`;}}
  return `<svg class="hc-door-art" viewBox="0 0 120 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M${Math.max(7,x-8)} 92H${Math.min(113,x+w+8)}" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round"/>${art}</svg>`;
 }
-export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#c6b49e';item={...item,color:safe(item.color),frameColor:item.frameColor?safe(item.frameColor):undefined};const c=item.color||'#c6b49e',s='#63574a',base='<path d="M7 34 32 20 58 28 33 43Z" fill="#d9cbb8"/>';let shape='';if(item.tool==='Door'&&(item.style!=='arch'||referenceDoorArt(item)))return doorArt(item);switch(item.tool){
+export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#c6b49e';item={...item,color:safe(item.color),frameColor:item.frameColor?safe(item.frameColor):undefined};const c=item.color||'#c6b49e',s='#63574a',base='<path d="M7 34 32 20 58 28 33 43Z" fill="#d9cbb8"/>';let shape='';if(item.tool==='Fence'&&gateArt(item))return gateArt(item);if(item.tool==='Door'&&(item.style!=='arch'||referenceDoorArt(item)))return doorArt(item);switch(item.tool){
  case 'Wall':case 'Break wall':{
   const low=item.height&&item.height<2, y=low?18:5;
   shape=`<path d="M9 ${y+13} 49 ${y} 55 ${y+3} 15 ${y+16}Z" fill="${c}"/><path d="M9 ${y+13} 15 ${y+16}V43L9 40Z" fill="${c}"/><path d="M15 ${y+16} 55 ${y+3}V30L15 43Z" fill="${c}"/><path d="M9 ${y+13} 15 ${y+16}V43" fill="none" stroke-opacity=".8"/>`;
@@ -668,6 +670,7 @@ function buildCategoryIcon(id, fallback) {
   'door-sliding': `<rect x="6" y="8" width="52" height="31" rx="1" class="hc-icon-glass"/><path d="M32 8v31M9 42H55M18 23h13m-4-4 4 4-4 4M46 23H33m4-4-4 4 4 4" class="hc-icon-accent"/>`,
   'door-folding': `<path d="M6 8H58V39H6Z" class="hc-icon-glass"/><path d="M6 8 19 13 32 8 45 13 58 8M19 13v21L6 39M19 34l13 5 13-5 13 5M32 8v31M45 13v21"/><path d="M29 24h6" class="hc-icon-accent"/>`,
   'door-arch': `<path d="M10 41V23a22 22 0 0 1 44 0V41H47V23a15 15 0 0 0-30 0V41Z" class="hc-icon-fill"/><path d="M7 41H20M44 41H57" class="hc-icon-thin"/>`,
+  'door-gate': `<path d="M5 41V9H10V41M54 41V9H59V41M10 15H54V36H10Z" class="hc-icon-fill"/><path d="M10 21H54M10 27H54M10 33H54M32 15V36" class="hc-icon-thin"/>`,
   // Equal-length isometric floor edges; both rear walls rise 17 units.
   walls: `<path d="M12 31.5 32 20 52 31.5 32 43Z" class="hc-icon-fill" stroke="none"/>
           <path d="M12 31.5V14.5L32 3V20Z" class="hc-icon-fill" stroke="none"/>

@@ -12,6 +12,7 @@ import { validatePlan } from './home-plan-validation.js?v=single-doors-1';
 import {mountViewportControls} from '../studio/viewport-controls.js?v=20261203-1';
 import { createHomeScene } from './home-configurator-3d.js?v=single-doors-1';
 import {checkCandidate,checkTransition,openingSupported,geometryValid,knownType,openingHost,openingSill,openingHeight,demolitionCell,demolishSelection,demolitionTargets,roofMargins,ROOF_OVERHANG_MIN,ROOF_OVERHANG_MAX,ROOF_MARGIN_KEYS,roofCapColour} from './home-configurator-collision.js?v=single-doors-1';
+import {isGate,gateHeight} from './home-gate-styles.js?v=1';
 import { mountBuildCatalogue, buildIcon } from './home-configurator-catalogue.js?v=single-doors-1';
 import {validUnit,unitLabel,toMetres,inputValue,formatLength,formatArea} from './home-configurator-units.js?v=1';
 import {isVehicle,snapVehicleAngle} from './home-vehicles.js?v=vehicles-1';
@@ -402,7 +403,7 @@ function rotatedOpeningCandidate(original,turned){
 function dimensionSpecs(o){
  const type=o.type,opening=['Door','Window'].includes(type),line=['Wall','Fence'].includes(type),editable=resizablePlaced(o),out=[];
  const add=(key,label,value,min,max,locked=false,angle=false)=>out.push({key,label,value,min,max,locked,angle});
- if(line){add('length','Length',Math.hypot(o.w,o.h),.5,100,!editable);add('height','Height',type==='Wall'?Number(o.height)||2.8:1.1,0,3.2,true);}
+ if(line){add('length','Length',Math.hypot(o.w,o.h),.5,100,!editable);add('height','Height',type==='Wall'?Number(o.height)||2.8:isGate(o)?gateHeight(o):1.1,isGate(o)?.8:0,isGate(o)?2.6:3.2,!isGate(o));}
  else if(opening){add('openingWidth','Width',Math.max(o.w,o.h),.4,100);add('height','Height',openingHeight(o),.4,type==='Door'?2.7:1.85);if(type==='Window')add('sill','Elevation',openingSill(o),0,2.4);}
  else {const min=['Stairs','Pool'].includes(type)?.5:.15;add('w',type==='Roof'?'Wall span W':'Width',o.w,min,100,!editable);add('h',type==='Roof'?'Wall span D':'Depth',o.h,min,100,!editable);
   if(type==='Roof'){add('roofRise','Height (rise)',o.style==='gable'?Math.min(2.6,Math.max(.55,Number(o.roofRise)||Math.min(o.w,o.h)*.30)):.18,.55,2.6,o.style!=='gable');add('roofBase','Elevation',2.84,0,3.2,true);roofMargins(o).forEach((m,i)=>add(ROOF_MARGIN_KEYS[i],['Overhang W','Overhang E','Overhang N','Overhang S'][i],m,ROOF_OVERHANG_MIN,ROOF_OVERHANG_MAX));}
