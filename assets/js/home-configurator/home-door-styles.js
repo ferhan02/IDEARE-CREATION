@@ -120,6 +120,17 @@ const foldingRows = [
 ];
 for(const [i,[name,pattern,color,frameColor,count,stack,width,trackColor]] of foldingRows.entries()) specs.push({id:`door-folding-reference-${String(i+1).padStart(2,'0')}`,name,pattern,color,frameColor,count,stack,trackColor,extra:'',tool:'Door',style:'folding',detail:'Wall opening',width,height:2.1,template:{label:name}});
 
+// IDEARE_ARCH_COLLECTION_20261207 — open passages, not operable door leaves.
+const archRows = [
+ ['Natural oak rectangular portal','square','#c4af8c',1.55,2.25,.10,.09,.00],
+ ['Dark walnut Roman arch','roman','#674630',.95,2.30,.10,.07,.24],
+ ['Dark timber pointed arch surround','pointed','#44352b',2.35,2.35,.31,.08,.23],
+ ['Black rounded-corner arch','rounded','#292b2b',.95,2.25,.085,.065,.18],
+ ['Glazed timber segmental arch','glazed','#a5774c',2.20,2.35,.23,.09,.12],
+ ['Stone arch with warm brass reveal','stone','#96938b',1.60,2.35,.14,.065,.31]
+];
+for(const [i,[name,pattern,color,width,height,jamb,header,rise]] of archRows.entries())specs.push({id:`door-arch-reference-${String(i+1).padStart(2,'0')}`,name,pattern,color,frameColor:color,width,height,jamb,header,rise,extra:'',tool:'Door',style:'arch',detail:'Open passage',template:{label:name}});
+
 export const referenceDoors=specs;
 const lookup=new Map(specs.map(s=>[s.id,s]));
 export const referenceDoor=o=>lookup.get(o?.catalogueId||o?.id);
@@ -288,8 +299,65 @@ function foldingReferenceArt(o){
  return `<svg class="hc-door-art" viewBox="0 0 120 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${art}</svg>`;
 }
 
+// Shared polygon cross-sections for the extruded 3D model and catalogue art.
+export function referenceArch(o){const s=referenceDoor(o);return s?.style==='arch'?s:null;}
+export function archGeometry(o,width,height){
+ const s=referenceArch(o);if(!s)return null;
+ const w=Number(width),h=Number(height);if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return [];
+ const f=safe(o.frameColor,s.frameColor),parts=[],j=w*s.jamb,crown=h*(1-s.header),rise=h*s.rise;
+ const push=(points,color=f,depth=.20,z=0,alpha=1)=>parts.push({points,color,depth,z,alpha});
+ const rect=(x,y,ww,hh,color=f,depth=.20,z=0,alpha=1)=>{if(ww>0&&hh>0)push([[x,y],[x+ww,y],[x+ww,y+hh],[x,y+hh]],color,depth,z,alpha);};
+ // Profile from left floor to right floor. The squared and rounded profiles
+ // retain a level head; the other profiles use a continuous curved crown.
+ function profile(inset=0,top=crown,r=rise){
+  const left=j+inset,right=w-j-inset,half=(right-left)/2;
+  const yAt=t=>{const a=Math.abs(t);if(s.pattern==='square')return top;
+   if(s.pattern==='rounded'){const u=Math.max(0,(a-.43)/.57);return top-r+r*Math.sqrt(Math.max(0,1-u*u));}
+   if(s.pattern==='pointed')return top-r+r*Math.pow(Math.max(0,1-a),.66);
+   return top-r+r*Math.sqrt(Math.max(0,1-t*t));};
+  const q=[[left,0]];
+  for(let i=0;i<=48;i++){const t=-1+2*i/48;q.push([left+(t+1)*half,yAt(t)]);}
+  q.push([right,0]);return q;
+ }
+ const body=profile();
+ // A single concave polygon has an unobstructed, floor-level opening.
+ const surround=[[0,0],[0,h],[w,h],[w,0],...body.slice().reverse()];
+ function trim(thickness,color,depth,z){const t=Math.min(thickness,j*.65,h*s.header*.75),outer=profile(-t,crown+t,rise);push([...outer,...body.slice().reverse()],color,depth,z);}
+ if(s.pattern==='glazed'){
+  push(surround,'#54878a',.035,0,.60);
+  const edge=Math.min(.065,w*.045,h*.045);
+  rect(0,0,edge,h);rect(w-edge,0,edge,h);rect(0,h-edge,w,edge);
+  // Solid lower pilasters, glazing above, and narrow mullions around the arch.
+  rect(0,0,j,h*.23);rect(w-j,0,j,h*.23);
+  for(const z of [-.107,.107]){
+   trim(Math.min(.065,j*.26),f,.018,z);
+   for(const y of [h*.23,h*.46,h*.69]){rect(edge,y,Math.max(.001,j-edge),edge*.48,f,.018,z);rect(w-j,y,Math.max(.001,j-edge),edge*.48,f,.018,z);}
+   for(const x of [w*.36,w*.50,w*.64]){const t=(x-w/2)/(w/2-j),v=crown-rise+rise*Math.sqrt(Math.max(0,1-t*t));rect(x-edge*.19,v,edge*.38,h-v,f,.018,z);}
+   for(const x of [j*.2,j*.5,j*.8,w-j*.8,w-j*.5,w-j*.2])rect(x,h*.025,Math.min(.009,w*.01),h*.18,'#88603e',.012,z);
+  }
+ }else{
+  push(surround);
+  if(s.pattern==='stone'){
+   // Warm reveal is fixed to the design; outer stone follows the colour picker.
+   trim(Math.min(.085,j*.45),'#b99963',.216,0);
+  }
+  if(s.pattern==='pointed'){
+   for(const z of [-.106,.106])for(const side of [0,w-j])for(let k=1;k<=3;k++)rect(side+j*k/4,h*.07,Math.min(.012,j*.04),h*.75,'#382c24',.012,z);
+  }
+  if(s.pattern==='roman')for(const z of [-.106,.106])trim(Math.min(.024,j*.2),'#80583c',.012,z);
+  if(s.pattern==='rounded')for(const z of [-.106,.106])for(const x of [0,w-j])rect(x,h*.72,j,.012,'#454747',.012,z);
+ }
+ return parts;
+}
+function archReferenceArt(o){
+ const s=referenceArch(o),w=Number(o.width)||s.width,h=Number(o.height)||s.height,scale=Math.min(91/w,74/h),x=60-w*scale/2,y=88;
+ const points=p=>p.map(([u,v])=>`${(x+u*scale).toFixed(3)},${(y-v*scale).toFixed(3)}`).join(' ');
+ const parts=archGeometry(o,w,h).filter(p=>p.z>=0);
+ return `<svg class="hc-door-art" viewBox="0 0 120 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M8 89H112" stroke="currentColor" stroke-opacity=".28"/>${parts.map(p=>`<polygon points="${points(p.points)}" fill="${p.color}" opacity="${p.alpha}"/>`).join('')}</svg>`;
+}
+
 // Closed elevation drawn from the same component list as the scene.
-export function referenceDoorArt(o){const s=referenceDoor(o);if(!s)return null;if(s.style==='sliding')return slidingReferenceArt(o);if(s.style==='folding')return foldingReferenceArt(o);const f=safe(o.frameColor,s.frameColor),layout=doorLayout(o),w=Math.min(88,74*(o.width||s.width)/(o.height||s.height)),h=74,x=(120-w)/2,y=13,inner=w-6,ih=h-3,l=inner*layout.left,r=inner*layout.right,t=ih*layout.top,lw=inner-l-r,lh=ih-t;
+export function referenceDoorArt(o){const s=referenceDoor(o);if(!s)return null;if(s.style==='sliding')return slidingReferenceArt(o);if(s.style==='folding')return foldingReferenceArt(o);if(s.style==='arch')return archReferenceArt(o);const f=safe(o.frameColor,s.frameColor),layout=doorLayout(o),w=Math.min(88,74*(o.width||s.width)/(o.height||s.height)),h=74,x=(120-w)/2,y=13,inner=w-6,ih=h-3,l=inner*layout.left,r=inner*layout.right,t=ih*layout.top,lw=inner-l-r,lh=ih-t;
  const rect=(x,y,w,h,c,alpha=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" opacity="${alpha}"/>`;
  let art=rect(x,y,3,h,f)+rect(x+w-3,y,3,h,f)+rect(x,y,w,3,f);
  for(const [sx,sw] of [[x+3,l],[x+w-3-r,r]])if(sw>0){art+=rect(sx,y+3,sw,ih,'#a6c5c9',.52)+rect(sx+sw-2,y+3,2,ih,f);for(const q of [1,2])art+=rect(sx,y+3+ih*q/3,sw,1.5,f);}

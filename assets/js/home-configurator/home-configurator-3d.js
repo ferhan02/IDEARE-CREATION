@@ -7,7 +7,7 @@
 /* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
 /* IDEARE_WALL_MAGNET_QUARTER_TURN_20261203 */
 import * as THREE from 'three';
-import {doorLayout,doorParts,slidingGeometry,foldingLeaves,foldingParts,foldingTrackColour} from './home-door-styles.js?v=single-doors-1';
+import {doorLayout,doorParts,slidingGeometry,foldingLeaves,foldingParts,foldingTrackColour,referenceArch,archGeometry} from './home-door-styles.js?v=single-doors-1';
 import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=single-doors-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
 import {vehicleAsset,cloneVehicle} from './home-vehicle-models.js?v=vehicles-1';
@@ -561,7 +561,17 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    if(o.stairReverse===true){group.position.set(2*cx,0,2*cz);group.rotation.y=Math.PI;}}else if(o.type==='Door'||o.type==='Window'){
    let near=findOpening(o,model.floors[Math.round(y/STOREY)]||[]);if(!near){register(box(group,cx,y+.05,cz,w,.1,d,o.type==='Door'?'#ad8261':'#8ab7c0',opacity),i,active&&!ghost)}
    else{let {axis,coord,a,b}=near,len=b-a,mid=(a+b)/2,low=openingSill(o),high=low+clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85),hh=high-low;const wg=new THREE.Group();wg.position.y=y;content.add(wg);let nearWall=near.wall;let center=axis==='x'?[mid,coord]:[coord,mid];const add=(along,vertical,width,height,dep,col,op=1)=>register(box(wg,axis==='x'?along:coord,vertical,axis==='x'?coord:along,axis==='x'?width:(ghost?Math.max(dep,.25):dep),height,axis==='x'?(ghost?Math.max(dep,.25):dep):width,col,op*opacity),i,active&&!ghost);
-    if(o.type==='Door'&&o.style==='arch'){
+    if(o.type==='Door'&&o.style==='arch'&&referenceArch(o)){
+     // The reference surround fills the rectangular wall cut itself, so no
+     // secondary generic curved wall infill is generated for these designs.
+     for(const part of archGeometry(o,len,hh)){
+      const shape=new THREE.Shape();part.points.forEach(([u,v],j)=>j?shape.lineTo(u,v):shape.moveTo(u,v));shape.closePath();
+      const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:part.depth,bevelEnabled:false}),material(part.color,part.alpha*opacity));
+      if(axis==='x')mesh.position.set(a,low,coord+part.z-part.depth/2);
+      else{mesh.rotation.y=-Math.PI/2;mesh.position.set(coord+part.z+part.depth/2,low,a);}
+      mesh.castShadow=part.alpha*opacity===1;mesh.receiveShadow=true;wg.add(mesh);register(mesh,i,active&&!ghost);
+     }
+    }else if(o.type==='Door'&&o.style==='arch'){
      const radius=Math.min(len/2,hh-.3),spring=high-radius,frame=o.frameColor||o.color||'#e7e2d9';
      add(a+.035,spring/2,.07,spring,.20,frame);add(b-.035,spring/2,.07,spring,.20,frame);
      for(let j=0;j<18;j++){const u=a+len*j/18,v=a+len*(j+1)/18,t=(u+v)/2,top=spring+radius*Math.sqrt(Math.max(0,1-((t-mid)/(len/2))**2));add(t,top-.035,(v-u)+.006,.07,.20,frame);}
@@ -668,7 +678,7 @@ function wallPiece(o,i,y,active,ghost,a,b,f){let info=wallInfo(o);a=a??info.a;b=
    [[0,visualTop]];
   function fill(parent,limit){for(const [low,high] of intervals)segment(parent,low,Math.min(high,limit));}
   fill(group,visualTop);
-  if(opening?.o.type==='Door'&&opening.o.style==='arch'&&wallHeight>=2.1){
+  if(opening?.o.type==='Door'&&opening.o.style==='arch'&&!referenceArch(opening.o)&&wallHeight>=2.1){
    const lo=opening.h.a,hi=opening.h.b,mid=(lo+hi)/2,high=clamp(Number(opening.o.height)||2.4,.4,2.7),radius=Math.min((hi-lo)/2,high-.3),spring=high-radius;
    // Add the curved infill above the arch, clipped to this wall segment.
    const shape=new THREE.Shape(),topAt=t=>spring+radius*Math.sqrt(Math.max(0,1-((t-mid)/((hi-lo)/2))**2));
