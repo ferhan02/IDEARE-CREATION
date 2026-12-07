@@ -7,7 +7,7 @@
 /* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
 /* IDEARE_WALL_MAGNET_QUARTER_TURN_20261203 */
 import * as THREE from 'three';
-import {doorLayout,doorParts,slidingGeometry} from './home-door-styles.js?v=single-doors-1';
+import {doorLayout,doorParts,slidingGeometry,foldingLeaves,foldingParts,foldingTrackColour} from './home-door-styles.js?v=single-doors-1';
 import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=single-doors-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
 import {vehicleAsset,cloneVehicle} from './home-vehicle-models.js?v=vehicles-1';
@@ -574,6 +574,18 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
       if(parts){const width=Math.max(.04,span-.015);for(const part of parts)register(box(pivot,(part.x+part.w/2)*width,.045+(part.y+part.h/2)*leafH,part.z,part.w*width,part.h*leafH,part.depth,part.color,opacity*part.alpha),i,active&&!ghost);}
       else{register(box(pivot,span/2,hh/2,0,Math.max(.04,span-.015),Math.max(.05,hh-.09),.06,col,opacity),i,active&&!ghost);register(box(pivot,Math.max(.025,span-.09),Math.min(hh-.12,1.03),0,.065,.04,.13,'#c3ae8b',opacity),i,active&&!ghost);}
      }
+    }else if(o.style==='folding'){
+      // Every panel rotates around its linked hinge, not a static four-pane wall.
+      const track=foldingTrackColour(o);
+      add(mid,.017,len-.10,.034,.14,track);
+      add(mid,hh-.075,len-.10,.025,.12,track);
+      for(const leaf of foldingLeaves(o,len)){
+       const along=a+leaf.u,across=coord+leaf.z;
+       const pivot=new THREE.Group();pivot.position.set(axis==='x'?along:across,0,axis==='x'?across:along);
+       const dx=axis==='x'?leaf.du:leaf.dz,dz=axis==='x'?leaf.dz:leaf.du;
+       pivot.rotation.y=-Math.atan2(dz,dx);wg.add(pivot);
+       for(const p of foldingParts(o,leaf,hh))register(box(pivot,p.x,p.y,p.z,p.w,p.h,p.d,p.color,opacity*p.alpha),i,active&&!ghost);
+      }
     }else if(o.style==='sliding'&&slidingGeometry(o,len,hh)!==null){
       for(const p of slidingGeometry(o,len,hh)){const along=a+p.u,track=coord+p.z;register(box(wg,axis==='x'?along:track,p.y,axis==='x'?track:along,axis==='x'?p.w:p.d,p.h,axis==='x'?p.d:p.w,p.color,opacity*p.alpha),i,active&&!ghost);}
     }else if(o.style==='sliding'){

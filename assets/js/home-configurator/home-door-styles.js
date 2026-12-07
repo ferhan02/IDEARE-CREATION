@@ -103,6 +103,23 @@ const slidingRows = [
 ];
 for(const [i,[name,pattern,color,mechanism,width]] of slidingRows.entries())specs.push({id:`door-sliding-reference-${String(i+1).padStart(2,'0')}`,name,pattern,color,frameColor:color,mechanism,extra:'',tool:'Door',style:'sliding',detail:'Wall opening',width,height:2.1,template:{label:name}});
 
+// IDEARE folding reference collection; stable IDs keep older saved plans intact.
+const foldingRows = [
+ ['Pale oak glass bifold','clear','#dfc694','#e7d5a8',2,'left',1.65,'#30312e'],
+ ['Silver frosted bifold','frost','#c9cbc8','#bdbfba',2,'left',1.65,'#bdbfba'],
+ ['Golden oak glazed bifold','frost','#bc9255','#b98b50',2,'right',1.65,'#b98b50'],
+ ['Walnut compact folding door','solid','#a8734f','#a8734f',2,'left',.90,'#a8734f'],
+ ['Silver accordion partition','accordion','#aaa9a3','#b4b3ae',10,'left',1.65,'#b4b3ae'],
+ ['Walnut woven lattice folding doors','woven','#795437','#765034',4,'split',1.85,'#765034'],
+ ['Black aluminium glass bifold','clear','#333534','#252827',2,'left',1.80,'#252827'],
+ ['Oak four-panel stacking glass door','clear','#bc9157','#bd9359',4,'right',3.20,'#bd9359'],
+ ['Silver four-panel stacking door','frost','#bfc0b9','#bfc0b9',4,'left',3.20,'#bfc0b9'],
+ ['Taupe narrow recessed bifold','recessed','#a8a296','#c8c4b9',2,'right',.90,'#c8c4b9'],
+ ['Ivory compact recessed bifold','recessed','#ddd9ce','#d1cec3',2,'left',.90,'#d1cec3'],
+ ['Wide taupe solid folding partition','solid','#a7a298','#d8d5ca',4,'left',3.20,'#d8d5ca']
+];
+for(const [i,[name,pattern,color,frameColor,count,stack,width,trackColor]] of foldingRows.entries()) specs.push({id:`door-folding-reference-${String(i+1).padStart(2,'0')}`,name,pattern,color,frameColor,count,stack,trackColor,extra:'',tool:'Door',style:'folding',detail:'Wall opening',width,height:2.1,template:{label:name}});
+
 export const referenceDoors=specs;
 const lookup=new Map(specs.map(s=>[s.id,s]));
 export const referenceDoor=o=>lookup.get(o?.catalogueId||o?.id);
@@ -217,8 +234,62 @@ function slidingReferenceArt(o){
  return `<svg class="hc-door-art" viewBox="0 0 120 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M8 89H112" stroke="currentColor" stroke-opacity=".3"/>${art}</svg>`;
 }
 
+// Folding geometry in local opening coordinates (u along wall, z across wall).
+// Two linked leaves form a V; the travelling hinge stays on the track.
+const defaultFold={pattern:'clear',color:'#7398a8',frameColor:'#414247',count:4,stack:'left',trackColor:'#414247',width:2.4,height:2.1};
+export function foldingReference(o){const s=referenceDoor(o);return s?.style==='folding'?s:null;}
+function foldingSpec(o){return foldingReference(o)||(o?.style==='folding'?defaultFold:null);}
+export function foldingLeaves(o,len,fraction=o.doorOpen===true?1:0){
+ const s=foldingSpec(o);if(!s||!Number.isFinite(len)||len<=.14)return [];
+ const clear=len-.14,span=clear/s.count,theta=Math.max(0,Math.min(1,fraction))*78*Math.PI/180;
+ const c=Math.cos(theta),v=Math.sin(theta),thickness=s.pattern==='accordion'?.024:.048,leaves=[];
+ const chain=(count,right)=>{let u=right?len-.07:.07,z=0;const sign=right?-1:1;
+  for(let j=0;j<count;j++){const du=sign*c,dz=j%2?-v:v;leaves.push({u,z,du,dz,width:span,thickness,index:j,end:j===count-1});u+=span*du;z+=span*dz;}
+ };
+ if(s.stack==='split'){chain(s.count/2,false);chain(s.count/2,true);}else chain(s.count,s.stack==='right');
+ return leaves;
+}
+export function foldingTrackColour(o){const s=foldingSpec(o);return s?.trackColor==='#30312e'?'#30312e':safe(o.frameColor,s?.trackColor||'#414247');}
+// Physical components per leaf. Both the SVG and the WebGL renderer use these.
+export function foldingParts(o,leaf,height){
+ const s=foldingSpec(o);if(!s)return [];
+ const c=safe(o.color,s.color),f=safe(o.frameColor,s.frameColor),w=Math.max(.001,leaf.width-Math.min(.012,leaf.width*.08)),h=Math.max(.02,height-.10),d=leaf.thickness,p=[];
+ const put=(x,y,ww,hh,color=c,depth=d,alpha=1,z=0)=>{if(ww>0&&hh>0)p.push({x:(x+ww/2)*w+(leaf.width-w)/2,y:.04+(y+hh/2)*h,w:ww*w,h:hh*h,z,d:depth,color,alpha});};
+ const border=(x=.08,y=.045)=>{put(0,0,x,1,f);put(1-x,0,x,1,f);put(x,0,1-2*x,y,f);put(x,1-y,1-2*x,y,f);};
+ if(s.pattern==='clear'||s.pattern==='frost'){
+  border();put(.08,.045,.84,.91,s===defaultFold?c:s.pattern==='frost'?'#c6c9c6':'#c6d8d9',.018,s.pattern==='frost'?.78:.28);
+ }else if(s.pattern==='woven'){
+  border(.11,.065);
+  for(let i=1;i<7;i++)put(.11+.78*i/7-.014,.065,.028,.87,c,.026);
+  for(let i=1;i<27;i++)put(.11,.065+.87*i/27-.005,.78,.010,c,.022);
+  for(const y of [.33,.66])put(.10,y,.80,.035,f,d);
+ }else if(s.pattern==='accordion'){
+  put(0,0,1,1,c,d);put(.06,0,.10,1,f,.009,1,.014);put(.84,0,.10,1,f,.009,1,-.014);
+ }else{
+  put(0,0,1,1,c,d);
+  if(s.pattern==='recessed')for(const z of [-d/2,d/2]){for(const y of [.10,.89])put(.14,y,.72,.015,f,.009,1,z);for(const x of [.14,.83])put(x,.10,.03,.805,f,.009,1,z);}
+ }
+ // Compact handles on the leading leaf and hinge knuckles at linked edges.
+ if(leaf.end)put(.84,.45,.045,.12,'#8b8171',.065,1,.013);
+ if(!leaf.end&&s.pattern!=='accordion')for(const y of [.15,.48,.81])put(.95,y,.035,.065,'#81796b',.055);
+ return p;
+}
+function foldingReferenceArt(o){
+ const s=foldingReference(o),len=o.width||s.width,height=o.height||s.height,f=safe(o.frameColor,s.frameColor),track=foldingTrackColour(o);
+ const leaves=foldingLeaves(o,len,.64),scale=Math.min(70/height,96/(len+.20)),ox=60-len*scale*.5,oy=88;
+ const project=(u,y,z)=>[ox+scale*(u+z*.42),oy-scale*(y-z*.21+u*.035)];
+ const poly=(pts,c,alpha=1)=>`<polygon points="${pts.map(p=>p.map(v=>v.toFixed(2)).join(',')).join(' ')}" fill="${c}" opacity="${alpha}"/>`;
+ const rect=(u,y,w,h,c,z=0)=>poly([project(u,y,z),project(u+w,y,z),project(u+w,y+h,z),project(u,y+h,z)],c);
+ let art=rect(0,0,.07,height,f)+rect(len-.07,0,.07,height,f)+rect(0,height-.07,len,.07,f)+rect(0,0,len,.035,track);
+ for(const leaf of [...leaves].sort((a,b)=>(a.z+a.dz*a.width/2)-(b.z+b.dz*b.width/2)))for(const p of foldingParts(o,leaf,height)){
+  const at=(x,y)=>project(leaf.u+x*leaf.du-p.z*leaf.dz,y,leaf.z+x*leaf.dz+p.z*leaf.du);
+  const x=p.x-p.w/2,y=p.y-p.h/2;art+=poly([at(x,y),at(x+p.w,y),at(x+p.w,y+p.h),at(x,y+p.h)],p.color,p.alpha);
+ }
+ return `<svg class="hc-door-art" viewBox="0 0 120 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">${art}</svg>`;
+}
+
 // Closed elevation drawn from the same component list as the scene.
-export function referenceDoorArt(o){const s=referenceDoor(o);if(!s)return null;if(s.style==='sliding')return slidingReferenceArt(o);const f=safe(o.frameColor,s.frameColor),layout=doorLayout(o),w=Math.min(88,74*(o.width||s.width)/(o.height||s.height)),h=74,x=(120-w)/2,y=13,inner=w-6,ih=h-3,l=inner*layout.left,r=inner*layout.right,t=ih*layout.top,lw=inner-l-r,lh=ih-t;
+export function referenceDoorArt(o){const s=referenceDoor(o);if(!s)return null;if(s.style==='sliding')return slidingReferenceArt(o);if(s.style==='folding')return foldingReferenceArt(o);const f=safe(o.frameColor,s.frameColor),layout=doorLayout(o),w=Math.min(88,74*(o.width||s.width)/(o.height||s.height)),h=74,x=(120-w)/2,y=13,inner=w-6,ih=h-3,l=inner*layout.left,r=inner*layout.right,t=ih*layout.top,lw=inner-l-r,lh=ih-t;
  const rect=(x,y,w,h,c,alpha=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" opacity="${alpha}"/>`;
  let art=rect(x,y,3,h,f)+rect(x+w-3,y,3,h,f)+rect(x,y,w,3,f);
  for(const [sx,sw] of [[x+3,l],[x+w-3-r,r]])if(sw>0){art+=rect(sx,y+3,sw,ih,'#a6c5c9',.52)+rect(sx+sw-2,y+3,2,ih,f);for(const q of [1,2])art+=rect(sx,y+3+ih*q/3,sw,1.5,f);}
