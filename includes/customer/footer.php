@@ -122,4 +122,5 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/premium-global.css?v=20261207-premium-p2">
 <?php endif; ?>
 <!-- IDEARE PREMIUM HOMEPAGE PHASE 2 END -->
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/customer-nav-hover.css?v=20261207-nav-hover1">
 </body></html>

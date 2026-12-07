@@ -1,0 +1,71 @@
+/* IDEARE / Shared customer navigation: transparent rounded links with a wipe.
+   No changes to the logo, menu toggle, About chapter bar or staff navigation. */
+html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a {
+  --nav-hover-fill: #71563f;
+  --nav-hover-ink: #fff5e8;
+  --nav-underline: #d9b99a;
+  position: relative;
+  box-sizing: border-box;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(var(--nav-hover-fill), var(--nav-hover-fill)) !important;
+  background-repeat: no-repeat !important;
+  background-position: left center !important;
+  background-size: 0% 100% !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  transition: background-size 340ms cubic-bezier(.22,.8,.22,1), color 180ms ease !important;
+}
+/* Keep the underline independent of the fill and the SVG's baseline. */
+html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a::after {
+  content: "";
+  position: absolute;
+  inset: auto 10px 4px;
+  height: 1px;
+  background: var(--nav-underline);
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms cubic-bezier(.22,.8,.22,1);
+}
+html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a[aria-current="page"]::after,
+html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a:focus-visible::after {
+  transform: scaleX(1);
+}
+html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a:focus-visible {
+  background-size: 100% 100% !important;
+  color: var(--nav-hover-ink) !important;
+  outline: 2px solid var(--nav-underline) !important;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a:hover {
+    background-size: 100% 100% !important;
+    color: var(--nav-hover-ink) !important;
+  }
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a:hover::after { transform: scaleX(1); }
+}
+@media (min-width: 1200px) {
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation { gap: 4px; }
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a {
+    min-height: 40px;
+    padding: 7px 9px 10px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 1199px) {
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation { gap: 3px; }
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a { min-height: 49px; }
+  /* In the full-width dropdown, the active indicator stays compact. */
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a::after { right: auto; width: 32px; bottom: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a,
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a::after { transition: none !important; }
+}
+@media (forced-colors: active) {
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a { background-image: none !important; }
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a::after { background: LinkText; forced-color-adjust: none; }
+  html[data-ideare-page][data-theme] body .site-header #customer-site-navigation > a:focus-visible { outline-color: Highlight !important; }
+}
