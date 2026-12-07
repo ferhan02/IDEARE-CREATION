@@ -59,10 +59,12 @@ foreach ([
     'home-plan-ceilings.js' => 'roof-level-1',
     'home-plan-active-grid.js' => 'active-grid-1',
     'home-floor-materials.js' => '1',
+    'home-door-styles.js' => 'single-doors-1',
 ] as $file => $legacyVersion) {
     // Keys resolve relative to this page, matching controller imports.
     $url = $hcAssetUrl($file);
     $hcImports['../assets/js/home-configurator/'.$file.'?v='.$legacyVersion] = $url;
+    $hcImports['../assets/js/home-configurator/'.$file.'?v=single-doors-1'] = $url;
     $hcImports['../assets/js/home-configurator/'.$file] = $url;
 }
 $hcEntryUrl = $hcAssetUrl('home-configurator.js');

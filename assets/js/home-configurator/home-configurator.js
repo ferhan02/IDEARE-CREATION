@@ -101,7 +101,7 @@ if(level>0&&['Pool','Foundation','Fence','Car porch','Patio','Ground-floor suite
 
 function setStage(next){
  if(!['land','build','finalize'].includes(next)||next===activeStage)return;
- cancelEdit();if(cameraDrag){const id=cameraDrag.id;cameraDrag=null;if(stage.hasPointerCapture?.(id))stage.releasePointerCapture(id)}tool='Select';variant=null;catalogue?.clear();selected=-1;
+ stopKeyboardMovement();cancelEdit();if(cameraDrag){const id=cameraDrag.id;cameraDrag=null;if(stage.hasPointerCapture?.(id))stage.releasePointerCapture(id)}tool='Select';variant=null;catalogue?.clear();selected=-1;
  activeStage=next;finalizing=next==='finalize';
  const main=$('hc');main.dataset.stage=next;main.classList.toggle('hc-finalizing',finalizing);
  for(const b of main.querySelectorAll('[data-hc-stage]')){if(b.dataset.hcStage===next)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');}
@@ -167,8 +167,8 @@ function showEditorNotice(message){
  toast.textContent=message;toast.hidden=false;clearTimeout(showEditorNotice.timer);const persistent=/autosave paused|Browser storage unavailable/i.test(message);toast.dataset.persistent=String(persistent);if(persistent)$('status').textContent='';else showEditorNotice.timer=setTimeout(()=>{toast.hidden=true;},6500);
 }
 function clearPersistentNotice(){const toast=stage.parentElement.querySelector('.hc-editor-notice[data-persistent="true"]');if(toast){toast.hidden=true;clearTimeout(showEditorNotice.timer);}}
-function startCamera(ev,mode){stopKeyboardMovement();clearToolHover();cameraDrag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,mode};stage.setPointerCapture(ev.pointerId);stage.style.cursor='grabbing';if(guideTools.has(tool))ghost=null;pushScene();updateHeld()}
-function cancelEdit(){stopKeyboardMovement();clearToolHover();scene?.setArrowState(null,null);resizeMode=false;if(drag?.objectFrame)cancelAnimationFrame(drag.objectFrame);marquee.hidden=true;if(drag?.previewFrame)cancelAnimationFrame(drag.previewFrame);scene?.setDemolitionPreview([]);if(drag?.opening&&drag.frame)cancelAnimationFrame(drag.frame);stage.classList.remove('hc-collision-blocked');if(drag?.lot||drag?.demolish){floors=drag.beforeAll;if(roofView&&Number.isInteger(drag.snapshot?.level))level=drag.snapshot.level;}else if(drag?.orig)floors[level]=drag.before;const id=drag?.id;drag=null;ghost=null;if(id!=null&&stage.hasPointerCapture?.(id))stage.releasePointerCapture(id);}
+function startCamera(ev,mode){clearToolHover();cameraDrag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,mode};stage.setPointerCapture(ev.pointerId);stage.style.cursor='grabbing';if(guideTools.has(tool))ghost=null;pushScene();updateHeld()}
+function cancelEdit(){clearToolHover();scene?.setArrowState(null,null);resizeMode=false;if(drag?.objectFrame)cancelAnimationFrame(drag.objectFrame);marquee.hidden=true;if(drag?.previewFrame)cancelAnimationFrame(drag.previewFrame);scene?.setDemolitionPreview([]);if(drag?.opening&&drag.frame)cancelAnimationFrame(drag.frame);stage.classList.remove('hc-collision-blocked');if(drag?.lot||drag?.demolish){floors=drag.beforeAll;if(roofView&&Number.isInteger(drag.snapshot?.level))level=drag.snapshot.level;}else if(drag?.orig)floors[level]=drag.before;const id=drag?.id;drag=null;ghost=null;if(id!=null&&stage.hasPointerCapture?.(id))stage.releasePointerCapture(id);}
 // Soft magnetic grid: free motion outside a narrow attraction band, with a smooth falloff.
  function softDragSnap(n){const grid=Math.round(n*10)/10,d=n-grid,a=Math.abs(d);if(a<=.008)return grid;if(a>=.028)return n;const t=(a-.008)/.020;return grid+d*t*t*(3-2*t);}
  // Object editing: body moves only; resize mode uses explicit axis handles.
@@ -313,7 +313,7 @@ let pair=null,roomEditor=null;
  
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 stage.addEventListener('pointerdown',ev=>{if(!scene)return;stage.focus({preventScroll:true});lastPointer=ev;if(ev.pointerType==='touch'){touchPoints.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});if(touchPoints.size>=2){cancelEdit();cameraDrag=null;pair=touchPair();stage.setPointerCapture(ev.pointerId);render();return}}
- if(drag||cameraDrag)return;clearToolHover();scene?.stopCamera?.();if(ev.button===2||(ev.button===0&&ev.shiftKey&&!(activeStage==='build'&&tool==='Delete'))){startCamera(ev,ev.button===2?'orbit':'pan');return}if(ev.button!==0)return;
+ if(drag||cameraDrag)return;clearToolHover();if(ev.button===2||(ev.button===0&&ev.shiftKey&&!(activeStage==='build'&&tool==='Delete'))){startCamera(ev,ev.button===2?'orbit':'pan');return}if(ev.button!==0)return;
  if(activeStage==='build'&&tool==='Select'&&!resizeMode){const badge=scene.roomLabelAt(ev);if(badge){touchPoints.delete(ev.pointerId);editRoomLabel(badge);return;}}
  if(activeStage==='build'&&tool==='Delete'){const r=stage.getBoundingClientRect();drag={id:ev.pointerId,marquee:true,whole:ev.shiftKey,start:{x:ev.clientX-r.left,y:ev.clientY-r.top}};updateMarquee(ev,true);stage.setPointerCapture(ev.pointerId);return;}
  let hit=scene.hit(ev,tool==='Break wall'||tool==='Paint');if(roofView&&['Select','Delete','Eyedropper','Design'].includes(tool)&&Number.isInteger(hit?.floor)){if(level!==hit.floor){resizeMode=false;level=hit.floor;selected=-1;}}let i=hit?.i??-1,o=list()[i];if(activeStage!=='build'||tool==='Select'&&!o){if(tool==='Select'&&selected!==-1){resizeMode=false;selected=-1;render();}startCamera(ev,'pan');return}let p=point(ev);if(!p&&['Door','Window'].includes(tool))p=scene.hit(ev,true)?.point;if(!p&&!(tool==='Select'&&o)){if(tool==='Select'&&o){selected=i;render();}return;}
@@ -355,7 +355,7 @@ fields.forEach(k=>$(k).addEventListener('input',render));$('prev').onclick=()=>c
 const dialog=$('hc-lot-dialog'), content=$('hc-dialog-content');
 function dialogButton(label,fn){let b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;content.append(b);return b}
 function dialogText(t){let p=document.createElement('p');p.textContent=t;content.append(p)}
-function openDialog(title){cancelEdit();$('hc-lot-title').textContent=title;content.replaceChildren();if(!dialog.open)dialog.showModal();}
+function openDialog(title){stopKeyboardMovement();cancelEdit();$('hc-lot-title').textContent=title;content.replaceChildren();if(!dialog.open)dialog.showModal();}
 $('hc-dialog-close').onclick=()=>dialog.close();
 function showDesign(i){const o=list()[i];if(!o)return;if(isVehicle(o)){showEditorNotice('Vehicle colours come from the imported GLB.');return;}openDialog('Style / colours');dialogText('Choose colours for '+(o.label||o.type)+'.');const colorField=(text,value)=>{const label=document.createElement('label');label.textContent=text;const input=document.createElement('input');input.type='color';input.value=/^#[0-9a-f]{6}$/i.test(value||'')?value:'#d9c7ac';label.append(input);content.append(label);return input;};const opening=['Door','Window'].includes(o.type),panel=!(o.type==='Door'&&o.style==='arch')?colorField(o.type==='Window'?'Glass colour':o.type==='Door'?'Door panel colour':'Surface colour',o.color):null,frame=opening?colorField('Frame colour',o.frameColor||'#765b46'):null;dialogButton('Apply colours',()=>{if(list()[i]!==o){dialog.close();return;}const next={...o};if(panel)next.color=panel.value;if(frame)next.frameColor=frame.value;if(JSON.stringify(next)!==JSON.stringify(o)){record();list()[i]=next;}dialog.close();render();});}
 
@@ -501,7 +501,7 @@ const editingTarget=el=>el?.isContentEditable||el?.closest?.('input,textarea,sel
 // Camera keys are tracked independently of whichever element receives keyup.
 function cameraKeyId(e){return e.code&&e.code!=='Unidentified'?e.code:null;}
 function keyboardMovementAllowed(){
- return !!scene&&autosaveReady&&!document.hidden&&document.hasFocus()&&!$('hc').inert&&!dialog.open&&!editingTarget(document.activeElement)&&!drag&&!cameraDrag&&!roomEditor;
+ return !!scene&&autosaveReady&&!document.hidden&&document.hasFocus()&&!$('hc').inert&&!dialog.open&&!editingTarget(document.activeElement)&&!roomEditor;
 }
 function stopKeyboardMovement(force=false){
  const wasMoving=movement.size>0;movement.clear();cameraKeyCodes.clear();
@@ -528,10 +528,10 @@ window.addEventListener('keyup',releaseCameraKey,true);
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape'||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)stopKeyboardMovement();
 },true);
-document.addEventListener('focusin',e=>{if(editingTarget(e.target)||dialog.open||!stage.contains(e.target))stopKeyboardMovement();},true);
-// A pointer gesture owns the viewport until it ends; don't move the camera
-// beneath a placement, resize, selection, or drag.
-document.addEventListener('pointerdown',()=>stopKeyboardMovement(),true);
+document.addEventListener('focusin',e=>{if(editingTarget(e.target)||dialog.open||!$('hc').contains(e.target))stopKeyboardMovement();},true);
+// Pointer clicks, selection and orbit/pan do not clear held WASD keys.
+// Only editable controls and modal/focus safety paths stop keyboard motion.
+document.addEventListener('pointerdown',e=>{if(editingTarget(e.target)||dialog.open)stopKeyboardMovement();},true);
 document.addEventListener('visibilitychange',()=>stopKeyboardMovement(),true);
 window.addEventListener('pagehide',()=>stopKeyboardMovement(),true);
 window.addEventListener('pageshow',()=>stopKeyboardMovement(),true);
