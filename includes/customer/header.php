@@ -187,7 +187,7 @@ $customerRoot = $customerRoot ?? (
 
     <nav class="site-nav" id="customer-site-navigation" aria-label="Customer navigation">
       <a href="<?= $customerRoot ?>index.php"<?= ($idearePage ?? '') === 'home' ? ' aria-current="page"' : '' ?>>Home</a>
-      <a href="<?= $customerRoot ?>public/pages/about.php"<?= ($idearePage ?? '') === 'about' ? ' aria-current="page"' : '' ?>>About Us</a>
+      <a data-icon="users" href="<?= $customerRoot ?>public/pages/about.php"<?= ($idearePage ?? '') === 'about' ? ' aria-current="page"' : '' ?>>About Us</a>
       <a href="<?= $customerRoot ?>public/pages/services.php"<?= ($idearePage ?? '') === 'services' ? ' aria-current="page"' : '' ?>>Services</a>
       <a data-icon="cabinet" href="<?= $customerRoot ?>index.php#cabinet-designer">Home/Cabinet Designer</a>
     </nav>
