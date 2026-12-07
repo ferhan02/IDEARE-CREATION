@@ -1,6 +1,6 @@
 <?php
 $pageTitle = 'IDEARE | Architecture, Interior Design & Build';
-$pageStyles = ['assets/css/homepage/homepage.css?v=phase6-1', 'assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/homepage/hero-exit.css?v=20261204-exit1', 'assets/css/homepage/home-motion.css?v=20261207-premium-p1', 'assets/css/homepage/premium-cinematic.css?v=20261207-premium-p6', 'assets/css/homepage/premium-architecture.css?v=20261207-premium-p6'];
+$pageStyles = ['assets/css/homepage/homepage.css?v=phase6-1', 'assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/services-swap.css?v=20261207-label-cleanup', 'assets/css/homepage/hero-exit.css?v=20261204-exit1', 'assets/css/homepage/home-motion.css?v=20261207-premium-p1', 'assets/css/homepage/premium-cinematic.css?v=20261207-premium-p6', 'assets/css/homepage/premium-architecture.css?v=20261207-premium-p6'];
 $pageScripts = ['assets/js/pages/homepage.js?v=20261207-premium-p6']; // One homepage presentation controller.
 require_once __DIR__ . '/includes/customer/public-tools.php';
 $featuredIdeas = [];
@@ -54,11 +54,12 @@ require __DIR__ . '/includes/customer/header.php';
 
     
 
+    <!-- IDEARE HOMEPAGE LABEL CLEANUP 20261207 -->
     <!-- SERVICES: Introduction; detailed service cards are on the Services page. -->
     <section class="sx-hero sx-page home-section ideare-services-intro" id="services-overview" aria-labelledby="sx-title">
     <div class="sx-hero-inner site-wrap">
       <div class="sx-hero-copy">
-        <p class="sx-overline"><span class="sx-overline-rule"></span> IDEARE / OUR SERVICES</p>
+        <p class="sx-overline">IDEARE / OUR SERVICES</p>
         <h2 id="sx-title">From concept<br><em>to completion.</em></h2>
         <p class="sx-hero-lead">Every space begins with an idea. Discover how IDEARE brings planning, design and construction together to create carefully considered spaces.</p>
         <div class="sx-hero-actions"><a class="sx-btn sx-btn-primary" href="public/pages/services.php">Explore our services <span aria-hidden="true">↘</span></a><a class="sx-btn sx-btn-quiet" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Chat on WhatsApp <span aria-hidden="true">↗</span></a></div>
@@ -71,7 +72,6 @@ require __DIR__ . '/includes/customer/header.php';
         <div class="sx-hero-visual-label"><span>FROM THE IDEA<br>TO THE BUILT SPACE</span></div>
       </div>
     </div>
-    <div class="sx-hero-bottom site-wrap"><span>DISCOVER THE PROCESS <span aria-hidden="true">↓</span></span></div>
   </section>
 
     
@@ -138,7 +138,6 @@ require __DIR__ . '/includes/customer/header.php';
                 <a class="btn home-hero-ghost" href="public/pages/about.php#portfolio">View projects</a>
             </div>
         </div>
-        <span class="eh-image-note">Interior design inspiration</span>
     </section>
 
 </main>

@@ -13,7 +13,7 @@ html[data-ideare-page="home"] body main > #services-overview.ideare-services-int
 #services-overview.ideare-services-intro .sx-hero-signature {font-weight:600;letter-spacing:.13em;}
 #services-overview.ideare-services-intro .sx-hero-bottom {width:min(1600px,calc(100% - clamp(36px,7vw,112px)));}
 @media(min-width:1200px) {
-  #services-overview.ideare-services-intro .sx-hero-inner {flex:1 0 auto;min-height:max(0px,calc(100svh - var(--ideare-measured-header,var(--ideare-nav-height,70px)) - 48px));margin-block:0;}
+  #services-overview.ideare-services-intro .sx-hero-inner {flex:1 0 auto;min-height:max(0px,calc(100svh - var(--ideare-measured-header,var(--ideare-nav-height,70px))));margin-block:0;}
   #services-overview.ideare-services-intro .sx-hero-copy {padding-block:clamp(16px,3.5svh,45px);}
   #services-overview.ideare-services-intro .sx-hero-visual {min-height:0;margin-block:clamp(14px,3svh,36px);}
   #services-overview.ideare-services-intro .sx-hero-bottom {min-height:48px;flex:0 0 auto;margin-block:0;}

@@ -200,7 +200,6 @@ html[data-theme="dark"] #cabinet-designer {
             <p class="eyebrow hc-studio-kicker">Interactive design studio</p>
             <h2 class="hc-home-title" id="hc-studio-title">Make your ideas <em>yours.</em></h2>
         </div>
-        <p class="hc-studio-note">Your space. Your imagination.</p>
     </header>
     <div class="hc-home-grid">
         <a class="hc-home-card hc-home-card--home" href="home-configurator/build.php" aria-labelledby="hc-home-name hc-home-action" aria-describedby="hc-home-description">
