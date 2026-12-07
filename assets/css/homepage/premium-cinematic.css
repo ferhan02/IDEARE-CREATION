@@ -1,0 +1,105 @@
+/* IDEARE Premium homepage Phase 3. The Phase 1 controller owns the timing.
+   No section transforms, new scroll listeners, font changes or WebGL. */
+html[data-ideare-page="home"] {
+  --cinema-ease: var(--ideare-motion-ease-cinematic,cubic-bezier(.19,1,.22,1));
+  --cinema-text: var(--ideare-motion-text,700ms);
+  --cinema-image: var(--ideare-motion-image,1100ms);
+  --cinema-long: var(--ideare-motion-cinematic,1800ms);
+  --cinema-rule: var(--premium-gold,var(--ideare-home-champagne,#c9aa8c));
+}
+/* Replace the old automatic hero stagger, including its phone override.
+   Without JS the homepage remains entirely visible. */
+html[data-ideare-page="home"][data-theme] body main #home .home-hero-copy > :is(.home-hero-kicker,h1,.home-hero-lead,.home-hero-actions) { animation:none; }
+html[data-ideare-page="home"] body main > #home-connect::after {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,transparent 83%,var(--premium-chrome-bottom,#271f19) 100%);
+}
+@keyframes cinema-rise {
+  from { opacity:.12;transform:translate3d(0,16px,0); }
+  to { opacity:1;transform:none; }
+}
+/* Reveal the heading as a single painted surface, so the existing gradient
+   remains continuous across lines (including italic descenders). */
+@keyframes cinema-title {
+  from { opacity:.12;clip-path:inset(-12% -8% 100% -8%);transform:translate3d(0,10px,0); }
+  45% { opacity:1;clip-path:inset(-12% -8% 45% -8%); }
+  to { opacity:1;clip-path:inset(-12% -8% -12% -8%);transform:none; }
+}
+@keyframes cinema-hero-zoom { from {scale:1.05;} to {scale:1;} }
+@keyframes cinema-curtain {
+  0% {opacity:.18;clip-path:inset(0 100% 0 0);scale:1.045;}
+  100% {opacity:1;clip-path:inset(0);scale:1;}
+}
+@keyframes cinema-close-zoom { from {opacity:.68;scale:1.055;} to {opacity:1;scale:1;} }
+@keyframes cinema-grid { 0% {opacity:0;} 25% {opacity:.58;} 62% {opacity:.30;} 100% {opacity:0;} }
+@keyframes cinema-border { from {clip-path:inset(0 100% 100% 0);} to {clip-path:inset(0);} }
+@keyframes cinema-rule { from {scale:0 1;} to {scale:1;} }
+@keyframes cinema-soft { from {opacity:.35;} to {opacity:1;} }
+@media (prefers-reduced-motion:no-preference) {
+  /* One existing photograph layer owns zoom, cursor depth and scroll exit.
+     Keep the base photo behind it as the original scroll-exit fallback. */
+  html[data-ideare-page="home"] body main[data-home-motion="phase3"] > #home.home-hero > .ideare-hero-scene {
+    display:block;
+    transform:translate3d(var(--cinema-pointer-x,0px),calc(var(--ideare-scene-y,0px) + var(--cinema-pointer-y,0px)),0) scale(1.018);
+  }
+  html[data-ideare-page="home"] body main[data-home-motion="phase3"] > #home.home-hero:not([data-ideare-exit-active]) > .ideare-hero-scene {
+    transition:transform 500ms var(--cinema-ease);
+  }
+  html[data-ideare-page="home"] body main > #home[data-home-cinema] > .ideare-hero-scene { animation:cinema-hero-zoom var(--cinema-long) var(--cinema-ease) backwards; }
+  html[data-ideare-page="home"][data-theme] body main > #home[data-home-cinema] .home-hero-copy > h1 {
+    animation:cinema-title 920ms var(--cinema-ease) 60ms backwards;
+  }
+  html[data-ideare-page="home"][data-theme] body main > #home[data-home-cinema] .home-hero-copy > .home-hero-kicker {animation:cinema-rise var(--cinema-text) var(--cinema-ease) backwards;}
+  html[data-ideare-page="home"][data-theme] body main > #home[data-home-cinema] .home-hero-copy > .home-hero-lead {animation:cinema-rise var(--cinema-text) var(--cinema-ease) 300ms backwards;}
+  html[data-ideare-page="home"][data-theme] body main > #home[data-home-cinema] .home-hero-copy > .home-hero-actions {animation:cinema-rise var(--cinema-text) var(--cinema-ease) 460ms backwards;}
+  /* Service and closing title sequences. No nested transform on gradient text. */
+  html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > :is(h2,p,.sx-hero-actions,.actions,.sx-hero-signature) {
+    animation:cinema-rise var(--cinema-text) var(--cinema-ease) backwards;
+  }
+  html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > h2 {animation:cinema-title 920ms var(--cinema-ease) 90ms backwards;}
+  html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > p:not(:first-child) {animation-delay:280ms;}
+  html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-actions,.eh-copy > .actions) {animation-delay:420ms;}
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-signature {animation-delay:550ms;}
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-signature > span {animation:cinema-rise 450ms var(--cinema-ease) 550ms backwards;}
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-signature > span:nth-of-type(2) {animation-delay:620ms;}
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-signature > span:nth-of-type(3) {animation-delay:690ms;}
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-signature > span:nth-of-type(4) {animation-delay:760ms;}
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-overline-rule {transform-origin:left;animation:cinema-rule 650ms var(--cinema-ease) backwards;}
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-image {animation:cinema-curtain var(--cinema-image) var(--cinema-ease) backwards;}
+  /* Decorative drafting grid only, not an invented blueprint of the project. */
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-visual-wash::after {
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:0;
+    background-image:linear-gradient(90deg,rgba(255,231,200,.28) 1px,transparent 1px),linear-gradient(rgba(255,231,200,.28) 1px,transparent 1px);
+    background-size:32px 32px;animation:cinema-grid 1500ms ease-in-out both;
+  }
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-visual::after {
+    content:"";position:absolute;inset:12px;border:1px solid var(--cinema-rule);opacity:.55;z-index:2;pointer-events:none;
+    animation:cinema-border 1050ms var(--cinema-ease) backwards;
+  }
+  /* Fade the temporary tracing line before its trigger is removed. */
+  html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-visual::after {
+    animation:cinema-border 1050ms var(--cinema-ease) backwards,cinema-grid 2000ms ease both;
+  }
+  html[data-ideare-page="home"] body main > #home-connect[data-home-cinema] .eh-connect-image {animation:cinema-close-zoom var(--cinema-long) var(--cinema-ease) backwards;}
+  @media (min-width:768px) and (hover:hover) and (pointer:fine) {
+    html[data-ideare-page="home"] body main[data-home-motion="phase3"] > #services-overview .sx-hero-image,
+    html[data-ideare-page="home"] body main[data-home-motion="phase3"] > #home-connect .eh-connect-image {
+      transform:translate3d(0,var(--cinema-depth-y,0px),0) scale(1.04);
+    }
+  }
+  @media (max-width:767px), (pointer:coarse) {
+    html[data-ideare-page="home"] {--cinema-text:400ms;--cinema-image:500ms;--cinema-long:750ms;}
+    html[data-ideare-page="home"][data-theme] body main > #home[data-home-cinema] .home-hero-copy > h1,
+    html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > h2 {animation:cinema-rise 480ms var(--cinema-ease) 40ms backwards;}
+    html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-image {animation:cinema-soft 500ms ease backwards;}
+    html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-visual::after,
+    html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-visual-wash::after {display:none;}
+  }
+  /* Keyboard focus cancels the local one-shot reveal, never the link itself. */
+  html[data-ideare-page="home"] body main > :is(#home,#services-overview,#home-connect)[data-home-cinema]:focus-within :is(h1,h2,p,.home-hero-actions,.sx-hero-actions,.eh-copy > .actions,.sx-hero-signature) {animation:none!important;}
+}
+@media (prefers-reduced-motion:reduce), print, (forced-colors:active) {
+  html[data-ideare-page="home"] body main > :is(#home,#services-overview,#home-connect)[data-home-cinema] *,
+  html[data-ideare-page="home"] body main > :is(#home,#services-overview,#home-connect)[data-home-cinema] *::after {animation:none!important;}
+  html[data-ideare-page="home"] body main > #home-connect::after {display:none;}
+}
