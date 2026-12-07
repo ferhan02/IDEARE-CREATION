@@ -23,6 +23,32 @@ html[data-theme][data-ideare-page="home"] body main > #home-connect .actions .bt
 }
 html[data-theme][data-ideare-page="home"] body main > #home-connect .actions .btn.home-hero-ghost:hover { background:rgba(39,31,25,.72)!important; }
 html[data-theme][data-ideare-page="home"] body main > #home-connect .eh-display em {color:#f8f2e8;}
+/* Closing headline only: a continuous ivory-to-champagne gradient across both lines.
+   Clip on the heading rather than the fragmented inline em, so the gradient
+   does not restart on a new line. Retain solid ivory as the fallback. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  html[data-theme="dark"][data-ideare-page="home"] body main > #home-connect #eh-connect-title {
+    background-image:linear-gradient(112deg,#fff8ed 0%,#f1e6d6 38%,#d7b99b 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    text-shadow:none;
+  }
+  html[data-theme="dark"][data-ideare-page="home"] body main > #home-connect #eh-connect-title,
+  html[data-theme="dark"][data-ideare-page="home"] body main > #home-connect #eh-connect-title > em {
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+    text-shadow:none;
+  }
+}
+/* Keep the text legible when the system overrides page colours or prints. */
+@media (forced-colors:active), print {
+  html[data-theme="dark"][data-ideare-page="home"] body main > #home-connect #eh-connect-title,
+  html[data-theme="dark"][data-ideare-page="home"] body main > #home-connect #eh-connect-title > em {
+    background-image:none;
+    color:inherit;
+    -webkit-text-fill-color:currentColor;
+  }
+}
 /* One continuous seam, independent of the scroll-exit scene's offset. */
 html[data-theme][data-ideare-page="home"] body main > #home.home-hero::after {
   opacity:1; background:linear-gradient(to bottom,transparent 52%,var(--bg) 100%);
