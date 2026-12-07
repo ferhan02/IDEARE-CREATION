@@ -1,0 +1,66 @@
+/* IDEARE: reference-board typography, dark-only.
+   The screenshot uses restrained transitional italic letterforms, not the
+   high-contrast Bodoni/Fraunces display treatment. Keep all sizing/layout.
+   Important declarations in a named layer outrank old unlayered !important
+   font rules, including the earlier page-specific editorial overrides. */
+@layer ideare-reference-titles {
+  html[data-ideare-page] {
+    --ideare-editorial-serif: 'Times New Roman', 'Tinos', 'Nimbus Roman', 'Liberation Serif', serif !important;
+  }
+  html[data-ideare-page] body :is(main, #id3-app, #hc) :is(
+    h1, h2, h3, h4, .ae-display, .portfolio-heading,
+    .portfolio-project-title, .portfolio-exhibition-title,
+    .ae-value-list summary, .sx-card-bottom strong,
+    .ci-concept-overlay strong, .ideare-artistic-phrase, .ideare-editorial-reveal
+  ),
+  html[data-ideare-page] body :is(main, #id3-app, #hc) :is(
+    h1, h2, h3, h4, .ae-display, .portfolio-heading,
+    .portfolio-project-title, .portfolio-exhibition-title,
+    .ae-value-list summary, .sx-card-bottom strong,
+    .ci-concept-overlay strong
+  ) :is(em, i, span, strong, b) {
+    font-family: var(--ideare-editorial-serif) !important;
+    font-weight: 400 !important;
+    font-style: italic !important;
+    font-variation-settings: normal !important;
+    font-optical-sizing: none !important;
+    font-synthesis: none !important;
+    letter-spacing: -.012em !important;
+  }
+  /* The primary editorial headlines share the reference's quiet ivory to
+     champagne wash. Keep compact card and studio headings in their own
+     existing foreground colours for readability and UI contrast. */
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    html[data-theme="dark"][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body main :is(
+      h1, .ae-display, #home-hero-title, #eh-connect-title,
+      #service-story-heading, #sx-title, #sx-showcase-heading,
+      #sx-guidance-title, #pj-title, #ci-home-title, #hc-studio-title,
+      #inspiration .ci-heading h2, .portfolio-heading, #visit-title
+    ) {
+      background-image: linear-gradient(110deg, #fff8ef 0%, #eee3d5 45%, #d4b69a 100%) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      color: transparent !important;
+      -webkit-text-fill-color: transparent !important;
+      text-shadow: none !important;
+    }
+    html[data-theme="dark"][data-ideare-page]:not([data-ideare-page="designer"],[data-ideare-page="home-configurator"]) body main :is(
+      h1, .ae-display, #home-hero-title, #eh-connect-title,
+      #service-story-heading, #sx-title, #sx-showcase-heading,
+      #sx-guidance-title, #pj-title, #ci-home-title, #hc-studio-title,
+      #inspiration .ci-heading h2, .portfolio-heading, #visit-title
+    ) :is(em,i,span,strong,b) {
+      color: transparent !important;
+      -webkit-text-fill-color: transparent !important;
+      text-shadow: none !important;
+    }
+    @media (forced-colors: active), print {
+      html[data-theme="dark"][data-ideare-page] body main :is(h1,h2,.ae-display,.portfolio-heading),
+      html[data-theme="dark"][data-ideare-page] body main :is(h1,h2,.ae-display,.portfolio-heading) :is(em,i,span,strong,b) {
+        background-image: none !important;
+        color: inherit !important;
+        -webkit-text-fill-color: currentColor !important;
+      }
+    }
+  }
+}

@@ -162,7 +162,7 @@ $customerRoot = $customerRoot ?? (
 <?php if ((in_array(($idearePage ?? ''), ['home', 'about', 'services', 'portfolio', 'materials', 'location'], true) || str_ends_with(($currentRoute ?? ''), '/pages/inspiration.php'))): ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&amp;display=swap">
+
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/editorial-type.css?v=20261204-editorial1">
 <?php endif; ?>
 <!-- IDEARE EDITORIAL TYPE PHASE 1 END -->
@@ -174,6 +174,7 @@ $customerRoot = $customerRoot ?? (
 <link rel="preload" as="image" fetchpriority="high" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/images/editorial-optimized/Homepage%20Hero.webp">
 <?php endif; ?>
 <!-- IDEARE PHASE 6 HEAD END -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;1,400&amp;display=swap">
 </head>
 <body>
 <header class="site-header">
