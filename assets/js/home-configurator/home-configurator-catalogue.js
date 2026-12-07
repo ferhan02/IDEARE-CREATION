@@ -594,7 +594,9 @@ const catalogue = {
 };
 import {referenceDoors,referenceDoorArt} from './home-door-styles.js?v=single-doors-1';
 import {gateItems,gateArt} from './home-gate-styles.js?v=1';
+import {windowItems,windowArt} from './home-window-styles.js?v=1';
 catalogue.doors.push(...referenceDoors,...gateItems);
+catalogue.windows.push(...windowItems);
 const doorGroups={doors:['door-room','door-exterior','door-garages','door-gate'],'door-room':['door-single','door-double','door-sliding','door-folding','door-arch']};
 const doorNames={'door-room':'Room','door-exterior':'Entry','door-garages':'Garage','door-single':'Single','door-double':'Double','door-sliding':'Sliding','door-folding':'Folding','door-arch':'Arch','door-gate':'Gate'};
 const doorParent=id=>Object.keys(doorGroups).find(k=>doorGroups[k].includes(id))||null;
@@ -625,7 +627,7 @@ function doorArt(item){
  else {const panel=iw/count;for(let j=0;j<count;j++){const px=ix+j*panel,pad=Math.min(4,panel*.18),handle=double&&j===1?px+pad+1:px+panel-pad-3;art+=`<rect x="${px+pad}" y="${iy+5}" width="${Math.max(1,panel-pad*2)}" height="${ih*.36}" rx=".7" fill="none" stroke="#fff" stroke-opacity=".42"/><rect x="${px+pad}" y="${iy+ih*.57}" width="${Math.max(1,panel-pad*2)}" height="${ih*.34}" rx=".7" fill="none" stroke="#30281f" stroke-opacity=".33"/><path d="M${handle} ${iy+ih*.48}h3" stroke="#c4aa85" stroke-width="2.1" stroke-linecap="round"/>`;if(j)art+=`<path d="M${px} ${iy}v${ih}" stroke="${f}" stroke-width="1.6"/>`;}}
  return `<svg class="hc-door-art" viewBox="0 0 120 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M${Math.max(7,x-8)} 92H${Math.min(113,x+w+8)}" stroke="currentColor" stroke-opacity=".38" stroke-width="1.4" stroke-linecap="round"/>${art}</svg>`;
 }
-export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#c6b49e';item={...item,color:safe(item.color),frameColor:item.frameColor?safe(item.frameColor):undefined};const c=item.color||'#c6b49e',s='#63574a',base='<path d="M7 34 32 20 58 28 33 43Z" fill="#d9cbb8"/>';let shape='';if(item.tool==='Fence'&&gateArt(item))return gateArt(item);if(item.tool==='Door'&&(item.style!=='arch'||referenceDoorArt(item)))return doorArt(item);switch(item.tool){
+export function buildIcon(item){const safe=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#c6b49e';item={...item,color:safe(item.color),frameColor:item.frameColor?safe(item.frameColor):undefined};const c=item.color||'#c6b49e',s='#63574a',base='<path d="M7 34 32 20 58 28 33 43Z" fill="#d9cbb8"/>';let shape='';if(item.tool==='Window'&&windowArt(item))return windowArt(item);if(item.tool==='Fence'&&gateArt(item))return gateArt(item);if(item.tool==='Door'&&(item.style!=='arch'||referenceDoorArt(item)))return doorArt(item);switch(item.tool){
  case 'Wall':case 'Break wall':{
   const low=item.height&&item.height<2, y=low?18:5;
   shape=`<path d="M9 ${y+13} 49 ${y} 55 ${y+3} 15 ${y+16}Z" fill="${c}"/><path d="M9 ${y+13} 15 ${y+16}V43L9 40Z" fill="${c}"/><path d="M15 ${y+16} 55 ${y+3}V30L15 43Z" fill="${c}"/><path d="M9 ${y+13} 15 ${y+16}V43" fill="none" stroke-opacity=".8"/>`;

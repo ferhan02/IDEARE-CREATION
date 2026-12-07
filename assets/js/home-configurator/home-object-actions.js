@@ -2,11 +2,12 @@
 // Shared geometry and context policy. Angles in radians, dimensions in metres.
 import {isGate,gateSweep} from './home-gate-styles.js?v=1';
 import {doorLayout,foldingLeaves} from './home-door-styles.js?v=single-doors-1';
+import {isOperableWindow,windowSweep} from './home-window-styles.js?v=1';
 export const hingedDoor=o=>o?.type==='Door'&&(!o.style||['single','double'].includes(o.style));
 // IDEARE_VIEWPORT_SLIDING_20261203
 export const slidingDoor=o=>o?.type==='Door'&&o.style==='sliding';
 export const foldingDoor=o=>o?.type==='Door'&&o.style==='folding';
-export const operableDoor=o=>hingedDoor(o)||slidingDoor(o)||foldingDoor(o)||isGate(o);
+export const operableDoor=o=>hingedDoor(o)||slidingDoor(o)||foldingDoor(o)||isGate(o)||isOperableWindow(o);
 export function validDoorPose(o){return ['doorOpen','hingeRight','swingReverse'].every(k=>!Object.hasOwn(o,k)||((k==='doorOpen'?operableDoor(o):hingedDoor(o))&&typeof o[k]==='boolean'));}
 // IDEARE_WALL_MAGNET_QUARTER_TURN_20261203
 export const rotatablePlaced=o=>isGate(o)||['Door','Window','Stairs','Tiles','Column','Vehicle','Plant'].includes(o?.type);
@@ -22,6 +23,7 @@ function baseDoorLeaves(o,fraction){if(!hingedDoor(o))return [];const horizontal
 export function leafRect(leaf,pad=0){const w=Math.max(.04,leaf.width-.015),h=leaf.thickness+2*pad,cx=leaf.x+leaf.dx*leaf.width/2,cz=leaf.z+leaf.dz*leaf.width/2;return {type:'Vehicle',x:cx-w/2,y:cz-h/2,w,h,angle:Math.atan2(leaf.dz,leaf.dx)*180/Math.PI};}
 // Conservative sampled swept footprint, including a small thickness allowance.
 export function doorSweep(o){
+ if(isOperableWindow(o))return windowSweep(o);
  if(isGate(o))return gateSweep(o);
  if(o?.doorOpen!==true||(!hingedDoor(o)&&!foldingDoor(o)))return [];
  const shapes=[];

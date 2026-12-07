@@ -7,6 +7,7 @@
 /* IDEARE_STAIR_COLLECTION_STACKED_WALLS_20261203 */
 /* IDEARE_WALL_MAGNET_QUARTER_TURN_20261203 */
 import * as THREE from 'three';
+import {windowReference,windowGeometry} from './home-window-styles.js?v=1';
 import {isGate,gateBasis,gateLeaves,gatePanel,gatePosts,gateReference,gateHeight} from './home-gate-styles.js?v=1';
 import {doorLayout,doorParts,slidingGeometry,foldingLeaves,foldingParts,foldingTrackColour,referenceArch,archGeometry,entryReference,entryFixedParts,entryLeafParts,entryLeafHeight} from './home-door-styles.js?v=single-doors-1';
 import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=single-doors-1';
@@ -574,7 +575,19 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    if(o.stairReverse===true){group.position.set(2*cx,0,2*cz);group.rotation.y=Math.PI;}}else if(o.type==='Door'||o.type==='Window'){
    let near=findOpening(o,model.floors[Math.round(y/STOREY)]||[]);if(!near){register(box(group,cx,y+.05,cz,w,.1,d,o.type==='Door'?'#ad8261':'#8ab7c0',opacity),i,active&&!ghost)}
    else{let {axis,coord,a,b}=near,len=b-a,mid=(a+b)/2,low=openingSill(o),high=low+clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85),hh=high-low;const wg=new THREE.Group();wg.position.y=y;content.add(wg);let nearWall=near.wall;let center=axis==='x'?[mid,coord]:[coord,mid];const add=(along,vertical,width,height,dep,col,op=1)=>register(box(wg,axis==='x'?along:coord,vertical,axis==='x'?coord:along,axis==='x'?width:(ghost?Math.max(dep,.25):dep),height,axis==='x'?(ghost?Math.max(dep,.25):dep):width,col,op*opacity),i,active&&!ghost);
-    if(o.type==='Door'&&o.style==='arch'&&referenceArch(o)){
+    if(o.type==='Window'&&windowReference(o)){
+     // Shared reference profile: the surround fills only the cut-out corners.
+     const root=new THREE.Group();root.position.set(axis==='x'?a:coord,low,axis==='x'?coord:a);root.rotation.y=axis==='x'?0:-Math.PI/2;wg.add(root);
+     const pivots=new Map();
+     const path=(p,q,dx,dy)=>{q.forEach(([u,v],j)=>j?p.lineTo(u-dx,v-dy):p.moveTo(u-dx,v-dy));p.closePath();return p;};
+     for(const part of windowGeometry(o,len,hh,nearWall?.color||'#d5c9b9')){
+      const pose=part.pose,dx=pose?.x||0,dy=pose?.y||0;let parent=root;
+      if(pose){const key=JSON.stringify(pose);if(!pivots.has(key)){const pivot=new THREE.Group();pivot.position.set(dx,dy,0);pivot.rotation[pose.axis]=pose.angle;root.add(pivot);pivots.set(key,pivot);}parent=pivots.get(key);}
+      const shape=path(new THREE.Shape(),part.points,dx,dy);for(const hole of part.holes)shape.holes.push(path(new THREE.Path(),hole,dx,dy));
+      const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:part.depth,bevelEnabled:false}),material(part.color,part.alpha*opacity));
+      mesh.position.z=part.z-part.depth/2;mesh.castShadow=part.alpha*opacity===1;mesh.receiveShadow=true;parent.add(mesh);register(mesh,i,active&&!ghost);
+     }
+    }else if(o.type==='Door'&&o.style==='arch'&&referenceArch(o)){
      // The reference surround fills the rectangular wall cut itself, so no
      // secondary generic curved wall infill is generated for these designs.
      for(const part of archGeometry(o,len,hh)){
@@ -588,7 +601,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
      const radius=Math.min(len/2,hh-.3),spring=high-radius,frame=o.frameColor||o.color||'#e7e2d9';
      add(a+.035,spring/2,.07,spring,.20,frame);add(b-.035,spring/2,.07,spring,.20,frame);
      for(let j=0;j<18;j++){const u=a+len*j/18,v=a+len*(j+1)/18,t=(u+v)/2,top=spring+radius*Math.sqrt(Math.max(0,1-((t-mid)/(len/2))**2));add(t,top-.035,(v-u)+.006,.07,.20,frame);}
-    }else{add(a+.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(b-.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(mid,high-.035,len,.07,.20,o.frameColor||'#765b46');}if(o.type==='Window'){add(mid,low+.035,len,.07,.20,o.frameColor||'#765b46');add(mid,low+hh/2,Math.max(.05,len-.12),Math.max(.05,hh-.12),.055,o.color||'#92c2d1',.55);add(mid,low+hh/2,.045,hh,.16,o.frameColor||'#765b46') }else if(hingedDoor(o)&&entryReference(o)){
+    }else{add(a+.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(b-.035,low+hh/2,.07,hh,.20,o.frameColor||'#765b46');add(mid,high-.035,len,.07,.20,o.frameColor||'#765b46');}if(o.type==='Window'&&windowReference(o)){/* already rendered above */}else if(o.type==='Window'){add(mid,low+.035,len,.07,.20,o.frameColor||'#765b46');add(mid,low+hh/2,Math.max(.05,len-.12),Math.max(.05,hh-.12),.055,o.color||'#92c2d1',.55);add(mid,low+hh/2,.045,hh,.16,o.frameColor||'#765b46') }else if(hingedDoor(o)&&entryReference(o)){
      // Entry surround stays in the wall; each shaped leaf follows the existing hinge pose.
      const extrude=(parent,part,position,rotation=0)=>{
       const shape=new THREE.Shape();part.points.forEach(([u,v],j)=>j?shape.lineTo(u,v):shape.moveTo(u,v));shape.closePath();
