@@ -162,6 +162,9 @@ export const referenceDoors=specs;
 const lookup=new Map(specs.map(s=>[s.id,s]));
 export const referenceDoor=o=>lookup.get(o?.catalogueId||o?.id);
 const safe=(c,f)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:f;
+// IDEARE_DOOR_REFINEMENT_V1: model gaps are in metres; retain a small working reveal.
+export const hingedLeafWidth=span=>Math.max(.001,span-Math.min(.002,span*.04));
+function doorTone(color,mul){const c=safe(color,'#80684e');return '#'+[1,3,5].map(i=>Math.min(255,Math.max(0,Math.round(parseInt(c.slice(i,i+2),16)*mul))).toString(16).padStart(2,'0')).join('');}
 // Fractions of the clear opening, excluding the two 70mm outer jambs.
 export function doorLayout(o){const s=referenceDoor(o);if(s?.entry){const e=s.extra,both=e.startsWith('both');return {left:both?.17:0,right:both?.17:e.startsWith('right')?.26:0,top:e.includes('transom')?.17:0};}return {left:s?.extra==='both'?.20:s?.extra==='left'?.27:0,right:s?.extra==='both'?.20:0,top:s?.extra==='transom'?.19:0};}
 // A shared set of leaf parts for the SVG and actual 3D mesh. Coordinates are
@@ -169,10 +172,15 @@ export function doorLayout(o){const s=referenceDoor(o);if(s?.entry){const e=s.ex
 export function doorParts(o){const s=referenceDoor(o);if(!s)return null;const c=safe(o.color,s.color),f=safe(o.frameColor,s.frameColor),g=s.pattern==='upperblue'?'#83b5ce':'#b9d1d3',metal=s.handle==='knob'?'#242321':'#b8aa91',p=[];
  const add=(x,y,w,h,color=c,depth=.055,z=0,alpha=1)=>{if(w>0&&h>0)p.push({x,y,w,h,color,depth,z,alpha});};
  const solid=(x=0,y=0,w=1,h=1)=>add(x,y,w,h);
- const glass=(x,y,w,h)=>add(x,y,w,h,g,.022,0,s.id.endsWith('36')?.7:.48);
+ const glass=(x,y,w,h)=>{
+  add(x,y,w,h,g,.022,0,s.id.endsWith('36')?.7:.48);
+  // Raised glazing beads sit on both faces; leave the intended clear pane intact.
+  const bx=Math.min(.012,w*.12),by=Math.min(.006,h*.12),bead=doorTone(c,1.13);
+  for(const z of [-.030,.030]){add(x,y,bx,h,bead,.012,z);add(x+w-bx,y,bx,h,bead,.012,z);add(x+bx,y,w-2*bx,by,bead,.012,z);add(x+bx,y+h-by,w-2*bx,by,bead,.012,z);}
+ };
  function grid(x,y,w,h,cols,rs){glass(x,y,w,h);for(let j=1;j<cols;j++)add(x+w*j/cols-.014,y,.028,h,f,.055);for(let j=1;j<rs;j++)add(x,y+h*j/rs-.009,w,.018,f,.055);}
  function aperture(x,y,w,h,cols=1,rs=1){solid(0,0,x,1);solid(x+w,0,1-x-w,1);solid(x,0,w,y);solid(x,y+h,w,1-y-h);grid(x,y,w,h,cols,rs);}
- function panel(y,h){for(const z of [-.031,.031]){add(.13,y,.74,.012,f,.012,z);add(.13,y+h,.74,.012,f,.012,z);add(.13,y,.025,h,f,.012,z);add(.845,y,.025,h,f,.012,z);}}
+ function panel(y,h){for(const side of [-1,1]){const z=side*.031,shadow=doorTone(c,.74),lip=doorTone(c,1.15);add(.13,y,.74,.012,shadow,.012,z);add(.13,y+h,.74,.012,shadow,.012,z);add(.13,y,.025,h,shadow,.012,z);add(.845,y,.025,h,shadow,.012,z);add(.155,y+.012,.69,.005,lip,.007,side*.038);add(.155,y+h-.005,.69,.005,lip,.007,side*.038);add(.155,y+.012,.009,h-.012,lip,.007,side*.038);add(.836,y+.012,.009,h-.012,lip,.007,side*.038);}}
  // Double-door grids keep the leaf finish distinct from the outer jamb.
  function doubleGlazing(cols,rs,arch=false){
   const x=.065,y=.12,w=.87,h=.83;
@@ -206,7 +214,17 @@ export function doorParts(o){const s=referenceDoor(o);if(!s)return null;const c=
  default:solid();if(s.pattern==='panel1')panel(.10,.79);if(s.pattern==='panel2'){panel(.08,.32);panel(.49,.42);}if(s.pattern==='panel3')for(const y of [.08,.38,.68])panel(y,.23);if(s.pattern==='inlay3')for(const y of [.26,.50,.74])for(const z of [-.03,.03])add(.05,y,.9,.006,'#c5c4bf',.012,z);if(s.pattern==='grain')for(let j=1;j<7;j++)for(const z of [-.029,.029])add(j/7,0,.005,1,f,.006,z,.42);
  }
  const hw=s.handle==='knob'?.045:s.handle==='pull'?.035:.095,hh=s.handle==='pull'?.36:s.handle==='knob'?.025:.022;
- add(.88-hw/2,.49-hh/2,hw,hh,metal,.10);
+ // Two-sided escutcheon and grip; the hardware is separate from the leaf.
+ for(const side of [-1,1]){
+  const z=side*.034,base=doorTone(metal,.77);
+  if(s.handle==='pull'){
+   for(const y of [.34,.64]){add(.865,y,.031,.025,base,.018,z);add(.873,y,.015,.021,metal,.030,side*.054);}
+   add(.88-hw/2,.49-hh/2,hw,hh,metal,.025,side*.071);
+  }else{
+   add(.854,.469,.045,.045,base,.018,z);add(.868,.48,.022,.022,metal,.030,side*.052);
+   add(.88-hw/2,.49-hh/2,hw,hh,metal,.027,side*.068);
+  }
+ }
  return p;
 }
 // Shared physical panel positions and components for thumbnails and the 3D scene.
@@ -226,11 +244,13 @@ export function slidingGeometry(o,len,height,open=o.doorOpen===true){
  const barn=s.mechanism.startsWith('barn');
  const pocket=s.mechanism.startsWith('pocket');
  for(const panel of slidePanels(s,clear,open)){
-  const w=Math.max(.02,panel.w-.012),z=panel.z,base=.07+panel.u+.006;
+  const gap=Math.min(.004,panel.w*.08),w=Math.max(.001,panel.w-gap),z=panel.z,base=.07+panel.u+gap/2;
   const put=(x,y,ww,hh,color=c,depth=.045,alpha=1,offset=0)=>{if(panel.flip)x=1-x-ww;add(base+(x+ww/2)*w,.035+(y+hh/2)*h,ww*w,hh*h,z+offset,depth,color,alpha);};
   const fill=(x=0,y=0,ww=1,hh=1)=>put(x,y,ww,hh);
   const glazed=(x,y,ww,hh,cols=1,rows=1,tint='#c8dadd',alpha=.25)=>{
    put(x,y,ww,hh,tint,.018,alpha);
+   const bx=Math.min(.009,ww*.1),by=Math.min(.005,hh*.1),bead=doorTone(f,1.13);
+   for(const side of [-1,1]){const off=side*.024;put(x,y,bx,hh,bead,.010,1,off);put(x+ww-bx,y,bx,hh,bead,.010,1,off);put(x+bx,y,ww-2*bx,by,bead,.010,1,off);put(x+bx,y+hh-by,ww-2*bx,by,bead,.010,1,off);}
    for(let i=1;i<cols;i++)put(x+ww*i/cols-.012,y,.024,hh,f);
    for(let i=1;i<rows;i++)put(x,y+hh*i/rows-.008,ww,.016,f);
   };
@@ -246,7 +266,7 @@ export function slidingGeometry(o,len,height,open=o.doorOpen===true){
    case 'split':frame();glazed(.06,.045,.88,.91,1,1,'#c3c7c4',.45);put(.06,.65,.88,.305,'#aaa49a',.024,.88);break;
    default:{frame();const grid=s.pattern==='shoji-grid'?[5,7]:s.pattern==='french'?[3,5]:s.pattern==='grid3'?[1,3]:s.pattern==='grid5'||s.pattern==='shoji5'?[1,5]:s.pattern==='slim'?[3,1]:[1,1];const tint=s.pattern==='blue'?'#5e829e':s.pattern.startsWith('shoji')?'#f1dbad':s.pattern==='frost'?'#d0d2cd':'#c5d7d9';const alpha=s.pattern.startsWith('shoji')?.86:s.pattern==='frost'?.80:s.pattern==='blue'?.62:s.pattern==='clear'?.10:.32;glazed(.06,.045,.88,.91,...grid,tint,alpha);break;}
   }
-  if(panel.moving){put(.86,.43,.035,.13,'#817e75',.065,1,.018);if(barn){for(const x of [.16,.80]){put(x,.93,.045,.105,'#333432',.035,1,.045);add(base+x*w,.035+h+.035,.065,.065,z+.045,.045,'#30312e');}}}
+  if(panel.moving){for(const side of [-1,1]){put(.845,.42,.064,.15,'#595a56',.010,1,side*.026);put(.86,.435,.035,.12,'#a8a49a',.023,1,side*.043);}if(barn){for(const x of [.16,.80]){put(x,.93,.045,.105,'#333432',.035,1,.045);add(base+x*w,.035+h+.035,.065,.065,z+.045,.045,'#30312e');}}}
  }
  if(barn){const side=s.mechanism==='barn-double'?clear/2:clear;const right=s.mechanism==='barn-double'?side:0;add(.07+(clear+right-side)/2,height+.015,clear+side+right+.14,.045,.155,.05,'#393831');}
  else if(!pocket)add(len/2,.018,Math.max(.05,len-.10),.036,0,.17,f);
@@ -291,11 +311,12 @@ export function foldingTrackColour(o){const s=foldingSpec(o);return s?.trackColo
 // Physical components per leaf. Both the SVG and the WebGL renderer use these.
 export function foldingParts(o,leaf,height){
  const s=foldingSpec(o);if(!s)return [];
- const c=safe(o.color,s.color),f=safe(o.frameColor,s.frameColor),w=Math.max(.001,leaf.width-Math.min(.012,leaf.width*.08)),h=Math.max(.02,height-.10),d=leaf.thickness,p=[];
+ const c=safe(o.color,s.color),f=safe(o.frameColor,s.frameColor),w=Math.max(.001,leaf.width-Math.min(.003,leaf.width*.08)),h=Math.max(.02,height-.10),d=leaf.thickness,p=[];
  const put=(x,y,ww,hh,color=c,depth=d,alpha=1,z=0)=>{if(ww>0&&hh>0)p.push({x:(x+ww/2)*w+(leaf.width-w)/2,y:.04+(y+hh/2)*h,w:ww*w,h:hh*h,z,d:depth,color,alpha});};
  const border=(x=.08,y=.045)=>{put(0,0,x,1,f);put(1-x,0,x,1,f);put(x,0,1-2*x,y,f);put(x,1-y,1-2*x,y,f);};
  if(s.pattern==='clear'||s.pattern==='frost'){
   border();put(.08,.045,.84,.91,s===defaultFold?c:s.pattern==='frost'?'#c6c9c6':'#c6d8d9',.018,s.pattern==='frost'?.78:.28);
+  for(const z of [-d/2,d/2]){const bead=doorTone(f,1.15);put(.08,.045,.016,.91,bead,.009,1,z);put(.904,.045,.016,.91,bead,.009,1,z);put(.096,.045,.808,.009,bead,.009,1,z);put(.096,.946,.808,.009,bead,.009,1,z);}
  }else if(s.pattern==='woven'){
   border(.11,.065);
   for(let i=1;i<7;i++)put(.11+.78*i/7-.014,.065,.028,.87,c,.026);
@@ -308,7 +329,7 @@ export function foldingParts(o,leaf,height){
   if(s.pattern==='recessed')for(const z of [-d/2,d/2]){for(const y of [.10,.89])put(.14,y,.72,.015,f,.009,1,z);for(const x of [.14,.83])put(x,.10,.03,.805,f,.009,1,z);}
  }
  // Compact handles on the leading leaf and hinge knuckles at linked edges.
- if(leaf.end)put(.84,.45,.045,.12,'#8b8171',.065,1,.013);
+ if(leaf.end)for(const side of [-1,1]){put(.815,.44,.09,.14,'#655e52',.012,1,side*(d/2+.003));put(.84,.45,.045,.12,'#b0a28b',.025,1,side*(d/2+.020));}
  if(!leaf.end&&s.pattern!=='accordion')for(const y of [.15,.48,.81])put(.95,y,.035,.065,'#81796b',.055);
  return p;
 }
@@ -415,14 +436,14 @@ export function entryFixedParts(o,w,h){const s=entryReference(o);if(!s)return []
 function entryClip(points,s){if(!s.arch)return points;let out=points;for(let j=0;j<40&&out.length;j++){const x=j/40,y=entryCrown(s,x),slope=(entryCrown(s,(j+1)/40)-y)*40,side=p=>y+slope*(p[0]-x)-p[1];const next=[];for(let k=0;k<out.length;k++){const a=out[k],b=out[(k+1)%out.length],fa=side(a),fb=side(b);if(fa>=-1e-9)next.push(a);if((fa>=-1e-9)!==(fb>=-1e-9)){const t=fa/(fa-fb);next.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}out=next;}
  return out;
 }
-export function entryLeafParts(o,span,h){const s=entryReference(o);if(!s)return [];const c=safe(o.color,s.color),f=safe(o.frameColor,s.frameColor),parts=[],w=Math.max(.035,span-.015);
+export function entryLeafParts(o,span,h){const s=entryReference(o);if(!s)return [];const c=safe(o.color,s.color),f=safe(o.frameColor,s.frameColor),parts=[],w=hingedLeafWidth(span);
  const push=(poly,col,d,z,a)=>{const clean=[];for(const p of poly)if(!clean.length||Math.hypot(p[0]-clean.at(-1)[0],p[1]-clean.at(-1)[1])>1e-7)clean.push(p);if(clean.length>2&&Math.hypot(clean[0][0]-clean.at(-1)[0],clean[0][1]-clean.at(-1)[1])<1e-7)clean.pop();const area=Math.abs(clean.reduce((sum,p,i)=>{const q=clean[(i+1)%clean.length];return sum+p[0]*q[1]-q[0]*p[1];},0));if(clean.length>=3&&area>1e-7)parts.push(entryPolygon(clean.map(([x,y])=>[x*w,y*h]),col,d,z,a));};
  const rect=(x,y,ww,hh,col=c,d=.055,z=0,a=1)=>{if(ww>0&&hh>0)push(entryClip([[x,y],[x+ww,y],[x+ww,y+hh],[x,y+hh]],s),col,d,z,a);};
  const panel=(y,hh)=>{for(const z of [-.032,.032]){const dark='#6d5b49';rect(.12,y,.76,.012,dark,.012,z,.55);rect(.12,y+hh,.76,.012,dark,.012,z,.55);rect(.12,y,.014,hh,dark,.012,z,.55);rect(.866,y,.014,hh,dark,.012,z,.55);}};
- function glaze(x,y,ww,hh,cols,rows){rect(0,0,x,1);rect(x+ww,0,1-x-ww,1);rect(x,0,ww,y);rect(x,y+hh,ww,1-y-hh);rect(x,y,ww,hh,s.tint,.024,0,.53);for(let j=1;j<cols;j++)rect(x+ww*j/cols-.014,y,.028,hh,c);for(let j=1;j<rows;j++)rect(x,y+hh*j/rows-.009,ww,.018,c);}
+ function glaze(x,y,ww,hh,cols,rows){rect(0,0,x,1);rect(x+ww,0,1-x-ww,1);rect(x,0,ww,y);rect(x,y+hh,ww,1-y-hh);rect(x,y,ww,hh,s.tint,.024,0,.53);const bx=Math.min(.012,ww*.1),by=Math.min(.006,hh*.1);for(const z of [-.031,.031]){const bead=doorTone(c,1.15);rect(x,y,bx,hh,bead,.010,z);rect(x+ww-bx,y,bx,hh,bead,.010,z);rect(x+bx,y,ww-2*bx,by,bead,.010,z);rect(x+bx,y+hh-by,ww-2*bx,by,bead,.010,z);}for(let j=1;j<cols;j++)rect(x+ww*j/cols-.014,y,.028,hh,c);for(let j=1;j<rows;j++)rect(x,y+hh*j/rows-.009,ww,.018,c);}
  switch(s.pattern){case 'tallglass':glaze(.17,.10,.66,.80,1,1);break;case 'upperlong':glaze(.14,.21,.72,.69,1,1);panel(.06,.10);break;case 'horizontal':glaze(.12,.24,.76,.69,1,4);break;case 'french':glaze(.13,.40,.74,s.arch?.60:.52,2,3);panel(.08,.23);break;case 'upper':glaze(.15,.39,.70,s.arch?.61:.51,1,1);panel(.08,.22);break;case 'three':glaze(.12,.57,.76,.34,3,1);panel(.08,.40);break;case 'topthree':glaze(.12,.70,.76,.22,3,1);break;case 'recessed':rect(0,0,1,1);panel(.08,.30);panel(.45,.40);break;default:rect(0,0,1,1);}
  if(s.arch){const band=[];for(let j=0;j<=40;j++){const x=j/40;band.push([x,entryCrown(s,x)]);}for(let j=40;j>=0;j--){const x=j/40;band.push([x,entryCrown(s,x)-.036]);}push(band,c,.06,0,1);}
- for(const z of [-.041,.041])rect(.85,.45,.085,.022,'#a99a7e',.065,z);
+ for(const side of [-1,1]){rect(.84,.43,.055,.06,'#756a58',.012,side*.034);rect(.85,.45,.024,.022,'#a99a7e',.030,side*.050);rect(.85,.45,.085,.022,'#c2b39a',.024,side*.068);}
  return parts;
 }
 export function entryLeafHeight(o,w,h){return entrySize(o,w,h).leafH;}

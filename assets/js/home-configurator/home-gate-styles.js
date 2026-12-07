@@ -39,7 +39,7 @@ export function gateLeaves(o,len,fraction=o.doorOpen===true?1:0){
 }
 // Shared components for the actual mesh and thumbnail. Bars have real gaps.
 export function gatePanel(o,width,height){
- const s=gateReference(o);if(!s)return [];const c=safe(o.color,s.color),p=[],w=Math.max(.04,width-.018),h=Math.max(.08,height-.12),r=Math.min(.045,w*.13,h*.08),metal='#b8b9b4',wood='#a87949',brass='#b99b59';
+ const s=gateReference(o);if(!s)return [];const c=safe(o.color,s.color),p=[],w=Math.max(.001,width-Math.min(.004,width*.08)),h=Math.max(.08,height-.12),r=Math.min(.045,w*.13,h*.08),metal='#b8b9b4',wood='#a87949',brass='#b99b59';
  const put=(x,y,ww,hh,color=c,depth=.045,angle=0,z=0)=>{if(ww>0&&hh>0)p.push({x,y,w:ww,h:hh,d:depth,color,angle,z});};
  const rect=(x,y,ww,hh,col=c,d=.045,z=0)=>put(x+ww/2,y+hh/2,ww,hh,col,d,0,z);
  const line=(x1,y1,x2,y2,th,col=c,z=0)=>put((x1+x2)/2,(y1+y2)/2,Math.hypot(x2-x1,y2-y1),th,col,.035,Math.atan2(y2-y1,x2-x1),z);

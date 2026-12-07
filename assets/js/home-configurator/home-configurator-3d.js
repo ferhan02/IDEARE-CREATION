@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import {windowReference,windowGeometry} from './home-window-styles.js?v=1';
 import {isGate,gateBasis,gateLeaves,gatePanel,gatePosts,gateReference,gateHeight} from './home-gate-styles.js?v=1';
-import {doorLayout,doorParts,slidingGeometry,foldingLeaves,foldingParts,foldingTrackColour,referenceArch,archGeometry,entryReference,entryFixedParts,entryLeafParts,entryLeafHeight} from './home-door-styles.js?v=single-doors-1';
+import {hingedLeafWidth,doorLayout,doorParts,slidingGeometry,foldingLeaves,foldingParts,foldingTrackColour,referenceArch,archGeometry,entryReference,entryFixedParts,entryLeafParts,entryLeafHeight} from './home-door-styles.js?v=single-doors-1';
 import {hingedDoor,validDoorPose,doorLeaves,doorSweep,actionsFor,actionLayout,resizablePlaced} from './home-object-actions.js?v=single-doors-1';
 import {isVehicle,vehicleCorners,vehicleBounds} from './home-vehicles.js?v=vehicles-1';
 import {vehicleAsset,cloneVehicle} from './home-vehicle-models.js?v=vehicles-1';
@@ -221,6 +221,49 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
  function poolWaterMaterial(o,ghost){const color=o.catalogueId?o.color||'#76b5c7':'#76b5c7',key=[color,!!ghost].join('|');if(waterMaterials.has(key))return waterMaterials.get(key);const {colour,norm,env}=makeWaterMaps();const mat=new THREE.MeshPhysicalMaterial({color,map:colour,normalMap:norm,normalScale:new THREE.Vector2(.36,.36),envMap:env,envMapIntensity:1.05,roughness:.12,metalness:.06,clearcoat:1,clearcoatRoughness:.065,transparent:!!ghost,opacity:ghost?.55:1,depthWrite:!ghost});mat.userData.cached=true;waterMaterials.set(key,mat);return mat;}
  function disposeContent(){content.traverse(o=>{if(o.userData.ideareSharedVehicle)return;if(o.isInstancedMesh)o.dispose();if(o.geometry)o.geometry.dispose();if(o.material&&!o.material.userData.cached){if(o.material.map)o.material.map.dispose();if(![...matCache.values()].includes(o.material))o.material.dispose()}});content.clear();walls=[];roofs=[];pick=[];handles=[];labels=[];minorGrids=[];for(const m of matCache.values())m.dispose();matCache.clear()}
  function box(parent,x,y,z,w,h,d,color,opacity=1){const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(.005,w),Math.max(.005,h),Math.max(.005,d)),material(color,opacity));m.position.set(x,y,z);m.castShadow=opacity===1;m.receiveShadow=true;parent.add(m);return m}
+ // IDEARE_DOOR_REFINEMENT_V1: finish maps are procedural and shared, not per-object downloads.
+ let doorGrainMap=null;
+ function doorGrain(){
+  if(doorGrainMap)return doorGrainMap;
+  const canvas=document.createElement('canvas');canvas.width=128;canvas.height=256;const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#e9e9e9';ctx.fillRect(0,0,128,256);let seed=4291;
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  for(let i=0;i<220;i++){const x=rand()*128,k=rand()*Math.PI*2,w=.35+rand()*1.5,shade=rand()<.75?Math.round(175+rand()*50):245;ctx.strokeStyle=`rgba(${shade},${shade},${shade},${.12+rand()*.27})`;ctx.lineWidth=w;ctx.beginPath();for(let y=0;y<=256;y+=8){const u=x+Math.sin(y*.024+k)*(1+rand()*.6)+Math.sin(y*.006+k)*2;if(y===0)ctx.moveTo(u,y);else ctx.lineTo(u,y);}ctx.stroke();}
+  doorGrainMap=new THREE.CanvasTexture(canvas);doorGrainMap.colorSpace=THREE.SRGBColorSpace;doorGrainMap.wrapS=doorGrainMap.wrapT=THREE.RepeatWrapping;doorGrainMap.repeat.set(3,1);doorGrainMap.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return doorGrainMap;
+ }
+ function doorFinish(o,color,opacity,glass=false,woodEligible=true){
+  const c=String(color||'').toLowerCase(),rgb=/^#[0-9a-f]{6}$/.test(c)?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):null;
+  const match=c===String(o.color||'').toLowerCase()||c===String(o.frameColor||'').toLowerCase();
+  const wood=woodEligible&&!glass&&rgb&&match&&rgb[0]-rgb[2]>23&&rgb[1]-rgb[2]>8&&rgb[0]<238;
+  const key='door-finish|'+c+'|'+opacity+'|'+(glass?'glass':wood?'wood':'satin');
+  if(!matCache.has(key)){
+   const m=new THREE.MeshStandardMaterial({color,roughness:glass?.18:wood?.56:.40,metalness:glass?.02:wood?0:.08,transparent:opacity<1,opacity,depthWrite:!glass&&opacity>=1});
+   if(wood){m.map=doorGrain();m.userData.cached=true;}
+   matCache.set(key,m);
+  }
+  return matCache.get(key);
+ }
+ function doorDetailBox(o,parent,x,y,z,w,h,d,color,opacity=1,glass=false,axis='x'){
+  w=Math.max(.001,w);h=Math.max(.001,h);d=Math.max(.001,d);
+  const b=glass?0:Math.min(.0032,w*.13,h*.13,d*.13);let geo;
+  if(b>=.0007&&w>.012&&h>.012&&d>.012){
+   // Inset the outline before beveling: the finished component stays inside its nominal dimensions.
+   const s=new THREE.Shape(),l=-w/2+b,r=w/2-b,lo=-h/2+b,hi=h/2-b;
+   s.moveTo(l,lo);s.lineTo(r,lo);s.lineTo(r,hi);s.lineTo(l,hi);s.closePath();
+   geo=new THREE.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:1,steps:1});geo.translate(0,0,-d/2+b);
+  }else geo=new THREE.BoxGeometry(w,h,d);
+  const m=new THREE.Mesh(geo,doorFinish(o,color,opacity,glass,w>.025&&h>.07));m.position.set(x,y,z);if(axis==='z')m.rotation.y=-Math.PI/2;m.castShadow=!glass&&opacity===1;m.receiveShadow=true;parent.add(m);return m;
+ }
+ // Extra definition for curved/recessed polygon faces without expanding their cut profiles.
+ function doorProfileEdges(mesh,part,opacity){
+  if(part.alpha!==1||part.depth<.037||opacity<.99)return;
+  const edge=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,25),new THREE.LineBasicMaterial({color:new THREE.Color(part.color).multiplyScalar(.62),transparent:true,opacity:.22,depthWrite:false}));mesh.add(edge);
+ }
+ function doorHingeHardware(o,pivot,span,h,base,i,active,opacity,legacyHandle=false){
+  const put=(x,y,z,w,hh,d,c)=>register(doorDetailBox(o,pivot,x,y,z,w,hh,d,c,opacity),i,active);
+  for(const t of [.16,.46,.78]){const y=base+t*h;put(.012,y,.032,.022,.055,.013,'#736e63');const pin=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.063,10),doorFinish(o,'#a29b8a',opacity,false,false));pin.position.set(.005,y,.045);pin.castShadow=opacity===1;pivot.add(pin);register(pin,i,active);}
+  if(legacyHandle){const x=Math.max(.02,hingedLeafWidth(span)-Math.min(.09,span*.17)),y=base+h*.49;for(const side of [-1,1]){put(x,y,side*.034,.042,.070,.012,'#766c59');put(x,y,side*.054,.021,.023,.036,'#b7a88d');put(x-Math.min(.03,span*.08),y,side*.071,Math.min(.085,span*.19),.021,.024,'#c6b79e');}}
+ }
  function line(parent,pts,color,opacity=1){const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p)));const m=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity}));parent.add(m);return m}
  function grid(parent,x,z,w,d,y,step,color,opacity){let p=[];for(let i=Math.ceil((x-1e-6)/step);i*step<=x+w+1e-6;i++)p.push(i*step,y,z,i*step,y,z+d);for(let i=Math.ceil((z-1e-6)/step);i*step<=z+d+1e-6;i++)p.push(x,y,i*step,x+w,y,i*step);let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));parent.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color,transparent:true,opacity})));}
  function fineGrid(parent,x,z,w,d,y,color){
@@ -523,10 +566,10 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    const b=gateBasis(o);if(b.len<.25)return;
    const group=new THREE.Group();group.position.set(b.x,y,b.z);group.rotation.y=-Math.atan2(b.dz,b.dx);content.add(group);
    const opacity=ghost?.55:1,h=gateHeight(o);
-   for(const p of gatePosts(o,b.len))register(box(group,p.u,p.y,p.z,p.w,p.h,p.d,p.color,opacity),i,active&&!ghost);
+   for(const p of gatePosts(o,b.len))register(doorDetailBox(o,group,p.u,p.y,p.z,p.w,p.h,p.d,p.color,opacity),i,active&&!ghost);
    for(const leaf of gateLeaves(o,b.len)){
     const pivot=new THREE.Group();pivot.position.set(leaf.u,.06,leaf.z);pivot.rotation.y=-Math.atan2(leaf.dz,leaf.du);group.add(pivot);
-    for(const p of gatePanel(o,leaf.width,h)){const m=box(pivot,p.x,p.y,p.z,p.w,p.h,p.d,p.color,opacity);m.rotation.z=p.angle;register(m,i,active&&!ghost);}
+    for(const p of gatePanel(o,leaf.width,h)){const m=doorDetailBox(o,pivot,p.x,p.y,p.z,p.w,p.h,p.d,p.color,opacity);m.rotation.z=p.angle;register(m,i,active&&!ghost);}
    }
    if(gateReference(o).mechanism==='slide')register(box(group,b.len/2,.018,.22,b.len,.036,.055,'#817d75',opacity),i,active&&!ghost);
    if(active&&i===model.selected&&!ghost)corners(o,i,y);return;
@@ -574,7 +617,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
    }
    if(o.stairReverse===true){group.position.set(2*cx,0,2*cz);group.rotation.y=Math.PI;}}else if(o.type==='Door'||o.type==='Window'){
    let near=findOpening(o,model.floors[Math.round(y/STOREY)]||[]);if(!near){register(box(group,cx,y+.05,cz,w,.1,d,o.type==='Door'?'#ad8261':'#8ab7c0',opacity),i,active&&!ghost)}
-   else{let {axis,coord,a,b}=near,len=b-a,mid=(a+b)/2,low=openingSill(o),high=low+clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85),hh=high-low;const wg=new THREE.Group();wg.position.y=y;content.add(wg);let nearWall=near.wall;let center=axis==='x'?[mid,coord]:[coord,mid];const add=(along,vertical,width,height,dep,col,op=1)=>register(box(wg,axis==='x'?along:coord,vertical,axis==='x'?coord:along,axis==='x'?width:(ghost?Math.max(dep,.25):dep),height,axis==='x'?(ghost?Math.max(dep,.25):dep):width,col,op*opacity),i,active&&!ghost);
+   else{let {axis,coord,a,b}=near,len=b-a,mid=(a+b)/2,low=openingSill(o),high=low+clamp(Number(o.height)||(o.type==='Door'?2.1:1.2),.4,o.type==='Door'?2.7:1.85),hh=high-low;const wg=new THREE.Group();wg.position.y=y;content.add(wg);let nearWall=near.wall;let center=axis==='x'?[mid,coord]:[coord,mid];const add=(along,vertical,width,height,dep,col,op=1)=>register(o.type==='Door'?doorDetailBox(o,wg,axis==='x'?along:coord,vertical,axis==='x'?coord:along,width,height,dep,col,op*opacity,op<1,axis):box(wg,axis==='x'?along:coord,vertical,axis==='x'?coord:along,axis==='x'?width:(ghost?Math.max(dep,.25):dep),height,axis==='x'?(ghost?Math.max(dep,.25):dep):width,col,op*opacity),i,active&&!ghost);
     if(o.type==='Window'&&windowReference(o)){
      // Shared reference profile: the surround fills only the cut-out corners.
      const root=new THREE.Group();root.position.set(axis==='x'?a:coord,low,axis==='x'?coord:a);root.rotation.y=axis==='x'?0:-Math.PI/2;wg.add(root);
@@ -592,7 +635,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
      // secondary generic curved wall infill is generated for these designs.
      for(const part of archGeometry(o,len,hh)){
       const shape=new THREE.Shape();part.points.forEach(([u,v],j)=>j?shape.lineTo(u,v):shape.moveTo(u,v));shape.closePath();
-      const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:part.depth,bevelEnabled:false}),material(part.color,part.alpha*opacity));
+      const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:part.depth,bevelEnabled:false}),doorFinish(o,part.color,part.alpha*opacity,part.alpha<1));doorProfileEdges(mesh,part,opacity);
       if(axis==='x')mesh.position.set(a,low,coord+part.z-part.depth/2);
       else{mesh.rotation.y=-Math.PI/2;mesh.position.set(coord+part.z+part.depth/2,low,a);}
       mesh.castShadow=part.alpha*opacity===1;mesh.receiveShadow=true;wg.add(mesh);register(mesh,i,active&&!ghost);
@@ -605,13 +648,13 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
      // Entry surround stays in the wall; each shaped leaf follows the existing hinge pose.
      const extrude=(parent,part,position,rotation=0)=>{
       const shape=new THREE.Shape();part.points.forEach(([u,v],j)=>j?shape.lineTo(u,v):shape.moveTo(u,v));shape.closePath();
-      const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:part.depth,bevelEnabled:false}),material(part.color,part.alpha*opacity));
+      const mesh=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:part.depth,bevelEnabled:false}),doorFinish(o,part.color,part.alpha*opacity,part.alpha<1));doorProfileEdges(mesh,part,opacity);
       mesh.position.set(...position);mesh.rotation.y=rotation;mesh.castShadow=part.alpha*opacity===1;mesh.receiveShadow=true;parent.add(mesh);register(mesh,i,active&&!ghost);
      };
      for(const part of entryFixedParts(o,len,hh))extrude(wg,part,axis==='x'?[a,low,coord+part.z-part.depth/2]:[coord+part.z+part.depth/2,low,a],axis==='x'?0:-Math.PI/2);
      for(const leaf of doorLeaves(o)){
       const pivot=new THREE.Group();pivot.position.set(leaf.x,low+.035,leaf.z);pivot.rotation.y=-Math.atan2(leaf.dz,leaf.dx);wg.add(pivot);
-      for(const part of entryLeafParts(o,leaf.width,entryLeafHeight(o,len,hh)))extrude(pivot,part,[0,0,part.z-part.depth/2]);
+      const leafH=entryLeafHeight(o,len,hh);for(const part of entryLeafParts(o,leaf.width,leafH))extrude(pivot,part,[0,0,part.z-part.depth/2]);doorHingeHardware(o,pivot,leaf.width,leafH,0,i,active&&!ghost,opacity);
      }
     }else if(hingedDoor(o)){
      const col=o.color||'#ad8261',leaves=doorLeaves(o),parts=doorParts(o),layout=doorLayout(o),frame=o.frameColor||'#765b46';
@@ -619,8 +662,10 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
      for(const [start,width] of [[a+.07,left],[b-.07-right,right]])if(width>.04){add(start+width/2,hh/2,width,hh-.09,.035,'#b9d1d3',.48);add(start===a+.07?start+width:start,hh/2,.045,hh,.15,frame);for(const q of [1,2])add(start+width/2,hh*q/3,width,.035,.07,frame);}
      if(top>.02){add(a+.07+left+(clear-left-right)/2,hh-.07-top/2,clear-left-right,top,.035,'#b9d1d3',.48);add(a+.07+left+(clear-left-right)/2,hh-.07-top,clear-left-right,.045,.15,frame);}
      for(const leaf of leaves){const pivot=new THREE.Group();pivot.position.set(leaf.x,0,leaf.z);pivot.rotation.y=-Math.atan2(leaf.dz,leaf.dx);wg.add(pivot);const span=leaf.width;
-      if(parts){const width=Math.max(.04,span-.015);for(const part of parts)register(box(pivot,(part.x+part.w/2)*width,.045+(part.y+part.h/2)*leafH,part.z,part.w*width,part.h*leafH,part.depth,part.color,opacity*part.alpha),i,active&&!ghost);}
-      else{register(box(pivot,span/2,hh/2,0,Math.max(.04,span-.015),Math.max(.05,hh-.09),.06,col,opacity),i,active&&!ghost);register(box(pivot,Math.max(.025,span-.09),Math.min(hh-.12,1.03),0,.065,.04,.13,'#c3ae8b',opacity),i,active&&!ghost);}
+      const width=hingedLeafWidth(span);
+      if(parts){for(const part of parts)register(doorDetailBox(o,pivot,(part.x+part.w/2)*width,.045+(part.y+part.h/2)*leafH,part.z,part.w*width,part.h*leafH,part.depth,part.color,opacity*part.alpha,part.alpha<1&&part.depth<=.025),i,active&&!ghost);}
+      else{register(doorDetailBox(o,pivot,width/2,.045+leafH/2,0,width,leafH,.06,col,opacity),i,active&&!ghost);}
+      doorHingeHardware(o,pivot,span,leafH,.045,i,active&&!ghost,opacity,!parts);
      }
     }else if(o.style==='folding'){
       // Every panel rotates around its linked hinge, not a static four-pane wall.
@@ -632,19 +677,19 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
        const pivot=new THREE.Group();pivot.position.set(axis==='x'?along:across,0,axis==='x'?across:along);
        const dx=axis==='x'?leaf.du:leaf.dz,dz=axis==='x'?leaf.dz:leaf.du;
        pivot.rotation.y=-Math.atan2(dz,dx);wg.add(pivot);
-       for(const p of foldingParts(o,leaf,hh))register(box(pivot,p.x,p.y,p.z,p.w,p.h,p.d,p.color,opacity*p.alpha),i,active&&!ghost);
+       for(const p of foldingParts(o,leaf,hh))register(doorDetailBox(o,pivot,p.x,p.y,p.z,p.w,p.h,p.d,p.color,opacity*p.alpha,p.alpha<1&&p.d<=.025),i,active&&!ghost);
       }
     }else if(o.style==='sliding'&&slidingGeometry(o,len,hh)!==null){
-      for(const p of slidingGeometry(o,len,hh)){const along=a+p.u,track=coord+p.z;register(box(wg,axis==='x'?along:track,p.y,axis==='x'?track:along,axis==='x'?p.w:p.d,p.h,axis==='x'?p.d:p.w,p.color,opacity*p.alpha),i,active&&!ghost);}
+      for(const p of slidingGeometry(o,len,hh)){const along=a+p.u,track=coord+p.z;register(doorDetailBox(o,wg,axis==='x'?along:track,p.y,axis==='x'?track:along,p.w,p.h,p.d,p.color,opacity*p.alpha,p.alpha<1&&p.d<=.025,axis),i,active&&!ghost);}
     }else if(o.style==='sliding'){
       // Two independent glazed panels. The right leaf slides behind the fixed left leaf.
       const frame=o.frameColor||'#765b46',glass=o.color||'#92c2d1',span=Math.max(.05,(len-.14)/2),leafH=Math.max(.05,hh-.09);
-      const panelY=.02+leafH/2,stile=Math.min(.045,span*.16),rail=Math.min(.06,leafH*.14);
+      const panelY=.02+leafH/2,panelW=Math.max(.001,span-Math.min(.004,span*.08)),stile=Math.min(.045,panelW*.16),rail=Math.min(.06,leafH*.14);
       const panel=(along,track,moving)=>{
-       const put=(u,v,w,h,d,c,alpha=1)=>register(box(wg,axis==='x'?along+u:coord+track,v,axis==='x'?coord+track:along+u,axis==='x'?w:d,h,axis==='x'?d:w,c,alpha*opacity),i,active&&!ghost);
-       put(0,panelY,Math.max(.01,span-2*stile),Math.max(.01,leafH-2*rail),.022,glass,.52);
-       for(const edge of [-1,1]){put(edge*(span-stile)/2,panelY,stile,leafH,.042,frame);put(0,panelY+edge*(leafH-rail)/2,span,rail,.042,frame);}
-       if(moving)put(span/2-stile-.035,Math.min(panelY+leafH/2-.09,1.03),.065,.04,.075,'#c3ae8b');
+       const put=(u,v,w,h,d,c,alpha=1)=>register(doorDetailBox(o,wg,axis==='x'?along+u:coord+track,v,axis==='x'?coord+track:along+u,w,h,d,c,alpha*opacity,alpha<1,axis),i,active&&!ghost);
+       put(0,panelY,Math.max(.001,panelW-2*stile),Math.max(.001,leafH-2*rail),.022,glass,.52);
+       for(const edge of [-1,1]){put(edge*(panelW-stile)/2,panelY,stile,leafH,.042,frame);put(0,panelY+edge*(leafH-rail)/2,panelW,rail,.042,frame);put(edge*(panelW/2-stile),panelY,.008,Math.max(.001,leafH-2*rail),.049,frame);}
+       if(moving){const x=panelW/2-stile-.035,hy=Math.min(panelY+leafH/2-.09,1.03);put(x,hy,.052,.14,.051,'#77736a');put(x,hy,.027,.11,.085,'#c3ae8b');}
       };
       const left=a+.07+span/2,right=a+.07+span*1.5;
       panel(left,-.042,false);panel(o.doorOpen===true?left:right,.042,true);
@@ -652,7 +697,7 @@ export function createHomeScene(host,onCameraSettled,onSelectionAction){
      }else if(o.style!=='arch'){
      const frame=o.frameColor||'#765b46',col=o.color||'#ad8261',glass=['sliding','folding'].includes(o.style),n=o.style==='folding'?4:['double','sliding'].includes(o.style)?2:1,span=(len-.14)/n;
      for(let j=0;j<n;j++){const p=a+.07+span*(j+.5);add(p,hh/2,Math.max(.05,span-.025),Math.max(.05,hh-.09),.06,col,glass?.52:1);if(glass){add(p,hh/2,.05,hh,.13,frame);add(p,.06,span,.10,.13,frame);add(p,hh-.06,span,.10,.13,frame);}if(j>0)add(a+.07+span*j,hh/2,.045,hh-.05,.13,frame);}
-     if(o.style==='garage'){for(let j=1;j<5;j++)add(mid,hh*j/5,len-.14,.025,.085,frame);}else if(o.style==='double'){add(mid-.11,1.03,.05,.04,.13,'#c3ae8b');add(mid+.11,1.03,.05,.04,.13,'#c3ae8b');}else add(b-.16,1.03,.07,.04,.13,'#c3ae8b');
+     if(o.style==='garage'){for(let j=1;j<5;j++){add(mid,hh*j/5,len-.14,.009,.066,'#484541');add(mid,hh*j/5+.014,len-.14,.012,.078,col);}}else if(o.style==='double'){add(mid-.11,1.03,.05,.04,.13,'#c3ae8b');add(mid+.11,1.03,.05,.04,.13,'#c3ae8b');}else add(b-.16,1.03,.07,.04,.13,'#c3ae8b');
     }
     walls.push({group:wg,x:center[0],z:center[1],axis,active,ghost,side:sideFor(nearWall,model.floors[Math.round(y/STOREY)]||[])});
    }

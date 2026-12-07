@@ -20,7 +20,7 @@ export function doorLeaves(o,fraction=o.doorOpen===true?1:0){
  return baseDoorLeaves(o,fraction);
 }
 function baseDoorLeaves(o,fraction){if(!hingedDoor(o))return [];const horizontal=Math.abs(o.w)>=Math.abs(o.h),a=horizontal?o.x:o.y,len=horizontal?o.w:o.h,coord=horizontal?o.y+o.h/2:o.x+o.w/2,side=o.swingReverse===true?-1:1,split=o.style==='double',width=(len-.14)/(split?2:1),theta=Math.PI/2*fraction;if(width<.04)return [];const hinges=split?[false,true]:[o.hingeRight===true];return hinges.map(right=>{const along=a+(right?len-.07:.07),across=coord+side*.07,da=(right?-1:1)*Math.cos(theta),dc=side*Math.sin(theta);return {x:horizontal?along:across,z:horizontal?across:along,dx:horizontal?da:dc,dz:horizontal?dc:da,width,thickness:.06};});}
-export function leafRect(leaf,pad=0){const w=Math.max(.04,leaf.width-.015),h=leaf.thickness+2*pad,cx=leaf.x+leaf.dx*leaf.width/2,cz=leaf.z+leaf.dz*leaf.width/2;return {type:'Vehicle',x:cx-w/2,y:cz-h/2,w,h,angle:Math.atan2(leaf.dz,leaf.dx)*180/Math.PI};}
+export function leafRect(leaf,pad=0){const w=Math.max(.04,leaf.width),h=Math.max(.10,leaf.thickness)+2*pad,cx=leaf.x+leaf.dx*leaf.width/2,cz=leaf.z+leaf.dz*leaf.width/2;return {type:'Vehicle',x:cx-w/2,y:cz-h/2,w,h,angle:Math.atan2(leaf.dz,leaf.dx)*180/Math.PI};}
 // Conservative sampled swept footprint, including a small thickness allowance.
 export function doorSweep(o){
  if(isOperableWindow(o))return windowSweep(o);
