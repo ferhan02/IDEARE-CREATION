@@ -29,7 +29,7 @@ $pageScripts = $pageScripts ?? [];
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/home-project-journey.css">
 <!-- Homepage-only section sizing and spacing, loaded last to respect device CSS. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/homepage-compact.css">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/inspiration/concept-orbit.js?v=20261202-no-booking3"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/inspiration/concept-orbit.js?v=20261207-connect-last"></script>
 <!-- Orbit link-drag suppression and Firefox compositing optimizations. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/inspiration/orbit-browser-fix.css?v=20261117">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/home-project-journey.js?v=20261202-no-booking"></script>
@@ -95,7 +95,7 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/section-chapters.js?v=20261204-smooth-wheel2"></script>
 <?php endif; ?>
 <?php if (($idearePage ?? '') === 'home'): ?>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/editorial-home.css?v=phase6-1">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/editorial-home.css?v=20261207-connect-smoke">
 <?php endif; ?>
 <!-- IDEARE INNER PAGES PHASE 4 BEGIN -->
 <?php if (in_array(($idearePage ?? ''), ['about', 'services', 'portfolio', 'materials', 'location'], true) || str_ends_with(($currentRoute ?? ''), '/pages/inspiration.php')): ?>
