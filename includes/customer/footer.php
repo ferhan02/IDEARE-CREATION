@@ -15,7 +15,7 @@ $pageScripts = $pageScripts ?? [];
 </footer>
 <!-- Shared palette loaded last for every customer page and the 3D Designer. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/ideare-unified-theme.css?v=20261202-no-booking">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/theme-icons.js?v=20261202-cleanup"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/theme-icons.js?v=20261205-dark-only"></script>
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/site.js?v=20261202-cleanup"></script>
 <?php foreach ($pageScripts as $script): ?>
 <?php if (preg_match("~^assets/js/pages/section-chapters\.js(?:\?|$)~", $script)) continue; ?>

@@ -30,12 +30,12 @@ $customerRoot = $customerRoot ?? (
 );
 ?>
 <!doctype html>
-<html lang="en" data-ideare-page="<?= htmlspecialchars($idearePage, ENT_QUOTES, 'UTF-8') ?>">
+<html lang="en" data-theme="dark" data-ideare-page="<?= htmlspecialchars($idearePage, ENT_QUOTES, 'UTF-8') ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
-<script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('ideare-theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}})();</script>
+<meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/site.css">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/ui-polish.css">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/theme-icons.css">
@@ -189,9 +189,6 @@ $customerRoot = $customerRoot ?? (
       <a href="<?= $customerRoot ?>public/pages/about.php"<?= ($idearePage ?? '') === 'about' ? ' aria-current="page"' : '' ?>>About Us</a>
       <a href="<?= $customerRoot ?>public/pages/services.php"<?= ($idearePage ?? '') === 'services' ? ' aria-current="page"' : '' ?>>Services</a>
       <a data-icon="cabinet" href="<?= $customerRoot ?>index.php#cabinet-designer">Home/Cabinet Designer</a>
-      <button class="theme-toggle site-theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M8.2 14.7A7 7 0 1 1 15.8 14.7C14.7 15.5 14 16.5 14 18h-4c0-1.5-.7-2.5-1.8-3.3Z"/></svg>
-      </button>
     </nav>
   </div>
   <?php if (($idearePage ?? '') === 'about'): ?>

@@ -87,13 +87,14 @@ async function overflowDetails(page){return page.evaluate(()=>{const width=docum
 async function hiddenFlag(page,selector){await page.waitForFunction(s=>document.querySelector(s)?.hidden===true,selector,{timeout:20000});}
 async function visible(page,s){await page.locator(s).first().waitFor({state:'visible',timeout:12000});}
 async function goto(page,route){const r=await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded',timeout:30000});check(r&&r.ok(),`HTTP ${r?.status()||'no response'} for ${route}`);}
-async function theme(page){const t=page.locator('[data-theme-toggle]').first();const nav=page.locator('.nav-toggle');if(!await t.isVisible()&&await nav.isVisible()){if(await nav.getAttribute('aria-expanded')!=='true')await nav.click();await waitAttr(page,'.nav-toggle','aria-expanded','true');}await t.waitFor({state:'visible',timeout:5000});const before=await page.locator('html').getAttribute('data-theme');const next=before==='dark'?'light':'dark';await t.click();await waitAttr(page,'html','data-theme',next);await page.reload({waitUntil:'domcontentloaded'});await waitAttr(page,'html','data-theme',next);return 'Theme toggle (including mobile menu) and reload persistence';}
+async function assertDark(page){await waitAttr(page,'html','data-theme','dark');check(await page.locator('[data-theme-toggle],.theme-toggle').count()===0,'Unexpected theme toggle');}
+async function theme(page){await assertDark(page);await page.evaluate(()=>localStorage.setItem('ideare-theme','light'));await page.reload({waitUntil:'domcontentloaded'});await assertDark(page);return 'Dark-only theme; legacy light preference ignored on reload';}
 // IDEARE Phase 6 regression coverage
 async function palette(p){
   // Wait for late styles before reading computed values.
   await p.waitForFunction(()=>[...document.querySelectorAll('link[rel="stylesheet"]')].some(l=>l.href.includes('editorial-polish.css')&&l.sheet));
   const actual=await p.evaluate(()=>({theme:document.documentElement.dataset.theme,bg:getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),header:getComputedStyle(document.querySelector('.site-header')).backgroundColor}));
-  check(actual.bg===(actual.theme==='dark'?'#241c17':'#f1e9dc'),'Marketing palette mismatch: '+JSON.stringify(actual));
+  check(actual.theme==='dark'&&actual.bg==='#241c17','Marketing palette mismatch: '+JSON.stringify(actual));
   check(actual.header==='rgb(39, 31, 25)','Header is not espresso: '+actual.header);
 }
 const cases=[
@@ -131,7 +132,7 @@ for(const [name,engine,options] of browsers){
     page.on('response',r=>{if(r.status()>=400)(local(r.url())?errors:warnings).push(`HTTP ${r.status()} ${cleanUrl(r.url())}`);});
     page.on('dialog',d=>d.dismiss().catch(()=>{}));
     const row={browser:name,viewport:v.name,size:`${v.width}x${v.height}`,page:item.name,status:'PASS'};
-    try{await goto(page,item.route);row.check=await item.run(page,v);const details=await overflowDetails(page);if(details.overflow>2){warnings.push(`Document horizontal overflow: ${details.overflow}px (inspect screenshot/layout)`);row.overflowCandidates=details.elements;}if(errors.length)row.status='FAIL';}catch(e){row.status='FAIL';row.reason=errorText(e);}
+    try{await goto(page,item.route);await assertDark(page);row.check=await item.run(page,v);const details=await overflowDetails(page);if(details.overflow>2){warnings.push(`Document horizontal overflow: ${details.overflow}px (inspect screenshot/layout)`);row.overflowCandidates=details.elements;}if(errors.length)row.status='FAIL';}catch(e){row.status='FAIL';row.reason=errorText(e);}
     if(row.status==='FAIL'||warnings.length||process.env.IDEARE_SCREENSHOTS==='1'){try{const file=`${name}-${v.name}-${item.name}.png`;await page.screenshot({path:path.join(out,file),timeout:5000});row.screenshot=file;}catch{}}
     row.layoutChecks=layoutDiagnostics.get(page)||[]; row.errors=[...new Set(errors)].slice(0,30);row.warnings=[...new Set(warnings)].slice(0,30);if(row.errors.length)row.status='FAIL';else if(row.status==='PASS'&&row.warnings.length)row.status='REVIEW';
     report.results.push(row);console.log(`${row.status.padEnd(7)} ${name} ${v.name} ${item.name}${row.reason?' | '+row.reason.split('\n')[0]:''}`);await context.close();await saveReport();
