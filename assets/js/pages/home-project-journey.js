@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   if (document.documentElement.dataset.idearePage !== 'home' || document.getElementById('project-journey')) return;
-  const services = document.querySelector('section.service-story, section#services');
+  const services = document.querySelector('section#services-overview, section.service-story, section#services');
   const portfolio = document.getElementById('portfolio');
   if (!services && !portfolio) return;
   const stages = [

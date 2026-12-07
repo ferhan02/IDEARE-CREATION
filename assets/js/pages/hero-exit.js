@@ -3,7 +3,7 @@
   'use strict';
   if (document.documentElement.dataset.idearePage !== 'home') return;
   const hero = document.querySelector('main > #home.home-hero');
-  const services = document.querySelector('main > #services-overview[data-services-cards]');
+  const services = document.querySelector('main > #services-overview');
   const inner = hero?.querySelector(':scope > .home-hero-inner');
   if (!hero || !services || !inner || hero.querySelector('.ideare-hero-scene')) return;
   const header = document.querySelector('.site-header');

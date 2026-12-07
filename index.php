@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'IDEARE | Architecture, Interior Design & Build';
-$pageStyles = ['assets/css/homepage/homepage.css?v=phase6-1', 'assets/css/homepage/service-cards-ten.css?v=20261203-ten-services', 'assets/css/homepage/hero-exit.css?v=20261204-exit1'];
-$pageScripts = ['assets/js/pages/homepage.js', 'assets/js/pages/hero-exit.js?v=20261204-exit1']; // Service cards are rendered directly in PHP.
+$pageStyles = ['assets/css/homepage/homepage.css?v=phase6-1', 'assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/homepage/hero-exit.css?v=20261204-exit1'];
+$pageScripts = ['assets/js/pages/homepage.js', 'assets/js/pages/hero-exit.js?v=20261207-swap1']; // Service cards are rendered directly in PHP.
 require_once __DIR__ . '/includes/customer/public-tools.php';
 $featuredIdeas = [];
 // Project exhibition artwork is read from the named image folders below.
@@ -54,99 +54,25 @@ require __DIR__ . '/includes/customer/header.php';
 
     
 
-    <!-- SERVICES: Ten services, presented as a responsive photo grid. -->
-    <section class="service-story home-section" id="services-overview" data-services-cards aria-labelledby="service-story-heading">
-        <div class="site-wrap service-story-header">
-            <div>
-                <p class="service-story-eyebrow">Our services</p><h2 id="service-story-heading">Everything you need.<br><em>One team.</em></h2>
-            </div>
-            <div class="service-story-header-side">
-                <p>From concept to completion, our integrated design and build services bring every detail together.</p><a class="eh-service-link" href="public/pages/services.php">Explore all services <span aria-hidden="true">↗</span></a>
-            </div>
-        </div>
-
-        <div class="site-wrap service-story-grid" aria-label="Our ten services">
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Consultation.webp" alt="Client consultation" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>3D Design &amp; Consultation</h3>
-                    <p>Visual planning and design advice tailored to your layout, priorities and budget.</p>
-                </div>
-            </article>
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Construction.webp" alt="Construction site" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>Construction</h3>
-                    <p>Building and development works, from project preparation to practical completion.</p>
-                </div>
-            </article>
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Cabinetry.webp" alt="Custom cabinetry installation" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>Custom Cabinetry</h3>
-                    <p>Kitchen cabinets, built-in storage and made-to-measure furniture produced for each space.</p>
-                </div>
-            </article>
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Aluminium.webp" alt="Aluminium, glass and metal fabrication" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>Aluminium, Glass &amp; Metal</h3>
-                    <p>Aluminium and glass works alongside welding and related fabrication.</p>
-                </div>
-            </article>
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Flooring.webp" alt="Flooring materials and installation" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>Flooring</h3>
-                    <p>Timber-look and other flooring options selected to suit the use and character of each space.</p>
-                </div>
-            </article>
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Interior.webp" alt="Completed interior and wall finishes" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>Wall Finishes</h3>
-                    <p>Wallpaper and decorative wall treatments as part of a coordinated interior scheme.</p>
-                </div>
-            </article>
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Sofas.webp" alt="Custom sofas and upholstery" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>Sofas &amp; Upholstery</h3>
-                    <p>Custom sofa and seating design with a focus on comfort, function and interior coordination.</p>
-                </div>
-            </article>
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Blinds.webp" alt="Window blinds and curtains" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>Blinds &amp; Curtains</h3>
-                    <p>Roller and automated blinds, curtains and other window-covering solutions.</p>
-                </div>
-            </article>
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Pool%20Installation.webp" alt="Completed swimming pool" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>Pool Installation</h3>
-                    <p>Swimming pool planning and installation coordinated with the outdoor space.</p>
-                </div>
-            </article>
-            <article class="service-card">
-                <div class="service-card-media" aria-label="Service photography"><img src="assets/images/editorial-optimized/Services/Electrical.webp" alt="Electrical installation work" loading="lazy" decoding="async"></div>
-                <div class="service-card-body">
-                    <h3>Electrical Works</h3>
-                    <p>Electrical installation and lighting coordination for functional, well-planned spaces.</p>
-                </div>
-            </article>
-        </div>
-
-        <div class="service-story-footer">
-            <div class="site-wrap service-story-footer-inner">
-                <p>Have a space in mind? Let's bring it to life.</p>
-                <div class="service-story-footer-actions">
-                    <a class="btn primary" href="public/pages/services.php">Explore All Services <span aria-hidden="true">↗</span></a>
-                </div>
-            </div>
-        </div>
-    </section>
+    <!-- SERVICES: Introduction; detailed service cards are on the Services page. -->
+    <section class="sx-hero sx-page home-section ideare-services-intro" id="services-overview" aria-labelledby="sx-title">
+    <div class="sx-hero-inner site-wrap">
+      <div class="sx-hero-copy">
+        <p class="sx-overline"><span class="sx-overline-rule"></span> IDEARE / OUR SERVICES</p>
+        <h2 id="sx-title">From concept<br><em>to completion.</em></h2>
+        <p class="sx-hero-lead">Every space begins with an idea. Discover how IDEARE brings planning, design and construction together to create carefully considered spaces.</p>
+        <div class="sx-hero-actions"><a class="sx-btn sx-btn-primary" href="public/pages/services.php">Explore our services <span aria-hidden="true">↘</span></a><a class="sx-btn sx-btn-quiet" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Chat on WhatsApp <span aria-hidden="true">↗</span></a></div>
+        <div class="sx-hero-signature"><span>CONSULTING</span><i></i><span>ARCHITECTURE</span><i></i><span>INTERIOR DESIGN</span><i></i><span>CONSTRUCTION</span></div>
+      </div>
+      <div class="sx-hero-visual" aria-label="Illustrative visual of building and interior work">
+        <img class="sx-hero-image" src="assets/images/editorial-optimized/Services/Construction.webp" alt="Illustrative construction site visual" loading="lazy" decoding="async" width="870" height="1060">
+        <span class="sx-hero-visual-wash" aria-hidden="true"></span>
+        <div class="sx-hero-vertical" aria-hidden="true">DESIGN · BUILD · CREATE</div>
+        <div class="sx-hero-visual-label"><span>FROM THE IDEA<br>TO THE BUILT SPACE</span></div>
+      </div>
+    </div>
+    <div class="sx-hero-bottom site-wrap"><span>DISCOVER THE PROCESS <span aria-hidden="true">↓</span></span></div>
+  </section>
 
     
     
