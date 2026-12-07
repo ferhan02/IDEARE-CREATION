@@ -1,9 +1,9 @@
 /* IDEARE Phase 3 — homepage only. Concept board: warm architectural photography,
    quiet display type, champagne rules and generous but viewport-aware compositions. */
 html[data-ideare-page="home"] {
-  --eh-champagne:#c9aa8c;
-  --eh-ivory:#f8f2e8;
-  --eh-espresso:#271f19;
+  --eh-champagne:var(--ideare-home-champagne,#c9aa8c);
+  --eh-ivory:var(--ideare-home-ivory,#f8f2e8);
+  --eh-espresso:var(--ideare-home-espresso,#271f19);
   --eh-edge:clamp(22px,5.4vw,104px);
   --eh-serif:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif);
 }
@@ -54,66 +54,6 @@ html[data-ideare-page="home"][data-theme] body main > #home.home-hero::after {
   opacity:1;background:linear-gradient(to bottom,transparent 57%,var(--bg) 100%);
   background:linear-gradient(to bottom,transparent 57%,color-mix(in srgb,var(--bg) 30%,transparent) 74%,color-mix(in srgb,var(--bg) 85%,transparent) 93%,var(--bg) 99%,var(--bg) 100%);
 }
-html[data-ideare-page="home"][data-theme] body main > #services-overview[data-services-cards] {--service-bg:var(--bg);background:var(--bg);border-top:0;}
-/* All ten service images remain. Fine frames and serif captions replace
-   the chunky card presentation; the cards are non-interactive. */
-html[data-ideare-page="home"] body #services-overview .service-story-header h2 {
-  font-family:var(--eh-serif)!important;font-weight:500!important;letter-spacing:-.035em;
-  font-size:clamp(38px,4vw,66px);line-height:1.04;
-}
-html[data-ideare-page="home"] body #services-overview .service-story-header .service-story-eyebrow {color:var(--accent);margin-bottom:9px!important;letter-spacing:.19em;}
-html[data-ideare-page="home"] body #services-overview .eh-service-link {
-  display:inline-flex;align-items:center;gap:12px;color:var(--accent);font-size:12px;font-weight:700;
-  margin-top:10px;padding-bottom:3px;border-bottom:1px solid currentColor;
-}
-html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card {
-  border-radius:3px;border-color:rgba(222,201,178,.42);box-shadow:none;
-  cursor:default;
-  transition:opacity .68s ease var(--reveal-delay,0ms),
-    transform .68s cubic-bezier(.16,1,.3,1) var(--reveal-delay,0ms),
-    border-color .5s ease,box-shadow .5s ease;
-}
-html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card h3 {
-  font-family:var(--eh-serif)!important;font-weight:500!important;letter-spacing:-.015em;
-  font-size:clamp(19px,1.65vw,28px);line-height:1.14;
-}
-html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card::before {
-  background:linear-gradient(180deg,rgba(25,18,12,.02) 12%,rgba(25,18,12,.12) 36%,rgba(25,18,12,.78) 76%,rgba(25,18,12,.94) 100%);
-}
-/* Hover is purely visual: no link, expansion or movement of the card itself.
-   Keep the image clipped inside its original frame and the caption stationary. */
-html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card .service-card-media {
-  overflow:hidden;
-}
-html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card .service-card-media img {
-  transform:scale(1);
-  transform-origin:center;
-  transition:transform 1.8s cubic-bezier(.22,.61,.36,1);
-  pointer-events:none;
-  -webkit-user-drag:none;
-}
-@media(hover:hover) and (pointer:fine) {
-  html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card:hover {
-    z-index:2;
-    border-color:var(--service-card-hover-line,#d9b181);
-    box-shadow:0 0 0 1px var(--service-card-glow-near,rgba(217,177,129,.31)),
-      0 0 11px var(--service-card-glow-near,rgba(217,177,129,.31)),
-      0 0 23px var(--service-card-glow-far,rgba(217,177,129,.20)),
-      0 8px 22px rgba(0,0,0,.10);
-  }
-  html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card:hover .service-card-media img {
-    transform:scale(1.085);
-  }
-}
-@media(prefers-reduced-motion:reduce) {
-  html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card,
-  html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card .service-card-media img {
-    transition:none!important;
-  }
-  html[data-ideare-page="home"] body #services-overview[data-services-cards] .service-story-grid .service-card:hover .service-card-media img {
-    transform:none;
-  }
-}
 /* Preserve existing interactive journey/orbit and configurator landing. */
 html[data-ideare-page="home"] body #project-journey .pj-heading h2,
 html[data-ideare-page="home"] body #inspiration .ci-heading :is(h1,h2) {font-weight:500;letter-spacing:-.04em;}
@@ -150,7 +90,6 @@ html[data-ideare-page="home"] body :is(.eh-approach,#home-connect) a:focus-visib
   html[data-ideare-page="home"] body #home #home-hero-title {font-size:clamp(40px,10vw,64px);}
   html[data-ideare-page="home"] body #home .home-hero-inner {padding-block:65px 100px;}
   html[data-ideare-page="home"] body #home .home-hero-scroll {bottom:16px;}
-  html[data-ideare-page="home"] body #services-overview .service-story-header h2 {font-size:clamp(35px,9vw,51px);}
   .eh-approach-inner {grid-template-columns:1fr;gap:27px;}
   .eh-approach-photo img {height:clamp(220px,45svh,360px);}
   html[data-ideare-page="home"] body main > .eh-approach {min-height:0;}

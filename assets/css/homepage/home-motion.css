@@ -1,228 +1,66 @@
-/* IDEARE / Homepage motion direction
-   Architectural, restrained and image-led. Loaded by homepage.js on the
-   homepage only; the Cabinet Inspirations section and later sections are
-   intentionally outside this motion layer. */
-
-/* ───────────────────── 01 / Hero: editorial stagger + restrained parallax ───────────────────── */
-.home-hero {
-    background-position:
-        center,
-        center,
-        center calc(50% + var(--hero-image-shift, 0px));
+/* IDEARE / Premium homepage phase 1: reusable motion and styling tokens.
+ * Loaded in the document head on the homepage only. Shared editorial-motion.css
+ * supplies the existing im-rise/im-diagonal effects; this file supplies their
+ * homepage timings. No new scrolling system, dependencies or layout changes. */
+html[data-ideare-page="home"] {
+  --ideare-motion-click: 100ms;
+  --ideare-motion-hover: 220ms;
+  --ideare-motion-theme: 300ms;
+  --ideare-motion-icon: 450ms;
+  --ideare-motion-text: 700ms;
+  --ideare-motion-section: 850ms;
+  --ideare-motion-image: 1100ms;
+  --ideare-motion-cinematic: 1800ms;
+  --ideare-motion-ease: cubic-bezier(.22,.8,.22,1);
+  --ideare-motion-ease-cinematic: cubic-bezier(.19,1,.22,1);
+  --ideare-home-champagne: #c9aa8c;
+  --ideare-home-ivory: #f8f2e8;
+  --ideare-home-espresso: #271f19;
+  --ideare-home-border: 1px solid var(--line);
+  --ideare-home-corner: 3px;
 }
-
-.home-hero-kicker,
-.home-hero h1,
-.home-hero-lead,
-.home-hero-actions,
-.home-hero-scroll {
-    animation: ideare-hero-rise .82s cubic-bezier(.19, 1, .22, 1) both;
+/* Stronger than the generic shared defaults, without changing other routes. */
+html[data-ideare-page="home"][data-theme] {
+  --im-ease: var(--ideare-motion-ease);
+  --im-text: var(--ideare-motion-text);
+  --im-image: var(--ideare-motion-image);
 }
-
-.home-hero-kicker { animation-delay: .08s; }
-.home-hero h1 { animation-delay: .18s; }
-.home-hero-lead { animation-delay: .31s; }
-.home-hero-actions { animation-delay: .44s; }
-.home-hero-scroll { animation-delay: .68s; }
-
-.home-hero-copy::before {
-    content: '';
-    position: absolute;
-    left: -22px;
-    top: 3px;
-    width: 1px;
-    height: clamp(95px, 12vw, 165px);
-    background: linear-gradient(to bottom, rgba(224, 196, 160, .85), rgba(224, 196, 160, 0));
-    transform-origin: top;
-    animation: ideare-line-draw .9s cubic-bezier(.19, 1, .22, 1) .22s both;
+/* Empty server slot stays invisible if there are no featured records and the
+ * concept API fails; the existing orbit script fills that same stable slot. */
+html[data-ideare-page="home"] body main > #inspiration:empty,
+html[data-ideare-page="home"] body main > #materials-overview[hidden] { display:none !important; }
+/* One source of entrance motion: shared hero stagger, not the old extra
+ * parent animation and not the removed, duplicate home-motion-ready wrapper. */
+html[data-ideare-page="home"][data-theme] body #home .home-hero-copy { animation:none; }
+/* Service photography used to animate on page load, before it was visible. */
+html[data-ideare-page="home"] body #services-overview .sx-hero-image { animation:none; }
+@keyframes ideare-home-phrase {
+  from { clip-path:inset(0 100% 0 0); }
+  to { clip-path:inset(0 -3% 0 -3%); }
 }
-
-/* ───────────────────── 02 / About: photographic mask + studio depth ───────────────────── */
-.home-studio .studio-photo {
-    transform: translate3d(0, var(--studio-parallax-y, 0px), 0) scale(1.035);
-    will-change: transform, clip-path;
+@media (prefers-reduced-motion:no-preference) {
+  html[data-ideare-page="home"][data-theme] body #home .home-hero-copy > :is(.home-hero-kicker,h1,.home-hero-lead,.home-hero-actions) {
+    animation-duration:var(--ideare-motion-text);
+  }
+  html[data-ideare-page="home"] body #services-overview .sx-hero-image[data-home-service-enter] {
+    animation:sx-hero-enter var(--ideare-motion-image) var(--ideare-motion-ease) backwards;
+  }
+  html[data-ideare-page="home"] body main :is(#home-hero-title > span,#pj-title > em,#inspiration .ci-home-landing .ci-heading h2 > em) {
+    display:inline-block;max-width:100%;vertical-align:baseline;
+  }
+  /* Existing signature phrase reveal, triggered once; never hide pending text. */
+  html[data-ideare-page="home"] body main [data-home-phrase] {
+    animation:ideare-home-phrase var(--ideare-phrase-duration,1700ms) steps(var(--ideare-phrase-steps,16),end) backwards;
+  }
+  html[data-ideare-page="home"] body main [data-home-phrase]:focus-within,
+  html[data-ideare-page="home"] body #home:focus-within [data-home-phrase] { animation:none; }
+  @media (max-width:767px), (pointer:coarse) {
+    html[data-ideare-page="home"][data-theme] { --im-text:320ms; --im-image:360ms; }
+    html[data-ideare-page="home"][data-theme] body #home .home-hero-copy > :is(.home-hero-kicker,h1,.home-hero-lead,.home-hero-actions) { animation-duration:400ms; }
+    html[data-ideare-page="home"] body #services-overview .sx-hero-image[data-home-service-enter] { animation-duration:360ms; }
+  }
 }
-
-.home-studio.is-motion-visible .studio-photo {
-    animation: ideare-studio-mask 1.25s cubic-bezier(.19, 1, .22, 1) both;
-}
-
-.home-studio.is-motion-visible .studio-story h2 {
-    animation: ideare-title-mask .92s cubic-bezier(.19, 1, .22, 1) .12s both;
-}
-
-.home-studio.is-motion-visible .studio-established strong {
-    animation: ideare-number-reveal .9s cubic-bezier(.19, 1, .22, 1) .24s both;
-}
-
-.home-studio.is-motion-visible .studio-established-rule {
-    transform-origin: left;
-    animation: ideare-line-draw .85s cubic-bezier(.19, 1, .22, 1) .36s both;
-}
-
-/* ───────────────────── 03 / What We Do: kinetic chapter titles + image wipes ───────────────────── */
-
-/* Phone keeps its native vertical scroll and reveals each chapter as it enters view. */
-
-/* ───────────────────── 04 / Portfolio: image-first reveal, existing gallery motion retained ───────────────────── */
-#portfolio.portfolio-motion-ready .portfolio-intro.is-motion-visible {
-    animation: ideare-portfolio-intro .9s cubic-bezier(.19, 1, .22, 1) both;
-}
-
-#portfolio.portfolio-motion-ready .portfolio-intro-side.is-motion-visible {
-    animation: ideare-portfolio-intro .9s cubic-bezier(.19, 1, .22, 1) .13s both;
-}
-
-#portfolio.portfolio-motion-ready .portfolio-intro.is-motion-visible .portfolio-heading {
-    animation: ideare-title-mask .82s cubic-bezier(.19, 1, .22, 1) .12s both;
-}
-
-#portfolio.portfolio-motion-ready .portfolio-project.is-motion-visible {
-    animation: ideare-card-focus .82s cubic-bezier(.19, 1, .22, 1) both;
-}
-
-#portfolio.portfolio-motion-ready .portfolio-project.is-motion-visible .portfolio-project-image {
-    animation: ideare-portfolio-image-wipe .95s cubic-bezier(.19, 1, .22, 1) both;
-}
-
-#portfolio.portfolio-motion-ready [data-portfolio-card].is-motion-visible .portfolio-exhibit-media {
-    animation: ideare-card-focus .82s cubic-bezier(.19, 1, .22, 1) both;
-}
-
-#portfolio.portfolio-motion-ready [data-portfolio-card].is-motion-visible .portfolio-exhibit-image {
-    animation: ideare-portfolio-image-wipe .95s cubic-bezier(.19, 1, .22, 1) both;
-}
-
-/* ───────────────────── Motion primitives ───────────────────── */
-@keyframes ideare-hero-rise {
-    from { opacity: 0; transform: translate3d(0, 23px, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes ideare-line-draw {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
-}
-
-@keyframes ideare-studio-mask {
-    from { clip-path: inset(0 11% 0 0); }
-    to { clip-path: inset(0 0 0 0); }
-}
-
-@keyframes ideare-title-mask {
-    from { clip-path: inset(0 0 100% 0); }
-    to { clip-path: inset(0 0 0 0); }
-}
-
-@keyframes ideare-number-reveal {
-    from { clip-path: inset(0 0 100% 0); transform: translate3d(0, 12px, 0); }
-    to { clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0); }
-}
-
-@keyframes ideare-stage-image-wipe {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0 0 0 0); }
-}
-
-@keyframes ideare-phone-image-wipe {
-    from { clip-path: inset(0 0 100% 0); }
-    to { clip-path: inset(0 0 0 0); }
-}
-
-@keyframes ideare-portfolio-intro {
-    from { opacity: .25; transform: translate3d(0, 23px, 0); }
-    to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-@keyframes ideare-card-focus {
-    from { opacity: .62; filter: blur(5px); }
-    to { opacity: 1; filter: blur(0); }
-}
-
-@keyframes ideare-portfolio-image-wipe {
-    from { clip-path: inset(0 0 0 100%); }
-    to { clip-path: inset(0 0 0 0); }
-}
-
-/* ───────────────────── Responsive motion tuning ───────────────────── */
-@media (min-width: 1200px) {
-    .home-hero-copy::before { left: -27px; }
-    .home-studio .studio-photo { transform: translate3d(0, var(--studio-parallax-y, 0px), 0) scale(1.045); }
-}
-
-@media (min-width: 768px) and (max-width: 1199px) {
-    .home-hero {
-        background-position:
-            center,
-            center,
-            65% calc(50% + var(--hero-image-shift, 0px));
-    }
-
-    .home-hero-copy::before { left: -16px; height: 125px; }
-    .home-studio .studio-photo { transform: translate3d(0, var(--studio-parallax-y, 0px), 0) scale(1.025); }
-}
-
-@media (max-width: 767px) {
-    .home-hero {
-        background-position:
-            center,
-            center,
-            64% calc(50% + var(--hero-image-shift, 0px));
-    }
-
-    .home-hero-copy::before {
-        left: -11px;
-        height: 105px;
-        opacity: .72;
-    }
-
-    .home-hero-kicker,
-    .home-hero h1,
-    .home-hero-lead,
-    .home-hero-actions,
-    .home-hero-scroll {
-        animation-duration: .68s;
-    }
-
-    .home-studio .studio-photo {
-        transform: translate3d(0, var(--studio-parallax-y, 0px), 0) scale(1.015);
-    }
-
-    .home-studio.is-motion-visible .studio-photo {
-        animation-duration: .95s;
-    }
-
-    #portfolio.portfolio-motion-ready .portfolio-project.is-motion-visible .portfolio-project-image,
-    #portfolio.portfolio-motion-ready [data-portfolio-card].is-motion-visible .portfolio-exhibit-image {
-        animation-duration: .72s;
-    }
-}
-
-/* Reduced motion: retain the complete page and its existing static fallbacks. */
-@media (prefers-reduced-motion: reduce) {
-    .home-hero-kicker,
-    .home-hero h1,
-    .home-hero-lead,
-    .home-hero-actions,
-    .home-hero-scroll,
-    .home-hero-copy::before,
-    .home-studio.is-motion-visible .studio-photo,
-    .home-studio.is-motion-visible .studio-story h2,
-    .home-studio.is-motion-visible .studio-established strong,
-    .home-studio.is-motion-visible .studio-established-rule,
-    #portfolio.portfolio-motion-ready .portfolio-intro.is-motion-visible,
-    #portfolio.portfolio-motion-ready .portfolio-intro-side.is-motion-visible,
-    #portfolio.portfolio-motion-ready .portfolio-intro.is-motion-visible .portfolio-heading,
-    #portfolio.portfolio-motion-ready .portfolio-project.is-motion-visible,
-    #portfolio.portfolio-motion-ready .portfolio-project.is-motion-visible .portfolio-project-image,
-    #portfolio.portfolio-motion-ready [data-portfolio-card].is-motion-visible .portfolio-exhibit-media,
-    #portfolio.portfolio-motion-ready [data-portfolio-card].is-motion-visible .portfolio-exhibit-image {
-        animation: none !important;
-        clip-path: none !important;
-        filter: none !important;
-        transform: none !important;
-    }
-
-    .home-hero { --hero-image-shift: 0px !important; }
-    .home-studio .studio-photo { transform: none !important; }
+@media (prefers-reduced-motion:reduce) {
+  html[data-ideare-page="home"] body main [data-home-phrase],
+  html[data-ideare-page="home"] body main [data-home-service-enter] { animation:none !important;clip-path:none !important; }
 }

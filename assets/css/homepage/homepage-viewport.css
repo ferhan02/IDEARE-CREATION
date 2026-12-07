@@ -26,7 +26,6 @@ html[data-ideare-page="home"] body main > :is(.home-hero, .home-studio) {
 
 /* Services and Portfolio have multiple children. Center their entire stack
    vertically rather than stretching individual cards or changing their grids. */
-html[data-ideare-page="home"] body main > #services-overview[data-services-cards],
 html[data-ideare-page="home"] body main > #portfolio {
   display: flex;
   flex-direction: column;
@@ -138,10 +137,6 @@ html[data-ideare-page="home"] body main > .home-hero::after {
       rgba(0, 0, 0, calc(.65 * var(--hero-fade-alpha))) 82%,
       rgba(0, 0, 0, var(--hero-fade-alpha)) 100%);
 }
-html[data-ideare-page="home"] body main > #services-overview[data-services-cards] {
-  border-top-color: transparent;
-  background-clip: border-box;
-}
 
 /* IDEARE DARK HERO SEAM V2 */
 /* One continuous fade: no second black gradient beneath the theme fade.
@@ -155,10 +150,5 @@ html[data-ideare-page="home"][data-theme="dark"] body main > #home.home-hero::af
     color-mix(in srgb, var(--bg) 68%, transparent) 78%,
     color-mix(in srgb, var(--bg) 96%, transparent) 94%,
     var(--bg) 99%, var(--bg) 100%);
-}
-html[data-ideare-page="home"][data-theme="dark"] body main > #services-overview[data-services-cards] {
-  --service-bg: var(--bg);
-  background-color: var(--bg);
-  border-top: 0;
 }
 /* IDEARE DARK HERO SEAM V2 END */

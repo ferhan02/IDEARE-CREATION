@@ -56,38 +56,6 @@ html[data-ideare-page="home"] .studio-established { padding: clamp(19px, 2.3vw, 
 html[data-ideare-page="home"] .studio-established strong { font-size: clamp(55px, 5vw, 83px); }
 html[data-ideare-page="home"] .studio-established-rule { margin: 15px 0 12px; }
 
-/* 03 / Eight services: make the four-by-two layout compact at 100% zoom.
-   Expanded cards may grow when requested; their text is never clipped. */
-html[data-ideare-page="home"] .service-story-header {
-  padding: clamp(22px, 3.5svh, 45px) 0 clamp(18px, 2.4svh, 26px);
-  gap: clamp(20px, 3vw, 50px);
-}
-html[data-ideare-page="home"] .service-story-eyebrow { margin-bottom: 9px !important; }
-html[data-ideare-page="home"] .service-story-header h2 {
-  font-size: clamp(38px, 3.8vw, 65px);
-  line-height: 1.02;
-}
-html[data-ideare-page="home"] .service-story-header-side::before { margin-bottom: 10px; }
-html[data-ideare-page="home"] .service-story-header-side p { line-height: 1.58; font-size: clamp(13px, .95vw, 15px); }
-html[data-ideare-page="home"] .service-story-meta { margin-top: 10px; }
-html[data-ideare-page="home"] .service-story-grid {
-  gap: clamp(9px, 1vw, 15px);
-  padding-bottom: clamp(18px, 2.5svh, 30px);
-}
-html[data-ideare-page="home"] .service-story-grid .service-card {
-  min-height: clamp(195px, 26svh, 295px);
-  padding: clamp(14px, 1.35vw, 23px);
-  border-radius: clamp(12px, 1.3vw, 18px);
-}
-html[data-ideare-page="home"] .service-story-grid .service-card.is-expanded {
-  min-height: clamp(245px, 32svh, 375px);
-}
-html[data-ideare-page="home"] .service-story-grid .service-card h3 { font-size: clamp(19px, 1.6vw, 27px); }
-html[data-ideare-page="home"] .service-story-grid .service-card p { line-height: 1.56; }
-html[data-ideare-page="home"] .service-story-footer { padding: clamp(18px, 2.5svh, 28px) 0; }
-html[data-ideare-page="home"] .service-story-footer-inner { gap: 17px; }
-html[data-ideare-page="home"] .service-story-footer-inner p { font-size: clamp(15px, 1.35vw, 19px); }
-
 /* 04 / Portfolio: retain the interaction and card ratio, but remove the
    100px+ gaps before and after the moving gallery. */
 html[data-ideare-page="home"] #portfolio.portfolio-exhibition,
@@ -179,9 +147,6 @@ html[data-ideare-page="home"] .site-footer { margin-top: 0; }
   html[data-ideare-page="home"] .home-studio { min-height: 0; padding: clamp(49px, 6svh, 75px) 0; }
   html[data-ideare-page="home"] .home-studio .studio-content { width: min(930px, calc(100% - 52px)); }
   html[data-ideare-page="home"] .studio-story h2 { font-size: clamp(45px, 6vw, 68px); }
-  html[data-ideare-page="home"] .service-story-header { padding-top: 36px; }
-  html[data-ideare-page="home"] .service-story-grid .service-card { min-height: clamp(235px, 28svh, 320px); }
-  html[data-ideare-page="home"] .service-story-grid .service-card.is-expanded { min-height: 335px; }
   html[data-ideare-page="home"] #portfolio.portfolio-exhibition,
   html[data-ideare-page="home"] #portfolio.portfolio-showcase { --pex-media-height: clamp(230px, 36svh, 340px); }
   html[data-ideare-page="home"] #inspiration .ci-landing { min-height: 0; }
@@ -202,14 +167,6 @@ html[data-ideare-page="home"] .site-footer { margin-top: 0; }
   html[data-ideare-page="home"] .studio-description { line-height: 1.62; }
   html[data-ideare-page="home"] .studio-established { padding: 16px; max-width: 265px; }
   html[data-ideare-page="home"] .studio-established strong { font-size: 54px; }
-  html[data-ideare-page="home"] .service-story-header { grid-template-columns: 1fr; padding: 35px 0 22px; gap: 14px; }
-  html[data-ideare-page="home"] .service-story-header h2 { font-size: clamp(38px, 10.5vw, 56px); }
-  html[data-ideare-page="home"] .service-story-header-side::before { margin-bottom: 9px; }
-  html[data-ideare-page="home"] .service-story-grid { grid-template-columns: 1fr; gap: 10px; padding-bottom: 25px; }
-  html[data-ideare-page="home"] .service-story-grid .service-card { min-height: clamp(208px, 46vw, 300px); padding: 19px; }
-  html[data-ideare-page="home"] .service-story-grid .service-card.is-expanded { min-height: 350px; }
-  html[data-ideare-page="home"] .service-story-grid .service-card h3 { font-size: 23px; }
-  html[data-ideare-page="home"] .service-story-footer { padding: 22px 0; }
   html[data-ideare-page="home"] #portfolio.portfolio-exhibition,
   html[data-ideare-page="home"] #portfolio.portfolio-showcase { padding: 42px 0 38px; --pex-card-width: calc(100vw - 32px); --pex-media-height: min(74vw, 380px); --pex-gap: 14px; }
   html[data-ideare-page="home"] #portfolio .portfolio-exhibition-header { min-height: 0; padding-bottom: 18px; }
@@ -228,8 +185,6 @@ html[data-ideare-page="home"] .site-footer { margin-top: 0; }
 
 @media (max-height: 730px) and (min-width: 1200px) {
   html[data-ideare-page="home"] .home-studio { min-height: 0; padding-block: 40px; }
-  html[data-ideare-page="home"] .service-story-header { padding-block: 18px 12px; }
-  html[data-ideare-page="home"] .service-story-grid .service-card { min-height: 190px; }
   html[data-ideare-page="home"] #portfolio.portfolio-exhibition,
   html[data-ideare-page="home"] #portfolio.portfolio-showcase { --pex-media-height: 235px; padding-block: 23px; }
   html[data-ideare-page="home"] #inspiration .ci-landing { min-height: 0; }

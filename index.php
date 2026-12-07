@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'IDEARE | Architecture, Interior Design & Build';
-$pageStyles = ['assets/css/homepage/homepage.css?v=phase6-1', 'assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/homepage/hero-exit.css?v=20261204-exit1'];
-$pageScripts = ['assets/js/pages/homepage.js', 'assets/js/pages/hero-exit.js?v=20261207-swap1']; // Service cards are rendered directly in PHP.
+$pageStyles = ['assets/css/homepage/homepage.css?v=phase6-1', 'assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/homepage/hero-exit.css?v=20261204-exit1', 'assets/css/homepage/home-motion.css?v=20261207-premium-p1'];
+$pageScripts = ['assets/js/pages/homepage.js?v=20261207-premium-p1']; // One homepage presentation controller.
 require_once __DIR__ . '/includes/customer/public-tools.php';
 $featuredIdeas = [];
 // Project exhibition artwork is read from the named image folders below.
@@ -107,10 +107,12 @@ require __DIR__ . '/includes/customer/header.php';
             <div class="actions section-actions"><a class="btn" href="pages/inspiration.php">Browse inspiration</a></div>
         </div>
     </section>
+    <?php else: ?>
+    <section class="home-section" id="inspiration" aria-label="Interior Inspirations"></section>
     <?php endif; ?>
 
     <!-- The header lists Materials before Cabinet Designer; the homepage now follows that sequence. -->
-    <section class="section home-section home-materials" id="materials-overview">
+    <section class="section home-section home-materials" id="materials-overview" hidden>
         <div class="site-wrap home-materials-grid home-reveal">
             <div>
                 <p class="eyebrow">Materials &amp; finishes</p>
