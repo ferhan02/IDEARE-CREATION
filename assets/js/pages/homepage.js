@@ -1,4 +1,4 @@
-/* IDEARE / Premium homepage phase 3: cinematic sections.
+/* IDEARE / Premium homepage phase 4: cinematic and architectural sections.
  * Owns homepage entrances, signature phrases and hero scroll presentation.
  * The wheel controller, project journey and concept orbit retain their own
  * interaction logic. Never transform a section box or intercept user input. */
@@ -7,7 +7,7 @@
   const root = document.documentElement;
   const main = document.querySelector('main');
   if (root.dataset.idearePage !== 'home' || !main || main.dataset.homeMotion) return;
-  main.dataset.homeMotion = 'phase3';
+  main.dataset.homeMotion = 'phase4';
   const hero = main.querySelector(':scope > #home.home-hero');
   const next = main.querySelector(':scope > #services-overview');
   const closing = main.querySelector(':scope > #home-connect');
@@ -15,11 +15,11 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 767px)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  let pointer = null;
+  let pointer = null, studioPointer = null, tiltedCard = null;
   const depthValues = new Map();
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const smooth = n => { n = clamp(n, 0, 1); return n*n*(3-2*n); };
-  let frame = 0, scrollDirty = true, scanDirty = true, suspended = false;
+  let frame = 0, scrollDirty = true, scanDirty = true, tiltDirty = true, suspended = false;
   let lastHero = '', observer = null, changes = null, sizes = null;
   const seen = new WeakSet(), pending = new Map(), running = new Map();
   const definitions = [
@@ -27,10 +27,50 @@
     ['heading', '#project-journey .pj-heading-main, #project-journey .pj-intro'],
     ['heading', '#inspiration .home-section-heading'],
     ['heading', '#cabinet-designer .hc-studio-heading'],
-    ['image', '#cabinet-designer .hc-home-art', 65],
+    ['architecture', '#cabinet-designer .hc-home-art'],
+    ['architecture-icon', '#project-journey .pj-marker'],
     ['heading', '#cabinet-designer .hc-panel-copy', 65],
     ['phrase', '#pj-title > em, #inspiration .ci-home-landing .ci-heading h2 > em']
   ];
+
+  // Group the reviewed SVG's painter-order geometry without changing any
+  // coordinates, existing transforms, colors, links or final stacking order.
+  const plans = [
+    {selector:'.hc-home-card--home', view:'0 -25 640 380', count:101, anchors:[[19,'466.7,189.8'],[67,'432.9,56.7'],[79,'502.0,253.3']], groups:[
+      ['ground',18,0,0,0],['foundation',21,90,0,0],['lower-walls',24,200,0,-4],['lower-glazing',43,360,4,2],['upper-slab',46,450,0,-8],['upper-walls',66,540,0,-12],['roof',70,720,0,-17],['balcony',78,780,-4,0],['pool',90,850,4,3],['landscape',98,930,0,0],['dimensions',101,1050,0,0]]},
+    {selector:'.hc-home-card--cabinet', view:'60 25 513 317', count:110, anchors:[[25,'528.9,275.4'],[51,'537.6,204.8'],[99,'533.3,145.3']], groups:[
+      ['ground',4,0,0,0],['back-wall',24,90,0,0],['plinth',27,180,0,0],['base-units',30,280,0,-3],['door-fronts',50,430,-7,5],['countertop',53,560,0,-12],['fixtures',61,650,0,-12],['upper-left',68,720,-4,-13],['shelves',98,800,0,-9],['upper-right',107,850,4,-13],['dimensions',110,1050,0,0]]}
+  ];
+  function prepareArchitecture(art) {
+    if (art.dataset.archReady) return true;
+    const plan = plans.find(p => art.closest(p.selector));
+    const svg = art.querySelector('svg');
+    if (!plan || !svg || svg.getAttribute('viewBox') !== plan.view) return false;
+    const parts = Array.from(svg.children);
+    if (parts.length !== plan.count || !plan.anchors.every(([i,p]) => parts[i-1].getAttribute('points')?.startsWith(p))) return false;
+    let start = 0;
+    for (const [name,end,delay,x,y] of plan.groups) {
+      const group = document.createElementNS('http://www.w3.org/2000/svg','g');
+      group.setAttribute('data-arch-part',name);
+      group.style.setProperty('--arch-delay', `${delay}ms`);
+      group.style.setProperty('--arch-x', `${x}px`);
+      group.style.setProperty('--arch-y', `${y}px`);
+      svg.insertBefore(group,parts[start]);
+      for (const part of parts.slice(start,end)) group.appendChild(part);
+      start = end;
+    }
+    art.dataset.archReady = 'true';
+    return true;
+  }
+  function prepareJourney(track) {
+    const steps = Array.from(track.querySelectorAll('.pj-step'));
+    if (!steps.length) return false;
+    steps.forEach((step,i) => {
+      step.style.setProperty('--arch-icon-delay', `${i*85}ms`);
+      step.querySelectorAll('.pj-marker svg :is(path,circle,polyline,line,rect)').forEach(shape => shape.setAttribute('pathLength','1'));
+    });
+    return true;
+  }
 
   if (hero && next && !hero.querySelector('.ideare-hero-scene')) {
     const scene = document.createElement('div');
@@ -96,6 +136,29 @@
     }
   }
 
+  // Reuse the same frame scheduler; never move the card or its click target.
+  function clearStudioTilt() {
+    if (tiltedCard) {
+      tiltedCard.style.removeProperty('--arch-tilt-x');
+      tiltedCard.style.removeProperty('--arch-tilt-y');
+    }
+    tiltedCard = null;
+  }
+  function updateStudioTilt() {
+    if (!studioPointer || reduce.matches || phone.matches || !fine.matches) { clearStudioTilt(); return; }
+    const {card,x,y} = studioPointer;
+    if (!card.isConnected) { studioPointer = null; clearStudioTilt(); return; }
+    const rect = card.getBoundingClientRect();
+    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom || rect.bottom <= 0 || rect.top >= innerHeight) {
+      studioPointer = null; clearStudioTilt(); return;
+    }
+    if (tiltedCard !== card) { clearStudioTilt(); tiltedCard = card; }
+    const rx = -clamp((y-rect.top)/Math.max(1,rect.height)*2-1,-1,1)*3;
+    const ry = clamp((x-rect.left)/Math.max(1,rect.width)*2-1,-1,1)*4;
+    card.style.setProperty('--arch-tilt-x', `${rx.toFixed(2)}deg`);
+    card.style.setProperty('--arch-tilt-y', `${ry.toFixed(2)}deg`);
+  }
+
   function clearEntrance(el) {
     const entry = running.get(el);
     if (entry) clearTimeout(entry);
@@ -103,6 +166,8 @@
     delete el.dataset.imEnter;
     delete el.dataset.homeCinema;
     delete el.dataset.homePhrase;
+    delete el.dataset.homeArchitecture;
+    delete el.dataset.homeArchitectureIcon;
     el.style.removeProperty('--im-delay');
     el.style.removeProperty('--ideare-phrase-steps');
     el.style.removeProperty('--ideare-phrase-duration');
@@ -110,6 +175,7 @@
   function enter(el, type, delay) {
     seen.add(el);
     if (!el.isConnected || reduce.matches || el.closest('[hidden]') || el.matches(':focus-within')) return;
+    if ((type === 'architecture' || type === 'architecture-icon') && el.closest('.hc-home-card,.pj-step')?.matches(':focus-within')) return;
     el.style.setProperty('--im-delay', `${delay}ms`);
     let lifetime = 1800;
     if (type === 'phrase') {
@@ -122,6 +188,20 @@
     } else if (type === 'cinema') {
       el.dataset.homeCinema = '';
       lifetime = 2200;
+    } else if (type === 'architecture') {
+      el.dataset.homeArchitecture = '';
+      lifetime = 1900;
+    } else if (type === 'architecture-icon') {
+      el.dataset.homeArchitectureIcon = '';
+      lifetime = 1300;
+    } else if (type === 'architecture') {
+      if (!prepareArchitecture(el)) return;
+      el.dataset.imEnter = type;
+      lifetime = 1900;
+    } else if (type === 'journey-icons') {
+      if (!prepareJourney(el)) return;
+      el.dataset.imEnter = type;
+      lifetime = 1200;
     } else {
       el.dataset.imEnter = type;
     }
@@ -151,11 +231,12 @@
   function tick() {
     frame = 0;
     if (suspended || document.hidden) return;
-    if (scrollDirty) { scrollDirty = false; updateHero(); updateDepth(); }
+    if (scrollDirty) { scrollDirty = false; updateHero(); updateDepth(); tiltDirty = true; }
+    if (tiltDirty) { tiltDirty = false; updateStudioTilt(); }
     if (scanDirty) { scanDirty = false; scan(); }
   }
-  function schedule({scroll = false, scan = false} = {}) {
-    scrollDirty ||= scroll; scanDirty ||= scan;
+  function schedule({scroll = false, scan = false, tilt = false} = {}) {
+    scrollDirty ||= scroll; scanDirty ||= scan; tiltDirty ||= tilt;
     if (!frame && !suspended && !document.hidden) frame = requestAnimationFrame(tick);
   }
   const requestScroll = () => schedule({scroll:true});
@@ -173,14 +254,14 @@
       for (const entries of pending.values()) for (const {el} of entries) seen.add(el);
       pending.clear();
       for (const el of running.keys()) clearEntrance(el);
-      clearHero(); clearDepth();
+      clearHero(); clearDepth(); studioPointer = null; clearStudioTilt();
     } else {
       observer = new IntersectionObserver(entries => {
         if (suspended || document.hidden || reduce.matches) return;
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const items = pending.get(entry.target) || [];
-          const ready = items.filter(item => item.type !== 'cinema' || item.el === hero || entry.intersectionRatio >= .18);
+          const ready = items.filter(item => !['cinema','architecture'].includes(item.type) || item.el === hero || entry.intersectionRatio >= .18);
           const later = items.filter(item => !ready.includes(item));
           if (later.length) pending.set(entry.target, later);
           else { observer?.unobserve(entry.target); pending.delete(entry.target); }
@@ -203,7 +284,15 @@
     schedule({scan:true,scroll:true});
   }
   function listen(query, fn) { if (query.addEventListener) query.addEventListener('change',fn); else query.addListener?.(fn); }
-  listen(reduce, configure); listen(phone, requestScroll); listen(fine, () => { pointer = null; requestScroll(); });
+  listen(reduce, configure); listen(phone, () => { studioPointer = null; requestScroll(); }); listen(fine, () => { pointer = null; studioPointer = null; requestScroll(); });
+  for (const card of main.querySelectorAll('#cabinet-designer .hc-home-card')) {
+    card.addEventListener('pointermove', event => {
+      if (document.hidden || !fine.matches || phone.matches || reduce.matches || event.pointerType !== 'mouse') return;
+      studioPointer = {card,x:event.clientX,y:event.clientY}; schedule({tilt:true});
+    }, {passive:true});
+    card.addEventListener('pointerleave', () => { if (studioPointer?.card === card) studioPointer = null; schedule({tilt:true}); }, {passive:true});
+    card.addEventListener('pointercancel', () => { if (studioPointer?.card === card) studioPointer = null; schedule({tilt:true}); }, {passive:true});
+  }
   hero?.addEventListener('pointermove', event => {
     if (!fine.matches || phone.matches || reduce.matches || event.pointerType !== 'mouse') return;
     pointer = {x:event.clientX,y:event.clientY}; requestScroll();
@@ -212,12 +301,13 @@
   window.addEventListener('scroll', requestScroll, {passive:true});
   window.addEventListener('resize', requestScroll, {passive:true});
   main.addEventListener('focusin', event => {
-    for (const el of running.keys()) if (el.contains(event.target)) clearEntrance(el);
+    const control = event.target.closest('.hc-home-card,.pj-step');
+    for (const el of running.keys()) if (el.contains(event.target) || (control && control.contains(el))) clearEntrance(el);
   });
   function pause() {
     disconnect();
     for (const el of running.keys()) clearEntrance(el);
-    clearHero(); clearDepth();
+    clearHero(); clearDepth(); studioPointer = null; clearStudioTilt();
   }
   document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); else configure(); });
   window.addEventListener('pagehide', () => { suspended = true; pause(); });
