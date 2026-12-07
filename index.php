@@ -200,7 +200,7 @@ require __DIR__ . '/includes/customer/header.php';
     <?php require __DIR__ . '/home-configurator/homepage-section.php'; ?>
 
     <section class="home-section eh-connect" id="home-connect" aria-labelledby="eh-connect-title">
-        <img class="eh-connect-image" src="assets/images/editorial-optimized/Concepts/Wabi%20Sabi/Wabi-Sabi%20Living%20Room.webp" alt="" loading="lazy" decoding="async">
+        <img class="eh-connect-image" src="assets/images/editorial-optimized/home-connect-dining.webp" alt="" loading="lazy" decoding="async">
         <div class="eh-copy">
             <p class="eh-overline">Let's create together</p>
             <h2 class="eh-display" id="eh-connect-title"><em>Spaces for<br>a better everyday.</em></h2>
