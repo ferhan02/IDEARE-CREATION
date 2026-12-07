@@ -61,3 +61,11 @@ html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-arrow:disab
   }
   html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-frame[data-orbit-moving] .ci-orbit-card[data-orbit-shown="true"] {will-change:auto!important;}
 }
+
+/* Remove costly shadow repaint on Firefox only; focus/active outlines stay. */
+html.ci-is-firefox[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-card .ci-orbit-face {
+  box-shadow:0 4px 10px rgba(0,0,0,.24)!important;
+}
+html.ci-is-firefox[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-card[aria-current="true"] .ci-orbit-face {
+  box-shadow:0 0 0 1px var(--premium-gold,#c9aa8c),0 4px 10px rgba(0,0,0,.24)!important;
+}

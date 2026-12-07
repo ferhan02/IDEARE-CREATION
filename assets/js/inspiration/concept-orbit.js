@@ -13,7 +13,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function photo(host,src,alt){if(!src)return;const img=el('img');img.src=url(src);img.alt=alt;img.draggable=false;img.decoding='async';host.append(img);img.addEventListener('error',()=>img.remove(),{once:true});}
 function landing(styles){let mount=document.getElementById('inspiration');if(!mount){mount=el('section');mount.id='inspiration';document.getElementById('portfolio')?.after(mount);if(!mount.isConnected){const closing=document.getElementById('home-connect');if(closing?.parentElement?.matches('main'))closing.before(mount);else document.querySelector('main')?.append(mount);}}mount.className='home-section ci-home-section ci-refined';mount.innerHTML=`<section class="ci-landing ci-home-landing"><div class="ci-shell"><div class="ci-masthead"><span>IDEARE / INTERIOR INSPIRATIONS</span><span>EXPLORE YOUR STYLE</span></div><header class="ci-heading"><div><p class="ci-kicker">DESIGN DIRECTIONS</p><h2>A space that feels <em>like you.</em></h2></div><p>Discover interiors that reflect your personality and the way you live.</p></header><div class="ci-orbit-area"><div class="ci-orbit-frame" tabindex="0" role="region" aria-label="Interior styles carousel"><div class="ci-orbit-ring"></div></div><div class="ci-orbit-controls"><div class="ci-active-meta"><strong class="ci-active-title"></strong><span class="ci-active-subtitle">SELECT A STYLE TO EXPLORE</span></div><div class="ci-control-right"><span class="ci-wheel-hint">DRAG / SCROLL TO EXPLORE</span><button class="ci-arrow" type="button" aria-label="Previous">←</button><button class="ci-arrow" type="button" aria-label="Next">→</button><button class="ci-arrow ci-play" type="button" aria-label="Pause rotation">Ⅱ</button></div></div></div></div></section>`;
 const frame=mount.querySelector('.ci-orbit-frame'),ring=mount.querySelector('.ci-orbit-ring'),title=mount.querySelector('.ci-active-title'),buttons=mount.querySelectorAll('.ci-arrow');
-const cards=styles.map(s=>{const a=link('ci-orbit-card','',styleUrl(s.id));a.draggable=false;const face=el('span','ci-orbit-face'),im=el('span','ci-orbit-image'),info=el('span','ci-orbit-card-info');photo(im,s.cover,s.name);info.append(el('strong','',s.name),el('small','','Explore style ↗'));face.append(im,info);a.append(face);ring.append(a);return a;});
+const cards=styles.map(s=>{const a=link('ci-orbit-card','',styleUrl(s.id));a.draggable=false;const face=el('span','ci-orbit-face'),im=el('span','ci-orbit-image'),info=el('span','ci-orbit-card-info');if(s.cover){const img=el('img');img.alt=s.name;img.draggable=false;img.decoding='async';img.dataset.orbitSrc=url(s.cover);img.addEventListener('error',()=>img.remove(),{once:true});im.append(img);}info.append(el('strong','',s.name),el('small','','Explore style ↗'));face.append(im,info);a.append(face);ring.append(a);return a;});
 /* IDEARE PREMIUM PHASE 5 — single homepage orbit controller. */
 mount.classList.add('ci-premium-orbit');
 const n=cards.length, mod=x=>((x%n)+n)%n, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -30,7 +30,15 @@ let playing=true,visible=typeof IntersectionObserver!=='function',suspended=fals
 let width=0,cw=0,spacing=1,active=-1,raf=0,wakeTimer=0,wheelTimer=0,dirty=true,wheelBase=null,wheelSum=0;
 const images=cards.map(a=>a.querySelector('.ci-orbit-image img'));
 const titleHint=mount.querySelector('.ci-wheel-hint');
-const canAuto=()=>n>1&&playing&&!reduced.matches&&!drag&&!mount.querySelector(':focus-visible');
+let keyboardFocus=false;
+const canAuto=()=>n>1&&playing&&!reduced.matches&&!drag&&!keyboardFocus;
+// Only request covers near the visible orbit. Keep decoded covers for revisits.
+function loadCover(i){
+  const img=images[i];
+  if(!img||!img.dataset.orbitSrc)return;
+  img.src=img.dataset.orbitSrc;
+  delete img.dataset.orbitSrc;
+}
 const now=()=>performance.now();
 function cancelWheel(){clearTimeout(wheelTimer);wheelTimer=0;wheelBase=null;wheelSum=0;}
 function sleep(){if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(wakeTimer);wakeTimer=0;last=0;frame.removeAttribute('data-orbit-moving');}
@@ -58,6 +66,7 @@ function draw(){
     const edge=width/2+cw/2-Math.abs(x);
     const alpha=clamp(edge/(cw*.44),0,1)*(1-Math.min(abs*.075,.22));
     const show=edge>0&&abs<(compact?1.65:3.1);
+    if(visible&&!document.hidden&&!suspended&&abs<(compact?2.1:3.5))loadCover(i);
     if(a.dataset.orbitShown!==String(show)){
       a.dataset.orbitShown=String(show);
       a.style.visibility=show?'visible':'hidden';
@@ -80,7 +89,7 @@ function draw(){
       if(img)img.style.setProperty('transform',`translateX(${clamp(-d*2.5,-5,5).toFixed(2)}px) scale(1.045)`,'important');
     }else{
       const img=images[i];
-      if(img)img.style.removeProperty('transform');
+      if(img&&img.style.transform)img.style.removeProperty('transform');
     }
   });
   if(index!==active){
@@ -88,7 +97,7 @@ function draw(){
     cards.forEach((a,j)=>j===index?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
     frame.style.setProperty('--p5-ambient',`rgba(${ambient[styles[index].id]||'151,118,86'},.19)`);
     // Replay only the title's short fade, not its surrounding layout.
-    if(!reduced.matches&&typeof title.animate==='function'){
+    if(visible&&!document.hidden&&!suspended&&!reduced.matches&&typeof title.animate==='function'){
       title.getAnimations?.().forEach(a=>a.cancel());
       title.animate([{opacity:.38,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,.8,.22,1)'});
     }
@@ -174,13 +183,18 @@ frame.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&drag){cancel({pointerId:drag.id});return;}
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(e.target!==frame)frame.focus({preventScroll:true});step(e.key==='ArrowLeft'?-1:1);}
 });
-mount.addEventListener('focusin',e=>{if(!drag&&e.target.matches(':focus-visible')){target=Math.round(pos);pause();}});
-mount.addEventListener('focusout',()=>pause());
-function stopOffscreen(){if(drag)cancel({pointerId:drag.id});cancelWheel();target=Math.round(target);sleep();}
+mount.addEventListener('focusin',e=>{
+  keyboardFocus=!drag&&e.target.matches(':focus-visible');
+  if(!drag&&keyboardFocus){target=Math.round(pos);pause();}
+});
+mount.addEventListener('focusout',e=>{keyboardFocus=Boolean(e.relatedTarget&&mount.contains(e.relatedTarget)&&e.relatedTarget.matches(':focus-visible'));pause();});
+mount.addEventListener('keydown',e=>{if(e.key==='Tab')return;keyboardFocus=true;pause();});
+mount.addEventListener('pointerdown',()=>{keyboardFocus=false;},{capture:true,passive:true});
+function stopOffscreen(){if(drag)cancel({pointerId:drag.id});cancelWheel();target=Math.round(target);pos=target;dirty=true;title.getAnimations?.().forEach(a=>a.cancel());sleep();}
 if(typeof ResizeObserver==='function')new ResizeObserver(size).observe(frame);
 else window.addEventListener('resize',size,{passive:true});
 if(typeof IntersectionObserver==='function')new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible){dirty=true;pause(1600);}else stopOffscreen();},{threshold:0}).observe(frame);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopOffscreen();else pause(1600);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopOffscreen();else {dirty=true;pause(1600);}});
 window.addEventListener('pagehide',()=>{suspended=true;stopOffscreen();});
 window.addEventListener('pageshow',()=>{suspended=false;size();pause(1600);});
 function motionChanged(){if(drag)cancel({pointerId:drag.id});cancelWheel();target=Math.round(pos);if(reduced.matches){pos=target;title.getAnimations?.().forEach(a=>a.cancel());}dirty=true;updatePlay();pause();}

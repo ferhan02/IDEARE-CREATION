@@ -1,4 +1,4 @@
-/* IDEARE / Premium homepage phase 4: cinematic and architectural sections.
+/* IDEARE / Premium homepage phase 6: verified cinematic and architectural integration.
  * Owns homepage entrances, signature phrases and hero scroll presentation.
  * The wheel controller, project journey and concept orbit retain their own
  * interaction logic. Never transform a section box or intercept user input. */
@@ -7,7 +7,7 @@
   const root = document.documentElement;
   const main = document.querySelector('main');
   if (root.dataset.idearePage !== 'home' || !main || main.dataset.homeMotion) return;
-  main.dataset.homeMotion = 'phase4';
+  main.dataset.homeMotion = 'phase6';
   const hero = main.querySelector(':scope > #home.home-hero');
   const next = main.querySelector(':scope > #services-overview');
   const closing = main.querySelector(':scope > #home-connect');
@@ -28,7 +28,7 @@
     ['heading', '#inspiration .home-section-heading'],
     ['heading', '#cabinet-designer .hc-studio-heading'],
     ['architecture', '#cabinet-designer .hc-home-art'],
-    ['architecture-icon', '#project-journey .pj-marker'],
+    ['architecture-icon', '#project-journey .pj-marker', 75],
     ['heading', '#cabinet-designer .hc-panel-copy', 65],
     ['phrase', '#pj-title > em, #inspiration .ci-home-landing .ci-heading h2 > em']
   ];
@@ -62,13 +62,10 @@
     art.dataset.archReady = 'true';
     return true;
   }
-  function prepareJourney(track) {
-    const steps = Array.from(track.querySelectorAll('.pj-step'));
-    if (!steps.length) return false;
-    steps.forEach((step,i) => {
-      step.style.setProperty('--arch-icon-delay', `${i*85}ms`);
-      step.querySelectorAll('.pj-marker svg :is(path,circle,polyline,line,rect)').forEach(shape => shape.setAttribute('pathLength','1'));
-    });
+  function prepareJourney(marker) {
+    const shapes = marker.querySelectorAll('svg :is(path,circle,polyline,line,rect)');
+    if (!shapes.length) return false;
+    shapes.forEach(shape => { shape.setAttribute('pathLength','1'); shape.setAttribute('data-arch-stroke',''); });
     return true;
   }
 
@@ -81,6 +78,7 @@
   function clearHero() {
     if (!hero) return;
     hero.removeAttribute('data-ideare-exit-active');
+    hero.removeAttribute('data-home-visible');
     for (const key of ['--ideare-scene-y','--ideare-copy-y','--ideare-copy-alpha','--hero-scroll-progress','--hero-image-shift']) hero.style.removeProperty(key);
     hero.style.removeProperty('--cinema-pointer-x');
     hero.style.removeProperty('--cinema-pointer-y');
@@ -92,6 +90,9 @@
     const rect = hero.getBoundingClientRect();
     const height = Math.max(1, rect.height);
     const headerBottom = clamp(header?.getBoundingClientRect().bottom || 0, 0, innerHeight);
+    const visible = rect.bottom > headerBottom && rect.top < innerHeight;
+    if (!visible) { if(lastHero) clearHero(); return; }
+    if (!hero.hasAttribute('data-home-visible')) hero.setAttribute('data-home-visible','');
     const distance = clamp(headerBottom - rect.top, 0, height);
     const fade = clamp(-rect.top / (height * .72), 0, 1).toFixed(3);
     const active = distance > 0 && rect.bottom > headerBottom && next.getBoundingClientRect().top > headerBottom;
@@ -126,7 +127,7 @@
       const r = section.getBoundingClientRect();
       const visible = r.top < innerHeight && r.bottom > 0;
       const progress = clamp((innerHeight/2 - (r.top+r.height/2))/Math.max(1,(innerHeight+r.height)/2),-1,1);
-      return [section,visible ? (progress*10).toFixed(1) : null];
+      return [section,visible ? (progress*Math.min(10,Math.max(0,r.height*.02-1))).toFixed(1) : null];
     });
     for (const [section,value] of values) {
       if (value === null) { if (depthValues.delete(section)) section.style.removeProperty('--cinema-depth-y'); continue; }
@@ -166,7 +167,6 @@
     delete el.dataset.imEnter;
     delete el.dataset.homeCinema;
     delete el.dataset.homePhrase;
-    delete el.dataset.homeArchitecture;
     delete el.dataset.homeArchitectureIcon;
     el.style.removeProperty('--im-delay');
     el.style.removeProperty('--ideare-phrase-steps');
@@ -175,6 +175,8 @@
   function enter(el, type, delay) {
     seen.add(el);
     if (!el.isConnected || reduce.matches || el.closest('[hidden]') || el.matches(':focus-within')) return;
+    if (type === 'architecture' && !prepareArchitecture(el)) return;
+    if (type === 'architecture-icon' && !prepareJourney(el)) return;
     if ((type === 'architecture' || type === 'architecture-icon') && el.closest('.hc-home-card,.pj-step')?.matches(':focus-within')) return;
     el.style.setProperty('--im-delay', `${delay}ms`);
     let lifetime = 1800;
@@ -189,18 +191,10 @@
       el.dataset.homeCinema = '';
       lifetime = 2200;
     } else if (type === 'architecture') {
-      el.dataset.homeArchitecture = '';
+      el.dataset.imEnter = 'architecture';
       lifetime = 1900;
     } else if (type === 'architecture-icon') {
       el.dataset.homeArchitectureIcon = '';
-      lifetime = 1300;
-    } else if (type === 'architecture') {
-      if (!prepareArchitecture(el)) return;
-      el.dataset.imEnter = type;
-      lifetime = 1900;
-    } else if (type === 'journey-icons') {
-      if (!prepareJourney(el)) return;
-      el.dataset.imEnter = type;
       lifetime = 1200;
     } else {
       el.dataset.imEnter = type;
@@ -239,7 +233,7 @@
     scrollDirty ||= scroll; scanDirty ||= scan; tiltDirty ||= tilt;
     if (!frame && !suspended && !document.hidden) frame = requestAnimationFrame(tick);
   }
-  const requestScroll = () => schedule({scroll:true});
+  const requestScroll = () => { if (!reduce.matches) schedule({scroll:true}); };
   function disconnect() {
     observer?.disconnect(); observer = null;
     changes?.disconnect(); changes = null;
@@ -273,7 +267,8 @@
     if ('MutationObserver' in window) {
       changes = new MutationObserver(records => {
         // Ignore per-frame carousel style/class changes and text-only updates.
-        if (records.some(r => [...r.addedNodes,...r.removedNodes].some(n => n.nodeType === 1))) schedule({scan:true,scroll:true});
+        if (records.some(r => !r.target.closest?.('.hc-home-art svg,.ci-orbit-ring') &&
+          [...r.addedNodes,...r.removedNodes].some(n => n.nodeType === 1))) schedule({scan:true,scroll:true});
       });
       changes.observe(main, {childList:true, subtree:true});
     }
@@ -298,6 +293,7 @@
     pointer = {x:event.clientX,y:event.clientY}; requestScroll();
   }, {passive:true});
   hero?.addEventListener('pointerleave', () => { pointer = null; requestScroll(); }, {passive:true});
+  hero?.addEventListener('pointercancel', () => { pointer = null; requestScroll(); }, {passive:true});
   window.addEventListener('scroll', requestScroll, {passive:true});
   window.addEventListener('resize', requestScroll, {passive:true});
   main.addEventListener('focusin', event => {

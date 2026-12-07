@@ -18,16 +18,16 @@ html[data-ideare-page="home"] body #cabinet-designer .hc-home-art[data-arch-read
   html[data-ideare-page="home"] body #cabinet-designer .hc-home-art[data-im-enter="architecture"] [data-arch-part="dimensions"] {
     animation-name:ideare-arch-dimension;
   }
-  html[data-ideare-page="home"] body #project-journey .pj-track[data-im-enter="journey-icons"] .pj-marker svg [pathLength] {
+  html[data-ideare-page="home"] body #project-journey .pj-marker[data-home-architecture-icon] svg [data-arch-stroke] {
     stroke-dasharray:1 1; stroke-dashoffset:0;
     animation:ideare-arch-draw 540ms var(--ideare-motion-ease, ease-out) backwards;
-    animation-delay:var(--arch-icon-delay,0ms);
+    animation-delay:var(--im-delay,0ms);
   }
   /* The existing progress controller owns the actual rail width/height. */
   html[data-ideare-page="home"] body #project-journey .pj-rail-fill {transition-timing-function:var(--ideare-motion-ease,ease-out);}
   html[data-ideare-page="home"] body #project-journey.pj-visible .pj-step {animation-fill-mode:backwards;}
   html[data-ideare-page="home"] body #project-journey .pj-step:focus-visible {animation:none;}
-  html[data-ideare-page="home"] body #project-journey .pj-track:focus-within .pj-marker svg [pathLength] {animation:none;stroke-dasharray:none;}
+  html[data-ideare-page="home"] body #project-journey .pj-track:focus-within .pj-marker svg [data-arch-stroke] {animation:none;stroke-dasharray:none;}
   /* Only the decorative SVG moves. Card hit areas and text stay fixed. */
   @media (hover:hover) and (pointer:fine) {
     html[data-ideare-page="home"] body #cabinet-designer .hc-home-art[data-arch-ready] [data-arch-part] {
@@ -37,7 +37,7 @@ html[data-ideare-page="home"] body #cabinet-designer .hc-home-art[data-arch-read
       transform:translate(var(--arch-x,0px),var(--arch-y,0px));
     }
     html[data-ideare-page="home"] body #cabinet-designer .hc-home-card:hover .hc-home-art[data-arch-ready] svg {
-      transform:perspective(1100px) rotateX(2deg) rotateY(-3deg) scale(1.015);
+      transform:perspective(1100px) rotateX(var(--arch-tilt-x,2deg)) rotateY(var(--arch-tilt-y,-3deg)) scale(1.015);
     }
     html[data-ideare-page="home"] body #cabinet-designer .hc-home-card:hover .hc-home-art[data-arch-ready]:not([data-im-enter]) [data-arch-part="dimensions"] > * {
       stroke:var(--premium-gold,#c9aa8c); opacity:.9;
@@ -45,13 +45,13 @@ html[data-ideare-page="home"] body #cabinet-designer .hc-home-art[data-arch-read
   }
   @media (max-width:767px), (pointer:coarse) {
     html[data-ideare-page="home"] body #cabinet-designer .hc-home-art[data-im-enter="architecture"] [data-arch-part] {
-      animation-duration:380ms; --arch-start-x:0px; --arch-start-y:5px;
-      animation-delay:calc(var(--arch-delay,0ms) * .55);
+      animation-name:ideare-arch-dimension;animation-duration:300ms;
+      animation-delay:var(--arch-delay,0ms);
     }
-    html[data-ideare-page="home"] body #project-journey .pj-track[data-im-enter="journey-icons"] .pj-marker svg [pathLength] {animation-duration:350ms;}
+    html[data-ideare-page="home"] body #project-journey .pj-marker[data-home-architecture-icon] svg [data-arch-stroke] {animation-duration:350ms;}
   }
 }
 @media (prefers-reduced-motion:reduce) {
   html[data-ideare-page="home"] body #cabinet-designer .hc-home-art [data-arch-part],
-  html[data-ideare-page="home"] body #project-journey .pj-marker svg [pathLength] {animation:none!important;transition:none!important;transform:none!important;stroke-dasharray:none!important;}
+  html[data-ideare-page="home"] body #project-journey .pj-marker svg [data-arch-stroke] {animation:none!important;transition:none!important;transform:none!important;stroke-dasharray:none!important;}
 }

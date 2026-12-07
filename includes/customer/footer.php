@@ -28,8 +28,8 @@ $pageScripts = $pageScripts ?? [];
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/home-project-journey.css">
 <!-- Homepage-only section sizing and spacing, loaded last to respect device CSS. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/homepage-compact.css?v=20261207-premium-p1">
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/inspiration/premium-orbit.css?v=20261207-premium-p5">
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/inspiration/concept-orbit.js?v=20261207-premium-p5"></script>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/inspiration/premium-orbit.css?v=20261207-premium-p6">
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/inspiration/concept-orbit.js?v=20261207-premium-p6"></script>
 <!-- Orbit link-drag suppression and Firefox compositing optimizations. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/inspiration/orbit-browser-fix.css?v=20261117">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/home-project-journey.js?v=20261207-swap1"></script>
@@ -77,7 +77,8 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(update);
     observer.observe(header);
-    window.addEventListener('pagehide', () => observer.disconnect(), {once:true});
+    window.addEventListener('pagehide', () => observer.disconnect());
+    window.addEventListener('pageshow', event => { if (event.persisted) { observer.observe(header); update(); } });
   }
 })();
 </script>

@@ -38,11 +38,11 @@ html[data-ideare-page="home"] body main > #home-connect::after {
 @media (prefers-reduced-motion:no-preference) {
   /* One existing photograph layer owns zoom, cursor depth and scroll exit.
      Keep the base photo behind it as the original scroll-exit fallback. */
-  html[data-ideare-page="home"] body main[data-home-motion="phase3"] > #home.home-hero > .ideare-hero-scene {
+  html[data-ideare-page="home"] body main[data-home-motion] > #home.home-hero > .ideare-hero-scene {
     display:block;
     transform:translate3d(var(--cinema-pointer-x,0px),calc(var(--ideare-scene-y,0px) + var(--cinema-pointer-y,0px)),0) scale(1.018);
   }
-  html[data-ideare-page="home"] body main[data-home-motion="phase3"] > #home.home-hero:not([data-ideare-exit-active]) > .ideare-hero-scene {
+  html[data-ideare-page="home"] body main[data-home-motion] > #home.home-hero:not([data-ideare-exit-active]) > .ideare-hero-scene {
     transition:transform 500ms var(--cinema-ease);
   }
   html[data-ideare-page="home"] body main > #home[data-home-cinema] > .ideare-hero-scene { animation:cinema-hero-zoom var(--cinema-long) var(--cinema-ease) backwards; }
@@ -82,8 +82,8 @@ html[data-ideare-page="home"] body main > #home-connect::after {
   }
   html[data-ideare-page="home"] body main > #home-connect[data-home-cinema] .eh-connect-image {animation:cinema-close-zoom var(--cinema-long) var(--cinema-ease) backwards;}
   @media (min-width:768px) and (hover:hover) and (pointer:fine) {
-    html[data-ideare-page="home"] body main[data-home-motion="phase3"] > #services-overview .sx-hero-image,
-    html[data-ideare-page="home"] body main[data-home-motion="phase3"] > #home-connect .eh-connect-image {
+    html[data-ideare-page="home"] body main[data-home-motion] > #services-overview .sx-hero-image,
+    html[data-ideare-page="home"] body main[data-home-motion] > #home-connect .eh-connect-image {
       transform:translate3d(0,var(--cinema-depth-y,0px),0) scale(1.04);
     }
   }
@@ -102,4 +102,12 @@ html[data-ideare-page="home"] body main > #home-connect::after {
   html[data-ideare-page="home"] body main > :is(#home,#services-overview,#home-connect)[data-home-cinema] *,
   html[data-ideare-page="home"] body main > :is(#home,#services-overview,#home-connect)[data-home-cinema] *::after {animation:none!important;}
   html[data-ideare-page="home"] body main > #home-connect::after {display:none;}
+}
+
+/* Pause the decorative infinite cue while its chapter is offscreen. */
+html[data-ideare-page="home"] body main[data-home-motion] > #home:not([data-home-visible]) .home-hero-scroll-line::after {
+  animation-play-state:paused;
+}
+@media (prefers-reduced-motion:reduce), print {
+  html[data-ideare-page="home"] body main > #home .home-hero-scroll-line::after {animation:none!important;}
 }
