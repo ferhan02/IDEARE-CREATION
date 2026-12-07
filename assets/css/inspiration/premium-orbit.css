@@ -1,0 +1,63 @@
+/* IDEARE / Premium homepage phase 5. Scoped to the existing home orbit.
+   Keep chapter sizing, navigation and detail galleries unchanged. */
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-frame {
+  isolation:isolate; overflow:hidden; perspective:none;
+  touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none;
+  cursor:grab;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-frame::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  color:var(--p5-ambient,rgba(151,118,86,.19));
+  background:radial-gradient(ellipse at 50% 51%,currentColor 0%,transparent 68%);
+  transition:color var(--ideare-motion-text,700ms) ease;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-ring {
+  transform-style:flat!important;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-card {
+  width:var(--ref-card-width,260px)!important;
+  height:var(--p5-card-height,300px)!important;
+  transform-style:flat!important;
+  transition:none!important;filter:none!important;-webkit-filter:none!important;
+  will-change:auto!important;
+  cursor:grab; -webkit-user-drag:none;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-frame[data-orbit-moving] .ci-orbit-card[data-orbit-shown="true"] {
+  will-change:transform!important;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-card:not([data-orbit-shown="true"]) {
+  visibility:hidden;pointer-events:none;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-card .ci-orbit-face {
+  transform:none!important; transform-style:flat!important;
+  border:1px solid var(--premium-frame,rgba(215,185,150,.43))!important;
+  border-radius:6px;
+  box-shadow:0 8px 18px rgba(0,0,0,.22)!important;
+  transition:border-color var(--ideare-motion-hover,220ms) ease!important;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-card[aria-current="true"] .ci-orbit-face {
+  border-color:var(--premium-gold,#c9aa8c)!important;
+  box-shadow:0 0 0 1px var(--premium-gold,#c9aa8c),0 10px 22px rgba(0,0,0,.28)!important;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-card .ci-orbit-image img {
+  pointer-events:none; -webkit-user-drag:none; transition:none!important;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-card:focus-visible {
+  outline:2px solid var(--premium-gold,#c9aa8c)!important;outline-offset:4px;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-frame:is(.ci-dragging,.ci-pointer-pressed),
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-frame:is(.ci-dragging,.ci-pointer-pressed) * {
+  cursor:grabbing!important;
+}
+html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-arrow:disabled {
+  opacity:.45;cursor:default;transform:none!important;
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-frame::before,
+  html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-card .ci-orbit-face {
+    transition:none!important;
+  }
+  html[data-ideare-page="home"] body #inspiration.ci-premium-orbit .ci-orbit-frame[data-orbit-moving] .ci-orbit-card[data-orbit-shown="true"] {will-change:auto!important;}
+}

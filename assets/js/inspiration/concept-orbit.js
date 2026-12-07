@@ -14,77 +14,178 @@ function photo(host,src,alt){if(!src)return;const img=el('img');img.src=url(src)
 function landing(styles){let mount=document.getElementById('inspiration');if(!mount){mount=el('section');mount.id='inspiration';document.getElementById('portfolio')?.after(mount);if(!mount.isConnected){const closing=document.getElementById('home-connect');if(closing?.parentElement?.matches('main'))closing.before(mount);else document.querySelector('main')?.append(mount);}}mount.className='home-section ci-home-section ci-refined';mount.innerHTML=`<section class="ci-landing ci-home-landing"><div class="ci-shell"><div class="ci-masthead"><span>IDEARE / INTERIOR INSPIRATIONS</span><span>EXPLORE YOUR STYLE</span></div><header class="ci-heading"><div><p class="ci-kicker">DESIGN DIRECTIONS</p><h2>A space that feels <em>like you.</em></h2></div><p>Discover interiors that reflect your personality and the way you live.</p></header><div class="ci-orbit-area"><div class="ci-orbit-frame" tabindex="0" role="region" aria-label="Interior styles carousel"><div class="ci-orbit-ring"></div></div><div class="ci-orbit-controls"><div class="ci-active-meta"><strong class="ci-active-title"></strong><span class="ci-active-subtitle">SELECT A STYLE TO EXPLORE</span></div><div class="ci-control-right"><span class="ci-wheel-hint">DRAG / SCROLL TO EXPLORE</span><button class="ci-arrow" type="button" aria-label="Previous">←</button><button class="ci-arrow" type="button" aria-label="Next">→</button><button class="ci-arrow ci-play" type="button" aria-label="Pause rotation">Ⅱ</button></div></div></div></div></section>`;
 const frame=mount.querySelector('.ci-orbit-frame'),ring=mount.querySelector('.ci-orbit-ring'),title=mount.querySelector('.ci-active-title'),buttons=mount.querySelectorAll('.ci-arrow');
 const cards=styles.map(s=>{const a=link('ci-orbit-card','',styleUrl(s.id));a.draggable=false;const face=el('span','ci-orbit-face'),im=el('span','ci-orbit-image'),info=el('span','ci-orbit-card-info');photo(im,s.cover,s.name);info.append(el('strong','',s.name),el('small','','Explore style ↗'));face.append(im,info);a.append(face);ring.append(a);return a;});
-const n=cards.length,mod=x=>((x%n)+n)%n;let pos=0,target=0,last=0,until=performance.now()+1200,drag=null,blocked=false,playing=true,visible=true,width=0,cw=0,active=-1,raf=0;const pause=()=>{until=performance.now()+3200;wake();};
-function size(){width=frame.clientWidth;cw=Math.min(310,width*(width<700?.70:.235));frame.style.setProperty('--ref-card-width',cw+'px');draw();}
-function draw(){const compact=width<700,spacing=cw+Math.max(18,width*.025);cards.forEach((a,i)=>{let d=mod(i-pos+n/2)-n/2;const abs=Math.abs(d),x=d*spacing,scale=1-Math.min(abs,3)*.055;const show=abs<(compact?1.4:2.65);if(a.dataset.orbitShown!==String(show)){a.dataset.orbitShown=String(show);a.style.visibility=show?'visible':'hidden';a.style.pointerEvents=show?'auto':'none';a.tabIndex=show?0:-1;}if(!show)return;a.style.setProperty('opacity',String(Math.max(0,Math.min(1,(compact?1.4:2.65)-abs)*2)),'important');a.style.transform=`translate3d(calc(-50% + ${x}px),calc(-50% + ${Math.min(abs,3)*9}px),0) scale(${scale}) rotateY(${Math.max(-13,Math.min(13,-d*8))}deg)`;a.style.zIndex=String(20-Math.round(abs*4));});const i=mod(Math.round(pos));if(i!==active){active=i;title.textContent=styles[i].name;cards.forEach((a,j)=>j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));}}
-/* IDEARE_PHASE3_OPTIMIZATION: stop the carousel clock while offscreen or idle. */
-let wakeTimer=0;
-function sleep(){if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(wakeTimer);wakeTimer=0;last=0;}
-function wake(){clearTimeout(wakeTimer);wakeTimer=0;if(!visible||document.hidden||raf)return;raf=requestAnimationFrame(tick);}
-function tick(t){raf=0;if(!visible||document.hidden){sleep();return;}const dt=last?Math.min(.05,(t-last)/1000):0;last=t;const auto=!drag&&playing&&!reduced.matches;if(auto&&t>until)target+=dt*.24;const delta=target-pos;if(Math.abs(delta)>.0001){pos+=reduced.matches?delta:delta*(1-Math.exp(-dt*13));draw();wake();return;}if(delta!==0){pos=target;draw();}if(auto&&t>=until){wake();return;}last=0;if(auto)wakeTimer=setTimeout(wake,Math.max(16,until-performance.now()+16));}
-function step(d){target=Math.round(target)+d;pause();}buttons[0].onclick=()=>step(-1);buttons[1].onclick=()=>step(1);buttons[2].onclick=()=>{playing=!playing;buttons[2].textContent=playing?'Ⅱ':'▶';buttons[2].setAttribute('aria-label',playing?'Pause rotation':'Resume rotation');pause();};
-// Native link/image drag prevention and carousel movement share one pointer owner.
-frame.addEventListener('dragstart', e => e.preventDefault(), true);
-frame.addEventListener('selectstart', e => e.preventDefault(), true);
-frame.addEventListener('wheel', e => {
-  if (e.ctrlKey || e.metaKey) return;
-  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-  if (!d) return;
-  e.preventDefault(); e.stopPropagation();
-  target += Math.sign(d) * Math.min(1, Math.max(.08, Math.abs(d) * (e.deltaMode === 1 ? 16 : 1) / 350));
-  pause();
-}, {passive:false});
-frame.addEventListener('pointerdown', e => {
-  if (e.button !== 0 || e.isPrimary === false || drag || e.target.closest?.('button')) return;
-  blocked = false;
-  drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:pos, moved:false, mouse:e.pointerType !== 'touch'};
-  if (drag.mouse) frame.classList.add('ci-pointer-pressed');
-  target = pos; pause();
-});
-window.addEventListener('pointermove', e => {
-  if (!drag || drag.id !== e.pointerId) return;
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!drag.moved && (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy))) return;
-  if (!drag.moved) {
-    drag.moved = true;
-    try { frame.setPointerCapture(e.pointerId); } catch (_) {}
-    frame.classList.add('ci-dragging');
-    if (drag.mouse) frame.classList.add('ci-pointer-dragging');
+/* IDEARE PREMIUM PHASE 5 — single homepage orbit controller. */
+mount.classList.add('ci-premium-orbit');
+const n=cards.length, mod=x=>((x%n)+n)%n, clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const isFirefox=document.documentElement.classList.contains('ci-is-firefox');
+const ambient={
+  'contemporary-luxury':'151,108,76','japandi':'161,127,88','mid-century-modern':'154,91,57',
+  'modern-classic':'166,135,106','modern-contemporary':'135,113,98','modern-farmhouse':'159,123,83',
+  'modern-industrial':'106,119,120','modern-luxury':'175,128,74','modern-minimalist':'151,145,132',
+  'modern-tropical':'105,132,93','muji':'166,140,105','organic-modern':'126,139,101',
+  'scandinavian':'157,151,137','wabi-sabi':'146,115,88'
+};
+let pos=0,target=0,last=0,until=performance.now()+1600,drag=null,blocked=false;
+let playing=true,visible=typeof IntersectionObserver!=='function',suspended=false;
+let width=0,cw=0,spacing=1,active=-1,raf=0,wakeTimer=0,wheelTimer=0,dirty=true,wheelBase=null,wheelSum=0;
+const images=cards.map(a=>a.querySelector('.ci-orbit-image img'));
+const titleHint=mount.querySelector('.ci-wheel-hint');
+const canAuto=()=>n>1&&playing&&!reduced.matches&&!drag&&!mount.querySelector(':focus-visible');
+const now=()=>performance.now();
+function cancelWheel(){clearTimeout(wheelTimer);wheelTimer=0;wheelBase=null;wheelSum=0;}
+function sleep(){if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(wakeTimer);wakeTimer=0;last=0;frame.removeAttribute('data-orbit-moving');}
+function wake(){clearTimeout(wakeTimer);wakeTimer=0;if(!visible||document.hidden||suspended||raf)return;raf=requestAnimationFrame(tick);}
+function pause(ms=3200){until=now()+ms;wake();}
+function updatePlay(){const enabled=n>1&&!reduced.matches;buttons[0].disabled=buttons[1].disabled=n<2;buttons[2].disabled=!enabled;buttons[2].textContent=enabled&&playing?'Ⅱ':'▶';buttons[2].setAttribute('aria-label',!enabled?'Automatic rotation unavailable':playing?'Pause rotation':'Resume rotation');}
+function size(){
+  width=frame.clientWidth;
+  if(width<=0)return;
+  const compact=width<700;
+  cw=Math.min(310,width*(compact?.66:.23));
+  spacing=cw+Math.max(compact?18:25,width*.025);
+  const height=Math.min(350,Math.max(100,frame.clientHeight-34),cw*1.29);
+  frame.style.setProperty('--ref-card-width',cw.toFixed(2)+'px');
+  frame.style.setProperty('--p5-card-height',height.toFixed(2)+'px');
+  dirty=true;draw();wake();
+}
+function draw(){
+  if(!width)return;
+  dirty=false;
+  const compact=width<700;
+  const index=mod(Math.round(pos));
+  cards.forEach((a,i)=>{
+    const d=mod(i-pos+n/2)-n/2, abs=Math.abs(d), x=d*spacing;
+    const edge=width/2+cw/2-Math.abs(x);
+    const alpha=clamp(edge/(cw*.44),0,1)*(1-Math.min(abs*.075,.22));
+    const show=edge>0&&abs<(compact?1.65:3.1);
+    if(a.dataset.orbitShown!==String(show)){
+      a.dataset.orbitShown=String(show);
+      a.style.visibility=show?'visible':'hidden';
+      a.setAttribute('aria-hidden',String(!show));
+    }
+    const interactive=show&&alpha>.17;
+    if(a.dataset.orbitInteractive!==String(interactive)){a.dataset.orbitInteractive=String(interactive);a.style.setProperty('pointer-events',interactive?'auto':'none','important');}
+    // A single tab stop on the current card; side cards remain clickable.
+    const tab=show&&i===index?0:-1;if(a.tabIndex!==tab)a.tabIndex=tab;
+    if(!show)return;
+    const scale=1-Math.min(abs,3)*(compact?.07:.085);
+    const y=Math.min(30,Math.pow(abs,1.45)*(compact?7:10));
+    const yaw=clamp(-d*(compact?9:13),-28,28);
+    const roll=clamp(d*1.5,-4,4);
+    a.style.setProperty('opacity',alpha.toFixed(3),'important');
+    a.style.setProperty('z-index',String(100-Math.round(abs*20)),'important');
+    a.style.transform=`translate3d(calc(-50% + ${x.toFixed(2)}px),calc(-50% + ${y.toFixed(2)}px),0) perspective(1000px) rotateY(${yaw.toFixed(2)}deg) rotateZ(${roll.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+    if(!compact&&!isFirefox&&!reduced.matches){
+      const img=images[i];
+      if(img)img.style.setProperty('transform',`translateX(${clamp(-d*2.5,-5,5).toFixed(2)}px) scale(1.045)`,'important');
+    }else{
+      const img=images[i];
+      if(img)img.style.removeProperty('transform');
+    }
+  });
+  if(index!==active){
+    active=index;title.textContent=styles[index].name;
+    cards.forEach((a,j)=>j===index?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+    frame.style.setProperty('--p5-ambient',`rgba(${ambient[styles[index].id]||'151,118,86'},.19)`);
+    // Replay only the title's short fade, not its surrounding layout.
+    if(!reduced.matches&&typeof title.animate==='function'){
+      title.getAnimations?.().forEach(a=>a.cancel());
+      title.animate([{opacity:.38,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.22,.8,.22,1)'});
+    }
   }
-  target = drag.start - dx / (cw + 20); pause();
+}
+function tick(t){
+  raf=0;
+  if(!visible||document.hidden||suspended){sleep();return;}
+  const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+  const auto=canAuto()&&t>=until;
+  if(auto)target+=dt*.18;
+  if(drag||reduced.matches){if(pos!==target){pos=target;dirty=true;}}
+  else if(Math.abs(target-pos)>.001){pos+=(target-pos)*(1-Math.exp(-dt*12));dirty=true;}
+  else if(pos!==target){pos=target;dirty=true;}
+  // Keep the circular coordinates bounded during long autoplay sessions.
+  if(!drag&&Math.abs(pos)>n*100){const shift=Math.trunc(pos/n)*n;pos-=shift;target-=shift;}
+  if(dirty)draw();
+  const moving=auto||target!==pos;
+  frame.toggleAttribute('data-orbit-moving',moving||Boolean(drag?.moved));
+  if(moving){wake();return;}
+  last=0;
+  if(canAuto())wakeTimer=setTimeout(wake,Math.max(16,until-now()+16));
+}
+function settle(){cancelWheel();target=Math.round(target);pause();}
+function step(d){if(n<2)return;cancelWheel();target=Math.round(target)+d;pause();}
+buttons[0].onclick=()=>step(-1);buttons[1].onclick=()=>step(1);
+buttons[2].onclick=()=>{if(reduced.matches||n<2)return;playing=!playing;updatePlay();settle();};
+frame.addEventListener('dragstart',e=>e.preventDefault(),true);
+frame.addEventListener('selectstart',e=>e.preventDefault(),true);
+frame.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||n<2||drag)return;
+  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  if(!d)return;
+  e.preventDefault();e.stopPropagation();
+  const pixels=d*(e.deltaMode===1?16:e.deltaMode===2?width:1);
+  if(wheelBase===null){wheelBase=Math.round(target);wheelSum=0;}
+  const increment=clamp(pixels/(spacing*1.18),-1.1,1.1);
+  wheelSum+=increment;target+=increment;
+  clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{
+    if(Math.round(target)===wheelBase&&Math.abs(wheelSum)>.12)target=wheelBase+Math.sign(wheelSum);
+    settle();
+  },150);pause();
+},{passive:false});
+frame.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.isPrimary===false||drag||e.target.closest?.('button')||n<2)return;
+  cancelWheel();blocked=false;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:pos,moved:false,lastX:e.clientX,lastT:now(),velocity:0};
+  if(e.pointerType!=='touch')frame.classList.add('ci-pointer-pressed');
+  target=pos;pause();
 });
-function end(e) {
-  if (!drag || drag.id !== e.pointerId) return;
-  blocked = drag.moved;
-  const id = drag.id;
-  drag = null;
-  frame.classList.remove('ci-dragging', 'ci-pointer-pressed', 'ci-pointer-dragging');
-  if (blocked) target = Math.round(target);
-  try { if (frame.hasPointerCapture(id)) frame.releasePointerCapture(id); } catch (_) {}
+window.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y,t=now();
+  if(!drag.moved&&(Math.abs(dx)<6||Math.abs(dx)<Math.abs(dy)))return;
+  if(!drag.moved){drag.moved=true;if(cards.includes(document.activeElement))frame.focus({preventScroll:true});try{frame.setPointerCapture(e.pointerId);}catch(_){}frame.classList.add('ci-dragging','ci-pointer-dragging');if(titleHint)titleHint.textContent='DRAG TO EXPLORE';}
+  const elapsed=t-drag.lastT;
+  if(elapsed>0){const v=clamp(-(e.clientX-drag.lastX)/spacing/(elapsed/1000),-8,8);drag.velocity=elapsed>100?v:drag.velocity*.25+v*.75;}
+  drag.lastT=t;drag.lastX=e.clientX;
+  // Direct one-to-one manipulation while held, no easing lag behind the hand.
+  target=drag.start-dx/spacing;dirty=true;pause();
+});
+function end(e,cancelled=false){
+  if(!drag||drag.id!==e.pointerId)return;
+  const state=drag;drag=null;blocked=state.moved;
+  frame.classList.remove('ci-dragging','ci-pointer-pressed','ci-pointer-dragging');
+  if(titleHint)titleHint.textContent='DRAG / SCROLL TO EXPLORE';
+  if(state.moved){
+    pos=target;dirty=true;
+    const momentum=!cancelled&&!reduced.matches&&now()-state.lastT<100?clamp(state.velocity*.18,-1.15,1.15):0;
+    target=Math.round(pos+momentum);
+  }else target=Math.round(pos);
+  try{if(frame.hasPointerCapture(state.id))frame.releasePointerCapture(state.id);}catch(_){}
   pause();
 }
-frame.addEventListener('pointerup', end);
-frame.addEventListener('pointercancel', end);
-frame.addEventListener('lostpointercapture', end);
-window.addEventListener('pointerup', end);
-window.addEventListener('pointercancel', end);
-window.addEventListener('blur', () => { if (drag) end({pointerId:drag.id}); });
-frame.addEventListener('click', e => {
-  if (blocked && e.detail !== 0) { e.preventDefault(); e.stopImmediatePropagation(); blocked = false; }
-}, true);
-frame.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && drag) { end({pointerId:drag.id}); return; }
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
+const cancel=e=>end(e,true);
+frame.addEventListener('pointerup',end);frame.addEventListener('pointercancel',cancel);
+frame.addEventListener('lostpointercapture',cancel);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',cancel);
+window.addEventListener('blur',()=>{if(drag)cancel({pointerId:drag.id});});
+frame.addEventListener('click',e=>{
+  if(blocked&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();blocked=false;}
+},true);
+frame.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&drag){cancel({pointerId:drag.id});return;}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(e.target!==frame)frame.focus({preventScroll:true});step(e.key==='ArrowLeft'?-1:1);}
 });
-frame.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) pause(); });
-// Fall back to native resize and keep the orbit usable without observer APIs.
-if (typeof ResizeObserver === 'function') new ResizeObserver(size).observe(frame);
+mount.addEventListener('focusin',e=>{if(!drag&&e.target.matches(':focus-visible')){target=Math.round(pos);pause();}});
+mount.addEventListener('focusout',()=>pause());
+function stopOffscreen(){if(drag)cancel({pointerId:drag.id});cancelWheel();target=Math.round(target);sleep();}
+if(typeof ResizeObserver==='function')new ResizeObserver(size).observe(frame);
 else window.addEventListener('resize',size,{passive:true});
-if (typeof IntersectionObserver === 'function') new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)wake();else sleep();},{threshold:.05}).observe(frame);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)sleep();else wake();});
-if (reduced.addEventListener) reduced.addEventListener('change',wake);
-else if (reduced.addListener) reduced.addListener(wake);
-size();wake();
+if(typeof IntersectionObserver==='function')new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible){dirty=true;pause(1600);}else stopOffscreen();},{threshold:0}).observe(frame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopOffscreen();else pause(1600);});
+window.addEventListener('pagehide',()=>{suspended=true;stopOffscreen();});
+window.addEventListener('pageshow',()=>{suspended=false;size();pause(1600);});
+function motionChanged(){if(drag)cancel({pointerId:drag.id});cancelWheel();target=Math.round(pos);if(reduced.matches){pos=target;title.getAnimations?.().forEach(a=>a.cancel());}dirty=true;updatePlay();pause();}
+if(reduced.addEventListener)reduced.addEventListener('change',motionChanged);else if(reduced.addListener)reduced.addListener(motionChanged);
+updatePlay();size();wake();
 }
 function detail(styles){let current=styles.find(s=>s.id===new URLSearchParams(location.search).get('style'));if(!current){location.replace(url('index.php#inspiration'));return;}app.classList.add('ci-is-detail','ci-refined');let filter='All',page=0;const section=el('section','ci-detail'),wrap=el('div','ci-shell');section.append(wrap);app.replaceChildren(section);const dialog=el('dialog','ci-dialog');document.body.append(dialog);function open(item){dialog.replaceChildren();const collection=current.concepts.slice(),style=current.name;let index=Math.max(0,collection.indexOf(item));const inner=el('div','ci-dialog-inner'),close=el('button','ci-dialog-close','×'),media=el('div','ci-dialog-photo'),copy=el('div','ci-dialog-copy'),prev=el('button','ci-image-nav ci-image-prev','‹'),next=el('button','ci-image-nav ci-image-next','›');close.type=prev.type=next.type='button';close.setAttribute('aria-label','Close');prev.setAttribute('aria-label','Previous image');next.setAttribute('aria-label','Next image');prev.hidden=next.hidden=collection.length<2;close.onclick=()=>dialog.close();const move=d=>{if(collection.length<2)return;index=(index+d+collection.length)%collection.length;paintImage();};prev.onclick=()=>move(-1);next.onclick=()=>move(1);function paintImage(){const entry=collection[index];media.querySelector('img')?.remove();photo(media,entry.src,entry.title);copy.replaceChildren(el('p','ci-dialog-kicker',style+' / '+entry.room),el('h2','',entry.title),link('ci-detail-consult','Discuss this concept on WhatsApp ↗',inspirationContact(style,entry.title)));dialog.setAttribute('aria-label',entry.title);}media.append(prev,next);inner.append(close,media,copy);dialog.append(inner);dialog.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}};paintImage();dialog.showModal();}dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
 function render(){document.title=current.name+' | Interior Inspirations | IDEARE Creation';wrap.replaceChildren();const nav=el('nav','ci-detail-nav');nav.append(link('ci-back','← ALL DESIGN STYLES',url('index.php#inspiration')),el('span','ci-detail-mast-label','IDEARE / INTERIOR INSPIRATIONS'));const header=el('header','ci-detail-heading'),copy=el('div');copy.append(el('p','ci-detail-eyebrow','DESIGN DIRECTION'),el('h1','',current.name),el('p','ci-detail-description',current.description));header.append(copy);const tabs=el('nav','ci-style-tabs');tabs.setAttribute('aria-label','Design styles');styles.forEach(s=>{const a=link('ci-style-tab'+(s===current?' ci-selected':''),s.name,styleUrl(s.id));if(s===current)a.setAttribute('aria-current','page');a.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();current=s;filter='All';page=0;history.pushState({},'',styleUrl(s.id));render();};tabs.append(a);});const bar=el('div','ci-gallery-bar'),filters=el('div','ci-room-filters');['All','Living Room','Bedroom','Kitchen',...(current.concepts.some(c=>c.room==='Other')?['Other']:[])].forEach(r=>{const b=el('button','ci-room-chip'+(filter===r?' ci-selected':''),r==='All'?'All rooms':r);b.type='button';b.setAttribute('aria-pressed',String(filter===r));b.onclick=()=>{filter=r;page=0;render();};filters.append(b);});const items=current.concepts.filter(c=>filter==='All'||c.room===filter),grid=el('div','ci-detail-grid');bar.append(filters);items.slice(page*3,page*3+3).forEach(item=>{const card=el('button','ci-concept-card'),media=el('span','ci-concept-photo'),info=el('span','ci-concept-overlay');card.type='button';photo(media,item.src,item.title);info.append(el('small','',item.room),el('strong','',item.title),el('span','ci-concept-view','VIEW CONCEPT ↗'));card.append(media,info);card.onclick=()=>open(item);grid.append(card);});if(!items.length)grid.append(el('p','ci-no-results','New concepts are coming soon. Explore another design direction.'));const bottom=el('div','ci-detail-bottom'),message=el('div','ci-refined-message');message.append(el('strong','','Inspired by this style?'),el('p','','Bring this design direction to life with a space tailored to you.'));bottom.append(message);if(items.length>3){const pager=el('div','ci-refined-pager');for(const [label,d] of [['←',-1],['→',1]]){const b=el('button','ci-room-chip',label);b.disabled=page+d<0||page+d>=Math.ceil(items.length/3);b.onclick=()=>{page+=d;render();};pager.append(b);}bottom.append(pager);}bottom.append(link('ci-refined-cta','Discuss your project on WhatsApp ↗',inspirationContact(current.name)));wrap.append(nav,header,tabs,bar,grid,bottom);fit();}
