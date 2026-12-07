@@ -27,7 +27,7 @@ html[data-ideare-page="home"] body #cabinet-designer .hc-home-art[data-arch-read
   html[data-ideare-page="home"] body #project-journey .pj-rail-fill {transition-timing-function:var(--ideare-motion-ease,ease-out);}
   html[data-ideare-page="home"] body #project-journey.pj-visible .pj-step {animation-fill-mode:backwards;}
   html[data-ideare-page="home"] body #project-journey .pj-step:focus-visible {animation:none;}
-  html[data-ideare-page="home"] body #project-journey .pj-track:focus-within .pj-marker svg [data-arch-stroke] {animation:none;stroke-dasharray:none;}
+  html[data-ideare-page="home"] body #project-journey .pj-track:has(:focus-visible) .pj-marker svg [data-arch-stroke] {animation:none;stroke-dasharray:none;}
   /* Only the decorative SVG moves. Card hit areas and text stay fixed. */
   @media (hover:hover) and (pointer:fine) {
     html[data-ideare-page="home"] body #cabinet-designer .hc-home-art[data-arch-ready] [data-arch-part] {

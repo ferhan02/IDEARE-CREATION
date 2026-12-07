@@ -1,4 +1,4 @@
-/* IDEARE / Premium homepage phase 6: verified cinematic and architectural integration.
+/* IDEARE / Reversible homepage chapter animations.
  * Owns homepage entrances, signature phrases and hero scroll presentation.
  * The wheel controller, project journey and concept orbit retain their own
  * interaction logic. Never transform a section box or intercept user input. */
@@ -7,7 +7,8 @@
   const root = document.documentElement;
   const main = document.querySelector('main');
   if (root.dataset.idearePage !== 'home' || !main || main.dataset.homeMotion) return;
-  main.dataset.homeMotion = 'phase6';
+  const supportsReplay = typeof Element.prototype.getAnimations === 'function' && typeof Animation !== 'undefined' && typeof KeyframeEffect !== 'undefined' && typeof KeyframeEffect.prototype.updateTiming === 'function';
+  main.dataset.homeMotion = supportsReplay ? 'replay' : 'static';
   const hero = main.querySelector(':scope > #home.home-hero');
   const next = main.querySelector(':scope > #services-overview');
   const closing = main.querySelector(':scope > #home-connect');
@@ -20,16 +21,23 @@
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
   const smooth = n => { n = clamp(n, 0, 1); return n*n*(3-2*n); };
   let frame = 0, scrollDirty = true, scanDirty = true, tiltDirty = true, suspended = false;
-  let lastHero = '', observer = null, changes = null, sizes = null;
-  const seen = new WeakSet(), pending = new Map(), running = new Map();
+  let lastHero = '', changes = null, sizes = null;
+  let lastScroll=window.scrollY, direction=1, lastFrame=0;
+  const records = new Map();
   const definitions = [
     ['cinema', ':scope > #home, :scope > #services-overview, :scope > #home-connect'],
     ['heading', '#project-journey .pj-heading-main, #project-journey .pj-intro'],
-    ['heading', '#inspiration .home-section-heading'],
+    ['heading', '#inspiration .home-section-heading, #inspiration .ci-heading, #inspiration .ci-masthead'],
+    ['soft', '#inspiration .ci-orbit-frame'],
+    ['heading', '#inspiration .ci-orbit-controls'],
+    ['journey-step', '#project-journey .pj-step', 75],
+    ['journey-rail', '#project-journey .pj-rail'],
+    ['heading', '#project-journey .pj-footer'],
     ['heading', '#cabinet-designer .hc-studio-heading'],
     ['architecture', '#cabinet-designer .hc-home-art'],
     ['architecture-icon', '#project-journey .pj-marker', 75],
     ['heading', '#cabinet-designer .hc-panel-copy', 65],
+    ['heading', '#cabinet-designer .hc-panel-action', 90],
     ['phrase', '#pj-title > em, #inspiration .ci-home-landing .ci-heading h2 > em']
   ];
 
@@ -160,126 +168,193 @@
     card.style.setProperty('--arch-tilt-y', `${ry.toFixed(2)}deg`);
   }
 
-  function clearEntrance(el) {
-    const entry = running.get(el);
-    if (entry) clearTimeout(entry);
-    running.delete(el);
+  // The original CSS animations become reversible, finite playheads. No
+  // section box, carousel card or scroll position is changed here.
+  const names = {
+    cinema: /^cinema-/, heading: /^ideare-replay-rise$/, phrase: /^ideare-home-phrase$/,
+    architecture: /^ideare-arch-(assemble|dimension)$/, 'architecture-icon': /^ideare-arch-draw$/,
+    'journey-step': /^ideare-replay-(rise|soft)$/, 'journey-rail': /^ideare-replay-rail(?:-vertical)?$/,
+    soft: /^ideare-replay-soft$/
+  };
+  function clearEntrance(record) {
+    const {el} = record;
+    for (const a of record.animations) a.cancel();
+    record.animations = [];
+    if (!el.hasAttribute('data-home-replay')) return;
     delete el.dataset.imEnter;
     delete el.dataset.homeCinema;
     delete el.dataset.homePhrase;
     delete el.dataset.homeArchitectureIcon;
-    el.style.removeProperty('--im-delay');
-    el.style.removeProperty('--ideare-phrase-steps');
-    el.style.removeProperty('--ideare-phrase-duration');
+    delete el.dataset.homeReplay;
+    delete el.dataset.homeReplayEffect;
+    delete el.dataset.homeReplayState;
+    for (const key of ['--im-delay','--ideare-phrase-steps','--ideare-phrase-duration','--replay-y','--replay-title-y']) el.style.removeProperty(key);
   }
-  function enter(el, type, delay) {
-    seen.add(el);
-    if (!el.isConnected || reduce.matches || el.closest('[hidden]') || el.matches(':focus-within')) return;
-    if (type === 'architecture' && !prepareArchitecture(el)) return;
-    if (type === 'architecture-icon' && !prepareJourney(el)) return;
-    if ((type === 'architecture' || type === 'architecture-icon') && el.closest('.hc-home-card,.pj-step')?.matches(':focus-within')) return;
+  function focused(el) {
+    const active=document.activeElement;
+    return Boolean(active?.matches(':focus-visible') && (el.contains(active) || el.closest('.hc-home-card,.pj-step,.ci-orbit-area')?.contains(active)));
+  }
+  function start(record) {
+    const {el,type,delay} = record;
+    if (record.animations.length || record.unsupported) return;
+    if (type === 'architecture' && !prepareArchitecture(el) || type === 'architecture-icon' && !prepareJourney(el)) {
+      record.unsupported = true; return;
+    }
+    el.dataset.homeReplay = '';
+    el.style.setProperty('--replay-y', `${record.direction * 16}px`);
+    el.style.setProperty('--replay-title-y', `${record.direction * 10}px`);
     el.style.setProperty('--im-delay', `${delay}ms`);
-    let lifetime = 1800;
     if (type === 'phrase') {
       const chars = Math.max(1, Array.from(el.textContent.trim()).length);
-      const duration = clamp(chars * 83, 1050, 2350);
       el.style.setProperty('--ideare-phrase-steps', String(chars));
-      el.style.setProperty('--ideare-phrase-duration', `${duration}ms`);
+      el.style.setProperty('--ideare-phrase-duration', `${clamp(chars * 83, 1050, 2350)}ms`);
       el.dataset.homePhrase = '';
-      lifetime = duration + 150;
-    } else if (type === 'cinema') {
-      el.dataset.homeCinema = '';
-      lifetime = 2200;
-    } else if (type === 'architecture') {
-      el.dataset.imEnter = 'architecture';
-      lifetime = 1900;
-    } else if (type === 'architecture-icon') {
-      el.dataset.homeArchitectureIcon = '';
-      lifetime = 1200;
-    } else {
-      el.dataset.imEnter = type;
-    }
-    running.set(el, setTimeout(() => clearEntrance(el), lifetime));
+    } else if (type === 'cinema') el.dataset.homeCinema = '';
+    else if (type === 'architecture') el.dataset.imEnter = 'architecture';
+    else if (type === 'architecture-icon') el.dataset.homeArchitectureIcon = '';
+    else if (type === 'heading') el.dataset.imEnter = 'heading';
+    else el.dataset.homeReplayEffect = type;
+    // Resolve CSS once per transition, not on every scroll frame. Only own
+    // named CSS animations; leave carousel, hover and infinite cues alone.
+    try {
+      const animations = el.getAnimations({subtree:true}).filter(a => names[type].test(a.animationName || ''));
+      for (const a of animations) {
+        const end = a.effect?.getComputedTiming().endTime;
+        if (!Number.isFinite(end) || end <= 0) continue;
+        a.effect.updateTiming({fill:'both'});
+        a.pause();
+        record.animations.push(a);
+      }
+      if (record.animations.length) {
+        record.duration = Math.max(...record.animations.map(a => a.effect.getComputedTiming().endTime));
+        for (const a of record.animations) a.currentTime = record.progress * record.duration;
+      } else { clearEntrance(record); record.unsupported = true; }
+    } catch (_) { clearEntrance(record); record.unsupported = true; }
   }
   function scan() {
-    for (const [target, entries] of pending) {
-      const alive = entries.filter(({el}) => el.isConnected && !seen.has(el));
-      if (!target.isConnected || !alive.length) { observer?.unobserve(target); pending.delete(target); }
-      else pending.set(target, alive);
-    }
-    for (const el of running.keys()) if (!el.isConnected) clearEntrance(el);
-    const queued = new Set([...pending.values()].flat().map(entry => entry.el));
-    for (const [type, selector, step = 0] of definitions) {
-      main.querySelectorAll(selector).forEach((el, i) => {
-        if (seen.has(el) || queued.has(el) || el.closest('[hidden]')) return;
-        if (!observer || reduce.matches) { seen.add(el); return; }
-        // Observe a visible, unclipped ancestor for inline phrases.
-        const target = type === 'phrase' ? (el.parentElement || el) : el;
-        const entries = pending.get(target) || [];
-        entries.push({el, type, delay: Math.min(i,3)*step});
-        pending.set(target, entries); queued.add(el);
-        observer.observe(target);
+    for (const [el,record] of records) if (!el.isConnected || el.closest('[hidden]')) { clearEntrance(record); records.delete(el); }
+    for (const [type,selector,step=0] of definitions) {
+      main.querySelectorAll(selector).forEach((el,i) => {
+        if (records.has(el) || el.closest('[hidden]')) return;
+        const section = el.closest('main > section');
+        if (!section) return;
+        records.set(el,{el,type,section,delay:Math.min(i,4)*step,progress:0,goal:0,ratio:0,reference:0,
+          direction:1,exiting:false,exitRatio:1,exitProgress:1,animations:[],duration:700,unsupported:false});
       });
     }
   }
-  function tick() {
-    frame = 0;
-    if (suspended || document.hidden) return;
-    if (scrollDirty) { scrollDirty = false; updateHero(); updateDepth(); tiltDirty = true; }
-    if (tiltDirty) { tiltDirty = false; updateStudioTilt(); }
-    if (scanDirty) { scanDirty = false; scan(); }
+  function anchor(record, view, rects) {
+    const {el,type,section} = record;
+    if (!rects.has(section)) rects.set(section,section.getBoundingClientRect());
+    if (type === 'cinema' || rects.get(section).height <= view*1.35) return section;
+    // On long phone sections, each step/card can replay independently.
+    if (type === 'architecture' || el.matches('.hc-panel-copy,.hc-panel-action')) return el.closest('.hc-home-card') || el;
+    if (type === 'architecture-icon' || type === 'journey-step') return el.closest('.pj-step') || el;
+    if (type === 'phrase') return el.closest('h2') || el;
+    return el;
   }
-  function schedule({scroll = false, scan = false, tilt = false} = {}) {
+  function measure() {
+    const y = window.scrollY;
+    if (Math.abs(y-lastScroll) > .5) direction = y > lastScroll ? 1 : -1;
+    lastScroll = y;
+    const top = clamp(header?.getBoundingClientRect().bottom || 0,0,innerHeight);
+    const view = Math.max(1,innerHeight-top), rects = new Map();
+    // Batch layout reads before changing animation styles.
+    const measurements = Array.from(records.values(),record => {
+      const target = anchor(record,view,rects);
+      if (!rects.has(target)) rects.set(target,target.getBoundingClientRect());
+      const r = rects.get(target);
+      return [record, r.height > 0 ? clamp((Math.min(r.bottom,innerHeight)-Math.max(r.top,top))/Math.min(r.height,view),0,1) : 0];
+    });
+    for (const [r,ratio] of measurements) {
+      r.ratio = ratio;
+      if (ratio <= .015) {
+        clearEntrance(r); r.progress = r.goal = r.reference = 0; r.exiting = false; r.unsupported = false;
+        continue;
+      }
+      if (focused(r.el)) {
+        clearEntrance(r); r.progress = r.goal = 1; r.reference = ratio; r.exiting = false; continue;
+      }
+      if (r.reference === 0) {
+        if (ratio < .10) continue;
+        r.direction = direction; r.reference = ratio; r.exiting = false; r.goal = 1;
+      } else if (ratio >= .89) {
+        r.reference = ratio; r.exiting = false; r.goal = 1;
+      } else if (ratio < r.reference - .022) {
+        if (!r.exiting) { r.exiting = true; r.exitRatio = Math.max(r.reference,.1); r.exitProgress = r.progress; }
+        r.reference = ratio;
+      } else if (ratio > r.reference + .022) {
+        r.reference = ratio; r.exiting = false; r.goal = 1;
+      }
+      if (r.exiting) r.goal = Math.min(r.progress,r.exitProgress * clamp(ratio/r.exitRatio,0,1));
+    }
+  }
+  function advance(dt) {
+    let busy = false;
+    for (const r of records.values()) {
+      if (!r.ratio || r.unsupported || focused(r.el)) continue;
+      if (Math.abs(r.goal-r.progress) < .0001) continue;
+      start(r);
+      if (r.unsupported) { r.progress = r.goal; continue; }
+      const backwards = r.goal < r.progress;
+      // Leaving follows the disappearing portion of the chapter, with a
+      // shorter reverse duration. A scroll-direction change uses the same time.
+      const delta = dt / r.duration * (backwards ? 3.5 : 1);
+      r.progress = backwards ? Math.max(r.goal,r.progress-delta) : Math.min(r.goal,r.progress+delta);
+      r.el.dataset.homeReplayState = backwards ? 'reverse' : 'forward';
+      for (const a of r.animations) a.currentTime = r.progress * r.duration;
+      if (r.progress >= .9999 && r.goal === 1) { r.progress = 1; clearEntrance(r); }
+      else if (Math.abs(r.goal-r.progress) > .0001) busy = true;
+    }
+    return busy;
+  }
+  function tick(t) {
+    frame = 0;
+    if (suspended || document.hidden) { lastFrame=0; return; }
+    if (reduce.matches) { disconnect(); reset(); return; }
+    const dt = lastFrame ? clamp(t-lastFrame,1,50) : 16.7;
+    lastFrame=t;
+    if (scanDirty) { scanDirty=false; scan(); scrollDirty=true; }
+    if (scrollDirty) { scrollDirty=false; measure(); updateHero(); updateDepth(); tiltDirty=true; }
+    if (tiltDirty) { tiltDirty=false; updateStudioTilt(); }
+    if (advance(dt)) schedule(); else lastFrame=0;
+  }
+  function schedule({scroll=false,scan=false,tilt=false}={}) {
     scrollDirty ||= scroll; scanDirty ||= scan; tiltDirty ||= tilt;
-    if (!frame && !suspended && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!frame && !suspended && !document.hidden && !reduce.matches && supportsReplay) frame=requestAnimationFrame(tick);
   }
-  const requestScroll = () => { if (!reduce.matches) schedule({scroll:true}); };
+  const requestScroll=()=>schedule({scroll:true});
   function disconnect() {
-    observer?.disconnect(); observer = null;
-    changes?.disconnect(); changes = null;
-    sizes?.disconnect(); sizes = null;
+    changes?.disconnect(); changes=null;
+    sizes?.disconnect(); sizes=null;
     if (frame) cancelAnimationFrame(frame);
-    frame = 0;
+    frame=0; lastFrame=0;
   }
   function configure() {
     disconnect();
     if (suspended || document.hidden) return;
-    if (reduce.matches || !('IntersectionObserver' in window)) {
-      for (const entries of pending.values()) for (const {el} of entries) seen.add(el);
-      pending.clear();
-      for (const el of running.keys()) clearEntrance(el);
-      clearHero(); clearDepth(); studioPointer = null; clearStudioTilt();
-    } else {
-      observer = new IntersectionObserver(entries => {
-        if (suspended || document.hidden || reduce.matches) return;
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const items = pending.get(entry.target) || [];
-          const ready = items.filter(item => !['cinema','architecture'].includes(item.type) || item.el === hero || entry.intersectionRatio >= .18);
-          const later = items.filter(item => !ready.includes(item));
-          if (later.length) pending.set(entry.target, later);
-          else { observer?.unobserve(entry.target); pending.delete(entry.target); }
-          for (const item of ready) enter(item.el, item.type, item.delay);
-        }
-      }, {threshold:[0,.18], rootMargin:'0px 0px -7% 0px'});
-      for (const target of pending.keys()) if(target.isConnected) observer.observe(target);
-    }
+    if (reduce.matches || !supportsReplay) { reset(); return; }
     if ('MutationObserver' in window) {
-      changes = new MutationObserver(records => {
-        // Ignore per-frame carousel style/class changes and text-only updates.
-        if (records.some(r => !r.target.closest?.('.hc-home-art svg,.ci-orbit-ring') &&
-          [...r.addedNodes,...r.removedNodes].some(n => n.nodeType === 1))) schedule({scan:true,scroll:true});
+      changes=new MutationObserver(changes => {
+        if (changes.some(r => !r.target.closest?.('.hc-home-art svg,.ci-orbit-ring') &&
+          [...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1))) schedule({scan:true,scroll:true});
       });
-      changes.observe(main, {childList:true, subtree:true});
+      changes.observe(main,{childList:true,subtree:true});
     }
-    if ('ResizeObserver' in window && hero && next && !reduce.matches) {
-      sizes = new ResizeObserver(requestScroll);
-      sizes.observe(hero); sizes.observe(next); if (closing) sizes.observe(closing); if (header) sizes.observe(header);
+    if ('ResizeObserver' in window) {
+      sizes=new ResizeObserver(requestScroll);
+      sizes.observe(main); if(header) sizes.observe(header);
     }
-    schedule({scan:true,scroll:true});
+    schedule({scan:true,scroll:true,tilt:true});
+  }
+  function reset() {
+    for (const r of records.values()) clearEntrance(r);
+    records.clear(); clearHero(); clearDepth(); studioPointer=null; clearStudioTilt();
   }
   function listen(query, fn) { if (query.addEventListener) query.addEventListener('change',fn); else query.addListener?.(fn); }
-  listen(reduce, configure); listen(phone, () => { studioPointer = null; requestScroll(); }); listen(fine, () => { pointer = null; studioPointer = null; requestScroll(); });
+  listen(reduce, configure);
+  const viewportModeChanged=()=>{reset();configure();};
+  listen(phone, viewportModeChanged); listen(fine, viewportModeChanged);
   for (const card of main.querySelectorAll('#cabinet-designer .hc-home-card')) {
     card.addEventListener('pointermove', event => {
       if (document.hidden || !fine.matches || phone.matches || reduce.matches || event.pointerType !== 'mouse') return;
@@ -296,18 +371,14 @@
   hero?.addEventListener('pointercancel', () => { pointer = null; requestScroll(); }, {passive:true});
   window.addEventListener('scroll', requestScroll, {passive:true});
   window.addEventListener('resize', requestScroll, {passive:true});
-  main.addEventListener('focusin', event => {
-    const control = event.target.closest('.hc-home-card,.pj-step');
-    for (const el of running.keys()) if (el.contains(event.target) || (control && control.contains(el))) clearEntrance(el);
+  main.addEventListener('focusin', () => {
+    for (const r of records.values()) if (focused(r.el)) { clearEntrance(r); r.progress=r.goal=1; r.exiting=false; }
+    requestScroll();
   });
-  function pause() {
-    disconnect();
-    for (const el of running.keys()) clearEntrance(el);
-    clearHero(); clearDepth(); studioPointer = null; clearStudioTilt();
-  }
+  main.addEventListener('focusout', requestScroll);
+  function pause() { disconnect(); reset(); }
   document.addEventListener('visibilitychange', () => { if(document.hidden) pause(); else configure(); });
-  window.addEventListener('pagehide', () => { suspended = true; pause(); });
-  window.addEventListener('pageshow', event => { if(event.persisted) { suspended = false; configure(); } });
-  if (hero && !document.hidden && !reduce.matches && 'IntersectionObserver' in window && window.scrollY < 8 && !location.hash) enter(hero,'cinema',0);
+  window.addEventListener('pagehide', () => { suspended=true; pause(); });
+  window.addEventListener('pageshow', event => { if(event.persisted) { suspended=false; configure(); } });
   configure();
 })();

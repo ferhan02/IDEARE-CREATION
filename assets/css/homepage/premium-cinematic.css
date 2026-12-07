@@ -15,13 +15,13 @@ html[data-ideare-page="home"] body main > #home-connect::after {
   background:linear-gradient(to bottom,transparent 83%,var(--premium-chrome-bottom,#271f19) 100%);
 }
 @keyframes cinema-rise {
-  from { opacity:.12;transform:translate3d(0,16px,0); }
+  from { opacity:.12;transform:translate3d(0,var(--replay-y,16px),0); }
   to { opacity:1;transform:none; }
 }
 /* Reveal the heading as a single painted surface, so the existing gradient
    remains continuous across lines (including italic descenders). */
 @keyframes cinema-title {
-  from { opacity:.12;clip-path:inset(-12% -8% 100% -8%);transform:translate3d(0,10px,0); }
+  from { opacity:.12;clip-path:inset(-12% -8% 100% -8%);transform:translate3d(0,var(--replay-title-y,10px),0); }
   45% { opacity:1;clip-path:inset(-12% -8% 45% -8%); }
   to { opacity:1;clip-path:inset(-12% -8% -12% -8%);transform:none; }
 }
@@ -56,7 +56,7 @@ html[data-ideare-page="home"] body main > #home-connect::after {
   html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > :is(h2,p,.sx-hero-actions,.actions,.sx-hero-signature) {
     animation:cinema-rise var(--cinema-text) var(--cinema-ease) backwards;
   }
-  html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > h2 {animation:cinema-title 920ms var(--cinema-ease) 90ms backwards;}
+  html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > h2:not([hidden]) {animation:cinema-title 920ms var(--cinema-ease) 90ms backwards;}
   html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > p:not(:first-child) {animation-delay:280ms;}
   html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-actions,.eh-copy > .actions) {animation-delay:420ms;}
   html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-signature {animation-delay:550ms;}
@@ -90,13 +90,13 @@ html[data-ideare-page="home"] body main > #home-connect::after {
   @media (max-width:767px), (pointer:coarse) {
     html[data-ideare-page="home"] {--cinema-text:400ms;--cinema-image:500ms;--cinema-long:750ms;}
     html[data-ideare-page="home"][data-theme] body main > #home[data-home-cinema] .home-hero-copy > h1,
-    html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > h2 {animation:cinema-rise 480ms var(--cinema-ease) 40ms backwards;}
+    html[data-ideare-page="home"] body main > :is(#services-overview,#home-connect)[data-home-cinema] :is(.sx-hero-copy,.eh-copy) > h2:not([hidden]) {animation:cinema-rise 480ms var(--cinema-ease) 40ms backwards;}
     html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-image {animation:cinema-soft 500ms ease backwards;}
     html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-visual::after,
     html[data-ideare-page="home"] body main > #services-overview[data-home-cinema] .sx-hero-visual-wash::after {display:none;}
   }
-  /* Keyboard focus cancels the local one-shot reveal, never the link itself. */
-  html[data-ideare-page="home"] body main > :is(#home,#services-overview,#home-connect)[data-home-cinema]:focus-within :is(h1,h2,p,.home-hero-actions,.sx-hero-actions,.eh-copy > .actions,.sx-hero-signature) {animation:none!important;}
+  /* Keyboard focus cancels the local reveal, never the link itself. */
+  html[data-ideare-page="home"] body main > :is(#home,#services-overview,#home-connect)[data-home-cinema]:has(:focus-visible) :is(h1,h2,p,.home-hero-actions,.sx-hero-actions,.eh-copy > .actions,.sx-hero-signature) {animation:none!important;}
 }
 @media (prefers-reduced-motion:reduce), print, (forced-colors:active) {
   html[data-ideare-page="home"] body main > :is(#home,#services-overview,#home-connect)[data-home-cinema] *,
@@ -110,4 +110,43 @@ html[data-ideare-page="home"] body main[data-home-motion] > #home:not([data-home
 }
 @media (prefers-reduced-motion:reduce), print {
   html[data-ideare-page="home"] body main > #home .home-hero-scroll-line::after {animation:none!important;}
+}
+
+/* IDEARE homepage: finite reversible chapter effects. The existing CSS
+   timings and interaction transitions remain the visual source of truth. */
+@keyframes ideare-replay-rise {
+  from {opacity:.12;transform:translate3d(0,var(--replay-y,16px),0)}
+  to {opacity:1;transform:none}
+}
+@keyframes ideare-replay-soft {from{opacity:.35}to{opacity:1}}
+@keyframes ideare-replay-rail {from{opacity:.2;scale:0 1}to{opacity:1;scale:1}}
+@keyframes ideare-replay-rail-vertical {from{opacity:.2;scale:1 0}to{opacity:1;scale:1}}
+/* Old one-shot timeline entrance is replaced only when the new controller
+   is available; its selection, progress rail and focus logic are untouched. */
+html[data-ideare-page="home"] body main[data-home-motion="replay"] #project-journey.pj-visible .pj-step {animation:none!important}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-ideare-page="home"] body main[data-home-motion="replay"] [data-home-replay][data-im-enter="heading"] {
+    animation:ideare-replay-rise var(--im-text,700ms) var(--im-ease,ease-out) var(--im-delay,0ms) backwards;
+  }
+  html[data-ideare-page="home"] body main[data-home-motion="replay"] [data-home-replay-effect="soft"] {
+    animation:ideare-replay-soft var(--im-text,700ms) var(--im-ease,ease-out) var(--im-delay,0ms) backwards;
+  }
+  html[data-ideare-page="home"] body main[data-home-motion="replay"] .pj-step[data-home-replay-effect="journey-step"] :is(.pj-step-title,.pj-step-copy) {
+    animation:ideare-replay-rise var(--im-text,700ms) var(--im-ease,ease-out) var(--im-delay,0ms) backwards;
+  }
+  html[data-ideare-page="home"] body main[data-home-motion="replay"] .pj-step[data-home-replay-effect="journey-step"] .pj-marker {
+    animation:ideare-replay-soft var(--im-text,700ms) var(--im-ease,ease-out) var(--im-delay,0ms) backwards;
+  }
+  html[data-ideare-page="home"] body main[data-home-motion="replay"] .pj-rail[data-home-replay-effect="journey-rail"] {
+    transform-origin:left center;animation:ideare-replay-rail 650ms var(--im-ease,ease-out) backwards;
+  }
+  @media(max-width:720px) {
+    html[data-ideare-page="home"] body main[data-home-motion="replay"] .pj-rail[data-home-replay-effect="journey-rail"] {
+      transform-origin:center top;animation-name:ideare-replay-rail-vertical;
+    }
+  }
+}
+@media(prefers-reduced-motion:reduce), print, (forced-colors:active) {
+  html[data-ideare-page="home"] body main[data-home-motion="replay"] [data-home-replay],
+  html[data-ideare-page="home"] body main[data-home-motion="replay"] [data-home-replay] * {animation:none!important}
 }
