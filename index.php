@@ -197,22 +197,6 @@ require __DIR__ . '/includes/customer/header.php';
         </div>
     </section>
 
-    <!-- Former top hero content moved to the Cabinet Designer position. -->
-    <section class="home-section eh-approach" id="home-approach" aria-labelledby="eh-approach-title">
-        <div class="eh-approach-inner">
-            <figure class="eh-approach-photo">
-                <img src="assets/images/editorial-optimized/Concepts/Japandi/Japandi%20Living%20Room.webp" alt="Warm natural materials and restrained interior styling" loading="lazy" decoding="async">
-                <figcaption>Interior design inspiration</figcaption>
-            </figure>
-            <div class="eh-copy">
-                <p class="eh-overline">Our approach</p>
-                <h2 class="eh-display" id="eh-approach-title">Design with <em>purpose.</em></h2>
-                <p>Thoughtful spaces begin with understanding the people who use them. We bring design, construction and craftsmanship together to create spaces that feel right for everyday life.</p>
-                <a class="eh-text-link" href="public/pages/about.php">Discover IDEARE <span aria-hidden="true">↗</span></a>
-            </div>
-        </div>
-    </section>
-
     <?php require __DIR__ . '/home-configurator/homepage-section.php'; ?>
 
     <section class="home-section eh-connect" id="home-connect" aria-labelledby="eh-connect-title">
