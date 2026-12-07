@@ -1,0 +1,274 @@
+/* IDEARE / Premium homepage, Phase 2: global presentation.
+   Load after the shared editorial/title rules. No geometry, wheel, orbit,
+   configurator controls, image transforms or Phase 1 entrance ownership changes. */
+html[data-ideare-page="home"] {
+  --premium-gold: var(--ideare-home-champagne, #c9aa8c);
+  --premium-gold-hover: #e2c8ac;
+  --premium-ivory: var(--ideare-home-ivory, #f8f2e8);
+  --premium-dark: var(--ideare-home-espresso, #271f19);
+  --premium-cta-ink: #241b15;
+  --premium-radius: var(--ideare-home-corner, 3px);
+  --premium-hover: var(--ideare-motion-hover, 220ms);
+  --premium-click: var(--ideare-motion-click, 100ms);
+  --premium-theme: var(--ideare-motion-theme, 300ms);
+  --premium-ease: var(--ideare-motion-ease, cubic-bezier(.22,.8,.22,1));
+  --premium-grain: url('data:image/png;base64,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');
+}
+/* The current site is intentionally dark-only. The light declarations are
+   defensive CSS fallbacks, not a new theme switch or a change to stored state. */
+html[data-ideare-page="home"][data-theme="dark"] {
+  --bg:#271f19; --paper:#342a22; --ink:#f8f2e8; --muted:#d0bfad;
+  --line:#655347; --accent:#d9b99a; --accent2:#443429;
+  --surface:var(--paper); --text:var(--ink); --border:var(--line);
+  --ui-control-bg:var(--paper); --ui-control-hover:#46372c;
+  --ideare-control-border:#a38a72; --ideare-control-border-hover:var(--accent);
+  --ideare-theme-raised:#443429;
+  --premium-panel-wash:rgba(209,166,119,.055);
+  --premium-frame:rgba(215,185,150,.43);
+  --premium-shadow:0 12px 28px rgba(0,0,0,.20);
+  --premium-orbit-center:#392d24;
+  --premium-chrome-top:#322820;
+  --premium-chrome-bottom:#271f19;
+}
+html[data-ideare-page="home"][data-theme="light"] {
+  --premium-panel-wash:rgba(137,100,66,.055);
+  --premium-frame:rgba(121,85,55,.44);
+  --premium-shadow:0 12px 28px rgba(55,39,24,.10);
+  --premium-orbit-center:#e6dacb;
+  --premium-chrome-top:#322820;
+  --premium-chrome-bottom:#271f19;
+}
+/* Shared chrome: a satin gradient rather than expensive scrolling blur.
+   No position, height, z-index, menu display or logo filter changes. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body :is(.site-header,.site-footer) {
+  background:linear-gradient(180deg,var(--premium-chrome-top),var(--premium-chrome-bottom))!important;
+  border-color:rgba(201,170,140,.30)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-header {
+  box-shadow:0 3px 15px rgba(0,0,0,.10);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-footer {
+  background:linear-gradient(180deg,var(--premium-chrome-bottom),#211a15)!important;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-header .site-nav a {
+  color:#dbcbbb;
+  font-weight:600;
+  letter-spacing:.025em;
+  transition:color var(--premium-hover) var(--premium-ease),background-size var(--premium-hover) var(--premium-ease),background-color var(--premium-theme) ease;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-header .site-nav a:is(:hover,:focus-visible,[aria-current="page"]) {color:var(--premium-ivory);}
+@media (min-width:1200px) {
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-header .site-nav a {
+    background-image:linear-gradient(var(--premium-gold),var(--premium-gold));
+    background-repeat:no-repeat;
+    background-position:0 100%;
+    background-size:0 1px;
+  }
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-header .site-nav a:is(:hover,:focus-visible,[aria-current="page"]) {
+    background-size:100% 1px;
+    text-decoration:none!important;
+  }
+}
+@media (max-width:1199px) {
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-header .site-nav {
+    background:#2b221b!important;
+    border-color:rgba(201,170,140,.40)!important;
+    border-radius:0 0 var(--premium-radius) var(--premium-radius);
+  }
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-header .site-nav a[aria-current="page"] {
+    background-color:rgba(201,170,140,.08);
+  }
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-header .nav-toggle {
+  border-radius:var(--premium-radius)!important;
+  box-shadow:none!important;
+}
+@keyframes ideare-premium-logo { from {opacity:.58} to {opacity:1} }
+@media (prefers-reduced-motion:no-preference) {
+  html[data-ideare-page="home"] .site-header .ideare-brand-lockup {
+    animation:ideare-premium-logo var(--ideare-motion-section,850ms) var(--premium-ease) backwards;
+  }
+  html[data-ideare-page="home"] .site-header .logo-link:focus-visible .ideare-brand-lockup {animation:none;}
+}
+/* All primary marketing actions share the same finish and motion. Only the
+   three homepage CTA groups are targeted; no general button reset. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn,.sx-hero-actions a.sx-btn) {
+  border-radius:var(--premium-radius)!important;
+  font-size:clamp(11px,.78vw,13px);
+  font-weight:700;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+  line-height:1.35;
+  text-align:center;
+  min-width:0;
+  max-width:100%;
+  white-space:normal;
+  text-decoration:none;
+  box-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+  scale:1;
+  transition:background-color var(--premium-hover) var(--premium-ease),border-color var(--premium-hover) var(--premium-ease),color var(--premium-hover) var(--premium-ease),scale var(--premium-click) var(--premium-ease)!important;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn.primary,.sx-hero-actions a.sx-btn-primary) {
+  background-color:var(--premium-gold)!important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.12),transparent 70%)!important;
+  color:var(--premium-cta-ink)!important;
+  border-color:var(--premium-gold)!important;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn.home-hero-ghost,.sx-hero-actions a.sx-btn-quiet) {
+  background-color:transparent!important;
+  background-image:none!important;
+  color:var(--ink)!important;
+  border-color:var(--ideare-control-border)!important;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect) .actions a.btn.home-hero-ghost {
+  color:var(--premium-ivory)!important;
+  background-color:rgba(39,31,25,.38)!important;
+  border-color:rgba(242,225,207,.55)!important;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn,.sx-hero-actions a.sx-btn) > span[aria-hidden="true"] {
+  display:inline-block;
+  transition:translate var(--premium-hover) var(--premium-ease);
+}
+@media (hover:hover) and (pointer:fine) {
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn.primary,.sx-hero-actions a.sx-btn-primary):hover {
+    background-color:var(--premium-gold-hover)!important;
+    border-color:var(--premium-gold-hover)!important;
+  }
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn.home-hero-ghost,.sx-hero-actions a.sx-btn-quiet):hover {
+    background-color:rgba(201,170,140,.12)!important;
+    border-color:var(--premium-gold)!important;
+  }
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn,.sx-hero-actions a.sx-btn):hover > span[aria-hidden="true"] {translate:3px -2px;}
+  /* The moved Services CTA has a down-right arrow in the existing markup. */
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main #services-overview .sx-btn-primary:hover > span[aria-hidden="true"] {translate:3px 2px;}
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn,.sx-hero-actions a.sx-btn):active {scale:.98;}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn,.sx-hero-actions a.sx-btn):focus-visible {
+  outline:2px solid var(--premium-gold)!important;outline-offset:4px;
+}
+/* Keep explicit reference title typography, size and ivory gradient intact.
+   Refine the supporting copy and overlines, not the title font. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(.sx-overline,.pj-overline,.hc-studio-kicker,.eh-overline) {
+  letter-spacing:.19em;
+  font-weight:650;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(.sx-hero-lead,.pj-intro,.hc-studio-note,.hc-panel-copy p) {color:var(--muted);}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(.sx-overline-rule,.pj-rule) {background:var(--premium-gold);opacity:.8;}
+/* Static, tiny pre-rendered grain. Paint only non-photographic surfaces;
+   do not alter hero/contact smoke, image tint, or add overlay hit targets. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body main > :is(#services-overview.ideare-services-intro,#project-journey,#cabinet-designer) {
+  background-color:var(--bg);
+  background-image:linear-gradient(180deg,var(--bg) 0%,transparent 12%,transparent 88%,var(--bg) 100%),var(--premium-grain),radial-gradient(ellipse at 50% 50%,var(--premium-panel-wash),transparent 75%);
+  background-size:auto,96px 96px,auto;
+  background-repeat:no-repeat,repeat,no-repeat;
+}
+/* Existing photo frame, without touching the image or its entrance. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #services-overview .sx-hero-visual {
+  border-color:var(--premium-frame);
+  border-radius:var(--premium-radius);
+  box-shadow:var(--premium-shadow);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #services-overview .sx-hero-bottom {color:var(--muted);}
+/* Project journey: preserve the existing five stage rail and hit areas. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #project-journey {
+  --pj-bg:var(--bg);--pj-ink:var(--ink);--pj-muted:var(--muted);--pj-gold:var(--accent);--pj-line:var(--line);
+  --pj-highlight:#f1d7b8;--pj-highlight-copy:#f3e4d1;--pj-highlight-glow:rgba(217,185,154,.10);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #project-journey .pj-step .pj-marker {
+  border-color:var(--premium-frame);
+  transition:background-color var(--premium-hover) var(--premium-ease),color var(--premium-hover) var(--premium-ease),border-color var(--premium-hover) var(--premium-ease),transform var(--premium-hover) var(--premium-ease),box-shadow var(--premium-hover) var(--premium-ease);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #project-journey .pj-step:is(.is-active,.is-complete) .pj-marker {
+  background:var(--premium-gold);color:var(--premium-cta-ink);border-color:var(--premium-gold);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #project-journey .pj-step.is-active .pj-marker {
+  box-shadow:0 0 0 4px rgba(201,170,140,.14),0 3px 12px rgba(0,0,0,.16);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #project-journey .pj-step:is(:hover,:focus-visible) .pj-marker {
+  border-color:var(--premium-gold);box-shadow:0 0 0 3px rgba(201,170,140,.14);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #project-journey .pj-step:is(.is-active,.is-complete):is(:hover,:focus-visible) .pj-marker {color:var(--premium-cta-ink);}
+/* Inspiration: keep the orbit engine, sizes and all transforms untouched.
+   Static colour and edge treatment only; no blur, glow or animated filters. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #inspiration.ci-home-section .ci-landing {
+  background:radial-gradient(ellipse at 50% 52%,var(--premium-orbit-center) 0%,var(--bg) 77%);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #inspiration.ci-home-section .ci-orbit-face {
+  border-radius:6px;
+  border-color:var(--premium-frame);
+  box-shadow:0 9px 22px rgba(0,0,0,.24);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #inspiration.ci-home-section .ci-orbit-card[aria-current="true"] .ci-orbit-face,
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #inspiration.ci-home-section .ci-orbit-card:focus-visible .ci-orbit-face {border-color:var(--premium-gold);}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #inspiration.ci-home-section .ci-arrow {
+  border-color:var(--premium-frame)!important;
+  background-color:var(--paper)!important;
+  box-shadow:none!important;
+  transition:background-color var(--premium-hover) var(--premium-ease),border-color var(--premium-hover) var(--premium-ease),color var(--premium-hover) var(--premium-ease)!important;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #inspiration.ci-home-section .ci-arrow:is(:hover,:focus-visible) {border-color:var(--premium-gold)!important;background-color:var(--ui-control-hover)!important;}
+/* Studio: framed material surfaces and an understated action divider.
+   The Phase 4 assembly animation is deliberately not introduced here. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #cabinet-designer .hc-home-card {
+  --hc-panel-surface:var(--paper);--hc-line:var(--line);--hc-text:var(--ink);--hc-muted:var(--muted);--hc-accent:var(--accent);
+  background-color:var(--paper);
+  background-image:var(--premium-grain),linear-gradient(145deg,rgba(201,170,140,.075),transparent 60%);
+  background-size:96px 96px,auto;
+  border-color:var(--premium-frame);
+  border-radius:var(--premium-radius);
+  box-shadow:var(--premium-shadow);
+  transition:border-color var(--premium-hover) var(--premium-ease),background-color var(--premium-hover) var(--premium-ease);
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #cabinet-designer .hc-home-card:is(:hover,:focus-visible) {border-color:var(--premium-gold);}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #cabinet-designer .hc-panel-action {border-top-color:var(--premium-frame);letter-spacing:.025em;}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #cabinet-designer .hc-panel-arrow {transition:transform var(--premium-hover) var(--premium-ease);}
+/* Closing CTA retains the existing photo, smoke tint and headline gradient. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body #home-connect .eh-overline {color:#e5ceb4;}
+/* Footer and WhatsApp keep their positions and original destinations. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-footer .footer-location-link {
+  box-shadow:none!important;
+  border-radius:var(--premium-radius)!important;
+  transition:background-color var(--premium-hover) var(--premium-ease),border-color var(--premium-hover) var(--premium-ease),color var(--premium-hover) var(--premium-ease)!important;
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-footer .footer-location-link .footer-location-arrow {transition:translate var(--premium-hover) var(--premium-ease);}
+@media (hover:hover) and (pointer:fine) {
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-footer .footer-location-link:hover .footer-location-arrow {translate:3px 0;}
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body a.ideare-whatsapp-float:hover {transform:translateY(-2px) scale(1.035);}
+}
+html[data-ideare-page="home"][data-theme][data-ideare-page] body a.ideare-whatsapp-float {
+  transition:transform var(--premium-hover) var(--premium-ease),box-shadow var(--premium-hover) var(--premium-ease);
+}
+/* Only transition paint properties; section heights, scroll offsets and
+   animation geometry must remain stable. */
+html[data-ideare-page="home"][data-theme][data-ideare-page] body,
+html[data-ideare-page="home"][data-theme][data-ideare-page] body :is(.site-header,.site-footer,main > #services-overview,main > #project-journey,main > #cabinet-designer) {
+  transition:background-color var(--premium-theme) ease,color var(--premium-theme) ease,border-color var(--premium-theme) ease;
+}
+@media (max-width:767px) {
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn,.sx-hero-actions a.sx-btn) {letter-spacing:.055em;font-size:11px;}
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body #cabinet-designer .hc-home-card {box-shadow:0 5px 14px rgba(0,0,0,.12);}
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body,
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body :is(.site-header,.site-footer,.site-nav a,.ideare-brand-lockup,a.ideare-whatsapp-float),
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#services-overview,#project-journey,#cabinet-designer),
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn,.sx-hero-actions a.sx-btn,.actions a.btn > span,.sx-hero-actions a.sx-btn > span),
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(.pj-marker,.ci-arrow,.hc-home-card,.hc-panel-arrow),
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body :is(.footer-location-link,.footer-location-link .footer-location-arrow) {
+    transition:none!important;
+  }
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body .site-header .ideare-brand-lockup {animation:none!important;}
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn,.sx-hero-actions a.sx-btn):active {scale:1!important;}
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main :is(#home,#home-connect,#services-overview) :is(.actions a.btn,.sx-hero-actions a.sx-btn) > span[aria-hidden="true"],
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body .footer-location-arrow {translate:none!important;}
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body a.ideare-whatsapp-float:hover {transform:none!important;}
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body #inspiration .ci-arrow:hover {transform:none!important;}
+}
+@media (forced-colors:active), print {
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body main > :is(#services-overview,#project-journey,#cabinet-designer),
+  html[data-ideare-page="home"][data-theme][data-ideare-page] body #cabinet-designer .hc-home-card {background-image:none!important;}
+}
