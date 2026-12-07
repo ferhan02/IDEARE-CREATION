@@ -54,6 +54,55 @@ const doubleRows = [
  ['Wide cream flush double','solid','#e1d7c4','#e9e7df','lever',1.9]
 ];
 for(const [i,[name,pattern,color,frameColor,handle,width]] of doubleRows.entries())specs.push({id:`door-double-reference-${String(i+1).padStart(2,'0')}`,name,pattern,color,frameColor,handle,extra:'',tool:'Door',style:'double',detail:'Wall opening',width,height:2.1,template:{label:name}});
+// Sliding collection: all reference cards, including size variants. Dimensions in metres.
+const slidingRows = [
+ ['Walnut three-light barn slider','grid3','#79523a','barn',1.0],
+ ['Walnut double Z-braced barn','brace','#79503a','barn-double',1.8],
+ ['Silver clear pocket door','clear','#bfc1bf','pocket',.9],
+ ['Silver wide pocket door','clear','#b9bbb9','pocket',1.05],
+ ['Silver narrow pocket door','clear','#c4c6c4','pocket',.75],
+ ['Silver double pocket opening','clear','#c0c2bf','pocket-double',1.6],
+ ['Honey oak pocket door','clear','#c89b58','pocket',.9],
+ ['Dark walnut top-glazed barn slider','upper','#69432e','barn',1.0],
+ ['Espresso five-light shoji slider','shoji5','#48342b','bypass',1.8],
+ ['Redwood centre-opening shoji','shoji-grid','#ad654b','centre',3.2],
+ ['Silver French grid slider','french','#c3c5c3','bypass',1.8],
+ ['Silver two-tone panel slider','split','#c2c1bc','bypass',1.8],
+ ['Silver blue-glass double pocket','blue','#b5b9bf','pocket-double',1.6],
+ ['Ivory double pocket slider','clear','#d5d4cd','pocket-double',1.8],
+ ['Wide silver French slider','french','#c0c2bf','bypass',2.1],
+ ['Ivory frosted panel slider','frost','#d2d1c9','bypass',1.8],
+ ['Redwood shoji grid slider','shoji-grid','#ab6349','bypass',2.4],
+ ['Black slim-line glass slider','slim','#292a28','bypass',1.8],
+ ['Oak half-frosted glazed slider','split','#bd9457','bypass',1.8],
+ ['Espresso five-light glass slider','grid5','#473a32','bypass',2.1],
+ ['Black French barn slider','french','#303432','barn',1.0],
+ ['Black half-panel French barn slider','half-french','#343635','barn',1.0],
+ ['Natural oak double barn slab','solid','#c99d5f','barn-double',1.8],
+ ['Fluted oak barn slider','fluted','#c59a5b','barn',1.0],
+ ['Walnut centre-opening slatted slider','slatted','#694a35','centre',3.2],
+ ['Black privacy blind slider','blind','#303130','bypass',1.8],
+ ['Compact silver pocket slider','clear','#bfc1bf','pocket',.70],
+ ['Standard silver pocket slider','clear','#c5c6c3','pocket',.80],
+ ['Natural oak narrow pocket slider','clear','#c69c60','pocket',.80],
+ ['Extra-wide silver pocket slider','clear','#c4c6c3','pocket',1.2],
+ ['Silver pocket slider with dark pull','clear','#b8bab8','pocket',.95],
+ ['Cream double braced barn slider','brace','#eadbb9','barn-double',1.8],
+ ['Golden oak privacy blind slider','blind','#b89157','bypass',1.8],
+ ['Walnut four-panel blue glass slider','blue','#76503a','centre',3.0],
+ ['Redwood two-tone glass slider','split','#ac6347','bypass',2.4],
+ ['White French grid slider','french','#e0dfd8','bypass',1.8],
+ ['Silver blue pocket slider','blue','#bec2c4','pocket',.9],
+ ['Silver double clear pocket slider','clear','#c9cbc7','pocket-double',1.7],
+ ['Golden oak two-tone glass slider','split','#c19b60','bypass',2.0],
+ ['Black industrial grid slider','french','#2d302e','bypass',2.0],
+ ['Golden oak wide pocket slider','clear','#c9a368','pocket',1.1],
+ ['Wide silver double pocket opening','clear','#c2c5c1','pocket-double',2.4],
+ ['Black industrial right-hand slider','french','#303130','bypass-right',2.0],
+ ['White frosted two-panel slider','frost','#deded8','bypass',2.0]
+];
+for(const [i,[name,pattern,color,mechanism,width]] of slidingRows.entries())specs.push({id:`door-sliding-reference-${String(i+1).padStart(2,'0')}`,name,pattern,color,frameColor:color,mechanism,extra:'',tool:'Door',style:'sliding',detail:'Wall opening',width,height:2.1,template:{label:name}});
+
 export const referenceDoors=specs;
 const lookup=new Map(specs.map(s=>[s.id,s]));
 export const referenceDoor=o=>lookup.get(o?.catalogueId||o?.id);
@@ -105,8 +154,71 @@ export function doorParts(o){const s=referenceDoor(o);if(!s)return null;const c=
  add(.88-hw/2,.49-hh/2,hw,hh,metal,.10);
  return p;
 }
+// Shared physical panel positions and components for thumbnails and the 3D scene.
+export function slidingReference(o){const s=referenceDoor(o);return s?.style==='sliding'?s:null;}
+function slidePanels(s,clear,open){
+ const mode=s.mechanism,half=clear/2;
+ if(mode==='barn'||mode==='pocket')return [{u:open?-clear:0,w:clear,z:mode==='barn'?.155:0,moving:true,flip:false}];
+ if(mode==='barn-double'||mode==='pocket-double')return [{u:open?-half:0,w:half,z:mode==='barn-double'?.155:0,moving:true,flip:false},{u:open?clear:half,w:half,z:mode==='barn-double'?.155:0,moving:true,flip:true}];
+ if(mode==='centre'){const q=clear/4;return [{u:0,w:q,z:-.043,moving:false},{u:open?0:q,w:q,z:.043,moving:true},{u:open?3*q:2*q,w:q,z:.043,moving:true,flip:true},{u:3*q,w:q,z:-.043,moving:false,flip:true}];}
+ const right=mode==='bypass-right';return [{u:right?half:0,w:half,z:-.043,moving:false},{u:open?(right?half:0):(right?0:half),w:half,z:.043,moving:true,flip:!right}];
+}
+// x coordinates measure along the opening from its left jamb. y is floor height.
+export function slidingGeometry(o,len,height,open=o.doorOpen===true){
+ const s=slidingReference(o);if(!s)return null;
+ const c=safe(o.color,s.color),f=safe(o.frameColor,s.frameColor),clear=Math.max(.04,len-.14),h=Math.max(.05,height-.09),parts=[];
+ const add=(u,y,w,hh,z,d,color,alpha=1)=>{if(w>0&&hh>0)parts.push({u,y,w,h:hh,z,d,color,alpha});};
+ const barn=s.mechanism.startsWith('barn');
+ const pocket=s.mechanism.startsWith('pocket');
+ for(const panel of slidePanels(s,clear,open)){
+  const w=Math.max(.02,panel.w-.012),z=panel.z,base=.07+panel.u+.006;
+  const put=(x,y,ww,hh,color=c,depth=.045,alpha=1,offset=0)=>{if(panel.flip)x=1-x-ww;add(base+(x+ww/2)*w,.035+(y+hh/2)*h,ww*w,hh*h,z+offset,depth,color,alpha);};
+  const fill=(x=0,y=0,ww=1,hh=1)=>put(x,y,ww,hh);
+  const glazed=(x,y,ww,hh,cols=1,rows=1,tint='#c8dadd',alpha=.25)=>{
+   put(x,y,ww,hh,tint,.018,alpha);
+   for(let i=1;i<cols;i++)put(x+ww*i/cols-.012,y,.024,hh,f);
+   for(let i=1;i<rows;i++)put(x,y+hh*i/rows-.008,ww,.016,f);
+  };
+  const frame=(x=.06,y=.045,ww=.88,hh=.91)=>{put(0,0,x,1,f);put(x+ww,0,1-x-ww,1,f);put(x,0,ww,y,f);put(x,y+hh,ww,1-y-hh,f);};
+  switch(s.pattern){
+   case 'solid':fill();break;
+   case 'brace':fill();for(const y of [.08,.49,.9])put(.06,y,.88,.035,f,.02,1,.028);for(let i=0;i<20;i++){const t=i/20;put(.08+t*.8,.09+t*.80,.052,.055,f,.02,1,.028);}break;
+   case 'fluted':fill();for(let i=1;i<18;i++)put(i/18-.009,0,.018,1,f,.012,1,.026);break;
+   case 'upper':frame(.06,.62,.88,.32);glazed(.06,.62,.88,.32,3,1);break;
+   case 'half-french':frame(.06,.28,.88,.67);glazed(.06,.28,.88,.67,2,3);break;
+   case 'slatted':fill();for(const y of [.03,.67])for(let i=1;i<13;i++)put(i/13-.012,y,.024,.30,f,.014,1,.027);break;
+   case 'blind':frame();glazed(.06,.045,.88,.91,1,1,'#b5c6c8',.35);put(.06,.46,.88,.49,'#e4e0d6',.019,1,.014);for(let i=0;i<13;i++)put(.06,.46+i*.037,.88,.006,'#aaa79e',.021,1,.017);break;
+   case 'split':frame();glazed(.06,.045,.88,.91,1,1,'#c3c7c4',.45);put(.06,.65,.88,.305,'#aaa49a',.024,.88);break;
+   default:{frame();const grid=s.pattern==='shoji-grid'?[5,7]:s.pattern==='french'?[3,5]:s.pattern==='grid3'?[1,3]:s.pattern==='grid5'||s.pattern==='shoji5'?[1,5]:s.pattern==='slim'?[3,1]:[1,1];const tint=s.pattern==='blue'?'#5e829e':s.pattern.startsWith('shoji')?'#f1dbad':s.pattern==='frost'?'#d0d2cd':'#c5d7d9';const alpha=s.pattern.startsWith('shoji')?.86:s.pattern==='frost'?.80:s.pattern==='blue'?.62:s.pattern==='clear'?.10:.32;glazed(.06,.045,.88,.91,...grid,tint,alpha);break;}
+  }
+  if(panel.moving){put(.86,.43,.035,.13,'#817e75',.065,1,.018);if(barn){for(const x of [.16,.80]){put(x,.93,.045,.105,'#333432',.035,1,.045);add(base+x*w,.035+h+.035,.065,.065,z+.045,.045,'#30312e');}}}
+ }
+ if(barn){const side=s.mechanism==='barn-double'?clear/2:clear;const right=s.mechanism==='barn-double'?side:0;add(.07+(clear+right-side)/2,height+.015,clear+side+right+.14,.045,.155,.05,'#393831');}
+ else if(!pocket)add(len/2,.018,Math.max(.05,len-.10),.036,0,.17,f);
+ else add(len/2,height-.045,Math.max(.05,len-.10),.035,0,.11,f);
+ return parts;
+}
+// Conservative plan footprint of external travel. Pocket panels share the host wall;
+// barn panels run in front of it. Only reference external mechanisms use this check.
+export function slidingTravel(o){
+ const s=slidingReference(o);if(!s||!['barn','barn-double','pocket','pocket-double'].includes(s.mechanism))return null;
+ const horizontal=Math.abs(o.w)>=Math.abs(o.h),len=horizontal?o.w:o.h,clear=Math.max(.04,len-.14),barn=s.mechanism.startsWith('barn'),both=s.mechanism.endsWith('double'),extension=both?clear/2:clear;
+ const a=(horizontal?o.x:o.y)+.07-extension,b=(horizontal?o.x+o.w:o.y+o.h)-.07+(both?extension:0),coord=(horizontal?o.y+o.h/2:o.x+o.w/2)+(barn?.155:0),half=barn?.09:.035;
+ return horizontal?{x:a,r:b,z:coord-half,b:coord+half}:{x:coord-half,r:coord+half,z:a,b};
+}
+function slidingReferenceArt(o){
+ const s=slidingReference(o),len=o.width||s.width,height=o.height||s.height,f=safe(o.frameColor,s.frameColor),openParts=slidingGeometry(o,len,height,true),barn=s.mechanism.startsWith('barn'),pocket=s.mechanism.startsWith('pocket');
+ // Pocket-door previews show a closed, visible panel rather than an empty frame.
+ const parts=pocket?slidingGeometry(o,len,height,false):openParts;
+ const min=Math.min(0,...parts.map(p=>p.u-p.w/2)),max=Math.max(len,...parts.map(p=>p.u+p.w/2)),scale=Math.min(72/height,100/(max-min)),ox=60-(min+max)*scale/2,oy=88;
+ const rect=(x,y,w,h,color,alpha=1)=>`<rect x="${ox+x*scale}" y="${oy-(y+h)*scale}" width="${w*scale}" height="${h*scale}" fill="${color}" opacity="${alpha}"/>`;
+ let art=rect(0,0,.07,height,f)+rect(len-.07,0,.07,height,f)+rect(0,height-.07,len,.07,f);
+ for(const p of [...parts].sort((a,b)=>a.z-b.z))art+=rect(p.u-p.w/2,p.y-p.h/2,p.w,p.h,p.color,p.alpha);
+ return `<svg class="hc-door-art" viewBox="0 0 120 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M8 89H112" stroke="currentColor" stroke-opacity=".3"/>${art}</svg>`;
+}
+
 // Closed elevation drawn from the same component list as the scene.
-export function referenceDoorArt(o){const s=referenceDoor(o);if(!s)return null;const f=safe(o.frameColor,s.frameColor),layout=doorLayout(o),w=Math.min(88,74*(o.width||s.width)/(o.height||s.height)),h=74,x=(120-w)/2,y=13,inner=w-6,ih=h-3,l=inner*layout.left,r=inner*layout.right,t=ih*layout.top,lw=inner-l-r,lh=ih-t;
+export function referenceDoorArt(o){const s=referenceDoor(o);if(!s)return null;if(s.style==='sliding')return slidingReferenceArt(o);const f=safe(o.frameColor,s.frameColor),layout=doorLayout(o),w=Math.min(88,74*(o.width||s.width)/(o.height||s.height)),h=74,x=(120-w)/2,y=13,inner=w-6,ih=h-3,l=inner*layout.left,r=inner*layout.right,t=ih*layout.top,lw=inner-l-r,lh=ih-t;
  const rect=(x,y,w,h,c,alpha=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" opacity="${alpha}"/>`;
  let art=rect(x,y,3,h,f)+rect(x+w-3,y,3,h,f)+rect(x,y,w,3,f);
  for(const [sx,sw] of [[x+3,l],[x+w-3-r,r]])if(sw>0){art+=rect(sx,y+3,sw,ih,'#a6c5c9',.52)+rect(sx+sw-2,y+3,2,ih,f);for(const q of [1,2])art+=rect(sx,y+3+ih*q/3,sw,1.5,f);}
