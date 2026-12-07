@@ -131,12 +131,39 @@ const archRows = [
 ];
 for(const [i,[name,pattern,color,width,height,jamb,header,rise]] of archRows.entries())specs.push({id:`door-arch-reference-${String(i+1).padStart(2,'0')}`,name,pattern,color,frameColor:color,width,height,jamb,header,rise,extra:'',tool:'Door',style:'arch',detail:'Open passage',template:{label:name}});
 
+// Entry collection: separate catalogue grouping, existing single/double pose schema.
+const entryRows = [
+ ['Natural oak tall-glass double','tallglass','#b8a486','#b8a486','double',1.75,2.15,'','', '#c4d0d0'],
+ ['Charcoal entrance with slim sidelights','solid','#30312f','#30312f','single',1.65,2.15,'both','', '#8c999b'],
+ ['Walnut horizontal glazed double','horizontal','#69462e','#69462e','double',1.85,2.15,'','', '#849395'],
+ ['Walnut segmental French double','french','#704b37','#e3dfd4','double',1.9,2.35,'','segment', '#b5c4c5'],
+ ['Walnut Roman arched entrance','recessed','#674532','#e4e1d9','single',1.05,2.35,'','roman'],
+ ['Walnut glazed entrance white casing','tallglass','#684b3a','#e3e0d9','single',1.05,2.15,'',''],
+ ['Ivory six-light entrance','french','#efe0bd','#f5e8cd','single',1.0,2.15,'','', '#82aec5'],
+ ['Beige Roman arch glazed entrance','upper','#bba988','#bba988','single',1.0,2.35,'','roman'],
+ ['Sand oak Roman arched double','recessed','#b9a789','#b9a789','double',1.8,2.45,'','roman'],
+ ['Taupe three-light entrance','three','#b5a88d','#b5a88d','single',1.0,2.15,'',''],
+ ['Black French double with sidelights','french','#303332','#303332','double',2.35,2.2,'both',''],
+ ['Oak segmental French entrance','french','#c3ad89','#c3ad89','single',1.05,2.3,'','segment'],
+ ['Natural oak French double','french','#bba789','#bba789','double',1.75,2.15,'',''],
+ ['Oak raised-panel double entrance','recessed','#b9a483','#b9a483','double',1.75,2.15,'',''],
+ ['Oak tall-glass panel double','upperlong','#c2af8e','#c2af8e','double',1.75,2.15,'',''],
+ ['Walnut glazed entrance with sidelights','horizontal','#76523b','#76523b','single',1.65,2.15,'both',''],
+ ['Taupe entrance with transom and sidelights','solid','#817768','#817768','single',1.7,2.5,'both-transom',''],
+ ['Ivory blue-glass entrance and sidelight','upper','#f1e2c3','#f1e2c3','single',1.4,2.15,'right','', '#75a8c5'],
+ ['Golden oak traditional entrance','recessed','#9c794a','#9c794a','single',1.05,2.15,'',''],
+ ['Terracotta three-light entrance and transom','topthree','#a34e39','#e9e7df','single',1.05,2.5,'transom',''],
+ ['Ivory entrance with blue lattice sidelight','french','#f2ead7','#f2ead7','single',1.45,2.15,'right-grid','', '#78a9c6'],
+ ['Oak entrance with twin narrow sidelights','recessed','#b6a183','#b6a183','single',1.75,2.15,'both','']
+];
+for(const [i,[name,pattern,color,frameColor,style,width,height,extra,arch,tint]] of entryRows.entries())specs.push({id:`door-entry-reference-${String(i+1).padStart(2,'0')}`,name,pattern,color,frameColor,style,width,height,extra,arch,tint:tint||'#b9cbd0',tool:'Door',detail:'Wall opening',entry:true,template:{label:name}});
+
 export const referenceDoors=specs;
 const lookup=new Map(specs.map(s=>[s.id,s]));
 export const referenceDoor=o=>lookup.get(o?.catalogueId||o?.id);
 const safe=(c,f)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:f;
 // Fractions of the clear opening, excluding the two 70mm outer jambs.
-export function doorLayout(o){const s=referenceDoor(o);return {left:s?.extra==='both'?.20:s?.extra==='left'?.27:0,right:s?.extra==='both'?.20:0,top:s?.extra==='transom'?.19:0};}
+export function doorLayout(o){const s=referenceDoor(o);if(s?.entry){const e=s.extra,both=e.startsWith('both');return {left:both?.17:0,right:both?.17:e.startsWith('right')?.26:0,top:e.includes('transom')?.17:0};}return {left:s?.extra==='both'?.20:s?.extra==='left'?.27:0,right:s?.extra==='both'?.20:0,top:s?.extra==='transom'?.19:0};}
 // A shared set of leaf parts for the SVG and actual 3D mesh. Coordinates are
 // normalized from hinge edge and floor; glass is real translucent geometry.
 export function doorParts(o){const s=referenceDoor(o);if(!s)return null;const c=safe(o.color,s.color),f=safe(o.frameColor,s.frameColor),g=s.pattern==='upperblue'?'#83b5ce':'#b9d1d3',metal=s.handle==='knob'?'#242321':'#b8aa91',p=[];
@@ -356,8 +383,58 @@ function archReferenceArt(o){
  return `<svg class="hc-door-art" viewBox="0 0 120 104" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d="M8 89H112" stroke="currentColor" stroke-opacity=".28"/>${parts.map(p=>`<polygon points="${points(p.points)}" fill="${p.color}" opacity="${p.alpha}"/>`).join('')}</svg>`;
 }
 
+// Entry-specific geometry. Coordinates are metres, with x along the opening.
+export function entryReference(o){const s=referenceDoor(o);return s?.entry?s:null;}
+function entrySize(o,w,h){const q=doorLayout(o),clear=Math.max(.04,w-.14),left=clear*q.left,right=clear*q.right,top=Math.max(.05,h-.09)*q.top;return {left,right,top,start:.07+left,span:clear-left-right,base:.035,leafH:Math.max(.04,h-.115-top)};}
+function entryCrown(s,u){if(!s.arch)return 1;const t=s.style==='double'?u-1:2*u-1,r=s.arch==='roman'?.29:.14;return 1-r+r*Math.sqrt(Math.max(0,1-t*t));}
+function entryPolygon(points,color,depth=.06,z=0,alpha=1){return {points,color,depth,z,alpha};}
+function entryRect(x,y,w,h,c,d=.06,z=0,a=1){return entryPolygon([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],c,d,z,a);}
+export function entryFixedParts(o,w,h){const s=entryReference(o);if(!s)return [];const q=entrySize(o,w,h),f=safe(o.frameColor,s.frameColor),c=safe(o.color,s.color),parts=[];
+ const rect=(x,y,ww,hh,col=f,d=.06,z=0,alpha=1)=>{if(ww>1e-5&&hh>1e-5)parts.push(entryRect(x,y,ww,hh,col,d,z,alpha));};
+ // Threshold plus independent fixed sidelights and top light.
+ rect(.07,0,Math.max(.04,w-.14),.018,'#383532',.16);
+ const side=(x,sw,right)=>{if(sw<.001)return;const edge=Math.min(.045,sw*.20),base=q.base,H=Math.max(.04,h-.07-base);rect(x,base,edge,H,f,.13);rect(x+sw-edge,base,edge,H,f,.13);
+ const bottom=s.id.endsWith('17')?.35:.07,head=Math.min(.05,H*.08);rect(x+edge,base,sw-2*edge,H*bottom,c,.055);rect(x+edge,base+H*bottom,sw-2*edge,H*(1-bottom)-head,s.tint,.022,0,.48);rect(x+edge,base+H-head,sw-2*edge,head,f,.055);
+ if(s.extra==='right-grid')for(let j=1;j<4;j++)rect(x+edge,base+H*bottom+(H*(1-bottom)-head)*j/4,sw-2*edge,.014,f,.045);
+ };
+ side(.07,q.left,false);side(w-.07-q.right,q.right,true);
+ if(q.top>.001){const y=h-.07-q.top;rect(q.start,y,q.span,.035,f,.13);rect(q.start,y+.035,q.span,Math.max(0,q.top-.035),s.tint,.024,0,.42);}
+ if(s.arch){
+  // Rectangular wall cut is filled by the shaped head, not by an invisible blocking slab.
+  const crown=t=>q.base+q.leafH*entryCrown(s,s.style==='double'?(t<=.5?t*2:(1-t)*2):t);
+  const head=[[q.start,h-.07],[q.start+q.span,h-.07]];
+  for(let j=48;j>=0;j--){const t=j/48;head.push([q.start+t*q.span,crown(t)+.005]);}
+  parts.push(entryPolygon(head,f,.19));
+  const trim=[];for(let j=0;j<=48;j++){const t=j/48;trim.push([q.start+t*q.span,crown(t)+.008]);}for(let j=48;j>=0;j--){const t=j/48;trim.push([q.start+t*q.span,Math.min(h-.07,crown(t)+.045)]);}
+  // The crown's visible trim contrasts with the off-white surround.
+  if(s.frameColor!==s.color)for(const z of [-.102,.102])parts.push(entryPolygon(trim,c,.012,z));
+ }
+ return parts;
+}
+// Clip every rectangular leaf detail to the same concave arched profile.
+function entryClip(points,s){if(!s.arch)return points;let out=points;for(let j=0;j<40&&out.length;j++){const x=j/40,y=entryCrown(s,x),slope=(entryCrown(s,(j+1)/40)-y)*40,side=p=>y+slope*(p[0]-x)-p[1];const next=[];for(let k=0;k<out.length;k++){const a=out[k],b=out[(k+1)%out.length],fa=side(a),fb=side(b);if(fa>=-1e-9)next.push(a);if((fa>=-1e-9)!==(fb>=-1e-9)){const t=fa/(fa-fb);next.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}}out=next;}
+ return out;
+}
+export function entryLeafParts(o,span,h){const s=entryReference(o);if(!s)return [];const c=safe(o.color,s.color),f=safe(o.frameColor,s.frameColor),parts=[],w=Math.max(.035,span-.015);
+ const push=(poly,col,d,z,a)=>{const clean=[];for(const p of poly)if(!clean.length||Math.hypot(p[0]-clean.at(-1)[0],p[1]-clean.at(-1)[1])>1e-7)clean.push(p);if(clean.length>2&&Math.hypot(clean[0][0]-clean.at(-1)[0],clean[0][1]-clean.at(-1)[1])<1e-7)clean.pop();const area=Math.abs(clean.reduce((sum,p,i)=>{const q=clean[(i+1)%clean.length];return sum+p[0]*q[1]-q[0]*p[1];},0));if(clean.length>=3&&area>1e-7)parts.push(entryPolygon(clean.map(([x,y])=>[x*w,y*h]),col,d,z,a));};
+ const rect=(x,y,ww,hh,col=c,d=.055,z=0,a=1)=>{if(ww>0&&hh>0)push(entryClip([[x,y],[x+ww,y],[x+ww,y+hh],[x,y+hh]],s),col,d,z,a);};
+ const panel=(y,hh)=>{for(const z of [-.032,.032]){const dark='#6d5b49';rect(.12,y,.76,.012,dark,.012,z,.55);rect(.12,y+hh,.76,.012,dark,.012,z,.55);rect(.12,y,.014,hh,dark,.012,z,.55);rect(.866,y,.014,hh,dark,.012,z,.55);}};
+ function glaze(x,y,ww,hh,cols,rows){rect(0,0,x,1);rect(x+ww,0,1-x-ww,1);rect(x,0,ww,y);rect(x,y+hh,ww,1-y-hh);rect(x,y,ww,hh,s.tint,.024,0,.53);for(let j=1;j<cols;j++)rect(x+ww*j/cols-.014,y,.028,hh,c);for(let j=1;j<rows;j++)rect(x,y+hh*j/rows-.009,ww,.018,c);}
+ switch(s.pattern){case 'tallglass':glaze(.17,.10,.66,.80,1,1);break;case 'upperlong':glaze(.14,.21,.72,.69,1,1);panel(.06,.10);break;case 'horizontal':glaze(.12,.24,.76,.69,1,4);break;case 'french':glaze(.13,.40,.74,s.arch?.60:.52,2,3);panel(.08,.23);break;case 'upper':glaze(.15,.39,.70,s.arch?.61:.51,1,1);panel(.08,.22);break;case 'three':glaze(.12,.57,.76,.34,3,1);panel(.08,.40);break;case 'topthree':glaze(.12,.70,.76,.22,3,1);break;case 'recessed':rect(0,0,1,1);panel(.08,.30);panel(.45,.40);break;default:rect(0,0,1,1);}
+ if(s.arch){const band=[];for(let j=0;j<=40;j++){const x=j/40;band.push([x,entryCrown(s,x)]);}for(let j=40;j>=0;j--){const x=j/40;band.push([x,entryCrown(s,x)-.036]);}push(band,c,.06,0,1);}
+ for(const z of [-.041,.041])rect(.85,.45,.085,.022,'#a99a7e',.065,z);
+ return parts;
+}
+export function entryLeafHeight(o,w,h){return entrySize(o,w,h).leafH;}
+function entryReferenceArt(o){const s=entryReference(o),w=o.width||s.width,h=o.height||s.height,q=entrySize(o,w,h),scale=Math.min(92/w,74/h),ox=60-w*scale/2,oy=88,f=safe(o.frameColor,s.frameColor),count=s.style==='double'?2:1,span=q.span/count;
+ const draw=(p,dx=0,dy=0,flip=false,ww=0)=>`<polygon points="${p.points.map(([x,y])=>`${(ox+(dx+(flip?ww-x:x))*scale).toFixed(3)},${(oy-(dy+y)*scale).toFixed(3)}`).join(' ')}" fill="${p.color}" opacity="${p.alpha}"/>`;
+ let art=[entryRect(0,0,.07,h,f),entryRect(w-.07,0,.07,h,f),entryRect(0,h-.07,w,.07,f),...entryFixedParts(o,w,h)].filter(p=>p.z>=0).map(p=>draw(p)).join('');
+ for(let j=0;j<count;j++)for(const p of entryLeafParts(o,span,q.leafH))if(p.z>=0)art+=draw(p,q.start+j*span,q.base,j===1,span);
+ return `<svg class="hc-door-art" viewBox="0 0 120 104" aria-hidden="true" focusable="false"><path d="M8 89H112" stroke="currentColor" stroke-opacity=".28"/>${art}</svg>`;
+}
+
 // Closed elevation drawn from the same component list as the scene.
-export function referenceDoorArt(o){const s=referenceDoor(o);if(!s)return null;if(s.style==='sliding')return slidingReferenceArt(o);if(s.style==='folding')return foldingReferenceArt(o);if(s.style==='arch')return archReferenceArt(o);const f=safe(o.frameColor,s.frameColor),layout=doorLayout(o),w=Math.min(88,74*(o.width||s.width)/(o.height||s.height)),h=74,x=(120-w)/2,y=13,inner=w-6,ih=h-3,l=inner*layout.left,r=inner*layout.right,t=ih*layout.top,lw=inner-l-r,lh=ih-t;
+export function referenceDoorArt(o){const s=referenceDoor(o);if(!s)return null;if(s.style==='sliding')return slidingReferenceArt(o);if(s.style==='folding')return foldingReferenceArt(o);if(s.style==='arch')return archReferenceArt(o);if(s.entry)return entryReferenceArt(o);const f=safe(o.frameColor,s.frameColor),layout=doorLayout(o),w=Math.min(88,74*(o.width||s.width)/(o.height||s.height)),h=74,x=(120-w)/2,y=13,inner=w-6,ih=h-3,l=inner*layout.left,r=inner*layout.right,t=ih*layout.top,lw=inner-l-r,lh=ih-t;
  const rect=(x,y,w,h,c,alpha=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" opacity="${alpha}"/>`;
  let art=rect(x,y,3,h,f)+rect(x+w-3,y,3,h,f)+rect(x,y,w,3,f);
  for(const [sx,sw] of [[x+3,l],[x+w-3-r,r]])if(sw>0){art+=rect(sx,y+3,sw,ih,'#a6c5c9',.52)+rect(sx+sw-2,y+3,2,ih,f);for(const q of [1,2])art+=rect(sx,y+3+ih*q/3,sw,1.5,f);}

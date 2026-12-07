@@ -598,12 +598,12 @@ const doorGroups={doors:['door-room','door-exterior','door-garages'],'door-room'
 const doorNames={'door-room':'Room','door-exterior':'Entry','door-garages':'Garage','door-single':'Single','door-double':'Double','door-sliding':'Sliding','door-folding':'Folding','door-arch':'Arch'};
 const doorParent=id=>Object.keys(doorGroups).find(k=>doorGroups[k].includes(id))||null;
 const doorItems={
- 'door-single':catalogue.doors.filter(i=>!['door-entry','door-garage'].includes(i.id)&&(!i.style||i.style==='single')),
- 'door-double':catalogue.doors.filter(i=>i.style==='double'),
+ 'door-single':catalogue.doors.filter(i=>!i.entry&&!['door-entry','door-garage'].includes(i.id)&&(!i.style||i.style==='single')),
+ 'door-double':catalogue.doors.filter(i=>!i.entry&&i.style==='double'),
  'door-sliding':catalogue.doors.filter(i=>i.style==='sliding'),
  'door-folding':catalogue.doors.filter(i=>i.style==='folding'),
  'door-arch':catalogue.doors.filter(i=>i.style==='arch'),
- 'door-exterior':catalogue.doors.filter(i=>i.id==='door-entry'),
+ 'door-exterior':catalogue.doors.filter(i=>i.entry||i.id==='door-entry'),
  'door-garages':catalogue.doors.filter(i=>i.style==='garage')
 };
 // Front-on architectural illustrations, with full-height proportions and contextual walls.
