@@ -93,7 +93,7 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <?php endif; ?>
 <!-- IDEARE continuous customer wheel -->
 <?php if (!in_array(($idearePage ?? ''), ['designer', 'home-configurator'], true)): ?>
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/section-chapters.js?v=20261208-about-wheel1"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/section-chapters.js?v=20261208-about-wheel2"></script>
 <?php endif; ?>
 <?php if (($idearePage ?? '') === 'home'): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/editorial-home.css?v=20261207-premium-p1">

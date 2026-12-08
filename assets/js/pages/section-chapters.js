@@ -94,9 +94,21 @@
     }
     return false;
   }
+  // IDEARE_WHEEL_MODAL_VISIBILITY_FIX: a closed portfolio modal contains a
+  // permanent aria-modal panel. Check its ancestors, not just the panel itself.
+  function visibleModal(el) {
+    if (el.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
+    if (!el.getClientRects().length) return false;
+    for (let node = el; node && node !== root; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;
+    }
+    return true;
+  }
   function blocked() {
-    return /hidden|clip/.test(document.body.style.overflow) ||
-      !!document.querySelector('dialog[open],.site-nav.open,.portfolio-modal[aria-hidden="false"],[role="dialog"][aria-modal="true"]:not([hidden]):not([aria-hidden="true"])');
+    if (/hidden|clip/.test(document.body.style.overflow)) return true;
+    if (document.querySelector('.site-nav.open')) return true;
+    return [...document.querySelectorAll('dialog[open],.portfolio-modal[aria-hidden="false"],[role="dialog"][aria-modal="true"]')].some(visibleModal);
   }
 
   // Select the destination during wheel input, never on release. One damped
