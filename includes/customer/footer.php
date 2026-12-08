@@ -116,7 +116,7 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/editorial-polish.css?v=phase6-1">
 <?php endif; ?>
 <!-- IDEARE PHASE 6 POLISH END -->
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/editorial-title-reference.css?v=20261207-reference-type1">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/editorial-title-reference.css?v=20261208-service-card-sans1">
 <!-- IDEARE PREMIUM HOMEPAGE PHASE 2 -->
 <?php if (($idearePage ?? '') === 'home'): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/premium-global.css?v=20261207-premium-p2">

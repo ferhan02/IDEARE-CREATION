@@ -64,3 +64,18 @@
     }
   }
 }
+
+/* IDEARE_SERVICE_CARD_SANS_20261208: use the same typography as the planning choices. */
+@layer ideare-reference-titles {
+  html[data-ideare-page="services"] body main.sp-four
+  #services-overview.ideare-services-grid .service-card .service-card-body h3 {
+    font-family: var(--font-body, "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif) !important;
+    font-style: normal !important;
+    font-weight: 650 !important;
+    font-variation-settings: normal !important;
+    font-optical-sizing: auto !important;
+    font-synthesis: weight !important;
+    letter-spacing: 0 !important;
+    line-height: 1.2 !important;
+  }
+}
