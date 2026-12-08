@@ -10,16 +10,16 @@ $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
 $portfolioUrl = $customerRoot . 'public/pages/portfolio.php';
 $photoRoot = $customerRoot . 'assets/images/editorial-optimized/Services/';
 $offerings = [
-    ['Consultation.webp', 'Client consultation', '3D Design & Consultation', 'Visual planning and design advice tailored to your layout, priorities and budget.'],
-    ['Construction.webp', 'Construction site', 'Construction', 'Building and development works, from project preparation to practical completion.'],
-    ['Cabinetry.webp', 'Custom cabinetry installation', 'Custom Cabinetry', 'Kitchen cabinets, built-in storage and made-to-measure furniture produced for each space.'],
-    ['Aluminium.webp', 'Aluminium, glass and metal fabrication', 'Aluminium, Glass & Metal', 'Aluminium and glass works alongside welding and related fabrication.'],
-    ['Flooring.webp', 'Flooring materials and installation', 'Flooring', 'Timber-look and other flooring options selected to suit the use and character of each space.'],
-    ['Interior.webp', 'Completed interior and wall finishes', 'Wall Finishes', 'Wallpaper and decorative wall treatments as part of a coordinated interior scheme.'],
-    ['Sofas.webp', 'Custom sofas and upholstery', 'Sofas & Upholstery', 'Custom sofa and seating design with a focus on comfort, function and interior coordination.'],
-    ['Blinds.webp', 'Window blinds and curtains', 'Blinds & Curtains', 'Roller and automated blinds, curtains and other window-covering solutions.'],
-    ['Pool%20Installation.webp', 'Completed swimming pool', 'Pool Installation', 'Swimming pool planning and installation coordinated with the outdoor space.'],
-    ['Electrical.webp', 'Electrical installation work', 'Electrical Works', 'Electrical installation and lighting coordination for functional, well-planned spaces.'],
+    ['Consultation.webp', 'Client consultation', '3D Design & Consultation'],
+    ['Construction.webp', 'Construction site', 'Construction'],
+    ['Cabinetry.webp', 'Custom cabinetry installation', 'Custom Cabinetry'],
+    ['Aluminium.webp', 'Aluminium, glass and metal fabrication', 'Aluminium, Glass & Metal'],
+    ['Flooring.webp', 'Flooring materials and installation', 'Flooring'],
+    ['Interior.webp', 'Completed interior and wall finishes', 'Wall Finishes'],
+    ['Sofas.webp', 'Custom sofas and upholstery', 'Sofas & Upholstery'],
+    ['Blinds.webp', 'Window blinds and curtains', 'Blinds & Curtains'],
+    ['Pool%20Installation.webp', 'Completed swimming pool', 'Pool Installation'],
+    ['Electrical.webp', 'Electrical installation work', 'Electrical Works'],
 ];
 $choices = [
     'cabinetry' => ['label'=>'Custom Cabinetry', 'hint'=>'Kitchen cabinets, wardrobes or storage.', 'title'=>'Explore your cabinetry layout.', 'copy'=>'Start with a custom layout in the Cabinet Designer, then discuss materials, measurements and the details with our team.', 'primary'=>['Open Cabinet Designer',$designerUrl], 'secondary'=>['Chat on WhatsApp',$contactUrl]],
@@ -47,8 +47,8 @@ $choice = $choices[$selected];
       <div><p class="service-story-eyebrow">Our services</p><h2 id="service-story-heading">Everything you need.<br><em>One team.</em></h2><p class="sp-intro">From the first conversation to the finishing touches, explore the expertise that shapes your space.</p></div>
     </div>
     <div class="site-wrap service-story-grid" aria-label="Our ten services">
-      <?php foreach ($offerings as [$file,$alt,$title,$description]): ?>
-      <article class="service-card"><div class="service-card-media"><img src="<?= $h($photoRoot . $file) ?>" alt="<?= $h($alt) ?>" loading="lazy" decoding="async"></div><div class="service-card-body"><h3><?= $h($title) ?></h3><p><?= $h($description) ?></p></div></article>
+      <?php foreach ($offerings as [$file,$alt,$title]): ?>
+      <article class="service-card"><div class="service-card-media"><img src="<?= $h($photoRoot . $file) ?>" alt="<?= $h($alt) ?>" loading="lazy" decoding="async"></div><div class="service-card-body"><h3><?= $h($title) ?></h3></div></article>
       <?php endforeach; ?>
     </div>
   </section>
