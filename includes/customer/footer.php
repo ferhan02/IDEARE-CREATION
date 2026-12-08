@@ -2,6 +2,7 @@
 $customerRoot = $customerRoot ?? '';
 $pageScripts = $pageScripts ?? [];
 ?>
+<?php /* IDEARE_EXPANDED_FOOTER_V1 */ if (in_array(($idearePage ?? ''), ['designer', 'home-configurator'], true)): ?>
 <footer class="site-footer">
   <div class="site-wrap footer-wrap location-footer-wrap">
     <span class="location-footer-copy">Copyright &copy; <?= date('Y') ?> IDEARE</span>
@@ -13,6 +14,7 @@ $pageScripts = $pageScripts ?? [];
     <span class="location-footer-copy">Architecture &amp; Interior Design</span>
   </div>
 </footer>
+<?php else: require __DIR__ . '/expanded-footer.php'; endif; ?>
 <!-- Shared palette loaded last for every customer page and the 3D Designer. -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/ideare-unified-theme.css?v=20261202-no-booking">
 <script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/core/theme-icons.js?v=20261205-dark-only"></script>
@@ -123,4 +125,7 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <?php endif; ?>
 <!-- IDEARE PREMIUM HOMEPAGE PHASE 2 END -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/customer-nav-hover.css?v=20261207-nav-hover1">
+<?php if (!in_array(($idearePage ?? ''), ['designer', 'home-configurator'], true)): ?>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/expanded-footer.css?v=20261208-footer1">
+<?php endif; ?>
 </body></html>

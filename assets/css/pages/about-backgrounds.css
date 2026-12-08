@@ -1,0 +1,60 @@
+/* IDEARE About photo chapters. Keep all other chapters and shared chrome intact. */
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero {
+  --ae-reference-text:#f8f2e8;
+  --ae-reference-copy:#f0e6da;
+  --ae-ink:#f8f2e8;
+  --ae-muted:#f0e6da;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+  position:relative;isolation:isolate;gap:0;
+  min-height:calc(100vh - var(--ideare-chapter-header,115px));
+  min-height:calc(100svh - var(--ideare-chapter-header,115px));
+  height:auto;padding:0;border:0;
+  color:#f8f2e8;
+  background-color:#30241b;
+  background-image:linear-gradient(90deg,rgba(20,15,11,.27),rgba(20,15,11,.12) 43%,transparent 73%),url('../../images/editorial-optimized/about-hero-staircase.webp');
+  background-size:cover;background-position:right center;background-repeat:no-repeat;background-attachment:scroll;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero > :is(.ae-hero-image,.ae-hero-plane),
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero::after {display:none!important;animation:none!important;}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero > .ae-hero-copy {
+  position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  width:min(86.4%,1800px);max-width:none;min-width:0;margin:0 auto;
+  padding:clamp(30px,5svh,64px) 0;background:none!important;color:#f8f2e8;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero > .ae-hero-copy > * {
+  width:auto;max-width:min(100%,44vw,690px);min-width:0;text-shadow:0 2px 14px #100b0766;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #about #ae-title {
+  color:#f8f2e8!important;font-size:clamp(38px,min(5.1vw,9svh),88px)!important;
+  line-height:1.06;margin-bottom:clamp(16px,2.5svh,32px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #about .ae-kicker {color:#f8f2e8;}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #about .ae-reference-paragraph {
+  color:#f0e6da;font-size:clamp(15px,min(1.25vw,2.5svh),21px);line-height:1.55;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #connect.ae-connect {
+  --ideare-about-connect-image: url('../../images/editorial-optimized/about-connect-living.png');
+  --ae-ink:#f8f2e8;--ae-muted:#eee3d7;--ae-accent:#d9b99a;
+  color:var(--ae-ink);background-color:#30261f;
+  background-image:linear-gradient(90deg,rgba(25,18,13,.30),rgba(25,18,13,.12) 45%,transparent 72%),var(--ideare-about-connect-image);
+  background-size:cover;background-position:right center;background-repeat:no-repeat;background-attachment:scroll;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #connect.ae-connect::after {display:none;content:none;animation:none!important;}
+@media(max-width:1100px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero {
+    background-image:linear-gradient(90deg,rgba(20,15,11,.7),rgba(20,15,11,.4) 60%,rgba(20,15,11,.10)),url('../../images/editorial-optimized/about-hero-staircase.webp');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero > .ae-hero-copy > * {max-width:min(100%,620px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #connect.ae-connect {
+    background-image:linear-gradient(90deg,rgba(25,18,13,.67),rgba(25,18,13,.44) 55%,rgba(25,18,13,.12)),var(--ideare-about-connect-image);
+  }
+}
+@media(max-width:767px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero {background-position:72% center;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero > .ae-hero-copy {width:calc(100% - 44px);padding-block:44px;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #about #ae-title {font-size:clamp(34px,8.5vw,60px)!important;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #connect.ae-connect {
+    background-position:75% center;
+    background-image:linear-gradient(90deg,rgba(25,18,13,.77),rgba(25,18,13,.52)),var(--ideare-about-connect-image);
+  }
+}

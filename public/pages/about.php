@@ -20,6 +20,7 @@ $pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
 $pageStyles[] = 'assets/css/pages/about-values-reference.css?v=values-flat2';
 $pageStyles[] = 'assets/css/pages/about-credentials-reference.css?v=20261208-transparent1';
 $pageStyles[] = 'assets/css/pages/about-connect-reference.css?v=d8bf3ced55a0';
+$pageStyles[] = 'assets/css/pages/about-backgrounds.css?v=a7e0f70049c5';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -47,7 +48,6 @@ foreach (['Design & Build', 'Property'] as $group) {
             <p class="ae-reference-paragraph" data-ae-reveal>We are a design and build studio that believes meaningful spaces come from human insight, thoughtful design and meticulous execution.</p>
             <p class="ae-reference-paragraph" data-ae-reveal>At IDEARE, we bring together architecture, interior design and construction in one seamless journey, with a focus on spaces that truly belong to the people who live, work and grow in them.</p>
         </div>
-        <div class="ae-hero-image ae-diagonal" aria-hidden="true"><img src="<?= $aeImage('editorial-optimized/about-concept-staircase.webp') ?>?v=eadd37c5c618" alt="" width="1091" height="1402" fetchpriority="high" decoding="async"></div>
     </section>
     <section id="our-story" class="ae-chapter ae-story ae-reference-story" aria-labelledby="ae-story-title">
         <div class="ae-wrap ae-reference-story-wrap">
