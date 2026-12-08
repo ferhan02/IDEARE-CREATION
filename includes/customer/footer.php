@@ -122,6 +122,9 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <!-- IDEARE PREMIUM HOMEPAGE PHASE 2 -->
 <?php if (($idearePage ?? '') === 'home'): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/premium-global.css?v=20261208-journey-scroll1">
+<!-- IDEARE_JOURNEY_GRID_LOCK_20261208 -->
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/homepage/journey-grid-lock.css?v=20261208-grid-lock2">
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/journey-grid-lock.js?v=20261208-grid-lock2"></script>
 <?php endif; ?>
 <!-- IDEARE PREMIUM HOMEPAGE PHASE 2 END -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/customer-nav-hover.css?v=20261207-nav-hover1">

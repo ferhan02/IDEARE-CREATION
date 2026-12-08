@@ -1,0 +1,40 @@
+/* IDEARE: the journey texture is painted in viewport space, not in a chapter.
+   The separate scroll controller still owns the existing .pj-shell motion. */
+html[data-ideare-page="home"] body[data-pj-grid-lock] {
+  isolation:isolate;
+}
+html[data-ideare-page="home"] body > #ideare-pj-viewport-grid {
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  clip-path:inset(100% 0 0 0);
+  transform:none;
+  animation:none!important;
+  transition:none!important;
+  opacity:1;
+  --pj-grid-ink:rgba(201,170,140,.12);
+  --pj-grid-ink:color-mix(in srgb,var(--line,#655347) 25%,transparent);
+  background-color:var(--bg,#271f19);
+  background-image:linear-gradient(90deg,var(--pj-grid-ink) 1px,transparent 1px),
+    linear-gradient(180deg,var(--bg,#271f19) 0%,transparent 12%,transparent 88%,var(--bg,#271f19) 100%),
+    var(--premium-grain,none),radial-gradient(ellipse at 50% 50%,var(--premium-panel-wash,transparent),transparent 75%);
+  background-size:12.5% 100%,100% 100%,96px 96px,100% 100%;
+  background-position:0 0,center,0 0,center;
+  background-repeat:repeat-x,no-repeat,repeat,no-repeat;
+}
+/* The real section is a transparent window onto that fixed layer. Do not
+   touch the shell, its fade/translation, step hover or the scroll stops. */
+html[data-ideare-page="home"][data-theme] body[data-pj-grid-lock] main > #project-journey.pj-section {
+  background:transparent!important;
+}
+html[data-ideare-page="home"][data-theme] body[data-pj-grid-lock] main > #project-journey.pj-section::before {
+  content:none!important;
+  display:none!important;
+}
+@media print,(forced-colors:active) {
+  html[data-ideare-page="home"] body > #ideare-pj-viewport-grid {display:none!important;}
+  html[data-ideare-page="home"][data-theme] body[data-pj-grid-lock] main > #project-journey.pj-section {
+    background:var(--pj-bg,var(--bg))!important;
+  }
+}
