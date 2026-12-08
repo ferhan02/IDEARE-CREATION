@@ -11,7 +11,7 @@ $pageTitle='IDEARE | Home Configurator'; $customerRoot='../'; $pageStyles=['asse
 $pageStyles[]='assets/css/home-configurator/home-configurator-hud.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-hud.css'),0,20);
 $pageStyles[]='assets/css/home-configurator/home-configurator-sidebar.css?v='.substr(hash_file('sha256', __DIR__.'/../assets/css/home-configurator/home-configurator-sidebar.css'),0,20);
 $pageStyles[]='assets/css/studio/studio-theme-toggle.css?v=20261202-studio-resume1'; // IDEARE STUDIO RESUME 20261202
-$pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
+$pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261208-transparent1';
 require __DIR__.'/../includes/customer/header.php';
 ?>
 <main id="hc" class="hc-native-studio" data-stage="land">

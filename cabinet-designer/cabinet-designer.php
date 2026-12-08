@@ -6,7 +6,7 @@ $ideareDesignerCss=is_readable($ideareDesignerCssPath)?file_get_contents($ideare
 $ideareDesignerCssParts=is_string($ideareDesignerCss)?explode('/* === IDEARE: LATE DESIGNER STYLES (KEEP THIS MARKER) === */',$ideareDesignerCss,2):[];
 ob_start();
 $pageStyles[]='assets/css/studio/studio-theme-toggle.css?v=20261202-studio-resume1'; // IDEARE STUDIO RESUME 20261202
-$pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
+$pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261208-transparent1';
 require __DIR__.'/../includes/customer/header.php';
 $ideareDesignerHeader=ob_get_clean();
 if(count($ideareDesignerCssParts)===2 && stripos($ideareDesignerCss,'</style')===false){

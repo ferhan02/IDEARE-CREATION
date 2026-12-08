@@ -14,11 +14,11 @@ $pageScripts = [
     'assets/js/pages/about-story.js?v=sticky-nav1',
     'assets/js/portfolio/portfolio-showcase.js?v=about-merge1',
 ];
-$pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261204-credentials1';
+$pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261208-transparent1';
 $pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
 $pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
 $pageStyles[] = 'assets/css/pages/about-values-reference.css?v=values-flat2';
-$pageStyles[] = 'assets/css/pages/about-credentials-reference.css?v=company-profile2';
+$pageStyles[] = 'assets/css/pages/about-credentials-reference.css?v=20261208-transparent1';
 $pageStyles[] = 'assets/css/pages/about-connect-reference.css?v=d8bf3ced55a0';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
@@ -93,8 +93,8 @@ foreach (['Design & Build', 'Property'] as $group) {
     <section id="credentials" class="ae-chapter ae-credentials ae-reference-credentials" aria-labelledby="ae-credentials-title">
         <div class="ae-wrap ae-reference-credentials-wrap">
             <div class="ae-credentials-meta" data-ae-reveal>
-                <p class="ae-kicker">Credentials &amp; financing</p>
-                <p class="ae-kicker">Company profile / CIDB / LPPSA</p>
+                <p class="ae-kicker">Credentials</p>
+                
             </div>
             <header class="ic-intro" data-ae-reveal>
                 <h2 id="ae-credentials-title" class="ae-display">Build with<br><em>confidence.</em></h2>
