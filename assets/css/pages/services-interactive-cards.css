@@ -1,0 +1,131 @@
+/* IDEARE_SERVICES_PHASE3 — interactive service cards, scoped to Services. */
+html[data-theme][data-ideare-page="services"] body main.sp-four {--sp-cards-installed:1;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview.ideare-services-grid .service-card {
+  cursor:pointer;
+}
+/* The real link fills the existing card, so there is no layout shift or new
+   scroll stop. Its href is a working enquiry even without JavaScript. */
+html[data-ideare-page="services"] main.sp-four #services-overview .sp-card-trigger {
+  position:absolute;inset:0;z-index:3;display:block;border:0;border-radius:inherit;
+  padding:0;margin:0;background:transparent;color:#fff6ea;text-decoration:none;
+  box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+html[data-ideare-page="services"] main.sp-four #services-overview .sp-card-trigger::before {
+  content:'';position:absolute;inset:2px;pointer-events:none;border-radius:2px;
+  border:1px solid #e5c5a0;clip-path:inset(0 100% 0 0);opacity:0;
+  transition:clip-path .45s cubic-bezier(.22,.61,.36,1),opacity .3s;
+}
+html[data-ideare-page="services"] main.sp-four #services-overview .sp-card-trigger:focus-visible {
+  outline:2px solid #fff6ea;outline-offset:-4px;
+}
+html[data-ideare-page="services"] main.sp-four #services-overview .sp-card-trigger:focus-visible::before {clip-path:inset(0);opacity:1;}
+html[data-ideare-page="services"] main.sp-four #services-overview .sp-card-arrow {
+  position:absolute;top:11px;right:11px;display:grid;place-items:center;width:34px;height:34px;
+  border:1px solid rgba(255,246,234,.55);border-radius:50%;background:rgba(32,23,16,.73);
+  color:#fff6ea;transition:background .28s,color .28s,border-color .28s;
+}
+html[data-ideare-page="services"] main.sp-four #services-overview .sp-card-arrow svg {
+  width:17px;height:17px;transition:transform .28s ease;
+}
+html[data-ideare-page="services"] main.sp-four #services-overview .sp-card-preview {
+  position:absolute;top:100%;left:0;right:0;display:block;padding-top:6px;
+  font:400 12px/1.35 var(--sp-sans,system-ui,sans-serif);color:#f9eee2;
+  opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;pointer-events:none;
+  max-height:3.4em;overflow:hidden;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-card-body {transition:transform .32s cubic-bezier(.22,.61,.36,1);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-card-media img {
+  transition:transform 1.15s cubic-bezier(.22,.61,.36,1),filter .35s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview.ideare-services-grid .service-card:hover img {transform:scale(1.065);}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-story-grid:has(.service-card:hover) .service-card:not(:hover):not(:focus-within) img {
+    filter:sepia(.07) saturate(.82) contrast(1.025) brightness(.83);
+  }
+  html[data-ideare-page="services"] main.sp-four #services-overview .service-card:hover .sp-card-trigger::before {clip-path:inset(0);opacity:1;}
+  html[data-ideare-page="services"] main.sp-four #services-overview .service-card:hover .sp-card-arrow {background:#e5c5a0;color:#241b15;border-color:#e5c5a0;}
+  html[data-ideare-page="services"] main.sp-four #services-overview .service-card:hover .sp-card-arrow svg {transform:translate(2px,-2px);}
+}
+/* Only reveal extra card copy when there is room; the title remains visible.
+   On small/touch screens, the full information is available on tap. */
+@media (min-width:768px) and (min-height:700px) and (hover:hover) and (pointer:fine) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-card:is(:hover,:focus-within) .service-card-body {transform:translateY(-40px);}
+  html[data-ideare-page="services"] main.sp-four #services-overview .service-card:is(:hover,:focus-within) .sp-card-preview {opacity:1;visibility:visible;}
+}
+/* Native dialog: top layer, built-in focus confinement and Escape support. */
+html[data-ideare-page="services"] main.sp-four #sp-service-dialog:not([open]) {display:none;}
+html[data-ideare-page="services"] main.sp-four #sp-service-dialog {
+  --sp-dialog-paper:var(--paper,#30261f);--sp-dialog-ink:var(--ink,#f4ece0);
+  --sp-dialog-muted:var(--muted,#d0bfad);--sp-dialog-line:var(--line,#655347);
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(900px,calc(100% - 40px));
+  max-width:none;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);
+  padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  border:1px solid var(--sp-gold,#c9aa8c);border-radius:8px;background:var(--sp-dialog-paper);color:var(--sp-dialog-ink);
+  font-family:var(--sp-sans,system-ui,sans-serif);box-shadow:0 24px 90px #140e0a66;
+}
+html[data-ideare-page="services"] main.sp-four #sp-service-dialog::backdrop {background:rgba(16,11,8,.78);}
+html[data-ideare-page="services"]:has(#sp-service-dialog[open]) {overflow:hidden;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-top {
+  position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:12px 20px;background:var(--sp-dialog-paper);border-bottom:1px solid var(--sp-dialog-line);
+}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-kicker {
+  color:var(--sp-dialog-muted);font-size:11px;font-weight:650;letter-spacing:.15em;text-transform:uppercase;margin:0;
+}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-close {
+  display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;margin:0;min-height:44px;
+  border:1px solid var(--sp-dialog-line)!important;border-radius:50%!important;background:transparent!important;
+  color:var(--sp-dialog-ink)!important;box-shadow:none!important;cursor:pointer;
+}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-close svg {width:20px;height:20px;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-layout {display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);align-items:stretch;min-width:0;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-photo {min-width:0;min-height:300px;position:relative;background:#3d3027;margin:0;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-photo img {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.07) saturate(.94);}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-content {display:grid;align-content:start;gap:16px;padding:clamp(20px,3vw,36px);min-width:0;}
+html[data-ideare-page="services"] #sp-service-dialog #sp-detail-title {margin:0;font-size:clamp(29px,3vw,45px);line-height:1.08;overflow-wrap:anywhere;}
+html[data-ideare-page="services"] #sp-service-dialog #sp-detail-description {font-size:15px;line-height:1.65;color:var(--sp-dialog-muted);margin:0;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-topics-label {font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--sp-dialog-muted);margin:0;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-topics {list-style:none;display:grid;gap:10px;margin:0;padding:0;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-topics li {display:flex;align-items:baseline;gap:10px;font-size:14px;line-height:1.4;color:var(--sp-dialog-ink);}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-topics li::before {content:'';width:6px;height:6px;flex:0 0 6px;border:1px solid var(--accent,#c9aa8c);transform:rotate(45deg);}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-actions {display:grid;gap:9px;margin-top:3px;border-top:1px solid var(--sp-dialog-line);padding-top:16px;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-action {
+  display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:12px 15px;
+  border:1px solid var(--sp-dialog-line)!important;border-radius:4px!important;text-decoration:none;
+  color:var(--sp-dialog-ink)!important;background:transparent!important;font-size:14px;font-weight:650;
+  box-shadow:none!important;transition:background .25s,border-color .25s,color .25s;
+}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-action[hidden] {display:none;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-action--primary {background:#c9aa8c!important;color:#241b15!important;border-color:#c9aa8c!important;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-action:is(:hover,:focus-visible),
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-close:hover {border-color:var(--accent,#c9aa8c)!important;}
+html[data-ideare-page="services"] #sp-service-dialog .sp-detail-action--primary:hover {background:#e3c8ab!important;}
+html[data-ideare-page="services"] #sp-service-dialog :is(a,button):focus-visible {outline:2px solid var(--accent,#c9aa8c)!important;outline-offset:3px;}
+@layer ideare-reference-titles {
+  html[data-theme][data-ideare-page="services"] body main.sp-four #sp-service-dialog #sp-detail-title {
+    font-family:var(--sp-serif,Georgia,serif)!important;font-weight:400!important;font-style:normal!important;
+    color:var(--sp-dialog-ink)!important;-webkit-text-fill-color:currentColor!important;background-image:none!important;
+  }
+}
+@media (max-width:680px) {
+  html[data-ideare-page="services"] main.sp-four #sp-service-dialog {width:calc(100% - 24px);max-height:calc(100dvh - 24px);}
+  html[data-ideare-page="services"] #sp-service-dialog .sp-detail-layout {grid-template-columns:minmax(0,1fr);}
+  html[data-ideare-page="services"] #sp-service-dialog .sp-detail-photo {min-height:0;aspect-ratio:16/9;}
+  html[data-ideare-page="services"] #sp-service-dialog .sp-detail-top {padding:8px 14px;}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-ideare-page="services"] main.sp-four #sp-service-dialog[open] {animation:sp-detail-in .32s cubic-bezier(.22,.61,.36,1) both;}
+  html[data-ideare-page="services"] main.sp-four #sp-service-dialog[open]::backdrop {animation:sp-detail-backdrop .28s ease both;}
+  @keyframes sp-detail-in {from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes sp-detail-backdrop {from{opacity:0}to{opacity:1}}
+}
+@media (prefers-reduced-motion:reduce), (forced-colors:active) {
+  html[data-ideare-page="services"] main.sp-four #services-overview :is(.service-card-body,.sp-card-preview,.sp-card-arrow,.sp-card-arrow svg,.service-card-media img),
+  html[data-ideare-page="services"] main.sp-four #services-overview .sp-card-trigger::before,
+  html[data-ideare-page="services"] main.sp-four #sp-service-dialog,
+  html[data-ideare-page="services"] main.sp-four #sp-service-dialog::backdrop {animation:none!important;transition:none!important;}
+}
+@media (forced-colors:active) {
+  html[data-ideare-page="services"] #sp-service-dialog .sp-detail-action--primary {background:ButtonFace!important;color:ButtonText!important;}
+  html[data-ideare-page="services"] main.sp-four #services-overview .sp-card-trigger:focus-visible {outline-color:Highlight;}
+}

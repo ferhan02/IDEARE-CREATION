@@ -6,6 +6,8 @@ $pageStyles[] = 'assets/css/pages/services-refinement.css?v=20261208-phase1';
 $pageScripts = ['assets/js/pages/section-chapters.js?v=20261204-chapters1', 'assets/js/pages/services-four.js?v=20261208-four1', 'assets/js/pages/homepage.js?v=20261208-studio-share1'];
 $pageStyles[] = 'assets/css/pages/services-cinematic.css?v=20261208-phase2';
 $pageScripts[] = 'assets/js/pages/services-cinematic.js?v=20261208-phase2';
+$pageStyles[] = 'assets/css/pages/services-interactive-cards.css?v=20261208-phase3';
+$pageScripts[] = 'assets/js/pages/services-interactive-cards.js?v=20261208-phase3';
 require __DIR__ . '/../../includes/customer/header.php';
 $h = static fn ($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $contactUrl = 'https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.';
@@ -23,6 +25,19 @@ $offerings = [
     ['Blinds.webp', 'Window blinds and curtains', 'Blinds & Curtains'],
     ['Pool%20Installation.webp', 'Completed swimming pool', 'Pool Installation'],
     ['Electrical.webp', 'Electrical installation work', 'Electrical Works'],
+];
+/* IDEARE_SERVICES_PHASE3 — discussion prompts, not fixed package inclusions. */
+$serviceDetails = [
+    '3D Design & Consultation' => ['preview'=>'See your ideas take shape.', 'description'=>'Explore layouts, materials and the direction of your space before work begins. A design conversation helps turn your ideas into a clearer plan.', 'topics'=>['Space planning and layout ideas','3D visualization and design direction','Material and finish preferences','Project requirements and next steps'], 'secondaryLabel'=>'Open Home Designer','secondaryUrl'=>$customerRoot.'home-configurator/build.php'],
+    'Construction' => ['preview'=>'Build with a clearer vision.', 'description'=>'From a proposed new build to a renovation, discuss your site, requirements and the scope of construction with our team.', 'topics'=>['New builds and renovations','Site requirements and feasibility','Construction scope and sequencing','Project planning and coordination'], 'secondaryLabel'=>'Open Home Designer','secondaryUrl'=>$customerRoot.'home-configurator/build.php'],
+    'Custom Cabinetry' => ['preview'=>'Storage made for your space.', 'description'=>'Make everyday spaces work better with cabinetry planned around your layout, storage needs and preferred finishes.', 'topics'=>['Kitchen cabinets','Wardrobes and built-in storage','TV consoles and living spaces','Materials, finishes and hardware'], 'secondaryLabel'=>'Open Cabinet Designer','secondaryUrl'=>$designerUrl],
+    'Aluminium, Glass & Metal' => ['preview'=>'Details that define a space.', 'description'=>'Explore how aluminium, glass and metal can complement the architecture, functionality and finishing details of your project.', 'topics'=>['Frames and profiles','Glazing and partitions','Metal detailing','Material and finish choices']],
+    'Flooring' => ['preview'=>'A foundation for everyday living.', 'description'=>'Choose a floor direction that complements your interior and the way you use each room. Discuss suitable materials, finishes and installation requirements.', 'topics'=>['Flooring material preferences','Surface textures and colours','Room-specific requirements','Preparation and installation scope']],
+    'Wall Finishes' => ['preview'=>'Give your walls character.', 'description'=>'Bring texture, colour and depth to your interior through carefully considered wall finishes that complement the surrounding space.', 'topics'=>['Paint and colour direction','Decorative textures','Feature wall ideas','Surface preparation and finishing']],
+    'Sofas & Upholstery' => ['preview'=>'Comfort with a personal touch.', 'description'=>'Explore seating and upholstery choices that work with your room proportions, everyday needs and interior style.', 'topics'=>['Seating layouts and dimensions','Fabric and colour preferences','Upholstery finishes','Comfort and everyday use']],
+    'Blinds & Curtains' => ['preview'=>'Shape the light in your home.', 'description'=>'Consider how window treatments can balance privacy, daylight and the overall mood of your space.', 'topics'=>['Blinds and curtain styles','Light control and privacy','Fabric and colour choices','Window measurements and fitting']],
+    'Pool Installation' => ['preview'=>'Create a place to unwind.', 'description'=>'Discuss the possibilities for a pool that fits your property, outdoor layout and the experience you want to create.', 'topics'=>['Pool location and size','Outdoor layout and access','Finishing preferences','Site requirements and installation scope']],
+    'Electrical Works' => ['preview'=>'Thoughtfully planned connections.', 'description'=>'Discuss electrical requirements in the context of your building or interior project, from lighting preferences to practical everyday connections.', 'topics'=>['Lighting layout and preferences','Power point requirements','Wiring and installation scope','Site coordination and applicable requirements']],
 ];
 $choices = [
     'cabinetry' => ['label'=>'Custom Cabinetry', 'hint'=>'Kitchen cabinets, wardrobes or storage.', 'title'=>'Explore your cabinetry layout.', 'copy'=>'Start with a custom layout in the Cabinet Designer, then discuss materials, measurements and the details with our team.', 'primary'=>['Open Cabinet Designer',$designerUrl], 'secondary'=>['Chat on WhatsApp',$contactUrl]],
@@ -51,7 +66,18 @@ $choice = $choices[$selected];
     </div>
     <div class="site-wrap service-story-grid" aria-label="Our ten services">
       <?php foreach ($offerings as [$file,$alt,$title]): ?>
-      <article class="service-card"><div class="service-card-media"><img src="<?= $h($photoRoot . $file) ?>" alt="<?= $h($alt) ?>" loading="lazy" decoding="async"></div><div class="service-card-body"><h3><?= $h($title) ?></h3></div></article>
+      <?php
+        $detail = $serviceDetails[$title] ?? ['preview'=>'Explore this service.', 'description'=>'Discuss your requirements with our team.', 'topics'=>['Your project requirements']];
+        $detail['title'] = $title;
+        $detail['secondaryLabel'] = $detail['secondaryLabel'] ?? 'Explore our portfolio';
+        $detail['secondaryUrl'] = $detail['secondaryUrl'] ?? $portfolioUrl;
+        $serviceContact = explode('?', $contactUrl, 2)[0] . '?text=' . rawurlencode('Hi IDEARE! I would like to discuss ' . $title . ' for my project.');
+      ?>
+      <article class="service-card">
+        <div class="service-card-media"><img src="<?= $h($photoRoot . $file) ?>" alt="<?= $h($alt) ?>" loading="lazy" decoding="async"></div>
+        <div class="service-card-body"><h3><?= $h($title) ?></h3><span class="sp-card-preview" aria-hidden="true"><?= $h($detail['preview']) ?></span></div>
+        <a class="sp-card-trigger" href="<?= $h($serviceContact) ?>" aria-label="<?= $h('Explore ' . $title) ?>" data-sp-service="<?= $h(json_encode($detail, JSON_INVALID_UTF8_SUBSTITUTE | JSON_UNESCAPED_SLASHES)) ?>"><span class="sp-card-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 18 18 6M8 6h10v10"/></svg></span></a>
+      </article>
       <?php endforeach; ?>
     </div>
   </section>
@@ -93,6 +119,22 @@ $choice = $choices[$selected];
       </div>
     </div>
   </section>
+  <dialog id="sp-service-dialog" aria-modal="true" aria-labelledby="sp-detail-title" aria-describedby="sp-detail-description" data-scroll-native>
+    <div class="sp-detail-top"><p class="sp-detail-kicker">IDEARE / Our expertise</p><button class="sp-detail-close" type="button" aria-label="Close service details" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="sp-detail-layout">
+      <figure class="sp-detail-photo"><img alt="" decoding="async"></figure>
+      <div class="sp-detail-content">
+        <h2 id="sp-detail-title">Service details</h2>
+        <p id="sp-detail-description"></p>
+        <p class="sp-detail-topics-label">Ideas to discuss</p>
+        <ul class="sp-detail-topics"></ul>
+        <div class="sp-detail-actions">
+          <a class="sp-detail-action sp-detail-action--primary" data-sp-detail-primary href="<?= $h($contactUrl) ?>"><span data-sp-detail-label>Discuss this service</span><span aria-hidden="true">↗</span></a>
+          <a class="sp-detail-action" data-sp-detail-secondary href="<?= $h($portfolioUrl) ?>"><span data-sp-detail-label>Explore our portfolio</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </main>
 <script type="application/json" id="sx-services-data"><?= json_encode(['choices'=>$choices], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
 <?php require __DIR__ . '/../../includes/customer/footer.php'; ?>
