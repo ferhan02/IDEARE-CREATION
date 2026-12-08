@@ -13,7 +13,6 @@ $credCabinet = ($idearePage ?? '') === 'designer';
         <?php if ($credAbout): ?><p class="ic-eyeline">Contractor registration</p><?php endif; ?>
         <h4>CIDB registered contractor</h4>
         <p>IDEARE is a CIDB-registered contractor. Discuss the applicable registration scope and project requirements with our team.</p>
-        <a href="https://mcp.cidb.gov.my/mcp/contractorsearch" target="_blank" rel="noopener noreferrer">Check contractor registration <span aria-hidden="true">↗</span><span class="ic-sr-only"> (opens in a new tab)</span></a>
       </div>
     </article>
     <article class="ic-item">
@@ -26,7 +25,6 @@ $credCabinet = ($idearePage ?? '') === 'designer';
         <?php else: ?>
         <p>Eligible public sector employees can explore LPPSA housing financing for qualifying home construction or renovation. Ask IDEARE about your project scope and quotation requirements.</p>
         <?php endif; ?>
-        <a href="https://www.lppsa.gov.my/en/jenis-pembiayaan" target="_blank" rel="noopener noreferrer">Explore financing types <span aria-hidden="true">↗</span><span class="ic-sr-only"> (opens in a new tab)</span></a>
       </div>
     </article>
   </div>

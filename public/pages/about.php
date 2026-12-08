@@ -17,10 +17,11 @@ $pageScripts = [
 $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261208-transparent1';
 $pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
 $pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
-$pageStyles[] = 'assets/css/pages/about-values-reference.css?v=values-flat2';
+$pageStyles[] = 'assets/css/pages/about-values-reference.css?v=20261208-values-photo1';
 $pageStyles[] = 'assets/css/pages/about-credentials-reference.css?v=20261208-transparent1';
 $pageStyles[] = 'assets/css/pages/about-connect-reference.css?v=d8bf3ced55a0';
 $pageStyles[] = 'assets/css/pages/about-backgrounds.css?v=a7e0f70049c5';
+$pageStyles[] = 'assets/css/pages/about-story-values-backgrounds.css?v=1cca6bb9cb17';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -68,8 +69,9 @@ foreach (['Design & Build', 'Property'] as $group) {
     <section id="our-values" class="ae-chapter ae-values ae-reference-values" aria-labelledby="ae-values-title">
         <div class="ae-wrap ae-reference-values-wrap">
             <div class="ae-reference-values-copy">
-                <p class="ae-kicker" data-ae-reveal>What we believe / Our values</p>
-                <h2 id="ae-values-title" class="ae-display" data-ae-reveal><em>What we believe.</em></h2>
+                <p class="ae-kicker" data-ae-reveal>Our values</p>
+                <h2 id="ae-values-title" class="ae-display" data-ae-reveal>What we believe.</h2>
+                <p class="ae-values-intro" data-ae-reveal>The principles that guide our work, our people, and the spaces we create.</p>
                 <ul class="ae-reference-values-list" aria-label="Our core values">
                     <li data-ae-reveal>
                         <span class="ae-value-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="13" r="7"/><path d="M3 38v-5a12 12 0 0 1 12-12h6a12 12 0 0 1 12 12v5M31 6a7 7 0 0 1 0 14M36 23a12 12 0 0 1 9 12v3"/></svg></span>
@@ -85,10 +87,7 @@ foreach (['Design & Build', 'Property'] as $group) {
                     </li>
                 </ul>
             </div>
-            <figure class="ae-reference-values-photo ae-diagonal">
-                <img src="<?= $aeImage('editorial-optimized/about-values-architecture-original.png') ?>?v=e2d0f089e830" alt="Sunlight and leaf shadows across a warm plaster facade and timber soffit" width="1254" height="1254" loading="lazy" decoding="async">
-            </figure>
-        </div>
+            </div>
     </section>
     <section id="credentials" class="ae-chapter ae-credentials ae-reference-credentials" aria-labelledby="ae-credentials-title">
         <div class="ae-wrap ae-reference-credentials-wrap">

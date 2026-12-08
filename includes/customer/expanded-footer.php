@@ -12,12 +12,12 @@ $footerRoot = htmlspecialchars($customerRoot ?? '', ENT_QUOTES, 'UTF-8');
       </div>
       <div class="ief-column" aria-labelledby="ief-credentials">
         <h2 id="ief-credentials">Credentials</h2>
-        <a class="ief-credential" href="https://mcp.cidb.gov.my/mcp/contractorsearch" target="_blank" rel="noopener noreferrer" aria-label="Check CIDB contractor registration (opens in a new tab)">
+        <div class="ief-credential">
           <img src="<?= $footerRoot ?>assets/images/credentials/cidb.png" alt="CIDB Malaysia" width="738" height="210" loading="lazy" decoding="async"><span>Registered contractor</span>
-        </a>
-        <a class="ief-credential" href="https://www.lppsa.gov.my/en/jenis-pembiayaan" target="_blank" rel="noopener noreferrer" aria-label="LPPSA financing information (opens in a new tab)">
+        </div>
+        <div class="ief-credential">
           <img src="<?= $footerRoot ?>assets/images/credentials/lppsa.png" alt="LPPSA" width="800" height="338" loading="lazy" decoding="async"><span>Housing financing information</span>
-        </a>
+        </div>
       </div>
       <div class="ief-column" aria-labelledby="ief-contact">
         <h2 id="ief-contact">Contact us</h2>

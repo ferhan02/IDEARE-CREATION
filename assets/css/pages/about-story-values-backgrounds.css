@@ -1,0 +1,66 @@
+/* IDEARE — photo backgrounds for the Our Story and What We Believe chapters only. */
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-reference-story {
+  --story-bg:#30241b;
+  --story-ink:#fff8ef;
+  --story-copy:#f4e9dd;
+  --story-accent:#efd0ae;
+  --story-line:rgba(245,225,201,.45);
+  color:var(--story-ink);
+  background-color:var(--story-bg);
+  background-image:linear-gradient(90deg,rgba(20,13,8,.25),rgba(20,13,8,.38) 55%,rgba(20,13,8,.66)),url('../../images/editorial-optimized/about-story-paneled-wall.webp');
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  background-attachment:scroll;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-values.ae-reference-values {
+  --values-paper:#30241b;
+  --values-ink:#fff8ef;
+  --values-copy:#f4e9dd;
+  --values-accent:#efd0ae;
+  --values-line:rgba(245,225,201,.55);
+  color:var(--values-ink);
+  background-color:var(--values-paper);
+  background-image:linear-gradient(90deg,rgba(20,13,8,.30),rgba(20,13,8,.23) 46%,transparent 78%),url('../../images/editorial-optimized/about-values-golden-plaster.webp');
+  background-size:cover;
+  background-position:right center;
+  background-repeat:no-repeat;
+  background-attachment:scroll;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > :is(#our-story.ae-reference-story,#our-values.ae-reference-values)::after {
+  content:none;display:none;animation:none!important;
+}
+/* Retain the Story two-column composition and place the values over the dark left side. */
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-wrap {
+  grid-template-columns:minmax(0,1fr);gap:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-copy {
+  width:100%;max-width:min(100%,700px,52vw);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-photo {
+  display:none!important;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story .ae-reference-story-prose p,
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story .ae-kicker,
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values :is(.ae-kicker,.ae-reference-values-list h3,.ae-reference-values-list p) {
+  text-shadow:0 1px 8px rgba(15,10,6,.55);
+}
+@media (max-width:1100px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-copy {
+    max-width:min(100%,660px);
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-values.ae-reference-values {
+    background-image:linear-gradient(90deg,rgba(20,13,8,.65),rgba(20,13,8,.40) 62%,rgba(20,13,8,.10)),url('../../images/editorial-optimized/about-values-golden-plaster.webp');
+  }
+}
+@media (max-width:767px), (max-width:1100px) and (orientation:portrait) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-reference-story {
+    background-position:62% center;
+    background-image:linear-gradient(rgba(20,13,8,.60),rgba(20,13,8,.60)),url('../../images/editorial-optimized/about-story-paneled-wall.webp');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-values.ae-reference-values {
+    background-position:72% center;
+    background-image:linear-gradient(90deg,rgba(20,13,8,.76),rgba(20,13,8,.62)),url('../../images/editorial-optimized/about-values-golden-plaster.webp');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-copy {max-width:100%;}
+}
