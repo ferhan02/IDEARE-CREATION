@@ -80,3 +80,84 @@ html[data-ideare-page="designer"] #id3-app #studio-items.ideare-anchored-items {
 html[data-ideare-page="designer"] #id3-app #studio-items.ideare-anchored-items[hidden]{display:none!important;}
 @media(max-width:1100px){html[data-ideare-page="designer"] #id3-app .studio-controls {flex:1 1 auto;min-width:0;}}
 @media(max-width:700px){html[data-ideare-page="designer"] #id3-app .studio-controls {justify-content:center;}html[data-ideare-page="designer"] #id3-app .studio-controls .ideare-icon-control {gap:3px!important;min-height:30px!important;}}
+
+/* IDEARE_HEADER_STABILITY_20261208: invariant toolbar tracks, independent of content. */
+@media screen {
+html[data-ideare-page="designer"] { scrollbar-gutter: auto; }
+html[data-ideare-page="designer"] body #id3-app .id3-topline.id3-compact-bar,
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-head.hc-compact-bar {
+  box-sizing:border-box; display:grid!important; align-items:center!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(590px,1.65fr)!important;
+  grid-template-areas:"brand phases actions"!important;
+  gap:10px!important; padding:8px 20px!important; min-height:62px!important;
+  width:100%!important; max-width:none!important; flex:0 0 auto!important;
+}
+html[data-ideare-page="designer"] body #id3-app:is([data-studio-step="1"],[data-studio-step="4"]) .id3-topline.id3-compact-bar {
+ width:calc(100% + 2 * var(--id3-page-gutter))!important;
+ margin:0 calc(-1 * var(--id3-page-gutter)) 12px!important;
+}
+html[data-ideare-page="designer"] body #id3-app .id3-compact-bar>.studio-brand,
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar>.hc-studio-brand {
+ grid-area:brand!important; justify-self:start; min-width:0; white-space:nowrap;
+}
+html[data-ideare-page="designer"] body #id3-app .id3-compact-bar>.id3-steps,
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar>.hc-steps {
+ grid-area:phases!important; width:100%!important; max-width:none!important; min-width:0!important;
+ display:grid!important; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px!important;
+ margin:0!important; padding:0!important; overflow:visible!important;
+}
+html[data-ideare-page="designer"] body #id3-app .id3-compact-bar>.id3-steps button,
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar>.hc-steps button {
+ width:100%!important; min-width:0!important; height:42px!important; min-height:42px!important;
+ font-weight:700!important; white-space:nowrap; padding-inline:4px!important; transform:none!important;
+}
+html[data-ideare-page="designer"] body #id3-app .id3-compact-bar>.id3-top-actions,
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar>.hc-head-actions {
+ grid-area:actions!important; display:flex!important; flex-wrap:nowrap!important; align-items:center!important;
+ justify-content:flex-end!important; justify-self:stretch!important; gap:5px!important; min-width:0!important;
+ max-width:none!important; white-space:nowrap; margin:0!important;
+}
+html[data-ideare-page="designer"] body #id3-app .id3-compact-bar #autosave-status,
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar #status {
+ display:block!important; flex:0 0 104px!important; width:104px!important; min-width:104px!important;
+ max-width:104px!important; height:30px!important; line-height:15px!important; font-size:10px!important;
+ white-space:normal!important; overflow-wrap:anywhere; overflow:hidden; margin:0!important;
+}
+html[data-ideare-page="designer"] body #id3-app .id3-compact-bar :is(#undo,#redo) { flex:0 0 82px!important; width:82px!important; min-width:82px!important; }
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar :is(#undo,#redo) { flex:0 0 36px!important; width:36px!important; min-width:36px!important; padding-inline:0!important; }
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar .hc-history-btn span {display:none!important}
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar #hc-units { flex:0 0 72px!important; width:72px!important; min-width:72px!important; }
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar :is(#save,#share) { flex:0 0 52px!important; width:52px!important; min-width:52px!important; padding-inline:0!important; }
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar #stage-next { flex:0 0 128px!important; width:128px!important; min-width:128px!important; padding-inline:4px!important; }
+/* Preserve the intentionally unavailable Build-phase action without collapsing its slot. */
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio[data-stage="build"] .hc-compact-bar #stage-next {display:block!important;visibility:hidden!important;pointer-events:none!important}
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar .ideare-studio-utility-pair,
+html[data-ideare-page="designer"] body #id3-app .id3-compact-bar .ideare-studio-utility-pair {flex:0 0 auto!important;margin:0!important}
+/* Use the same full-width header geometry regardless of land/build padding. */
+html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-stagebar {flex:0 0 auto!important;}
+@media(min-width:1500px) {
+ html[data-ideare-page="designer"] body #id3-app .id3-topline.id3-compact-bar {grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(355px,1.15fr)!important;}
+}
+html[data-ideare-page="designer"] body #id3-app .id3-compact-bar .studio-brand a {display:flex!important;}
+/* At smaller widths reserve a second row for phases; do not let actions wrap. */
+@media(max-width:1499px) {
+ html[data-ideare-page="designer"] body #id3-app .id3-topline.id3-compact-bar,
+ html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-head.hc-compact-bar {
+ grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;
+ grid-template-areas:"brand actions" "phases phases"!important; gap:4px 10px!important; padding:6px 12px!important;
+ }
+ html[data-ideare-page="designer"] body #id3-app .id3-compact-bar>.id3-steps,
+ html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar>.hc-steps {max-width:720px!important;justify-self:center!important;}
+}
+@media(max-width:850px) {
+ html[data-ideare-page="designer"] body #id3-app .id3-topline.id3-compact-bar,
+ html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-head.hc-compact-bar {
+ grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"brand" "actions" "phases"!important;
+ }
+ html[data-ideare-page="designer"] body #id3-app .id3-compact-bar>.id3-top-actions,
+ html[data-ideare-page="home-configurator"] body #hc.hc-native-studio .hc-compact-bar>.hc-head-actions {justify-content:flex-start!important;overflow-x:auto!important;min-height:44px;scrollbar-width:thin;}
+ html[data-ideare-page="designer"] body #id3-app .id3-compact-bar>.id3-steps {grid-auto-columns:minmax(95px,1fr);overflow-x:auto!important;}
+ html[data-ideare-page="designer"] body #id3-app .id3-compact-bar :is(#undo,#redo) {flex-basis:36px!important;width:36px!important;min-width:36px!important;}
+ html[data-ideare-page="designer"] body #id3-app .id3-compact-bar .id3-top-actions button span {display:none!important;}
+}
+}

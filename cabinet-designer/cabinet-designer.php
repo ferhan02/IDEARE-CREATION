@@ -20,11 +20,12 @@ if(count($ideareDesignerCssParts)===2 && stripos($ideareDesignerCss,'</style')==
 echo $ideareDesignerHeader;
 ?>
 <main class="id3-app id3-studio" id="id3-app" data-studio-step="1">
-  <div class="id3-topline">
+  <div class="id3-topline id3-compact-bar">
     <div class="studio-brand"><a href="../index.php" aria-label="Exit designer to IDEARE homepage"><span class="ideare-brand-lockup"><img class="brand-logo-image site-brand-logo ideare-studio-logo ideare-symbol" src="../assets/images/ideare-symbol.png" alt="" aria-hidden="true"><img class="brand-logo-image site-brand-logo ideare-studio-logo ideare-wordmark" src="../assets/images/ideare-logo.png" alt="IDEARE"></span></a><div><p class="id3-kicker">DESIGN STUDIO</p><h1>Design your space</h1><p class="id3-subtitle">Concept visualisation · Final measurements verified on site.</p></div></div>
+    <nav class="id3-steps" aria-label="Designer stages"><button data-step="1" class="current"><span>1</span> Room shape</button><button data-step="2"><span>2</span> Define space</button><button data-step="3"><span>3</span> Make it yours</button><button data-step="4"><span>4</span> Finalize</button></nav>
     <div class="id3-top-actions"><button class="id3-btn id3-secondary" id="undo" disabled title="Undo">↶ <span>Undo</span></button><button class="id3-btn id3-secondary" id="redo" disabled title="Redo">↷ <span>Redo</span></button><span id="autosave-status" aria-live="polite">Draft ready</span><div class="ideare-studio-utility-pair"><a class="studio-exit" href="../index.php" aria-label="Exit studio">×</a></div></div>
   </div>
-  <nav class="id3-steps" aria-label="Designer stages"><button data-step="1" class="current"><span>01</span> Room shape</button><button data-step="2"><span>02</span> Define space</button><button data-step="3"><span>03</span> Make it yours</button><button data-step="4"><span>04</span> Finalize</button></nav>
+  
   <div id="designer-message" class="id3-message" role="status" hidden></div>
   <section class="id3-section" data-panel="1">
     <div class="id3-intro"><h2>Start with your room shape</h2><p>Choose the closest floor plan. You can edit all dimensions next.</p></div>
