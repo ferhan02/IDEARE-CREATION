@@ -29,19 +29,14 @@
   const records = new Map();
   const definitions = [
     ['cinema', ':scope > #home, :scope > #services-overview, :scope > #home-connect'],
-    ['heading', '#project-journey .pj-heading-main, #project-journey .pj-intro'],
     ['heading', '#inspiration .home-section-heading, #inspiration .ci-heading, #inspiration .ci-masthead'],
     ['soft', '#inspiration .ci-orbit-frame'],
     ['heading', '#inspiration .ci-orbit-controls'],
-    ['journey-step', '#project-journey .pj-step', 75],
-    ['journey-rail', '#project-journey .pj-rail'],
-    ['heading', '#project-journey .pj-footer'],
     ['heading', '#cabinet-designer .hc-studio-heading'],
     ['architecture', '#cabinet-designer .hc-home-art'],
-    ['architecture-icon', '#project-journey .pj-marker', 75],
     ['heading', '#cabinet-designer .hc-panel-copy', 65],
     ['heading', '#cabinet-designer .hc-panel-action', 90],
-    ['phrase', '#pj-title > em, #inspiration .ci-home-landing .ci-heading h2 > em']
+    ['phrase', '#inspiration .ci-home-landing .ci-heading h2 > em']
   ].filter(([, selector]) => isHomepage || selector.startsWith('#cabinet-designer '));
 
   // Group the reviewed SVG's painter-order geometry without changing any
@@ -146,6 +141,45 @@
       depthValues.set(section,value);
       section.style.setProperty('--cinema-depth-y', `${value}px`);
     }
+  }
+
+  /* IDEARE_JOURNEY_SCROLL_20261208 — scroll position owns the journey's content only.
+     The fixed grid is painted by CSS and clipped to the untransformed chapter. */
+  let journeyNode=null, journeyKey='';
+  function clearJourney() {
+    if (journeyNode) {
+      journeyNode.removeAttribute('data-pj-scroll');
+      journeyNode.style.removeProperty('--pj-scroll-alpha');
+      journeyNode.style.removeProperty('--pj-scroll-y');
+    }
+    journeyNode=null; journeyKey='';
+  }
+  function updateJourney() {
+    if (!isHomepage || reduce.matches) { clearJourney(); return; }
+    const section=main.querySelector(':scope > #project-journey.pj-section');
+    if (!section || !section.querySelector('.pj-shell')) { clearJourney(); return; }
+    if (journeyNode!==section) { clearJourney(); journeyNode=section; }
+    // Read the section, never the animated shell. This prevents feedback/drift.
+    const rect=section.getBoundingClientRect();
+    const top=clamp(header?.getBoundingClientRect().bottom || 0,0,innerHeight);
+    const view=Math.max(1,innerHeight-top);
+    const ratio=clamp((Math.min(rect.bottom,innerHeight)-Math.max(rect.top,top))/Math.max(1,Math.min(rect.height,view)),0,1);
+    // A tall mobile chapter remains fully readable while filling the viewport.
+    // Signed displacement is determined by WHICH edge is entering/exiting,
+    // not by a one-shot direction flag. Reversing the wheel reverses the pose.
+    const below=clamp((rect.top-top)/view,0,1);
+    const above=clamp((innerHeight-rect.bottom)/view,0,1);
+    const displacement=(below-above)*(1-smooth((ratio-.08)/.74));
+    const active=document.activeElement;
+    const keyboard=Boolean(active && section.contains(active) && active.matches(':focus-visible'));
+    const alpha=keyboard ? 1 : smooth((ratio-.045)/.775);
+    const offset=keyboard ? 0 : displacement*(phone.matches?30:72);
+    const key=alpha.toFixed(3)+'|'+offset.toFixed(2);
+    if (key===journeyKey) return;
+    journeyKey=key;
+    section.style.setProperty('--pj-scroll-alpha',alpha.toFixed(3));
+    section.style.setProperty('--pj-scroll-y',offset.toFixed(2)+'px');
+    section.setAttribute('data-pj-scroll','');
   }
 
   // Reuse the same frame scheduler; never move the card or its click target.
@@ -336,7 +370,7 @@
     const dt = lastFrame ? clamp(t-lastFrame,1,50) : 16.7;
     lastFrame=t;
     if (scanDirty) { scanDirty=false; scan(); scrollDirty=true; }
-    if (scrollDirty) { scrollDirty=false; measure(); updateHero(); updateDepth(); tiltDirty=true; }
+    if (scrollDirty) { scrollDirty=false; measure(); updateHero(); updateDepth(); updateJourney(); tiltDirty=true; }
     if (tiltDirty) { tiltDirty=false; updateStudioTilt(); }
     if (advance(dt)) schedule(); else lastFrame=0;
   }
@@ -370,7 +404,7 @@
   }
   function reset() {
     for (const r of records.values()) clearEntrance(r);
-    records.clear(); clearHero(); clearDepth(); studioPointer=null; clearStudioTilt();
+    records.clear(); clearHero(); clearDepth(); clearJourney(); studioPointer=null; clearStudioTilt();
   }
   function listen(query, fn) { if (query.addEventListener) query.addEventListener('change',fn); else query.addListener?.(fn); }
   listen(reduce, configure);

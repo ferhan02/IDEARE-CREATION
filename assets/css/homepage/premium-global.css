@@ -272,3 +272,53 @@ html[data-ideare-page="home"][data-theme][data-ideare-page] body :is(.site-heade
   html[data-ideare-page="home"][data-theme][data-ideare-page] body main > :is(#services-overview,#project-journey,#cabinet-designer),
   html[data-ideare-page="home"][data-theme][data-ideare-page] body #cabinet-designer .hc-home-card {background-image:none!important;}
 }
+
+
+/* IDEARE_JOURNEY_SCROLL_20261208
+   A stationary viewport-sized painting, masked by the normal-flow chapter.
+   The sections before and after it reveal/cover the grid at their real edges. */
+@supports (clip-path: inset(0)) {
+  html[data-ideare-page="home"][data-theme] body main > #project-journey.pj-section {
+    position:relative;isolation:isolate;clip-path:inset(0);
+    background-color:var(--pj-bg,var(--bg));background-image:none!important;
+  }
+  html[data-ideare-page="home"][data-theme] body main > #project-journey.pj-section::before {
+    content:"";position:fixed;inset:0;z-index:-1;opacity:1;pointer-events:none;
+    background-color:var(--pj-bg,var(--bg));
+    --pj-grid-ink:rgba(201,170,140,.12);
+    --pj-grid-ink:color-mix(in srgb,var(--pj-line) 25%,transparent);
+    background-image:linear-gradient(90deg,var(--pj-grid-ink) 1px,transparent 1px),
+      linear-gradient(180deg,var(--pj-bg) 0%,transparent 12%,transparent 88%,var(--pj-bg) 100%),
+      var(--premium-grain,none),radial-gradient(ellipse at 50% 50%,var(--premium-panel-wash,transparent),transparent 75%);
+    background-size:12.5% 100%,100% 100%,96px 96px,100% 100%;
+    background-position:0 0,center,0 0,center;
+    background-repeat:repeat-x,no-repeat,repeat,no-repeat;
+    transform:none;animation:none!important;
+  }
+}
+/* Animate the content layer, not the grid, section geometry or scroll position. */
+html[data-ideare-page="home"] body main > #project-journey.pj-section .pj-shell {
+  position:relative;z-index:1;
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-ideare-page="home"] body main > #project-journey.pj-section[data-pj-scroll] .pj-shell {
+    opacity:var(--pj-scroll-alpha,1);
+    transform:translate3d(0,var(--pj-scroll-y,0px),0);
+    transition:none;
+  }
+  html[data-ideare-page="home"] body main > #project-journey.pj-section[data-pj-scroll] .pj-step {
+    animation:none!important;
+  }
+  html[data-ideare-page="home"] body main > #project-journey.pj-section[data-pj-scroll]:has(:focus-visible) .pj-shell {
+    opacity:1!important;transform:none!important;
+  }
+}
+@media (prefers-reduced-motion:reduce),print,(forced-colors:active) {
+  html[data-ideare-page="home"] body main > #project-journey.pj-section .pj-shell {
+    opacity:1!important;transform:none!important;transition:none!important;
+  }
+}
+@media print,(forced-colors:active) {
+  html[data-ideare-page="home"][data-theme] body main > #project-journey.pj-section {clip-path:none;}
+  html[data-ideare-page="home"][data-theme] body main > #project-journey.pj-section::before {display:none;}
+}
