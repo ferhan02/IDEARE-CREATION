@@ -1,7 +1,7 @@
 <?php
 /** IDEARE | Services: four customer-facing chapters. */
 $pageTitle = 'Services | IDEARE Creation';
-$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/pages/services-premium.css?v=20261208-four1', 'assets/css/homepage/premium-cinematic.css?v=20261208-studio-share1', 'assets/css/homepage/premium-architecture.css?v=20261208-studio-share1', 'assets/css/pages/services-studio.css?v=20261208-studio-share1', 'assets/css/pages/services-contact-reference.css?v=20261208-contact1'];
+$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/pages/services-premium.css?v=20261208-hero-tint1', 'assets/css/homepage/premium-cinematic.css?v=20261208-studio-share1', 'assets/css/homepage/premium-architecture.css?v=20261208-studio-share1', 'assets/css/pages/services-studio.css?v=20261208-studio-share1', 'assets/css/pages/services-contact-reference.css?v=20261208-contact1'];
 $pageScripts = ['assets/js/pages/section-chapters.js?v=20261204-chapters1', 'assets/js/pages/services-four.js?v=20261208-four1', 'assets/js/pages/homepage.js?v=20261208-studio-share1'];
 require __DIR__ . '/../../includes/customer/header.php';
 $h = static fn ($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
@@ -39,7 +39,7 @@ $choice = $choices[$selected];
       <p>Thoughtful design, practical construction and carefully considered finishes. Bring your ideas together with one team.</p>
       <div class="sp-actions"><a class="sp-button sp-primary" href="#services-overview">Explore our expertise <span aria-hidden="true">↓</span></a><a class="sp-button" href="<?= $h($contactUrl) ?>">Discuss your project ↗</a></div>
     </div>
-    <div class="sp-hero-foot sp-wrap"><span>Design · Build · Refine</span><a href="#services-overview">Discover what we do ↓</a></div>
+    <div class="sp-hero-foot sp-wrap"><span>Design · Build · Refine</span></div>
   </section>
 
   <section class="service-story ideare-services-grid" id="services-overview" data-services-cards aria-labelledby="service-story-heading">
@@ -70,7 +70,7 @@ $choice = $choices[$selected];
           <button type="button" class="sx-choice<?= $key === $selected ? ' is-selected' : '' ?>" data-sx-choice="<?= $h($key) ?>" aria-pressed="<?= $key === $selected ? 'true' : 'false' ?>"><svg class="sx-choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $choiceIcons[$key] ?? '' ?></svg><strong><?= $h($item['label']) ?></strong><small><?= $h($item['hint']) ?></small></button>
           <?php endforeach; ?>
         </div>
-        <aside class="sx-guidance-result" aria-live="polite" aria-atomic="true"><p class="sx-mini-label">SUGGESTED STARTING POINT</p><h3 data-sx-result-title><?= $h($choice['title']) ?></h3><p data-sx-result-copy><?= $h($choice['copy']) ?></p><div class="sx-result-actions"><a data-sx-result-primary class="sx-btn sx-btn-primary" href="<?= $h($choice['primary'][1]) ?>"><?= $h($choice['primary'][0]) ?> <span aria-hidden="true">↗</span></a><a data-sx-result-secondary class="sx-btn sx-btn-quiet" href="<?= $h($choice['secondary'][1]) ?>"><?= $h($choice['secondary'][0]) ?> <span aria-hidden="true">↗</span></a></div></aside>
+        <aside class="sx-guidance-result" aria-live="polite" aria-atomic="true"><h3 data-sx-result-title><?= $h($choice['title']) ?></h3><p data-sx-result-copy><?= $h($choice['copy']) ?></p><div class="sx-result-actions"><a data-sx-result-primary class="sx-btn sx-btn-primary" href="<?= $h($choice['primary'][1]) ?>"><?= $h($choice['primary'][0]) ?> <span aria-hidden="true">↗</span></a><a data-sx-result-secondary class="sx-btn sx-btn-quiet" href="<?= $h($choice['secondary'][1]) ?>"><?= $h($choice['secondary'][0]) ?> <span aria-hidden="true">↗</span></a></div></aside>
       </div>
       <div class="sx-guidance-visual">
         <?php $ideareStudioEmbedded = true; require __DIR__ . '/../../home-configurator/homepage-section.php'; unset($ideareStudioEmbedded, $ideareStudioTag, $ideareStudioPrefix); ?>
