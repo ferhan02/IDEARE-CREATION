@@ -24,8 +24,8 @@ $pageStyles[] = 'assets/css/pages/about-backgrounds.css?v=a7e0f70049c5';
 $pageStyles[] = 'assets/css/pages/about-story-values-backgrounds.css?v=1cca6bb9cb17';
 $pageStyles[] = 'assets/css/pages/about-story-revamp.css?v=20261208-heritage1';
 $pageScripts[] = 'assets/js/pages/about-story-revamp.js?v=20261208-heritage1';
-$pageStyles[] = 'assets/css/pages/about-replay.css?v=20261208-phase1';
-$pageScripts[] = 'assets/js/pages/about-replay.js?v=20261208-phase1';
+$pageStyles[] = 'assets/css/pages/about-replay.css?v=20261208-phase2';
+$pageScripts[] = 'assets/js/pages/about-replay.js?v=20261208-phase2';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {

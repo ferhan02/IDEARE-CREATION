@@ -22,3 +22,76 @@ html[data-ideare-page="about"] body main.ae-page[data-about-replay] >
     opacity:1!important;translate:none!important;animation:none!important;
   }
 }
+
+/* IDEARE Phase 2: cinematic layer, masked lines, SVG drawing, portfolio and
+   CTA refinements. All selectors explicitly exclude the separate Story chapter. */
+html[data-ideare-page="about"] main.ae-page[data-about-replay="phase2"] > :is(#about,#connect) > .ae-cinema-background {
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:inherit;background-position:inherit;background-size:inherit;
+  background-repeat:inherit;background-color:inherit;transform-origin:70% 50%;
+  display:none;
+}
+html[data-ideare-page="about"] main.ae-page[data-about-replay="phase2"] > :is(#about,#connect) > .ae-cinema-background[data-about-replay-target] {display:block;}
+html[data-ideare-page="about"] main.ae-page[data-about-replay="phase2"] > :is(#about,#connect) .ae-cinema-line {
+  /* Keep original inline typography, explicit line breaks and natural wrapping. */
+  display:inline-block;max-width:100%;vertical-align:top;
+}
+/* Draw dividers in their original border slots (without changing geometry). */
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list li[data-about-cinema-rule] {
+  position:relative;border-inline-start-color:transparent;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list li[data-about-cinema-rule]::before {
+  content:"";position:absolute;pointer-events:none;inset-block:0;inset-inline-start:-1px;width:1px;
+  background:var(--values-line);transform-origin:top;transform:scaleY(var(--about-cinema-rule,1));
+}
+@media(max-width:700px){
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list li[data-about-cinema-rule] {border-top-color:transparent;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #our-values .ae-reference-values-list li[data-about-cinema-rule]::before {inset: -1px 0 auto;width:auto;height:1px;transform-origin:left;transform:scaleX(var(--about-cinema-rule,1));}
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #credentials :is(.ae-credentials-company > div,.ic-item,.ic-disclaimer)[data-about-cinema-rule] {position:relative;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #credentials .ae-credentials-company > div[data-about-cinema-rule] {border-bottom-color:transparent;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #credentials :is(.ic-item,.ic-disclaimer)[data-about-cinema-rule] {border-top-color:transparent;}
+html[data-theme][data-ideare-page="about"] body main.ae-page #credentials :is(.ae-credentials-company > div,.ic-item,.ic-disclaimer)[data-about-cinema-rule]::after {
+  content:"";position:absolute;inset: -1px 0 auto;height:1px;pointer-events:none;
+  background:var(--cred-line);transform-origin:left;transform:scaleX(var(--about-cinema-rule,1));
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page #credentials .ae-credentials-company > div[data-about-cinema-rule]::after {inset:auto 0 -1px;}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-ideare-page="about"] #our-values .ae-value-icon svg {transition:transform .32s cubic-bezier(.22,.8,.22,1);}
+  @media(hover:hover) and (pointer:fine){
+    html[data-ideare-page="about"] #our-values .ae-reference-values-list li:hover .ae-value-icon svg {transform:scale(1.075);}
+    html[data-ideare-page="about"] #portfolio .portfolio-viewport:not(.is-gallery-dragging) .portfolio-project:hover .portfolio-project-image {transform:scale(1.045);}
+  }
+  html[data-ideare-page="about"] #portfolio .portfolio-project-image {transition:transform .6s cubic-bezier(.22,.8,.22,1),filter .4s ease;}
+  /* Modal transitions only; existing focus, inert, body scroll lock and wheel logic are unchanged. */
+  html[data-ideare-page="about"] body .portfolio-modal {transition:opacity .32s ease,visibility .32s ease;}
+  html[data-ideare-page="about"] body .portfolio-modal .portfolio-modal-panel {transition:transform .48s cubic-bezier(.22,.8,.22,1);}
+  html[data-ideare-page="about"] body .portfolio-modal:not(.is-open) .portfolio-modal-panel {transform:translateY(14px) scale(.97);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-actions :is(.ae-button,.ae-link) {
+    background-image:linear-gradient(#f0d5b6,#f0d5b6)!important;
+    background-size:0 100%!important;background-repeat:no-repeat!important;background-position:left center!important;
+    transition:background-size .30s cubic-bezier(.22,.8,.22,1),color .30s ease,border-color .30s ease!important;
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-actions :is(.ae-button,.ae-link):is(:hover,:focus-visible) {
+    background-size:100% 100%!important;color:#241b15!important;border-color:#f0d5b6!important;
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-actions a > span {transition:transform .30s cubic-bezier(.22,.8,.22,1);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page #connect .ae-actions a:is(:hover,:focus-visible) > span {transform:translate(3px,-3px);}
+  html[data-ideare-page="about"] #credentials .ae-credentials-top > span {display:inline-block;transition:transform .3s cubic-bezier(.22,.8,.22,1);}
+  html[data-ideare-page="about"] #credentials .ae-credentials-top:is(:hover,:focus-visible) > span {transform:translateY(-3px);}
+}
+@media(prefers-reduced-motion:reduce),print,(forced-colors:active) {
+  html[data-ideare-page="about"] main.ae-page[data-about-replay="phase2"] > :is(#about,#connect) > .ae-cinema-background {display:none!important;}
+  html[data-ideare-page="about"] main.ae-page[data-about-replay="phase2"] > :is(#about,#connect) .ae-cinema-line {clip-path:none!important;}
+}
+/* A clipped child creates its own paint layer. Give each headline line the
+   original ivory-to-champagne text gradient so it remains visible while masked. */
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+  @media screen and (forced-colors:none) {
+    html[data-theme="dark"][data-ideare-page="about"] body main.ae-page[data-about-replay="phase2"] > :is(#about,#connect) .ae-cinema-line {
+      background-image:linear-gradient(110deg,#fff8ef 0%,#eee3d5 45%,#d4b69a 100%);
+      background-clip:text;-webkit-background-clip:text;
+      color:transparent;-webkit-text-fill-color:transparent;
+    }
+  }
+}
