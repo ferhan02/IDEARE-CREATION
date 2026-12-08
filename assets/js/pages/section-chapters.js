@@ -12,7 +12,11 @@
   const header = document.querySelector('.site-header');
   const desktop = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const enabled = () => desktop.matches && !reduced.matches;
+  // IDEARE_SERVICES_WHEEL_20261208: actual wheel input on desktop Services
+  // also works on hybrid/touchscreen laptops. Touch swipes stay native.
+  const servicesPage = page === 'services' && main.classList.contains('sp-four');
+  const servicesDesktop = matchMedia('(min-width: 1200px)');
+  const enabled = () => !reduced.matches && (desktop.matches || (servicesPage && servicesDesktop.matches));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const maxY = () => Math.max(0, root.scrollHeight - window.innerHeight);
   const headerHeight = () => header ? Math.ceil(header.getBoundingClientRect().height) : 0;
@@ -25,7 +29,10 @@
   // add interior landings so a short wheel gesture cannot skip unread content.
   function stops() {
     const limit = maxY(), h = headerHeight(), view = usable();
-    let sections = [...main.children].filter(el => el.matches('section'));
+    // Only the four outer Services chapters are wheel destinations. The
+    // embedded designer, cards and other nested elements are not chapters.
+    const serviceChapters = '#services-hero,#services-overview,#services-guidance,#services-contact';
+    let sections = [...main.children].filter(el => el.matches(servicesPage ? `section:is(${serviceChapters})` : 'section'));
     // Inspiration detail is mounted inside #ci-app after the initial response.
     if (!sections.length) sections = [...main.querySelectorAll(':scope > #ci-app > section')];
     sections = sections.filter(el => !el.hidden && el.getClientRects().length && el.getBoundingClientRect().height > 1);
@@ -37,7 +44,10 @@
       const start = clamp(top - h, 0, limit);
       const end = clamp(top + rect.height - window.innerHeight, start, limit);
       points.push(start);
-      if (end - start > 24) {
+      // Small responsive height differences should not create an extra
+      // near-identical wheel landing. Longer chapters still get interior stops.
+      const extra = servicesPage && servicesDesktop.matches ? Math.min(60,Math.max(24,view*.08)) : 24;
+      if (end - start > extra) {
         const n = Math.ceil((end - start) / (view * .84));
         for (let i = 1; i <= n; i++) points.push(start + (end - start) * i / n);
       }
@@ -63,7 +73,12 @@
     while (el && el !== document.body && el !== root) {
       if (el.matches(exclusions)) return true;
       const style = getComputedStyle(el);
-      if (/(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 4) return true;
+      // These Services wrappers are presentation surfaces, not independently
+      // scrollable widgets. Decorative hover/animation overflow must not
+      // steal the wheel from the page. Explicit data-scroll-native, form
+      // controls, dialogs and real inner scrollers above/below remain exempt.
+      const presentation = servicesPage && (el === main || el.matches('.service-card,.service-card-media,.service-card-body,.hc-home-card,.hc-home-art'));
+      if (!presentation && /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 4) return true;
       el = el.parentElement;
     }
     return false;
@@ -174,7 +189,7 @@
   window.addEventListener('popstate', cancel);
   window.addEventListener('hashchange', cancel);
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
-  for (const query of [desktop,reduced]) {
+  for (const query of [desktop,servicesDesktop,reduced]) {
     if (query.addEventListener) query.addEventListener('change', cancel);
     else if (query.addListener) query.addListener(cancel);
   }
