@@ -25,7 +25,9 @@ const ambient={
   'modern-tropical':'105,132,93','muji':'166,140,105','organic-modern':'126,139,101',
   'scandinavian':'157,151,137','wabi-sabi':'146,115,88'
 };
-let pos=0,target=0,last=0,until=performance.now()+1600,drag=null,blocked=false;
+/* IDEARE_ORBIT_QUICK_RESUME_20261208 */
+const resumeDelay=450, viewDelay=300, wheelIdleDelay=120;
+let pos=0,target=0,last=0,until=performance.now()+viewDelay,drag=null,blocked=false;
 let playing=true,visible=typeof IntersectionObserver!=='function',suspended=false;
 let width=0,cw=0,spacing=1,active=-1,raf=0,wakeTimer=0,wheelTimer=0,dirty=true,wheelBase=null,wheelSum=0;
 const images=cards.map(a=>a.querySelector('.ci-orbit-image img'));
@@ -43,7 +45,7 @@ const now=()=>performance.now();
 function cancelWheel(){clearTimeout(wheelTimer);wheelTimer=0;wheelBase=null;wheelSum=0;}
 function sleep(){if(raf)cancelAnimationFrame(raf);raf=0;clearTimeout(wakeTimer);wakeTimer=0;last=0;frame.removeAttribute('data-orbit-moving');}
 function wake(){clearTimeout(wakeTimer);wakeTimer=0;if(!visible||document.hidden||suspended||raf)return;raf=requestAnimationFrame(tick);}
-function pause(ms=3200){until=now()+ms;wake();}
+function pause(ms=resumeDelay){until=now()+ms;wake();}
 function updatePlay(){const enabled=n>1&&!reduced.matches;buttons[0].disabled=buttons[1].disabled=n<2;buttons[2].disabled=!enabled;buttons[2].textContent=enabled&&playing?'Ⅱ':'▶';buttons[2].setAttribute('aria-label',!enabled?'Automatic rotation unavailable':playing?'Pause rotation':'Resume rotation');}
 function size(){
   width=frame.clientWidth;
@@ -132,6 +134,8 @@ frame.addEventListener('wheel',e=>{
   const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   if(!d)return;
   e.preventDefault();e.stopPropagation();
+  // Wheel input is a pointer interaction, not a keyboard reading session.
+  keyboardFocus=false;
   const pixels=d*(e.deltaMode===1?16:e.deltaMode===2?width:1);
   if(wheelBase===null){wheelBase=Math.round(target);wheelSum=0;}
   const increment=clamp(pixels/(spacing*1.18),-1.1,1.1);
@@ -139,7 +143,7 @@ frame.addEventListener('wheel',e=>{
   clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{
     if(Math.round(target)===wheelBase&&Math.abs(wheelSum)>.12)target=wheelBase+Math.sign(wheelSum);
     settle();
-  },150);pause();
+  },wheelIdleDelay);pause();
 },{passive:false});
 frame.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.isPrimary===false||drag||e.target.closest?.('button')||n<2)return;
@@ -193,10 +197,10 @@ mount.addEventListener('pointerdown',()=>{keyboardFocus=false;},{capture:true,pa
 function stopOffscreen(){if(drag)cancel({pointerId:drag.id});cancelWheel();target=Math.round(target);pos=target;dirty=true;title.getAnimations?.().forEach(a=>a.cancel());sleep();}
 if(typeof ResizeObserver==='function')new ResizeObserver(size).observe(frame);
 else window.addEventListener('resize',size,{passive:true});
-if(typeof IntersectionObserver==='function')new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible){dirty=true;pause(1600);}else stopOffscreen();},{threshold:0}).observe(frame);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopOffscreen();else {dirty=true;pause(1600);}});
+if(typeof IntersectionObserver==='function')new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible){dirty=true;pause(viewDelay);}else stopOffscreen();},{threshold:0}).observe(frame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopOffscreen();else {dirty=true;pause(viewDelay);}});
 window.addEventListener('pagehide',()=>{suspended=true;stopOffscreen();});
-window.addEventListener('pageshow',()=>{suspended=false;size();pause(1600);});
+window.addEventListener('pageshow',()=>{suspended=false;size();pause(viewDelay);});
 function motionChanged(){if(drag)cancel({pointerId:drag.id});cancelWheel();target=Math.round(pos);if(reduced.matches){pos=target;title.getAnimations?.().forEach(a=>a.cancel());}dirty=true;updatePlay();pause();}
 if(reduced.addEventListener)reduced.addEventListener('change',motionChanged);else if(reduced.addListener)reduced.addListener(motionChanged);
 updatePlay();size();wake();
