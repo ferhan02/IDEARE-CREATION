@@ -96,6 +96,23 @@ foreach (['Design & Build', 'Property'] as $group) {
             </div>
             </div>
     </section>
+    <section id="portfolio" class="ae-chapter ae-portfolio home-section" aria-labelledby="portfolio-heading" data-portfolio-gallery>
+        <div class="ae-wrap ae-fallback">
+            <p class="ae-kicker">Selected works</p><h2 id="portfolio-heading" class="ae-display">Spaces made memorable.</h2>
+            <p>Explore our project collection.</p>
+            <div class="ae-fallback-track" aria-label="Project photographs" data-scroll-native>
+                <?php foreach ($aeFallback as $item): ?>
+                    <a href="<?= $aeImage($item['image']) ?>" target="_blank" rel="noopener"><img src="<?= $aeImage($item['image']) ?>" alt="" loading="lazy" decoding="async"><span><?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?></span></a>
+                <?php endforeach; ?>
+            </div>
+            <?php if (!$aeFallback): ?><p>Project photographs are being prepared.</p><?php endif; ?>
+        </div>
+    </section>
+    <section id="connect" class="ae-chapter ae-connect" aria-labelledby="ae-connect-title">
+        <div class="ae-wrap ae-connect-grid">
+            <div><p class="ae-kicker" data-ae-reveal>Build with IDEARE</p><h2 id="ae-connect-title" class="ae-display" data-ae-reveal>Let's build something<br><em>that belongs to you.</em></h2><p class="ae-lead" data-ae-reveal>From the first conversation to the finished space, let's bring your ideas to life.</p><div class="ae-actions" data-ae-reveal><a class="ae-button" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Discuss your project <span aria-hidden="true">↗</span></a><a class="ae-link" href="<?= $aeRoot ?>pages/where-we-are.php">Visit us <span aria-hidden="true">↗</span></a></div></div>
+        </div>
+    </section>
     <section id="credentials" class="ae-chapter ae-credentials ae-reference-credentials" aria-labelledby="ae-credentials-title">
         <div class="ae-wrap ae-reference-credentials-wrap">
             <div class="ae-credentials-meta" data-ae-reveal>
@@ -114,23 +131,6 @@ foreach (['Design & Build', 'Property'] as $group) {
             </header>
             <?php /* IDEARE CREDENTIALS V1 */ require __DIR__.'/../../includes/customer/credentials.php'; ?>
             <a class="ae-credentials-top" href="#about" data-ae-reveal>Return to top <span aria-hidden="true">↑</span></a>
-        </div>
-    </section>
-    <section id="portfolio" class="ae-chapter ae-portfolio home-section" aria-labelledby="portfolio-heading" data-portfolio-gallery>
-        <div class="ae-wrap ae-fallback">
-            <p class="ae-kicker">Selected works</p><h2 id="portfolio-heading" class="ae-display">Spaces made memorable.</h2>
-            <p>Explore our project collection.</p>
-            <div class="ae-fallback-track" aria-label="Project photographs" data-scroll-native>
-                <?php foreach ($aeFallback as $item): ?>
-                    <a href="<?= $aeImage($item['image']) ?>" target="_blank" rel="noopener"><img src="<?= $aeImage($item['image']) ?>" alt="" loading="lazy" decoding="async"><span><?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?></span></a>
-                <?php endforeach; ?>
-            </div>
-            <?php if (!$aeFallback): ?><p>Project photographs are being prepared.</p><?php endif; ?>
-        </div>
-    </section>
-    <section id="connect" class="ae-chapter ae-connect" aria-labelledby="ae-connect-title">
-        <div class="ae-wrap ae-connect-grid">
-            <div><p class="ae-kicker" data-ae-reveal>Build with IDEARE</p><h2 id="ae-connect-title" class="ae-display" data-ae-reveal>Let's build something<br><em>that belongs to you.</em></h2><p class="ae-lead" data-ae-reveal>From the first conversation to the finished space, let's bring your ideas to life.</p><div class="ae-actions" data-ae-reveal><a class="ae-button" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.">Discuss your project <span aria-hidden="true">↗</span></a><a class="ae-link" href="<?= $aeRoot ?>pages/where-we-are.php">Visit us <span aria-hidden="true">↗</span></a></div></div>
         </div>
     </section>
 </main>

@@ -195,7 +195,7 @@ $customerRoot = $customerRoot ?? (
   <?php if (($idearePage ?? '') === 'about'): ?>
   <!-- IDEARE ABOUT STICKY NAV V1 -->
   <nav class="ae-header-nav" aria-label="About page chapters">
-        <a href="#about" data-ae-nav aria-current="location">About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-values" data-ae-nav>Our values</a><a href="#credentials" data-ae-nav>Credentials</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a>
+        <a href="#about" data-ae-nav aria-current="location">About us</a><a href="#our-story" data-ae-nav>Our story</a><a href="#our-values" data-ae-nav>Our values</a><a href="#portfolio" data-ae-nav>Selected works</a><a href="#connect" data-ae-nav>Connect</a><a href="#credentials" data-ae-nav>Credentials</a>
     </nav>
   <?php endif; ?>
 </header>

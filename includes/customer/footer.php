@@ -128,4 +128,5 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <?php if (!in_array(($idearePage ?? ''), ['designer', 'home-configurator'], true)): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/expanded-footer.css?v=20261208-footer1">
 <?php endif; ?>
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/section-labels.css?v=20261208-labels1">
 </body></html>

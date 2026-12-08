@@ -1,0 +1,43 @@
+/* IDEARE | Consistent editorial section names.
+   Reference: About IDEARE (.ae-reference-hero .ae-kicker).
+   Only existing section labels: no card labels, navigation, main headings,
+   body copy, visibility, colour, or animation changes. */
+html[data-ideare-page] {
+  --ideare-section-label-size: 15px;
+  --ideare-section-label-weight: 650;
+  --ideare-section-label-tracking: .24em;
+  --ideare-section-label-leading: 1.4;
+}
+html[data-ideare-page][data-theme] body main:is(.ae-page,.ideare-about-page) > section .ae-kicker,
+html[data-ideare-page="home"][data-theme] body main > section :is(.home-hero-kicker,.sx-overline,.pj-overline,.hc-studio-kicker,.ci-kicker,.eh-overline,.studio-eyebrow,.service-story-eyebrow,.portfolio-kicker,.portfolio-exhibition-kicker),
+html[data-ideare-page="home"][data-theme] body main > :is(#inspiration,#materials-overview) .eyebrow,
+html[data-ideare-page="services"][data-theme] body main.sp-four > section :is(.sp-kicker,.service-story-eyebrow,.sx-overline,.hc-studio-kicker),
+html:is([data-ideare-page="home"],[data-ideare-page="services"])[data-theme] body main #cabinet-designer .hc-studio-kicker,
+html[data-ideare-page="about"][data-theme] body main.ae-page > #portfolio :is(.portfolio-kicker,.portfolio-exhibition-kicker),
+html[data-ideare-page="portfolio"][data-theme] body main :is(.portfolio-kicker,.portfolio-exhibition-kicker),
+html[data-ideare-page="location"][data-theme] body main.visit-page .visit-info > .eyebrow {
+  font-family: var(--font-body, "Manrope", system-ui, sans-serif) !important;
+  font-size: var(--ideare-section-label-size) !important;
+  font-weight: var(--ideare-section-label-weight) !important;
+  font-style: normal !important;
+  font-variant: normal !important;
+  line-height: var(--ideare-section-label-leading) !important;
+  letter-spacing: var(--ideare-section-label-tracking) !important;
+  text-transform: uppercase !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* The inspiration detail is rendered into #ci-app asynchronously. */
+html[data-ideare-page][data-theme] body main #ci-app .ci-detail-eyebrow,
+html[data-ideare-page][data-theme] body main#ci-app .ci-detail-eyebrow {
+  font-family: var(--font-body, "Manrope", system-ui, sans-serif) !important;
+  font-size: var(--ideare-section-label-size) !important;
+  font-weight: var(--ideare-section-label-weight) !important;
+  font-style: normal !important;
+  font-variant: normal !important;
+  line-height: var(--ideare-section-label-leading) !important;
+  letter-spacing: var(--ideare-section-label-tracking) !important;
+  text-transform: uppercase !important;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
