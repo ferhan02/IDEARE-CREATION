@@ -930,3 +930,42 @@ html.ideare-viewport-lock,html.ideare-viewport-lock body{overflow:hidden!importa
 @media(max-height:450px){#hc .ideare-viewport-controls,#id3-app .ideare-viewport-controls{right:7px;gap:4px;width:36px;}#hc .ideare-viewport-controls button,#id3-app .ideare-viewport-controls button{width:36px;height:36px;}#hc .ideare-viewport-controls .ideare-zoom-pair button,#id3-app .ideare-viewport-controls .ideare-zoom-pair button{width:34px;height:34px;}}
 @media(prefers-reduced-motion:reduce){#hc .ideare-viewport-controls button,#id3-app .ideare-viewport-controls button{transition:none!important;}}
 @media print{#hc .ideare-viewport-controls,#id3-app .ideare-viewport-controls{display:none!important;}}
+
+/* IDEARE_CABINET_UNIFORM_20261208 */
+html[data-ideare-page="designer"] .id3-studio #catalog-bar.ideare-catalog-v5 {
+  display:flex!important;
+  flex-wrap:wrap;
+  align-items:stretch;
+  gap:4px;
+}
+html[data-ideare-page="designer"] .id3-studio #catalog-bar.ideare-catalog-v5 > button.ideare-catalog-category {
+  box-sizing:border-box;
+  flex:0 0 120px!important;
+  width:120px!important;
+  min-width:120px!important;
+  max-width:120px!important;
+  height:86px!important;
+  min-height:86px!important;
+  max-height:86px!important;
+  padding:5px!important;
+  overflow-wrap:anywhere;
+}
+html[data-ideare-page="designer"] .id3-studio #catalog-bar.ideare-catalog-v5 > button.ideare-catalog-category .ideare-catalog-icon {
+  flex-shrink:0;
+}
+@media(max-width:1220px) and (min-width:761px) {
+  html[data-ideare-page="designer"] .id3-studio #catalog-bar.ideare-catalog-v5 > button.ideare-catalog-category {
+    flex-basis:100px!important;width:100px!important;min-width:100px!important;max-width:100px!important;
+  }
+}
+@media(max-width:760px) {
+  html[data-ideare-page="designer"] .id3-studio #catalog-bar.ideare-catalog-v5 {
+    display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px;
+  }
+  html[data-ideare-page="designer"] .id3-studio #catalog-bar.ideare-catalog-v5 > button.ideare-catalog-category {
+    width:100%!important;min-width:0!important;max-width:none!important;
+    height:76px!important;min-height:76px!important;max-height:76px!important;
+  }
+}
+html[data-ideare-page="designer"] .id3-studio #catalog-bar [data-category-v5][hidden] {display:none!important;}
+#catalog-menu .ideare-room-browser {grid-template-columns:minmax(0,1fr);}
