@@ -1,0 +1,25 @@
+/* IDEARE: use the homepage satin gradient on About and Services.
+   Matches premium-global.css: #322820 -> #271f19, top to bottom.
+   Header geometry, links, chapter navigation and footer are unchanged. */
+html[data-theme][data-ideare-page]:is([data-ideare-page="about"], [data-ideare-page="services"]) body > header.site-header {
+  --ideare-header-gradient-top: #322820;
+  --ideare-header-gradient-bottom: #271f19;
+  background: linear-gradient(180deg, var(--ideare-header-gradient-top), var(--ideare-header-gradient-bottom)) no-repeat top center / 100% 100% var(--ideare-header-gradient-bottom) !important;
+  border-color: rgba(201,170,140,.30) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 3px 15px rgba(0,0,0,.10);
+}
+/* The About header includes a 44px chapter bar. Keep the gradient on the
+   primary row so its colour transition matches the homepage rather than
+   stretching the gradient across the additional navigation row. */
+html[data-theme][data-ideare-page="about"] body > header.site-header:has(> .ae-header-nav) {
+  background-size: 100% calc(100% - var(--ae-header-nav-min,44px)) !important;
+}
+@media (forced-colors: active) {
+  html[data-theme][data-ideare-page]:is([data-ideare-page="about"], [data-ideare-page="services"]) body > header.site-header {
+    background: Canvas !important;
+    border-color: CanvasText !important;
+    box-shadow: none;
+  }
+}
