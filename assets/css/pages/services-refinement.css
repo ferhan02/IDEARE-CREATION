@@ -1,0 +1,168 @@
+/* IDEARE_SERVICES_PHASE1 — visual refinement only.
+   Scope every change to Services; no shared CSS, JS or scroll-controller edits. */
+html[data-theme][data-ideare-page="services"] body main.sp-four {
+  --sp-edge:clamp(22px,5.3vw,92px);
+  --sp-frame:4px;
+  --sp-gold:#c9aa8c;
+  --sp-photo-ink:#fff6ea;
+  --sp-photo-muted:#f0e3d3;
+  --sp-cta-ink:#241b15;
+  --sp-serif:'Bodoni Moda','Tinos',Georgia,'Times New Roman',serif;
+  --sp-sans:var(--font-body,system-ui,-apple-system,'Segoe UI',sans-serif);
+  --sp-hover-gold:#e3c8ab;
+  --ideare-section-label-size:clamp(11px,.83vw,15px);
+  --ideare-section-label-tracking:.18em;
+  color-scheme:dark;
+}
+html[data-theme="light"][data-ideare-page="services"] body main.sp-four {color-scheme:light;}
+/* The same content edges for every chapter, including the photographic closing. */
+html[data-theme][data-ideare-page="services"] body main.sp-four > section > :is(.sp-wrap,.site-wrap),
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-contact-wrap {
+  width:min(1600px,calc(100% - var(--sp-edge)*2));max-width:none;margin-inline:auto;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four > section {
+  border-bottom-color:var(--line);min-width:0;
+}
+/* The shared footer registers this priority layer for italic titles. Override
+   within the SAME layer so primary phrases alone are italic on this page. */
+@layer ideare-reference-titles {
+  html[data-theme][data-ideare-page="services"] body main.sp-four.sp-page :is(#sp-title,#service-story-heading,#sx-guidance-title,#hc-studio-title,#sp-contact-title) {
+    font-family:var(--sp-serif)!important;font-weight:400!important;font-style:normal!important;
+    letter-spacing:-.028em!important;font-optical-sizing:auto!important;
+    background-image:none!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;
+  }
+  html[data-theme][data-ideare-page="services"] body main.sp-four.sp-page :is(#service-story-heading,#sx-guidance-title) > em {
+    font-family:inherit!important;font-weight:400!important;font-style:italic!important;
+    color:var(--accent)!important;-webkit-text-fill-color:currentColor!important;letter-spacing:inherit!important;
+  }
+  html[data-theme][data-ideare-page="services"] body main.sp-four.sp-page :is(#sp-title,#sp-contact-title) {
+    color:var(--sp-photo-ink)!important;text-shadow:0 2px 16px rgba(15,10,6,.22)!important;
+  }
+  html[data-theme][data-ideare-page="services"] body main.sp-four.sp-page :is(#sp-title,#sp-contact-title) > em {
+    font-family:inherit!important;font-weight:400!important;font-style:italic!important;
+    color:#e6cbb0!important;-webkit-text-fill-color:currentColor!important;letter-spacing:inherit!important;
+    text-shadow:inherit!important;
+  }
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview.ideare-services-grid .service-card .service-card-body h3,
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance :is(.sx-guidance-result h3,.hc-panel-copy h3) {
+    font-family:var(--sp-sans)!important;font-style:normal!important;font-weight:600!important;
+    letter-spacing:-.012em!important;font-variation-settings:normal!important;line-height:1.24!important;
+  }
+}
+/* HERO — preserve the requested dark tint and existing image. Keep the right
+   half slightly clearer so the architecture is still legible. */
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-hero .sp-hero-image::after {
+  background:linear-gradient(90deg,rgba(19,13,9,.94) 0%,rgba(19,13,9,.83) 29%,rgba(19,13,9,.66) 52%,rgba(19,13,9,.38) 100%),linear-gradient(0deg,rgba(15,11,8,.57),transparent 35%);
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-hero .sp-hero-image img {filter:sepia(.07) saturate(.94);object-position:62% center;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-hero #sp-title {
+  font-size:clamp(48px,min(7.5vw,12.7svh),120px)!important;line-height:1.02!important;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-hero .sp-kicker {color:#e6cbb0;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-hero .sp-hero-copy > p:not(.sp-kicker) {
+  color:var(--sp-photo-muted);font-size:clamp(15px,1.23vw,20px);line-height:1.62;max-width:48ch;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-hero .sp-hero-foot {color:var(--sp-photo-muted);border-color:rgba(230,203,176,.35);font-family:var(--sp-sans);letter-spacing:.13em;font-size:11px;}
+/* OVERVIEW — retain all ten cards, same order, no new numbering or descriptions. */
+html[data-theme][data-ideare-page="services"] body main.sp-four > #services-overview.ideare-services-grid {
+  background:var(--bg);color:var(--ink);gap:clamp(15px,2.5svh,27px);padding-block:clamp(24px,4svh,48px);
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-story-header .sp-intro {font-size:clamp(14px,1.05vw,17px);line-height:1.5;max-width:72ch;margin-top:8px;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-story-grid {gap:clamp(10px,1vw,18px);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview.ideare-services-grid .service-card {
+  border:1px solid rgba(208,181,154,.40);border-radius:var(--sp-frame);box-shadow:none;
+  padding:clamp(13px,1.15vw,22px);background-color:#3d3027;min-width:0;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview.ideare-services-grid .service-card::before {
+  background:linear-gradient(180deg,rgba(24,17,11,.04) 8%,rgba(24,17,11,.10) 36%,rgba(24,17,11,.58) 68%,rgba(20,14,10,.94) 100%);
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-card-media img {filter:sepia(.07) saturate(.94) contrast(1.025);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-card h3 {font-size:clamp(16px,1.35vw,23px)!important;overflow-wrap:normal;hyphens:none;}
+@media (hover:hover) and (pointer:fine) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview.ideare-services-grid .service-card:hover {border-color:var(--sp-gold);box-shadow:none;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview.ideare-services-grid .service-card:hover img {transform:scale(1.045);}
+}
+/* GUIDANCE — visually connect both halves without changing choices or links. */
+html[data-theme][data-ideare-page="services"] body main.sp-four > #services-guidance {background:var(--paper);color:var(--ink);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-guidance-split {align-items:center;gap:clamp(22px,3.4vw,54px);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-guidance-planning {gap:clamp(12px,2svh,22px);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-guidance-planning > header > p:last-child {font-size:clamp(14px,1vw,17px);color:var(--muted);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice {
+  background:var(--bg);color:var(--ink);border-color:var(--line)!important;border-radius:var(--sp-frame);
+  box-shadow:none!important;min-height:clamp(98px,13svh,140px);padding:clamp(12px,1.15vw,18px)!important;
+  gap:6px;transform:none;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice .sx-choice-icon {color:var(--accent);width:26px;height:26px;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice strong {font-family:var(--sp-sans);font-size:clamp(14px,1.12vw,19px);font-weight:650;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice small {font-size:12px;line-height:1.42;color:var(--muted);opacity:1;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice.is-selected {background:var(--sp-gold);color:var(--sp-cta-ink);border-color:var(--sp-gold)!important;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice.is-selected :is(small,.sx-choice-icon) {color:var(--sp-cta-ink);opacity:1;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice:not(.is-selected):hover {border-color:var(--accent)!important;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-guidance-result {
+  --ink:var(--sx-ink);--accent:var(--sx-accent);--ui-control-hover:var(--accent2);--ideare-control-border:var(--sx-line);
+  background:transparent;color:var(--sx-ink);border-top:1px solid var(--sx-line);padding:14px 0 0;gap:8px;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-guidance-result [data-sx-result-copy] {font-size:clamp(13px,.95vw,15px);color:var(--sx-muted);line-height:1.5;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-guidance-visual {border-color:var(--line);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance #cabinet-designer .hc-home-card {
+  --hc-panel-surface:var(--bg);--hc-line:var(--line);--hc-text:var(--ink);--hc-muted:var(--muted);--hc-accent:var(--accent);
+  background:var(--bg);border-color:var(--line);border-radius:var(--sp-frame);box-shadow:none;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance #cabinet-designer .hc-home-card:is(:hover,:focus-visible) {border-color:var(--accent);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance #cabinet-designer .hc-panel-copy p {font-size:clamp(12px,.86vw,14px);line-height:1.5;}
+/* CONTACT — existing dining photograph and three-line headline stay intact. */
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-contact-copy {width:auto;max-width:min(100%,720px);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact #sp-contact-title {font-size:clamp(36px,min(5.2vw,10.7svh),92px)!important;line-height:1.08!important;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-intro {color:var(--sp-photo-muted);font-size:clamp(15px,1.25vw,21px);line-height:1.6;}
+/* Shared CTA family. New animated fills are intentionally deferred. */
+html[data-theme][data-ideare-page="services"] body main.sp-four :is(#services-hero,#services-contact,#services-guidance) :is(.sp-button,.sx-result-actions .sx-btn) {
+  font-family:var(--sp-sans);font-size:clamp(13px,.93vw,16px);font-weight:650;letter-spacing:.015em;line-height:1.35;
+  min-height:46px;padding:12px clamp(15px,1.45vw,25px);border-radius:var(--sp-frame)!important;box-shadow:none!important;
+  max-width:100%;white-space:normal;text-align:center;transform:none;gap:9px;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four :is(#services-hero,#services-contact) .sp-button {background:rgba(25,18,13,.32);border-color:var(--sp-gold);color:var(--sp-photo-ink);}
+html[data-theme][data-ideare-page="services"] body main.sp-four :is(#services-hero,#services-contact,#services-guidance) :is(.sp-primary,.sx-btn-primary) {background:var(--sp-gold)!important;border-color:var(--sp-gold)!important;color:var(--sp-cta-ink)!important;}
+html[data-theme][data-ideare-page="services"] body main.sp-four :is(#services-hero,#services-contact,#services-guidance) :is(.sp-primary,.sx-btn-primary):hover {background:var(--sp-hover-gold)!important;border-color:var(--sp-hover-gold)!important;color:var(--sp-cta-ink)!important;}
+html[data-theme][data-ideare-page="services"] body main.sp-four :is(#services-hero,#services-contact) .sp-button:not(.sp-primary):hover {background:var(--sp-photo-ink);color:var(--sp-cta-ink);}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-result-actions .sx-btn-quiet {color:var(--sx-ink)!important;background:transparent!important;border-color:var(--sx-line)!important;}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-result-actions .sx-btn-quiet:hover {background:var(--accent2)!important;border-color:var(--sx-accent)!important;}
+html[data-theme][data-ideare-page="services"] body main.sp-four :is(.sp-button,.sx-choice,.sx-btn,.hc-home-card):focus-visible {outline:2px solid var(--accent);outline-offset:3px;}
+html[data-theme][data-ideare-page="services"] body main.sp-four :is(#services-hero,#services-contact) .sp-button:focus-visible {outline-color:var(--sp-photo-ink);}
+html[data-theme][data-ideare-page="services"] body main.sp-four .sp-actions {gap:12px;}
+@media(min-width:1200px) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-story-grid {grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(min-content,1fr));}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-card {min-height:clamp(150px,21svh,230px);}
+}
+@media(min-width:1200px) and (max-height:650px) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four > #services-overview.ideare-services-grid {padding-block:16px;gap:12px;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-card {min-height:138px;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice {min-height:92px;}
+}
+@media(max-width:1199px) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-card h3 {font-size:clamp(18px,2.2vw,24px)!important;}
+}
+@media(max-width:767px) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four {--sp-edge:20px;--sp-pad:32px;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-hero #sp-title {font-size:clamp(43px,11vw,76px)!important;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact #sp-contact-title {font-size:clamp(33px,8.4vw,60px)!important;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-card h3 {font-size:clamp(19px,5.2vw,25px)!important;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-overview .service-story-grid {gap:12px;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice {min-height:110px;}
+}
+@media(max-width:380px) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four {--sp-edge:16px;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice-list {grid-template-columns:minmax(0,1fr);}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-guidance .sx-choice {min-height:0;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four :is(#services-hero,#services-contact) .sp-actions {align-items:stretch;flex-direction:column;width:100%;}
+}
+@media(prefers-reduced-motion:reduce) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four :is(.sp-button,.sx-btn,.sx-choice,.service-card,.service-card img) {transition:none!important;transform:none!important;}
+}
+@media(forced-colors:active), print {
+  html[data-theme][data-ideare-page="services"] body main.sp-four {--sp-photo-ink:CanvasText;--sp-photo-muted:CanvasText;--sp-gold:ButtonFace;--sp-cta-ink:ButtonText;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four :is(.sp-hero-image img,.service-card-media img) {filter:none;}
+  @layer ideare-reference-titles {
+    html[data-theme][data-ideare-page="services"] body main.sp-four.sp-page :is(#sp-title,#sp-contact-title,#service-story-heading,#sx-guidance-title,#hc-studio-title),
+    html[data-theme][data-ideare-page="services"] body main.sp-four.sp-page :is(#sp-title,#sp-contact-title,#service-story-heading,#sx-guidance-title) > em {color:CanvasText!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;}
+  }
+}
