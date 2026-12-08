@@ -1,0 +1,105 @@
+/* Services closing chapter — supplied dining-room reference. Scoped to this section. */
+html[data-theme][data-ideare-page="services"] body main.sp-four > #services-contact.sp-close {
+  --contact-cream:#f8f2e7;
+  --contact-button:#e5d5c0;
+  isolation:isolate;
+  color:var(--contact-cream);
+  background:#30261e;
+  background-image:linear-gradient(90deg,rgba(19,14,10,.18),rgba(19,14,10,.08) 46%,transparent 68%),url('../../images/editorial-optimized/services-contact-dining.webp');
+  background-size:cover;
+  background-position:65% center;
+  background-repeat:no-repeat;
+  background-attachment:scroll;
+  text-align:left;
+  min-height:var(--sp-view);
+  justify-content:center;
+  padding-block:clamp(32px,5svh,60px) clamp(42px,9svh,96px);
+  border-bottom:1px solid rgba(245,225,200,.24);
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-contact-wrap {
+  width:89.4%;
+  max-width:none;
+  margin-inline:auto;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-contact-copy {
+  width:max-content;
+  max-width:100%;
+  min-width:0;
+  text-align:left;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact #sp-contact-title {
+  font-family:Georgia,'Times New Roman',serif!important;
+  font-weight:400!important;
+  font-style:normal!important;
+  font-size:clamp(37px,min(5.25vw,11svh),94px)!important;
+  line-height:1.11!important;
+  letter-spacing:-.025em;
+  color:var(--contact-cream)!important;
+  margin:0;
+  text-wrap:initial;
+  text-shadow:0 2px 12px #140f0a45;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact #sp-contact-title em {
+  font-family:inherit!important;
+  font-weight:inherit!important;
+  font-style:italic!important;
+  color:inherit!important;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-intro {
+  color:var(--contact-cream);
+  font-size:clamp(15px,1.65vw,25px);
+  line-height:1.45;
+  max-width:36ch;
+  margin:clamp(14px,2.3svh,24px) 0 0;
+  text-align:left;
+  text-shadow:0 1px 8px #140f0a75;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-actions {
+  justify-content:flex-start;
+  align-items:center;
+  gap:clamp(10px,1.8vw,28px);
+  margin-top:clamp(20px,4.1svh,44px);
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-button {
+  color:var(--contact-cream);
+  background:rgba(28,21,16,.26);
+  border:1px solid var(--contact-button);
+  border-radius:4px;
+  font-size:clamp(13px,1.27vw,19px);
+  font-weight:500;
+  min-height:46px;
+  padding:clamp(12px,1.1vw,19px) clamp(18px,2.6vw,42px);
+  gap:12px;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-button.sp-primary {
+  color:#292017;
+  background:var(--contact-button);
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-button:hover {
+  background:var(--contact-cream);
+  color:#292017;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-button svg {
+  width:1em;height:1em;flex:none;
+}
+html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-button:focus-visible {
+  outline:2px solid var(--contact-cream);outline-offset:4px;
+}
+@media(max-width:1100px) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four > #services-contact.sp-close {
+    background-image:linear-gradient(90deg,rgba(19,14,10,.54),rgba(19,14,10,.35) 55%,rgba(19,14,10,.05)),url('../../images/editorial-optimized/services-contact-dining.webp');
+  }
+}
+@media(max-width:767px) {
+  html[data-theme][data-ideare-page="services"] body main.sp-four > #services-contact.sp-close {
+    background-position:73% center;
+    background-image:linear-gradient(90deg,rgba(19,14,10,.75),rgba(19,14,10,.5)),url('../../images/editorial-optimized/services-contact-dining.webp');
+    padding-block:44px;
+  }
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact #sp-contact-title {
+    font-size:clamp(29px,8.2vw,54px)!important;
+  }
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-contact-desktop-break {display:none;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-actions {gap:10px;}
+  html[data-theme][data-ideare-page="services"] body main.sp-four #services-contact .sp-button {padding:12px 16px;}
+}

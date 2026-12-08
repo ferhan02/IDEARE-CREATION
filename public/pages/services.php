@@ -1,7 +1,7 @@
 <?php
 /** IDEARE | Services: four customer-facing chapters. */
 $pageTitle = 'Services | IDEARE Creation';
-$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/pages/services-premium.css?v=20261208-four1', 'assets/css/homepage/premium-cinematic.css?v=20261208-studio-share1', 'assets/css/homepage/premium-architecture.css?v=20261208-studio-share1', 'assets/css/pages/services-studio.css?v=20261208-studio-share1'];
+$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/pages/services-premium.css?v=20261208-four1', 'assets/css/homepage/premium-cinematic.css?v=20261208-studio-share1', 'assets/css/homepage/premium-architecture.css?v=20261208-studio-share1', 'assets/css/pages/services-studio.css?v=20261208-studio-share1', 'assets/css/pages/services-contact-reference.css?v=20261208-contact1'];
 $pageScripts = ['assets/js/pages/section-chapters.js?v=20261204-chapters1', 'assets/js/pages/services-four.js?v=20261208-four1', 'assets/js/pages/homepage.js?v=20261208-studio-share1'];
 require __DIR__ . '/../../includes/customer/header.php';
 $h = static fn ($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
@@ -78,7 +78,18 @@ $choice = $choices[$selected];
     </div>
   </section>
 
-  <section class="sp-section sp-close" id="services-contact" aria-labelledby="sp-contact-title"><div class="sp-wrap" data-sp-reveal><p class="sp-kicker">Let's work together</p><h2 id="sp-contact-title">Something beautiful<br>starts with <em>a conversation.</em></h2><p class="sp-intro">Tell us what you have in mind. We can explore the possibilities and discuss a suitable next step.</p><div class="sp-actions"><a class="sp-button sp-primary" href="<?= $h($contactUrl) ?>">Start a conversation ↗</a><a class="sp-button" href="<?= $h($portfolioUrl) ?>">Explore our portfolio ↗</a></div></div></section>
+  <section class="sp-section sp-close" id="services-contact" aria-labelledby="sp-contact-title">
+    <div class="sp-wrap sp-contact-wrap">
+      <div class="sp-contact-copy" data-sp-reveal>
+        <h2 id="sp-contact-title">Something beautiful<br>starts with a<br><em>conversation.</em></h2>
+        <p class="sp-intro">Share your ideas with us and let's bring<br class="sp-contact-desktop-break"> them to life together.</p>
+        <div class="sp-actions">
+          <a class="sp-button sp-primary" href="<?= $h($contactUrl) ?>">Start a conversation <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></a>
+          <a class="sp-button" href="<?= $h($portfolioUrl) ?>">Explore our portfolio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 <script type="application/json" id="sx-services-data"><?= json_encode(['choices'=>$choices], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
 <?php require __DIR__ . '/../../includes/customer/footer.php'; ?>
