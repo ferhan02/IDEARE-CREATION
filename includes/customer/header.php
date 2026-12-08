@@ -53,7 +53,7 @@ $customerRoot = $customerRoot ?? (
 <?php if (in_array($idearePage, ['designer','home-configurator'], true)): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/studio/design-studio-popups.css?v=20261127-popup1">
 <script defer src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/studio/design-studio.js?v=20261201-phase2"></script>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/studio/design-studio-spacing.css?v=20261208-header-stability1">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/studio/design-studio-spacing.css?v=20261208-cabinet-row2">
 <?php endif; ?>
 <?php if (in_array($idearePage, ['home', 'portfolio'], true)): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/portfolio/portfolio-showcase.css">
