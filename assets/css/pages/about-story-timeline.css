@@ -1,0 +1,87 @@
+/* IDEARE: reference-matched Our Story. Only this chapter is affected. */
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-timeline {
+  --story-ink:#fff5e7;
+  --story-copy:#f6ecdf;
+  --story-year:clamp(35px,min(3.45vw,8svh),68px);
+  --story-dot:clamp(12px,1.38vw,27px);
+  --story-marker-y:calc(var(--story-year)*.57);
+  --story-timeline-gap:clamp(28px,7svh,76px);
+  --story-marker-offset:clamp(38px,4.1vw,80px);
+  position:relative;isolation:isolate;display:flex;flex-direction:column;
+  align-items:stretch;justify-content:center;box-sizing:border-box;
+  min-height:calc(100vh - var(--ideare-chapter-header,115px));
+  min-height:calc(100svh - var(--ideare-chapter-header,115px));
+  height:auto;padding:clamp(32px,5svh,68px) 0;border:0;gap:0;
+  color:var(--story-ink);background-color:#30241b;
+  background-image:linear-gradient(90deg,rgba(20,13,8,.12),rgba(20,13,8,.20) 52%,rgba(20,13,8,.34) 79%,rgba(20,13,8,.12)),url('../../images/editorial-optimized/about-story-paneled-wall.webp');
+  background-size:cover;background-position:center;background-repeat:no-repeat;background-attachment:scroll;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-timeline::after {display:none!important;content:none;animation:none!important;}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline .ae-reference-story-wrap {
+  display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);
+  gap:clamp(32px,7vw,140px);align-items:center;
+  width:min(81.5%,1700px);max-width:none;margin:0 auto;padding:0;min-width:0;
+}
+#our-story.ae-story-timeline .ae-story-timeline-copy {min-width:0;}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline .ae-kicker {
+  color:var(--story-ink);font-size:clamp(12px,1.4vw,27px);line-height:1.35;
+  font-weight:550;letter-spacing:.26em;margin:0 0 clamp(14px,2.9svh,29px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline #ae-story-title {
+  font-size:clamp(36px,min(4.25vw,10.6svh),86px);line-height:1.06;
+  margin:0 0 clamp(18px,4.3svh,42px);padding:0;text-wrap:initial;overflow-wrap:normal;
+  min-width:0;color:var(--story-ink);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline .ae-reference-story-prose {min-width:0;max-width:none;padding:0;}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline :is(.ae-reference-story-prose,.ae-story-milestones) p {
+  color:var(--story-copy);font-family:var(--font-body,system-ui,-apple-system,"Segoe UI",sans-serif);
+  font-size:clamp(15px,min(1.4vw,3.5svh),28px);font-weight:400;line-height:1.38;
+  letter-spacing:normal;margin:0;max-width:none;overflow-wrap:break-word;text-shadow:0 1px 8px #150d08a0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline .ae-reference-story-prose p+p {margin-top:clamp(16px,4svh,36px);}
+#our-story.ae-story-timeline .ae-story-milestones {list-style:none;margin:0;padding:0;display:grid;gap:var(--story-timeline-gap);min-width:0;}
+#our-story.ae-story-timeline .ae-story-milestones li {position:relative;min-width:0;padding:0 0 0 var(--story-marker-offset);margin:0;}
+#our-story.ae-story-timeline .ae-story-milestones li::before {
+  content:'';position:absolute;z-index:1;left:0;top:var(--story-marker-y);
+  width:var(--story-dot);height:var(--story-dot);border-radius:50%;background:var(--story-ink);transform:translateY(-50%);
+}
+#our-story.ae-story-timeline .ae-story-milestones li:first-child::after {
+  content:'';position:absolute;left:calc(var(--story-dot)/2);width:1px;
+  top:var(--story-marker-y);bottom:calc(-1 * var(--story-timeline-gap) - var(--story-marker-y));
+  background:var(--story-ink);transform:translateX(-50%);
+}
+#our-story.ae-story-timeline .ae-story-milestones h3 {font-size:var(--story-year);line-height:1.04;margin:0 0 clamp(7px,1.5svh,14px);color:var(--story-ink);}
+/* The global footer stylesheet uses this priority layer for italic headings.
+   Override only Our Story so the first line and 2007 are upright as pictured. */
+@layer ideare-reference-titles {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline :is(#ae-story-title,.ae-story-milestones h3) {
+    font-family:var(--ideare-editorial-serif,'Times New Roman',serif)!important;
+    font-weight:400!important;font-style:normal!important;letter-spacing:-.018em!important;
+    background-image:none!important;color:var(--story-ink)!important;-webkit-text-fill-color:currentColor!important;
+    text-shadow:0 1px 10px #150d0860!important;
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline :is(#ae-story-title,.ae-story-milestones h3) em {
+    font-family:inherit!important;font-weight:400!important;font-style:italic!important;
+    color:inherit!important;-webkit-text-fill-color:currentColor!important;letter-spacing:inherit!important;
+  }
+}
+@media(max-width:1100px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-timeline {
+    background-image:linear-gradient(90deg,rgba(20,13,8,.39),rgba(20,13,8,.55)),url('../../images/editorial-optimized/about-story-paneled-wall.webp');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline .ae-reference-story-wrap {width:88%;gap:30px;}
+  #our-story.ae-story-timeline .ae-story-desktop-break {display:none;}
+}
+@media(max-width:767px), (max-width:1100px) and (orientation:portrait) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-timeline {
+    --story-year:clamp(32px,6vw,48px);--story-dot:14px;--story-marker-offset:36px;--story-timeline-gap:26px;
+    padding:clamp(38px,7vw,68px) 0;background-position:62% center;
+    background-image:linear-gradient(rgba(20,13,8,.53),rgba(20,13,8,.58)),url('../../images/editorial-optimized/about-story-paneled-wall.webp');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline .ae-reference-story-wrap {grid-template-columns:minmax(0,1fr);width:calc(100% - 44px);gap:clamp(30px,7vw,52px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline #ae-story-title {font-size:clamp(33px,8vw,64px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-timeline :is(.ae-reference-story-prose,.ae-story-milestones) p {font-size:clamp(15px,3.6vw,19px);line-height:1.5;}
+}
+@media(forced-colors:active), print {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-timeline {background:Canvas;--story-ink:CanvasText;--story-copy:CanvasText;}
+}
