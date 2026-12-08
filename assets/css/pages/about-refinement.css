@@ -161,3 +161,9 @@ html[data-ideare-page="about"] body .site-header > .ae-header-nav > .ae-nav-acti
   html[data-ideare-page="about"] :is(.ae-nav-progress,.ae-nav-active-line,.ae-gallery-progress) {display:none!important;}
 }
 @media(max-width:1199px) {html[data-ideare-page="about"] body .site-header > .ae-header-nav > .ae-nav-progress {display:none;}}
+
+/* Phase 4: older engines without individual translate keep the base photo
+   framing; do not expand the layer without the matching parallax offset. */
+@supports not (translate: 0 1px) {
+  html[data-ideare-page="about"] main.ae-page[data-about-replay="phase2"] > :is(#about,#connect) > .ae-cinema-background[data-about-replay-target] {inset:0;}
+}

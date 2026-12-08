@@ -1,4 +1,4 @@
-/* IDEARE About Phase 2: cinematic reversible presentation, no wheel interception.
+/* IDEARE About Phase 4: cinematic replay, viewport culling and gallery safety.
    Never change #our-story or its animation/counter script. */
 (() => {
   'use strict';
@@ -10,7 +10,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const forced = matchMedia('(forced-colors: active)');
   const canAnimate = typeof Element.prototype.animate === 'function';
-  const canTranslate = typeof CSS !== 'undefined' && CSS.supports('translate','0px 12px');
+  const canTranslate = typeof CSS !== 'undefined' && typeof CSS.supports==='function' && CSS.supports('translate','0px 12px');
   // Explicit allowlist: no Story, section geometry, gallery track or controls.
   // The portfolio entrance uses opacity only; gallery input stays independent.
   const selectors = {
@@ -25,6 +25,9 @@
   let frame=0, idle=0, moving=false, lastFrame=0, previousY=window.scrollY;
   let geometryDirty=true, scanDirty=true, snap=false, suspended=false, printing=false;
   let observer=null, resizeObserver=null;
+  let galleryBrowsing=false;
+  const portfolio=main.querySelector(':scope > #portfolio');
+  const owns=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
   const allowed = () => canAnimate && !reduce.matches && !forced.matches && !printing && !suspended && !document.hidden;
   const focused = el => el.contains(document.activeElement);
   main.dataset.aboutReplay = 'phase2';
@@ -72,7 +75,7 @@
     delete r.el.dataset.aboutReplayState;
   }
   function settle(r) {
-    clear(r);r.progress=r.goal=1;
+    if(r.animation||r.effects.length)clear(r);r.progress=r.goal=1;
   }
   function reset(r) {
     clear(r);r.progress=r.goal=r.ratio=0;r.inView=false;
@@ -80,7 +83,7 @@
   function scan() {
     const found=new Set();
     for(const section of main.children) {
-      if (!Object.hasOwn(selectors,section.id)) continue;
+      if (!owns(selectors,section.id)) continue;
       prepare(section);
       const candidates=[...section.querySelectorAll(selectors[section.id]+', :scope > .ae-cinema-background')];
       let i=0;
@@ -88,7 +91,7 @@
         // Don't stack two reveals on a parent and its child.
         if(candidates.some(other=>other!==el&&other.contains(el))) continue;
         found.add(el);
-        if(records.has(el)) continue;
+        if(records.has(el)) { if(!el.matches('.ae-cinema-background,.portfolio-project')) i++; continue; }
         const background=el.classList.contains('ae-cinema-background');
         const card=el.classList.contains('portfolio-project');
         const lines=[...el.querySelectorAll(':scope > .ae-cinema-line')];
@@ -122,7 +125,8 @@
     if(r.icon){
       for(const shape of r.el.querySelectorAll('.ae-value-icon svg :is(path,circle,line,polyline,polygon,ellipse,rect)')){
         if(typeof shape.getTotalLength!=='function')continue;
-        const length=shape.getTotalLength();if(!Number.isFinite(length)||length<=0)continue;
+        const length=r.lengths?.get(shape)??shape.getTotalLength();if(!Number.isFinite(length)||length<=0)continue;
+        (r.lengths??=new Map()).set(shape,length);
         addEffect(r,shape,[{strokeDasharray:`${length}px ${length}px`,strokeDashoffset:`${length}px`},{strokeDasharray:`${length}px ${length}px`,strokeDashoffset:'0px'}],650,r.delay);
       }
     }
@@ -146,22 +150,35 @@
     const direction=delta===0?0:Math.sign(delta);previousY=y;snap=false;
     const atBottom=y>=Math.max(0,root.scrollHeight-innerHeight)-4;
     const footerVisible=!!footer&&footer.getBoundingClientRect().top<bottom-1;
-    const metrics=[];
-    // Batch reads before animation writes; avoid layout feedback.
+    const metrics=[], sectionRects=new Map();
+    const gallery=portfolio?.querySelector('.portfolio-viewport');
+    let galleryRect=null;
+    // Cull entire off-screen chapters before measuring their children. Read
+    // the gallery viewport only once, and do not measure cards during a drag.
     for(const r of records.values()) {
-      const rect=measuredRect(r);
+      let bounds=sectionRects.get(r.section);
+      if(!bounds){bounds=r.section.getBoundingClientRect();sectionRects.set(r.section,bounds);}
+      if(bounds.bottom<=top||bounds.top>=bottom){
+        if(r.inView||r.animation||r.ratio>0)metrics.push([r,0]);
+        continue;
+      }
+      if(r.card&&galleryBrowsing){metrics.push([r,1]);continue;}
+      const rect=r.background?bounds:measuredRect(r);
       const overlap=Math.max(0,Math.min(rect.bottom,bottom)-Math.max(rect.top,top));
-      const viewport=r.card?r.el.closest('.portfolio-viewport')?.getBoundingClientRect():null;
+      if(r.card&&gallery&&!galleryRect)galleryRect=gallery.getBoundingClientRect();
+      const viewport=r.card?galleryRect:null;
       const horizontallyVisible=!viewport||(rect.right>viewport.left&&rect.left<viewport.right);
       const ratio=rect.width>0&&rect.height>0&&horizontallyVisible?clamp(overlap/Math.max(1,Math.min(rect.height,view))):0;
       metrics.push([r,ratio]);
     }
+    const galleryBounds=sectionRects.get(portfolio);
+    if(galleryBounds&&(galleryBounds.bottom<=top||galleryBounds.top>=bottom))galleryBrowsing=false;
     for(const [r,ratio] of metrics) {
       const prior=r.ratio;r.ratio=ratio;
-      if(ratio<=.005){reset(r);continue;}
+      if(ratio<=.005){if(r.inView||r.animation||prior>0)reset(r);continue;}
       // A direct anchor/scrollbar jump, bottom-of-page stop or keyboard focus
       // must never leave copy/buttons hidden or half-reversed.
-      if(jumped||atBottom||footerVisible||focused(r.el)){
+      if(jumped||atBottom||footerVisible||focused(r.el)||(r.card&&galleryBrowsing)){
         r.inView=true;settle(r);continue;
       }
       if(!r.inView){
@@ -219,9 +236,14 @@
     stop();if(!allowed())return;
     previousY=window.scrollY;snap=restore||!!location.hash||previousY>4;
     geometryDirty=scanDirty=true;
-    const portfolio=main.querySelector(':scope > #portfolio');
+    galleryBrowsing=false;
     if(portfolio&&typeof MutationObserver==='function'){
-      observer=new MutationObserver(rescan);observer.observe(portfolio,{childList:true,subtree:true});
+      // Ignore decorative indicators and text updates. Real card/intro changes
+      // still trigger a rescan, including async API replacement of the gallery.
+      const relevant=node=>node.nodeType===1&&(node.matches('.portfolio-project,.portfolio-intro,.ae-fallback,.portfolio-viewport')||node.querySelector('.portfolio-project,.portfolio-intro,.ae-fallback,.portfolio-viewport'));
+      observer=new MutationObserver(changes=>{
+        if(changes.some(change=>[...change.addedNodes,...change.removedNodes].some(relevant)))rescan();
+      });observer.observe(portfolio,{childList:true,subtree:true});
     }
     if(typeof ResizeObserver==='function'){
       resizeObserver=new ResizeObserver(dirty);resizeObserver.observe(main);if(header)resizeObserver.observe(header);
@@ -232,9 +254,19 @@
   window.addEventListener('resize',()=>{snap=true;dirty();},{passive:true});
   window.addEventListener('hashchange',()=>{snap=true;dirty();});
   document.addEventListener('portfolio:ready',rescan);
-  const settlePortfolio=()=>{for(const r of records.values())if(r.section.id==='portfolio'&&r.ratio>0){r.inView=true;settle(r);}};
+  const settlePortfolio=()=>{
+    if(!allowed()||galleryBrowsing||!portfolio)return;
+    const bounds=portfolio.getBoundingClientRect();
+    if(bounds.bottom<=(header?.getBoundingClientRect().bottom||0)||bounds.top>=innerHeight)return;
+    galleryBrowsing=true;
+    // Finish all card entrances for this visit. Newly dragged-in cards must
+    // never retain an old paused opacity effect. Replay resumes on re-entry.
+    for(const r of records.values())if(r.section===portfolio&&(r.card||r.ratio>0)){r.inView=true;settle(r);}
+  };
   document.addEventListener('portfolio:modal-open',settlePortfolio);
-  main.querySelector(':scope > #portfolio')?.addEventListener('pointerdown',settlePortfolio,{passive:true});
+  portfolio?.addEventListener('pointerdown',settlePortfolio,{passive:true});
+  portfolio?.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight')settlePortfolio();});
+  portfolio?.addEventListener('scroll',event=>{if(event.target.matches?.('.portfolio-viewport'))settlePortfolio();},{capture:true,passive:true});
   main.addEventListener('focusin',()=>{for(const r of records.values())if(focused(r.el)){r.inView=true;settle(r);}dirty();});
   window.addEventListener('pagehide',()=>{suspended=true;stop();});
   window.addEventListener('pageshow',event=>{if(event.persisted){suspended=false;configure({restore:true});}});
