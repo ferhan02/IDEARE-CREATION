@@ -19,7 +19,8 @@ html[data-ideare-page="about"] .ia-capability > span { display: none !important;
 html[data-ideare-page="about"] .ia-capability h3 { margin-top: 0; }
 html[data-ideare-page="about"] .ia-capability { justify-content: center; }
 html[data-ideare-page="services"] .sx-service-index { display: none !important; }
-html[data-ideare-page="services"] .sx-page + .site-footer { margin-top: 0; }
+/* The Services JSON script sits between main and footer; match any following sibling. */
+html[data-ideare-page="services"] body > main.sx-page ~ .site-footer { margin-top: 0; }
 
 @media (min-width: 1200px) {
   html[data-ideare-page="about"] .ideare-about-page > section,
@@ -89,7 +90,7 @@ html[data-ideare-page="services"] .sx-page + .site-footer { margin-top: 0; }
 @media (min-width: 1200px) and (max-height: 790px) {
   html[data-ideare-page="services"] .sx-hero h1 { font-size: clamp(48px, min(6vw, 10.5svh), 88px); }
   html[data-ideare-page="services"] .sx-hero .sx-overline { margin-bottom: 18px; }
-  html[data-ideare-page="services"] .sx-hero-signature { margin-top: 22px; }
+  html[data-ideare-page="services"] .sx-hero-signature { margin-top: 18px; }
   html[data-ideare-page="services"] .sx-hero-lead { margin-top: 18px !important; }
   html[data-ideare-page="services"] .sx-hero-actions { margin-top: 18px; }
   html[data-ideare-page="services"] .sx-guidance h2 { font-size: clamp(35px, 5.8svh, 55px); }
