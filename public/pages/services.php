@@ -1,8 +1,8 @@
 <?php
 /** IDEARE | Services: four customer-facing chapters. */
 $pageTitle = 'Services | IDEARE Creation';
-$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/pages/services-premium.css?v=20261208-four1'];
-$pageScripts = ['assets/js/pages/section-chapters.js?v=20261204-chapters1', 'assets/js/pages/services-four.js?v=20261208-four1'];
+$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/pages/services-premium.css?v=20261208-four1', 'assets/css/homepage/premium-cinematic.css?v=20261208-studio-share1', 'assets/css/homepage/premium-architecture.css?v=20261208-studio-share1', 'assets/css/pages/services-studio.css?v=20261208-studio-share1'];
+$pageScripts = ['assets/js/pages/section-chapters.js?v=20261204-chapters1', 'assets/js/pages/services-four.js?v=20261208-four1', 'assets/js/pages/homepage.js?v=20261208-studio-share1'];
 require __DIR__ . '/../../includes/customer/header.php';
 $h = static fn ($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $contactUrl = 'https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.';
@@ -54,15 +54,26 @@ $choice = $choices[$selected];
   </section>
 
   <section class="sx-guidance" id="services-guidance" aria-labelledby="sx-guidance-title">
-    <div class="site-wrap sx-guidance-inner">
-      <header data-sp-reveal><p class="sx-overline"><span class="sx-overline-rule"></span> YOUR STARTING POINT</p><h2 id="sx-guidance-title">What are <em>you planning?</em></h2><p>Not every project needs every service. Tell us what you are planning and explore a suitable starting point.</p></header>
-      <div class="sx-guidance-grid">
+    <div class="site-wrap sx-guidance-inner sx-guidance-split">
+      <div class="sx-guidance-planning">
+        <header data-sp-reveal><p class="sx-overline"><span class="sx-overline-rule"></span> YOUR STARTING POINT</p><h2 id="sx-guidance-title">What are <em>you planning?</em></h2><p>Tell us your goal and we will guide you to a suitable service and next step.</p></header>
+        <?php
+        $choiceIcons = [
+          'cabinetry' => '<rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M12 3v18M9 10v4m6-4v4"/>',
+          'interior' => '<path d="M5 12V8a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v4M5 12a2 2 0 1 0-3 2v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a2 2 0 1 0-3-2v2H5v-2zM5 19v2m14-2v2"/>',
+          'construction' => '<path d="M3 17v-3a9 9 0 0 1 6-8.5M15 5.5A9 9 0 0 1 21 14v3M9 12V4h6v8M2 17h20v3H2z"/>',
+          'unsure' => '<path d="M21 11.5a9 9 0 0 1-9 9 10 10 0 0 1-4.2-.9L3 21l1.4-4.5A9 9 0 1 1 21 11.5z"/>',
+        ];
+        ?>
         <div class="sx-choice-list" role="group" aria-label="What are you planning?">
           <?php foreach ($choices as $key => $item): ?>
-          <button type="button" class="sx-choice<?= $key === $selected ? ' is-selected' : '' ?>" data-sx-choice="<?= $h($key) ?>" aria-pressed="<?= $key === $selected ? 'true' : 'false' ?>"><strong><?= $h($item['label']) ?></strong><small><?= $h($item['hint']) ?></small></button>
+          <button type="button" class="sx-choice<?= $key === $selected ? ' is-selected' : '' ?>" data-sx-choice="<?= $h($key) ?>" aria-pressed="<?= $key === $selected ? 'true' : 'false' ?>"><svg class="sx-choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><?= $choiceIcons[$key] ?? '' ?></svg><strong><?= $h($item['label']) ?></strong><small><?= $h($item['hint']) ?></small></button>
           <?php endforeach; ?>
         </div>
-        <aside class="sx-guidance-result" aria-live="polite" aria-atomic="true"><p class="sx-mini-label">SUGGESTED STARTING POINT</p><span class="sx-result-mark" aria-hidden="true">↗</span><h3 data-sx-result-title><?= $h($choice['title']) ?></h3><p data-sx-result-copy><?= $h($choice['copy']) ?></p><div class="sx-result-actions"><a data-sx-result-primary class="sx-btn sx-btn-primary" href="<?= $h($choice['primary'][1]) ?>"><?= $h($choice['primary'][0]) ?> <span aria-hidden="true">↗</span></a><a data-sx-result-secondary class="sx-btn sx-btn-quiet" href="<?= $h($choice['secondary'][1]) ?>"><?= $h($choice['secondary'][0]) ?> <span aria-hidden="true">↗</span></a></div><p class="sx-result-note">Your project can begin at the stage that suits you.</p></aside>
+        <aside class="sx-guidance-result" aria-live="polite" aria-atomic="true"><p class="sx-mini-label">SUGGESTED STARTING POINT</p><h3 data-sx-result-title><?= $h($choice['title']) ?></h3><p data-sx-result-copy><?= $h($choice['copy']) ?></p><div class="sx-result-actions"><a data-sx-result-primary class="sx-btn sx-btn-primary" href="<?= $h($choice['primary'][1]) ?>"><?= $h($choice['primary'][0]) ?> <span aria-hidden="true">↗</span></a><a data-sx-result-secondary class="sx-btn sx-btn-quiet" href="<?= $h($choice['secondary'][1]) ?>"><?= $h($choice['secondary'][0]) ?> <span aria-hidden="true">↗</span></a></div></aside>
+      </div>
+      <div class="sx-guidance-visual">
+        <?php $ideareStudioEmbedded = true; require __DIR__ . '/../../home-configurator/homepage-section.php'; unset($ideareStudioEmbedded, $ideareStudioTag, $ideareStudioPrefix); ?>
       </div>
     </div>
   </section>

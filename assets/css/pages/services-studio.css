@@ -1,0 +1,63 @@
+/* IDEARE_SERVICES_SHARED_STUDIO_20261208 */
+/* Ten photo labels: regular, non-italic site sans-serif. No added descriptions. */
+html[data-ideare-page="services"] body .sp-four #services-overview .service-card .service-card-body h3 {
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;
+  font-style:normal!important;font-weight:550!important;
+  letter-spacing:0;line-height:1.2!important;
+}
+/* The third chapter keeps its two halves, without creating a fifth section. */
+html[data-ideare-page="services"] body .sp-four #services-guidance .sx-guidance-split {
+  display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+  align-items:center;gap:clamp(20px,3vw,48px);
+}
+#services-guidance .sx-guidance-planning {min-width:0;display:grid;gap:clamp(10px,1.8svh,19px);}
+#services-guidance .sx-guidance-planning > header {margin:0;min-width:0;}
+#services-guidance .sx-guidance-planning > header .sx-overline {margin:0 0 8px;}
+#services-guidance .sx-guidance-planning > header > p:last-child {margin:9px 0 0;color:var(--sx-muted);font-size:clamp(13px,1vw,16px);line-height:1.45;max-width:50ch;}
+html[data-ideare-page="services"] body .sp-four #services-guidance .sx-choice-list {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+html[data-ideare-page="services"] body .sp-four #services-guidance .sx-choice {
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:start;gap:5px;
+  min-height:clamp(88px,13svh,130px);padding:clamp(9px,1.1vw,16px)!important;
+  border:1px solid var(--sx-line)!important;border-radius:7px;position:relative;
+}
+#services-guidance .sx-choice-icon {width:26px;height:26px;display:block;}
+#services-guidance .sx-choice strong {font-size:clamp(14px,1.15vw,19px);line-height:1.2;letter-spacing:0;}
+#services-guidance .sx-choice small {grid-column:auto;font-size:11px;line-height:1.3;}
+html[data-ideare-page="services"] body .sp-four #services-guidance .sx-guidance-result {
+  padding:12px 0 0;border-top:1px solid var(--sx-line);border-radius:0;
+  color:var(--sx-ink);background:transparent;display:grid;gap:6px;
+}
+#services-guidance .sx-guidance-result .sx-mini-label {color:var(--sx-muted);margin:0;font-size:10px;letter-spacing:.11em;}
+html[data-ideare-page="services"] body .sp-four #services-guidance .sx-guidance-result h3 {margin:0;font-size:clamp(18px,1.5vw,25px);line-height:1.18;letter-spacing:-.015em;}
+html[data-ideare-page="services"] body .sp-four #services-guidance .sx-guidance-result [data-sx-result-copy] {font-size:12px;line-height:1.45;margin:0;max-width:none;opacity:1;color:var(--sx-muted);}
+html[data-ideare-page="services"] body .sp-four #services-guidance .sx-result-actions {margin:3px 0 0;display:flex;flex-wrap:wrap;gap:7px;}
+#services-guidance .sx-result-actions .sx-btn {font-size:12px;min-height:35px;padding:7px 11px;}
+#services-guidance .sx-guidance-visual {min-width:0;border-inline-start:1px solid var(--sx-line);padding-inline-start:clamp(16px,2.8vw,42px);}
+/* The actual homepage component, with only its geometry adapted to this half. */
+html[data-ideare-page="services"] body #services-guidance #cabinet-designer {--hc-gap:clamp(9px,1.1vw,15px);--ideare-motion-ease:cubic-bezier(.22,.8,.22,1);--im-ease:var(--ideare-motion-ease);--im-text:700ms;min-height:0!important;height:auto;padding:0;margin:0;display:block;}
+html[data-ideare-page="services"] body #services-guidance #cabinet-designer .hc-studio-wrap.site-wrap {width:100%;max-width:none;margin:0;gap:clamp(11px,2svh,18px);}
+#services-guidance #cabinet-designer .hc-studio-heading {display:block;}
+html[data-ideare-page="services"] body #services-guidance #cabinet-designer #hc-studio-title {
+  font-family:var(--ideare-editorial-serif,Georgia,serif)!important;font-weight:500!important;font-style:normal!important;
+  font-size:clamp(25px,min(2.8vw,4.9svh),46px)!important;line-height:1.12!important;letter-spacing:-.025em;margin:6px 0 0;
+}
+#services-guidance #cabinet-designer .hc-home-grid {grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:var(--hc-gap);}
+#services-guidance #cabinet-designer .hc-home-card {padding:clamp(10px,1.1vw,18px);grid-template-rows:minmax(0,1fr) auto auto;gap:9px;}
+#services-guidance #cabinet-designer .hc-home-art {min-height:clamp(130px,24svh,255px);}
+#services-guidance #cabinet-designer .hc-panel-copy h3 {font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;font-style:normal!important;font-weight:650!important;font-size:clamp(17px,1.5vw,25px);line-height:1.2;letter-spacing:-.025em;}
+#services-guidance #cabinet-designer .hc-panel-copy p {font-size:clamp(11px,.85vw,14px);line-height:1.45;}
+#services-guidance #cabinet-designer .hc-panel-action {font-size:clamp(11px,.9vw,14px);min-height:36px;padding-top:9px;gap:5px;}
+#services-guidance #cabinet-designer .hc-panel-arrow {width:18px;height:18px;flex-basis:18px;}
+@media(max-width:1050px) {
+  html[data-ideare-page="services"] body .sp-four #services-guidance .sx-guidance-split {grid-template-columns:minmax(0,1fr);gap:26px;}
+  #services-guidance .sx-guidance-visual {border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--sx-line);padding-top:20px;}
+  #services-guidance #cabinet-designer .hc-home-art {min-height:clamp(150px,29vw,250px);}
+}
+@media(max-width:540px) {
+  #services-guidance #cabinet-designer .hc-home-grid {grid-template-columns:minmax(0,1fr);}
+  #services-guidance #cabinet-designer .hc-home-art {min-height:clamp(170px,49vw,260px);}
+  #services-guidance #cabinet-designer .hc-home-card {padding:16px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #services-guidance #cabinet-designer .hc-home-card,#services-guidance #cabinet-designer .hc-home-art svg {animation:none!important;transition:none!important;transform:none!important;}
+}

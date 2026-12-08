@@ -125,7 +125,7 @@ html[data-ideare-page="home"] body main[data-home-motion] > #home:not([data-home
    is available; its selection, progress rail and focus logic are untouched. */
 html[data-ideare-page="home"] body main[data-home-motion="replay"] #project-journey.pj-visible .pj-step {animation:none!important}
 @media(prefers-reduced-motion:no-preference) {
-  html[data-ideare-page="home"] body main[data-home-motion="replay"] [data-home-replay][data-im-enter="heading"] {
+  html:is([data-ideare-page="home"],[data-ideare-page="services"]) body main[data-home-motion="replay"] [data-home-replay][data-im-enter="heading"] {
     animation:ideare-replay-rise var(--im-text,700ms) var(--im-ease,ease-out) var(--im-delay,0ms) backwards;
   }
   html[data-ideare-page="home"] body main[data-home-motion="replay"] [data-home-replay-effect="soft"] {
@@ -147,6 +147,6 @@ html[data-ideare-page="home"] body main[data-home-motion="replay"] #project-jour
   }
 }
 @media(prefers-reduced-motion:reduce), print, (forced-colors:active) {
-  html[data-ideare-page="home"] body main[data-home-motion="replay"] [data-home-replay],
-  html[data-ideare-page="home"] body main[data-home-motion="replay"] [data-home-replay] * {animation:none!important}
+  html:is([data-ideare-page="home"],[data-ideare-page="services"]) body main[data-home-motion="replay"] [data-home-replay],
+  html:is([data-ideare-page="home"],[data-ideare-page="services"]) body main[data-home-motion="replay"] [data-home-replay] * {animation:none!important}
 }

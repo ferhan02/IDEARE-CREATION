@@ -6,11 +6,13 @@
   'use strict';
   const root = document.documentElement;
   const main = document.querySelector('main');
-  if (root.dataset.idearePage !== 'home' || !main || main.dataset.homeMotion) return;
+  const isHomepage = root.dataset.idearePage === 'home';
+  const isServicesStudio = root.dataset.idearePage === 'services' && Boolean(main?.querySelector('#services-guidance #cabinet-designer'));
+  if ((!isHomepage && !isServicesStudio) || !main || main.dataset.homeMotion) return;
   const supportsReplay = typeof Element.prototype.getAnimations === 'function' && typeof Animation !== 'undefined' && typeof KeyframeEffect !== 'undefined' && typeof KeyframeEffect.prototype.updateTiming === 'function';
   main.dataset.homeMotion = supportsReplay ? 'replay' : 'static';
   const hero = main.querySelector(':scope > #home.home-hero');
-  const next = main.querySelector(':scope > #services-overview');
+  const next = isHomepage ? main.querySelector(':scope > #services-overview') : null;
   const closing = main.querySelector(':scope > #home-connect');
   const header = document.querySelector('.site-header');
   const footer = document.querySelector('.site-footer');
@@ -40,7 +42,7 @@
     ['heading', '#cabinet-designer .hc-panel-copy', 65],
     ['heading', '#cabinet-designer .hc-panel-action', 90],
     ['phrase', '#pj-title > em, #inspiration .ci-home-landing .ci-heading h2 > em']
-  ];
+  ].filter(([, selector]) => isHomepage || selector.startsWith('#cabinet-designer '));
 
   // Group the reviewed SVG's painter-order geometry without changing any
   // coordinates, existing transforms, colors, links or final stacking order.

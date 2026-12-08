@@ -1,4 +1,10 @@
-<section class="section home-section home-designer" id="cabinet-designer" aria-labelledby="hc-studio-title">
+<?php
+/* IDEARE: the same SVG cards are used on the homepage and in Services. */
+$ideareStudioEmbedded = ($ideareStudioEmbedded ?? false) === true;
+$ideareStudioTag = $ideareStudioEmbedded ? 'div' : 'section';
+$ideareStudioPrefix = $ideareStudioEmbedded ? ($customerRoot ?? '../../') : '';
+?>
+<<?= $ideareStudioTag ?> class="<?= $ideareStudioEmbedded ? 'sx-embedded-studio' : 'section home-section home-designer' ?>" id="cabinet-designer" aria-labelledby="hc-studio-title">
 <style>
 /* Design studio landing only: keep all editor styles and other homepage sections intact. */
 #cabinet-designer {
@@ -194,15 +200,15 @@ html[data-theme="dark"] #cabinet-designer {
 }
 </style>
 <!-- IDEARE LABEL CLEANUP 20261202 -->
-<div class="site-wrap hc-studio-wrap home-reveal">
+<div class="site-wrap hc-studio-wrap<?= $ideareStudioEmbedded ? '' : ' home-reveal' ?>">
     <header class="hc-studio-heading">
         <div>
             <p class="eyebrow hc-studio-kicker">Interactive design studio</p>
-            <h2 class="hc-home-title" id="hc-studio-title">Make your ideas <em>yours.</em></h2>
+            <h2 class="hc-home-title" id="hc-studio-title"><?php if ($ideareStudioEmbedded): ?>Visualize your project in 3D.<?php else: ?>Make your ideas <em>yours.</em><?php endif; ?></h2>
         </div>
     </header>
     <div class="hc-home-grid">
-        <a class="hc-home-card hc-home-card--home" href="home-configurator/build.php" aria-labelledby="hc-home-name hc-home-action" aria-describedby="hc-home-description">
+        <a class="hc-home-card hc-home-card--home" href="<?= htmlspecialchars($ideareStudioPrefix, ENT_QUOTES, 'UTF-8') ?>home-configurator/build.php" aria-labelledby="hc-home-name hc-home-action" aria-describedby="hc-home-description">
             <div class="hc-home-art" aria-hidden="true">
                 <!-- Original, lightweight architectural illustration; no external images or live 3D runtime. -->
                 <svg viewBox="0 -25 640 380" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" preserveAspectRatio="xMidYMid meet">
@@ -329,7 +335,7 @@ html[data-theme="dark"] #cabinet-designer {
             </div>
             <div class="hc-panel-action"><span id="hc-home-action">Build your home</span><svg class="hc-panel-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></div>
         </a>
-        <a class="hc-home-card hc-home-card--cabinet" href="cabinet-designer/cabinet-designer.php" aria-labelledby="hc-cabinet-name hc-cabinet-action" aria-describedby="hc-cabinet-description">
+        <a class="hc-home-card hc-home-card--cabinet" href="<?= htmlspecialchars($ideareStudioPrefix, ENT_QUOTES, 'UTF-8') ?>cabinet-designer/cabinet-designer.php" aria-labelledby="hc-cabinet-name hc-cabinet-action" aria-describedby="hc-cabinet-description">
             <div class="hc-home-art" aria-hidden="true">
                 <svg viewBox="60 25 513 317" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false" preserveAspectRatio="xMidYMid meet">
                     <polygon points="152.8,241.6 562.0,286.6 485.5,330.5 76.3,285.5" fill="var(--hc-art-line)" stroke="none" stroke-width="0.8" stroke-linejoin="round"  opacity=".1"/>
@@ -453,4 +459,4 @@ html[data-theme="dark"] #cabinet-designer {
         </a>
     </div>
 </div>
-</section>
+</<?= $ideareStudioTag ?>>
