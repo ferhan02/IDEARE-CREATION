@@ -1,6 +1,6 @@
 /* IDEARE Phase 4: explicit, independently maintained modules. */
 import { safe, n, clamp, uuid, deep, roomShapes } from './designer-utils.js?v=3c2c84b21cb187e5';
-import { ideareRoomTypes, ideareRoomFamilies, ideareRoomRows, ideareRoomMeta, ideareNormalizeRoom, ideareRoomMenus, ideareRoomMenu, ideareRoomIcon } from './designer-room-catalogue.js?v=031f83577c035a46';
+import { ideareRoomTypes, ideareRoomFamilies, ideareRoomRows, ideareRoomMeta, ideareNormalizeRoom, ideareRoomMenus, ideareRoomMenu, ideareRoomIcon } from './designer-room-catalogue.js?v=20261208-variety1';
 import * as productCatalogue from './designer-product-catalogue.js?v=a4e855af067089c8';
 import { v6World, v6ConvexOverlap, ideareSolidWall, ideareWallPolygon, ideareMagnet } from './designer-geometry.js?v=4210d17805051d0c';
 import * as spaceGeometry from './designer-space-geometry.js?v=2055097102c2d795';
@@ -1864,7 +1864,7 @@ boot=async()=>{await ensureAlerts().catch(err=>console.warn("IDEARE alert startu
     for (const button of all) {
       const t = template(button.dataset.template);
       const slug = t ? slugFor(category(t)) : null;
-      button.hidden = slug !== key || !!ideareRoomMeta(t);
+      button.hidden = slug !== key || (!!ideareRoomMeta(t) && ideareRoomMeta(t).family !== 'kitchen'); // IDEARE_CABINET_VARIETY_20261208
       if (!button.hidden) count++;
     }
     const grid = panel.querySelector('.id3-megagrid');
@@ -2959,7 +2959,7 @@ function ideareRoomRenderCatalogue(key,panel){const menu=ideareRoomMenu(key);if(
  panel.querySelector('[data-room-close]').onclick=()=>closeMenu();for(const el of panel.querySelectorAll('[data-facet]'))el.onchange=()=>{const k=el.dataset.facet,vs=filters[k]||(filters[k]=new Set());el.checked?vs.add(el.value):vs.delete(el.value);sync();};for(const el of panel.querySelectorAll('[data-quick-key]'))el.onclick=()=>{const k=el.dataset.quickKey,v=el.dataset.quickValue,was=filters[k]?.has(v);filters[k]=new Set(was?[]:[v]);sync();};const clear=panel.querySelector('[data-clear-facets]');if(clear)clear.onclick=()=>{for(const k of Object.keys(filters))delete filters[k];sync();};draw();}
 // Initialise new template defaults without changing the meaning of existing kitchen IDs.
 const ideareRoomOldStandard=standardCab;
-standardCab=t=>{const c=ideareRoomOldStandard(t),r=ideareRoomMeta(t);if(!r)return c;c.roomCatalogue=r.family;if(r.layout==='loft')c.height=model.room.height;c.worktop=r.worktop;c.doorCount=r.doors;c.opening=r.door==='Sliding'?'sliding':r.door==='Bifold'?'bifold':'swing';c.front=r.door==='Open / No Doors'?'open':'doors';c.drawers=r.extras.includes('With Drawers')?3:0;if(r.layout==='island'||(r.family!=='wardrobe'&&c.drawers&&r.layout!=='basin'))c.front='drawers';c.led=r.extras.includes('With LED Lighting');c.shelves=r.family==='wardrobe'?3:2;c.plinth=c.category!=='wall-cabinets'&&!['rack','fabric'].includes(r.layout);if(c.category==='wall-cabinets')c.mountHeightMm=r.family==='living'||r.family==='hall'?350:1350;return c;};
+standardCab=t=>{const c=ideareRoomOldStandard(t),r=ideareRoomMeta(t);if(!r)return c;if(r.slug.startsWith('ideare-plus-')){c.width=Number(t.default_width);c.height=Number(t.default_height);c.depth=Number(t.default_depth);}c.roomCatalogue=r.family;if(r.layout==='loft')c.height=model.room.height;c.worktop=r.worktop;c.doorCount=r.doors;c.opening=r.door==='Sliding'?'sliding':r.door==='Bifold'?'bifold':'swing';c.front=r.door==='Open / No Doors'?'open':'doors';c.drawers=r.extras.includes('With Drawers')?3:0;if(r.layout==='island'||(r.family!=='wardrobe'&&c.drawers&&r.layout!=='basin'))c.front='drawers';c.led=r.extras.includes('With LED Lighting');c.shelves=r.family==='wardrobe'?3:2;c.plinth=c.category!=='wall-cabinets'&&!['rack','fabric'].includes(r.layout);if(c.category==='wall-cabinets')c.mountHeightMm=r.family==='living'||r.family==='hall'?350:1350;if(r.slug.startsWith('ideare-plus-')){if(c.front==='drawers')c.shelves=0;if(c.category==='wall-cabinets')c.mountHeightMm=Math.max(0,Math.min(c.mountHeightMm,model.room.height-c.height));}return c;};
 // Special bedroom geometry: the complete housing remains a single movable/resizable object.
 function ideareWardrobeModel(c,r){const g=new THREE.Group();g.userData.uid=c.uid;const W=c.width/1000,H=c.height/1000,D=c.depth/1000,t=Math.min(.035,Math.max(.012,(Number(c.thickness)||18)/1000)),pl=c.plinth?Math.min(.2,(Number(c.plinthHeight)||100)/1000,H*.2):0,wood=finishMat(c),frame=mat(c.carcass==='plywood'?'#c8b49b':'#dfd7c8'),metal=new THREE.MeshStandardMaterial({color:0xaeb5b8,metalness:.75,roughness:.3});let face=wood;
  if(r.surface==='Mirrored')face=new THREE.MeshStandardMaterial({color:0xb9cdd2,metalness:.92,roughness:.13});else if(r.surface==='High-Gloss'){face=wood.clone();face.roughness=.13;}else if(r.surface==='Glass / Fluted Glass')face=new THREE.MeshPhysicalMaterial({color:0xc4d9d8,transparent:true,opacity:.48,roughness:.28,metalness:.1});else if(r.layout==='fabric')face=mat(c.color||'#ada293',.95);
