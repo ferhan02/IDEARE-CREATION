@@ -41,3 +41,49 @@ html[data-ideare-page][data-theme] body main#ci-app .ci-detail-eyebrow {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+/* IDEARE_SECTION_LABEL_COLOUR_V2 */
+/* All existing customer-facing editorial section labels, including async
+   portfolio/inspiration and embedded studios. No navigation, card captions,
+   configurator controls, main headings, visibility or motion changes. */
+html[data-ideare-page] {
+  --ideare-section-label-colour: #f4ece0;
+  --ideare-section-label-size: 15px;
+  --ideare-section-label-weight: 650;
+  --ideare-section-label-tracking: .24em;
+  --ideare-section-label-leading: 1.4;
+}
+/* Important declarations in this layer outrank older unlayered page-specific
+   typography overrides, even when those rules have higher specificity. */
+@layer ideare-uniform-section-labels {
+  html[data-theme][data-ideare-page] body main:is(.ae-page,.ideare-about-page) > section .ae-kicker,
+  html[data-theme][data-ideare-page="home"] body main > section :is(.home-hero-kicker,.sx-overline,.pj-overline,.hc-studio-kicker,.ci-kicker,.eh-overline,.studio-eyebrow,.service-story-eyebrow,.portfolio-kicker,.portfolio-exhibition-kicker),
+  html[data-theme][data-ideare-page="home"] body main > :is(#inspiration,#materials-overview) .eyebrow,
+  html[data-theme][data-ideare-page="services"] body main.sp-four > section :is(.sp-kicker,.service-story-eyebrow,.sx-overline,.hc-studio-kicker),
+  html[data-theme]:is([data-ideare-page="home"],[data-ideare-page="services"]) body main #cabinet-designer .hc-studio-kicker,
+  html[data-theme][data-ideare-page="about"] body main.ae-page > #portfolio :is(.portfolio-kicker,.portfolio-exhibition-kicker),
+  html[data-theme][data-ideare-page="portfolio"] body main :is(.portfolio-kicker,.portfolio-exhibition-kicker),
+  html[data-theme][data-ideare-page="location"] body main.visit-page .visit-info > .eyebrow,
+  html[data-theme][data-ideare-page] body main #ci-app :is(.ci-detail-eyebrow,.ci-kicker),
+  html[data-theme][data-ideare-page] body main#ci-app :is(.ci-detail-eyebrow,.ci-kicker),
+  html[data-theme][data-ideare-page="materials"] body main.material-library-page :is(.material-library-hero,.material-library-help) .eyebrow,
+  html[data-theme][data-ideare-page="materials"] body main.material-catalogue-page :is(.catalogue-hero,.catalogue-results-head) .eyebrow,
+  html[data-theme][data-ideare-page] body main.customer-projects .customer-projects-heading > .eyebrow {
+    color: var(--ideare-section-label-colour) !important;
+    -webkit-text-fill-color: currentColor !important;
+    font-family: var(--font-body, "Manrope", system-ui, sans-serif) !important;
+    font-size: var(--ideare-section-label-size) !important;
+    font-weight: var(--ideare-section-label-weight) !important;
+    font-style: normal !important;
+    font-variant: normal !important;
+    line-height: var(--ideare-section-label-leading) !important;
+    letter-spacing: var(--ideare-section-label-tracking) !important;
+    text-transform: uppercase !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* Current public site is dark-only. Respect system contrast and print colours. */
+@media (forced-colors: active), print {
+  html[data-ideare-page] { --ideare-section-label-colour: CanvasText; }
+}
