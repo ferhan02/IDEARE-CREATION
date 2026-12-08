@@ -1,8 +1,8 @@
 <?php
 /** IDEARE | Services. Three process stages per service, with optional local photography. */
 $pageTitle = 'Services | IDEARE Creation';
-$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1'];
-$pageScripts = ['assets/js/pages/services.js?v=20261203-ui-cleanup', 'assets/js/pages/section-chapters.js?v=20261204-chapters1'];
+$pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/pages/services-premium.css?v=1'];
+$pageScripts = ['assets/js/pages/services.js?v=20261203-ui-cleanup', 'assets/js/pages/section-chapters.js?v=20261204-chapters1', 'assets/js/pages/services-premium.js?v=1'];
 require __DIR__ . '/../../includes/customer/header.php';
 
 $siteRoot = dirname(__DIR__, 2);
@@ -75,7 +75,7 @@ foreach ($services as &$service) {
     $service['cover'] = $siteAsset($service['coverPath']);
     foreach ($service['steps'] as $stepIndex => &$step) {
         $step['imagePath'] = $processDir . $step['file'];
-        $step['image'] = $siteAsset($step['imagePath']) ?? ($stepIndex === 0 ? $service['cover'] : null);
+        $step['image'] = $siteAsset($step['imagePath']) ?? ($service['cover'] ?? $siteAsset('assets/images/editorial-optimized/Services/Consultation.webp'));
     }
     unset($step);
 }
@@ -89,11 +89,16 @@ $h = static fn ($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $contactUrl = 'https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.';
 $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
 ?>
-<main class="sx-page" id="main-content">
+<main class="sx-page sp-page" id="main-content"><section class="sp-hero sp-section" aria-labelledby="sp-title">
+ <div class="sp-hero-image"><img src="<?= $h($customerRoot) ?>assets/images/editorial-optimized/Services/Interior.webp" alt="Interior design inspiration" fetchpriority="high"></div>
+ <div class="sp-wrap sp-hero-copy" data-sp-reveal><p class="sp-kicker">IDEARE Creation / Our services</p><h1 id="sp-title">From vision<br>to <em>reality.</em></h1><p>Thoughtful design, practical construction and carefully considered finishes. Bring your ideas together with one team.</p><div class="sp-actions"><a class="sp-button sp-primary" href="#services-overview">Explore our expertise <span aria-hidden="true">↓</span></a><a class="sp-button" href="<?= $h($contactUrl) ?>">Discuss your project ↗</a></div></div>
+ <div class="sp-hero-foot sp-wrap"><span>Design · Build · Refine</span><a href="#services-overview">Discover what we do ↓</a></div>
+</section>
+
   <section class="service-story ideare-services-grid" id="services-overview" data-services-cards aria-labelledby="service-story-heading">
         <div class="site-wrap service-story-header">
             <div>
-                <p class="service-story-eyebrow">Our services</p><h1 id="service-story-heading">Everything you need.<br><em>One team.</em></h1>
+                <p class="service-story-eyebrow">Our services</p><h2 id="service-story-heading">Everything you need.<br><em>One team.</em></h2><p class="sp-intro">From the first conversation to the finishing touches, explore the expertise that shapes your space.</p>
             </div>
             
         </div>
@@ -198,7 +203,7 @@ $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
           <?php foreach ($activeService['steps'] as $i => $step): ?>
             <button class="sx-process-card<?= $i === $activeStep ? ' is-selected' : '' ?>" type="button" data-sx-card="<?= $i ?>" aria-pressed="<?= $i === $activeStep ? 'true' : 'false' ?>" aria-label="<?= $h($step['title']) ?>">
               <span class="sx-card-media">
-                <?php if ($step['image']): ?><img src="<?= $h($step['image']) ?>" alt="<?= $h($step['subject']) ?>" loading="lazy" decoding="async" width="600" height="800"><?php else: ?>
+                <?php if ($step['image']): ?><img src="<?= $h($step['image']) ?>" alt="<?= $h($step['title']) ?> service illustration" loading="lazy" decoding="async" width="600" height="800"><?php else: ?>
                 <span class="sx-image-pending" aria-hidden="true"><span class="sx-placeholder-grid"></span><span class="sx-placeholder-arch"></span><span class="sx-placeholder-note">PHOTOGRAPH COMING SOON</span></span>
                 <?php endif; ?>
               </span>
@@ -218,6 +223,11 @@ $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
     </div>
   </section>
 
+<section class="sp-section sp-journey" id="services-journey"><div class="sp-wrap"><header data-sp-reveal><p class="sp-kicker">The project journey</p><h2>Good spaces begin<br>with <em>good planning.</em></h2><p class="sp-intro">A clear direction at every stage, with the scope tailored to your project.</p></header><div class="sp-journey-grid" data-sp-reveal>
+<article><span>Discover</span><h3>Understand your vision.</h3><p>Share your needs, priorities, budget and the space you have in mind.</p></article><article><span>Design</span><h3>Shape the possibilities.</h3><p>Explore layouts, materials and visual concepts before settling on a direction.</p></article><article><span>Deliver</span><h3>Bring it together.</h3><p>Coordinate the agreed work, review the finishes and prepare for handover.</p></article></div></div></section>
+<section class="sp-section sp-studio" id="services-studio"><div class="sp-wrap"><header data-sp-reveal><p class="sp-kicker">The design studio</p><h2>Imagine <em>your space.</em></h2><p class="sp-intro">Explore ideas at your own pace before starting a conversation with our team.</p></header><div class="sp-studio-grid" data-sp-reveal>
+<a class="sp-studio-card" href="<?= $h($customerRoot) ?>home-configurator/index.php"><img src="<?= $h($customerRoot) ?>assets/images/editorial-optimized/Services/Construction.webp" alt="Construction inspiration" loading="lazy"><div><h3>Home Configurator</h3><p>Explore layouts and visualize your home.</p><span>Start designing ↗</span></div></a>
+<a class="sp-studio-card" href="<?= $h($designerUrl) ?>"><img src="<?= $h($customerRoot) ?>assets/images/editorial-optimized/Services/Cabinetry.webp" alt="Cabinetry inspiration" loading="lazy"><div><h3>Cabinet Designer</h3><p>Plan storage, cabinetry and finishes.</p><span>Start designing ↗</span></div></a></div></div></section>
   <section class="sx-guidance" id="services-guidance" aria-labelledby="sx-guidance-title">
     <div class="site-wrap sx-guidance-inner">
       <header><p class="sx-overline"><span class="sx-overline-rule"></span> YOUR STARTING POINT</p><h2 id="sx-guidance-title">What are <em>you planning?</em></h2><p>Not every project needs every service. Tell us what you are planning and explore a suitable starting point.</p></header>
@@ -232,6 +242,7 @@ $designerUrl = $customerRoot . 'cabinet-designer/cabinet-designer.php';
       </div>
     </div>
   </section>
+<section class="sp-section sp-close" id="services-contact"><div class="sp-wrap" data-sp-reveal><p class="sp-kicker">Let's work together</p><h2>Something beautiful<br>starts with <em>a conversation.</em></h2><p class="sp-intro">Tell us what you have in mind. We can explore the possibilities and discuss a suitable next step.</p><div class="sp-actions"><a class="sp-button sp-primary" href="<?= $h($contactUrl) ?>">Start a conversation ↗</a><a class="sp-button" href="<?= $h($customerRoot) ?>public/pages/portfolio.php">Explore our portfolio ↗</a></div></div></section>
 </main>
 <script type="application/json" id="sx-services-data"><?= json_encode(['services'=>$services, 'activeService'=>$activeKey, 'activeStep'=>$activeStep, 'contactUrl'=>$contactUrl, 'designerUrl'=>$designerUrl], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_SLASHES|JSON_INVALID_UTF8_SUBSTITUTE) ?></script>
 <?php require __DIR__ . '/../../includes/customer/footer.php'; ?>
