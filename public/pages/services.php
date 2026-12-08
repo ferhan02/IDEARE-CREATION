@@ -4,6 +4,8 @@ $pageTitle = 'Services | IDEARE Creation';
 $pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/pages/services-premium.css?v=20261208-hero-tint1', 'assets/css/homepage/premium-cinematic.css?v=20261208-studio-share1', 'assets/css/homepage/premium-architecture.css?v=20261208-studio-share1', 'assets/css/pages/services-studio.css?v=20261208-studio-share1', 'assets/css/pages/services-contact-reference.css?v=20261208-contact1'];
 $pageStyles[] = 'assets/css/pages/services-refinement.css?v=20261208-phase1';
 $pageScripts = ['assets/js/pages/section-chapters.js?v=20261204-chapters1', 'assets/js/pages/services-four.js?v=20261208-four1', 'assets/js/pages/homepage.js?v=20261208-studio-share1'];
+$pageStyles[] = 'assets/css/pages/services-cinematic.css?v=20261208-phase2';
+$pageScripts[] = 'assets/js/pages/services-cinematic.js?v=20261208-phase2';
 require __DIR__ . '/../../includes/customer/header.php';
 $h = static fn ($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 $contactUrl = 'https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind%20and%20would%20love%20to%20discuss%20it%20with%20your%20team.';

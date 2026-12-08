@@ -1,0 +1,76 @@
+/* IDEARE_SERVICES_PHASE2 — reversible presentation only. No scroll hijacking,
+   no chapter geometry changes, and no interference with the shared studio. */
+html[data-ideare-page="services"] body main.sp-four { --sp-cinema-installed:1; }
+/* Old Services observer remains as a fallback if this controller is unavailable. */
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] [data-sp-reveal].sp-armed {
+  opacity:1;transform:none;transition:none;
+}
+/* Preserve the original headline's line breaks and Phase 1 serif styling. */
+html[data-ideare-page="services"] body main.sp-four .sp-cine-line {
+  display:block;min-width:0;max-width:100%;overflow:visible;
+}
+@layer ideare-reference-titles {
+  html[data-theme][data-ideare-page="services"] body main.sp-four.sp-page :is(#sp-title,#sp-contact-title) .sp-cine-line {
+    font:inherit!important;letter-spacing:inherit!important;color:inherit!important;
+    -webkit-text-fill-color:currentColor!important;
+  }
+  html[data-theme][data-ideare-page="services"] body main.sp-four.sp-page :is(#sp-title,#sp-contact-title) .sp-cine-line em {
+    font-family:inherit!important;font-weight:inherit!important;font-style:italic!important;
+    font-size:inherit!important;letter-spacing:inherit!important;
+    color:#e6cbb0!important;-webkit-text-fill-color:currentColor!important;
+  }
+  @media (forced-colors:active), print {
+    html[data-theme][data-ideare-page="services"] body main.sp-four.sp-page :is(#sp-title,#sp-contact-title) .sp-cine-line em {color:CanvasText!important;}
+  }
+}
+/* The closing photograph is copied as a purely decorative layer. The original
+   background stays on the section, including all of its responsive overlays. */
+html[data-ideare-page="services"] body main.sp-four .sp-cine-contact-scene {display:none;}
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] #services-contact {overflow:clip;}
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] #services-contact > .sp-cine-contact-scene {
+  display:block;position:absolute;inset:0;z-index:-1;background:inherit;
+  pointer-events:none;transform-origin:center;
+}
+/* Only the photo layers move. No section, grid, link or wheel stop is moved. */
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] :is(#services-hero .sp-hero-image img,.sp-cine-contact-scene) {
+  transform:translate3d(var(--sp-cine-x,0px),var(--sp-cine-photo-y,0px),0) scale(var(--sp-cine-scale,1));
+}
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] :is(#services-hero .sp-hero-image,.sp-cine-contact-scene)::before {
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse at 82% 38%,rgba(239,187,119,.28),transparent 64%);
+  opacity:var(--sp-cine-light,0);
+}
+/* Visible by default, and if JS is unsupported. Clip only text/imagery, never
+   the actual focusable buttons, to keep focus rings and click targets intact. */
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] [data-sp-cine-part="copy"] {
+  opacity:var(--sp-cine-alpha,1);translate:0 var(--sp-cine-y,0px);
+}
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] [data-sp-cine-part="mask"] {
+  opacity:var(--sp-cine-alpha,1);translate:0 var(--sp-cine-y,0px);
+  clip-path:var(--sp-cine-mask,none);
+}
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] [data-sp-cine-part="control"] {
+  opacity:var(--sp-cine-alpha,1);
+}
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] [data-sp-cine-part="card"] {
+  opacity:var(--sp-cine-alpha,1);
+}
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] [data-sp-cine-part="card"] .service-card-media {
+  clip-path:inset(var(--sp-cine-top,0%) 0 var(--sp-cine-bottom,0%) 0);
+}
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] [data-sp-cine-part="card"] .service-card-body {
+  translate:0 var(--sp-cine-y,0px);
+}
+/* Never hide a keyboard-focused control, even mid-scroll. */
+html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] section:has(:focus-visible) [data-sp-cine-part] {
+  --sp-cine-alpha:1!important;--sp-cine-y:0px!important;--sp-cine-mask:none!important;
+  --sp-cine-top:0%!important;--sp-cine-bottom:0%!important;
+}
+@media (prefers-reduced-motion:reduce), (forced-colors:active), print {
+  html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] [data-sp-cine-part] {
+    --sp-cine-alpha:1!important;--sp-cine-y:0px!important;--sp-cine-mask:none!important;--sp-cine-top:0%!important;--sp-cine-bottom:0%!important;
+  }
+  html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] #services-hero .sp-hero-image img {transform:none!important;}
+  html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] #services-contact > .sp-cine-contact-scene {display:none!important;}
+  html[data-ideare-page="services"] body main.sp-four[data-sp-cinema] #services-hero .sp-hero-image::before {display:none!important;}
+}
