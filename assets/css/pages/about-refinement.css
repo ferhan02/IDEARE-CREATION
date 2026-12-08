@@ -1,0 +1,163 @@
+/* IDEARE About Phase 3 — editorial refinement. No #our-story selectors,
+   shared wheel changes, content replacement, or gallery layout ownership. */
+@media screen and (forced-colors:none) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero {
+    --ae-reference-copy:#f1e8dd;
+    background-image:linear-gradient(0deg,rgba(39,31,25,.38),transparent 11%),linear-gradient(90deg,rgba(20,15,11,.54),rgba(20,15,11,.34) 42%,rgba(20,15,11,.08) 70%,transparent),url('../../images/editorial-optimized/about-hero-staircase.webp');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-values.ae-reference-values {
+    --values-ink:#fff7eb;--values-copy:#f3e9db;--values-line:rgba(245,225,201,.48);
+    --values-pad:clamp(30px,5.5svh,70px);
+    background-image:linear-gradient(0deg,rgba(39,31,25,.48),transparent 12%),linear-gradient(180deg,rgba(39,31,25,.22),transparent 14%),linear-gradient(90deg,rgba(24,15,10,.36),rgba(24,15,10,.42) 56%,rgba(24,15,10,.12) 82%,transparent),url('../../images/editorial-optimized/about-values-golden-shadows.webp?v=20261208-values-photo1');
+    background-position:right center;
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #connect.ae-connect {
+    /* Preserve the photograph that currently wins the repository cascade. */
+    background-image:linear-gradient(0deg,rgba(39,31,25,.52),transparent 13%),linear-gradient(180deg,rgba(39,31,25,.20),transparent 12%),linear-gradient(90deg,rgba(25,18,13,.58),rgba(25,18,13,.36) 46%,rgba(25,18,13,.08) 75%,transparent),var(--ideare-about-connect-image,url('../../images/editorial-optimized/about-connect-living.png'));
+  }
+  html[data-theme="dark"][data-ideare-page="about"] body main.ae-page.ideare-about-page > #credentials.ae-reference-credentials {
+    background:radial-gradient(ellipse at 77% 30%,rgba(169,126,82,.065),transparent 64%),var(--cred-bg,#271f19);
+  }
+  @media(max-width:1100px) {
+    html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about.ae-reference-hero {
+      background-image:linear-gradient(90deg,rgba(20,15,11,.76),rgba(20,15,11,.49) 65%,rgba(20,15,11,.16)),url('../../images/editorial-optimized/about-hero-staircase.webp');
+    }
+    html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-values.ae-reference-values {
+      background-image:linear-gradient(90deg,rgba(24,15,10,.67),rgba(24,15,10,.58) 70%,rgba(24,15,10,.25)),url('../../images/editorial-optimized/about-values-golden-shadows.webp?v=20261208-values-photo1');
+    }
+    html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #connect.ae-connect {
+      background-image:linear-gradient(90deg,rgba(25,18,13,.77),rgba(25,18,13,.51) 65%,rgba(25,18,13,.18)),var(--ideare-about-connect-image,url('../../images/editorial-optimized/about-connect-living.png'));
+    }
+  }
+  @media(max-width:767px) {
+    html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-values.ae-reference-values {
+      background-position:72% center;
+      background-image:linear-gradient(90deg,rgba(24,15,10,.84),rgba(24,15,10,.70)),url('../../images/editorial-optimized/about-values-golden-shadows.webp?v=20261208-values-photo1');
+    }
+  }
+}
+/* Unify the content rail, without changing the Story reference layout. */
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about > .ae-hero-copy,
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-wrap,
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #connect .ae-connect-grid,
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #credentials .ae-reference-credentials-wrap {
+  width:min(86.4%,1600px);max-width:none;margin-inline:auto;min-width:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about > .ae-hero-copy > * {
+  max-width:min(100%,49vw,760px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #about .ae-reference-paragraph {
+  max-width:min(100%,49vw,60ch);font-size:clamp(15px,min(1.25vw,2.65svh),21px);line-height:1.6;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #about #ae-title {
+  font-size:clamp(38px,min(5.1vw,9.4svh),88px)!important;line-height:1.08;
+}
+/* This higher-specificity rule removes the old 52vw/700px width cap. */
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-copy {
+  width:min(82%,1120px);max-width:100%;min-width:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values #ae-values-title {
+  font-size:clamp(40px,min(5.1vw,9.4svh),88px);line-height:1.08;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-values-intro {
+  max-width:39ch;font-size:clamp(15px,min(1.25vw,2.65svh),21px);line-height:1.6;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-list {
+  margin-top:clamp(24px,4.7svh,54px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-list li {
+  padding-inline:clamp(12px,1.8vw,28px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-value-icon svg {
+  width:clamp(40px,min(4.2vw,8.5svh),70px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-list h3 {
+  font-size:clamp(17px,min(1.65vw,3.5svh),28px);line-height:1.25;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-list p {
+  font-size:clamp(14px,min(1.13vw,2.5svh),19px);line-height:1.55;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #connect .ae-connect-grid > div {max-width:min(100%,56vw,900px);}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #connect #ae-connect-title {
+  font-size:clamp(38px,min(5.1vw,9.4svh),88px);line-height:1.08;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #connect .ae-lead {font-size:clamp(15px,min(1.25vw,2.65svh),21px);line-height:1.6;max-width:48ch;}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #connect .ae-actions {gap:12px;margin-top:clamp(18px,3.5svh,34px);}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #connect .ae-actions :is(.ae-button,.ae-link) {
+  box-sizing:border-box;min-height:48px;justify-content:center;padding:12px 21px;line-height:1.4;
+}
+/* Restore the existing gallery's section label, not captions or metadata. */
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #portfolio .portfolio-kicker {
+  display:block!important;color:var(--portfolio-gold,var(--accent));margin:0 0 7px;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #portfolio .portfolio-heading::after {margin-top:9px;}
+@media(min-width:768px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #portfolio.portfolio-showcase[data-portfolio-layout="uniform-grid"] {
+    /* Account for the full sticky header (including About's second nav row),
+       the restored label, and existing gallery heading/padding. */
+    --grid-card-h:clamp(95px,calc((100svh - var(--ideare-chapter-header,115px) - 175px - 2 * var(--grid-gap))/3),270px);
+  }
+}
+/* The gallery indicator sits inside the existing bottom padding. No layout or
+   pointer capture changes, and no auto-scroll or extra wheel listener. */
+html[data-ideare-page="about"] main.ae-page #portfolio .portfolio-gallery > .ae-gallery-progress {
+  position:absolute;inset:auto 0 2px;margin-inline:auto;width:min(160px,32%);height:2px;
+  background:rgba(201,170,140,.23);border-radius:2px;z-index:6;pointer-events:none;
+}
+html[data-ideare-page="about"] main.ae-page #portfolio .ae-gallery-progress > span {
+  position:absolute;top:0;left:0;height:100%;width:var(--ae-gallery-thumb,100%);
+  transform:translateX(var(--ae-gallery-offset,0px));background:#d9b99a;border-radius:inherit;
+}
+html[data-ideare-page="about"] main.ae-page #portfolio .ae-gallery-progress[hidden] {display:none!important;}
+/* Keep brand assets transparent and unmodified. Balance their visual slots. */
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #credentials .ic-item {align-items:center;}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #credentials .ic-logo {
+  display:grid;place-items:center;width:100%;height:clamp(66px,12svh,126px);aspect-ratio:auto;padding:clamp(7px,1.1vw,18px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #credentials .ic-logo img {
+  width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #credentials .ic-disclaimer {line-height:1.6;}
+@media(max-width:1100px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about > .ae-hero-copy > *,
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #about .ae-reference-paragraph {max-width:min(100%,620px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-copy {width:100%;max-width:100%;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #connect .ae-connect-grid > div {max-width:min(100%,700px);}
+}
+@media(max-width:767px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #about > .ae-hero-copy,
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-wrap,
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #connect .ae-connect-grid,
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #credentials .ae-reference-credentials-wrap {width:calc(100% - 44px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #about #ae-title,
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #connect #ae-connect-title,
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values #ae-values-title {font-size:clamp(34px,8.5vw,60px)!important;}
+}
+@media(max-width:700px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-reference-values-list li {padding-inline:0;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-values .ae-value-icon svg {width:40px;}
+}
+@media(max-width:480px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #credentials .ic-logo {width:min(100%,160px);height:76px;}
+}
+/* Navigation enhancement uses the existing active chapter, never writes it. */
+html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav {position:relative;}
+html[data-ideare-page="about"] body .site-header > .ae-header-nav > .ae-nav-progress {
+  position:absolute;inset:auto 0 0;height:1px;background:#d9b99a;transform:scaleX(var(--ae-page-progress,0));transform-origin:left;pointer-events:none;opacity:.55;
+}
+html[data-ideare-page="about"] body .site-header > .ae-header-nav > .ae-nav-active-line {display:none;}
+@media(min-width:1200px) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  html[data-ideare-page="about"] body .site-header > .ae-header-nav[data-ae-refined-nav] > .ae-nav-active-line {
+    display:block;position:absolute;bottom:7px;left:0;height:1px;width:var(--ae-active-width,0px);transform:translateX(var(--ae-active-x,0px));background:#d9b99a;pointer-events:none;transition:transform .28s cubic-bezier(.22,.8,.22,1),width .28s cubic-bezier(.22,.8,.22,1);
+  }
+  html[data-theme][data-ideare-page="about"] body .site-header > .ae-header-nav[data-ae-refined-nav] > a[aria-current="location"]::after {opacity:0;}
+  /* Add subtle scroll depth to Phase 2's existing photographic layer using a
+     separate translate property, never touching the WAAPI zoom transform. */
+  html[data-ideare-page="about"] main.ae-page[data-about-replay="phase2"] > :is(#about,#connect) > .ae-cinema-background[data-about-replay-target] {
+    inset:-12px 0;translate:0 var(--ae-depth-y,0px);
+  }
+}
+@media(prefers-reduced-motion:reduce),(forced-colors:active),print {
+  html[data-ideare-page="about"] :is(.ae-nav-progress,.ae-nav-active-line,.ae-gallery-progress) {display:none!important;}
+}
+@media(max-width:1199px) {html[data-ideare-page="about"] body .site-header > .ae-header-nav > .ae-nav-progress {display:none;}}
