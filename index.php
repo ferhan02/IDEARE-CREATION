@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'IDEARE | Architecture, Interior Design & Build';
 $pageStyles = ['assets/css/homepage/homepage.css?v=phase6-1', 'assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/services-swap.css?v=20261207-label-cleanup', 'assets/css/homepage/hero-exit.css?v=20261204-exit1', 'assets/css/homepage/home-motion.css?v=20261207-premium-p1', 'assets/css/homepage/premium-cinematic.css?v=20261207-replay1', 'assets/css/homepage/premium-architecture.css?v=20261207-replay1'];
-$pageScripts = ['assets/js/pages/homepage.js?v=20261207-replay1']; // One homepage presentation controller.
+$pageScripts = ['assets/js/pages/homepage.js?v=20261208-connect1']; // One homepage presentation controller.
 require_once __DIR__ . '/includes/customer/public-tools.php';
 $featuredIdeas = [];
 // Project exhibition artwork is read from the named image folders below.

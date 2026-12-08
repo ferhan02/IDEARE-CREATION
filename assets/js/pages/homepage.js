@@ -13,6 +13,7 @@
   const next = main.querySelector(':scope > #services-overview');
   const closing = main.querySelector(':scope > #home-connect');
   const header = document.querySelector('.site-header');
+  const footer = document.querySelector('.site-footer');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 767px)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -255,10 +256,16 @@
   }
   function measure() {
     const y = window.scrollY;
-    if (Math.abs(y-lastScroll) > .5) direction = y > lastScroll ? 1 : -1;
+    const scrollDelta = Math.abs(y-lastScroll);
+    if (scrollDelta > .5) direction = y > lastScroll ? 1 : -1;
     lastScroll = y;
     const top = clamp(header?.getBoundingClientRect().bottom || 0,0,innerHeight);
     const view = Math.max(1,innerHeight-top), rects = new Map();
+    // The footer reduces the visible closing chapter area without leaving it.
+    // A scrollbar/End-key jump can also bypass the normal reveal interval.
+    const atBottom = y >= Math.max(0,root.scrollHeight-innerHeight)-4;
+    const footerVisible = !!footer && footer.getBoundingClientRect().top < innerHeight-1;
+    const jumped = scrollDelta >= view*.75;
     // Batch layout reads before changing animation styles.
     const measurements = Array.from(records.values(),record => {
       const target = anchor(record,view,rects);
@@ -268,6 +275,18 @@
     });
     for (const [r,ratio] of measurements) {
       r.ratio = ratio;
+      // IDEARE closing chapter: settle at the footer, not halfway in reverse.
+      // Clear the animation trigger and paused WAAPI effects so the complete
+      // heading, copy and links are painted immediately. Normal scrolling
+      // away from the footer and back out of the chapter can still replay.
+      if (r.el === closing && ratio > .015 && (atBottom || footerVisible || (jumped && ratio >= .10))) {
+        clearEntrance(r);
+        r.progress = r.goal = 1;
+        r.reference = ratio;
+        r.exiting = false;
+        r.exitRatio = r.exitProgress = 1;
+        continue;
+      }
       if (ratio <= .015) {
         clearEntrance(r); r.progress = r.goal = r.reference = 0; r.exiting = false; r.unsupported = false;
         continue;

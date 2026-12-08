@@ -16,8 +16,11 @@
   const definitions = [];
   const add = (type, selector, step = 0, limit = Infinity) => definitions.push({type,selector,step,limit});
   if (page === 'home') {
-    add('copy','#home-connect .eh-copy');
-    add('image','#home-connect .eh-connect-image');
+    // The homepage replay controller owns this section (including static fallback).
+    if (!main.dataset.homeMotion) {
+      add('copy','#home-connect .eh-copy');
+      add('image','#home-connect .eh-connect-image');
+    }
     add('heading','#services-overview .service-story-header h2, #services-overview .service-story-header-side');
     add('heading','#project-journey .pj-heading-main, #project-journey .pj-intro');
     add('heading','#cabinet-designer .hc-home-title');

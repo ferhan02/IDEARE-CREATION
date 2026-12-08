@@ -107,7 +107,7 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <?php if (in_array(($idearePage ?? ''), ['home', 'about', 'services', 'portfolio', 'materials', 'location'], true) || str_ends_with(($currentRoute ?? ''), '/pages/inspiration.php')): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/editorial-motion.css?v=phase5-1">
 <?php if (($idearePage ?? '') !== 'home'): ?>
-<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/editorial-motion.js?v=20261207-home-cleanup"></script>
+<script src="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/js/pages/editorial-motion.js?v=20261208-connect1"></script>
 <?php endif; ?>
 <?php endif; ?>
 <!-- IDEARE MOTION PHASE 5 END -->
