@@ -1,0 +1,24 @@
+/* IDEARE About Phase 1. Our Story is deliberately excluded. The legacy
+   observer remains responsible for navigation and the original Story state;
+   it no longer owns the presentation of these five chapters. */
+html[data-ideare-page="about"] body main.ae-page[data-about-replay] >
+:is(#about,#our-values,#portfolio,#connect,#credentials) [data-ae-reveal],
+html[data-ideare-page="about"] body main.ae-page[data-about-replay] > #portfolio .portfolio-intro,
+html[data-ideare-page="about"] body main.ae-page[data-about-replay] >
+:is(#about,#our-values,#portfolio,#connect,#credentials) :is(.ae-diagonal,.ae-history-line) {
+  animation:none!important;
+  opacity:1;
+  transform:none;
+}
+html[data-ideare-page="about"] body main.ae-page[data-about-replay] >
+:is(#about,#our-values,#portfolio,#connect,#credentials)::after {
+  animation:none!important;
+}
+/* A static, readable fallback; WAAPI effects are cancelled on preference
+   changes, printing, focus, and when a chapter leaves the viewport. */
+@media (prefers-reduced-motion:reduce), print, (forced-colors:active) {
+  html[data-ideare-page="about"] body main.ae-page[data-about-replay] >
+  :is(#about,#our-values,#portfolio,#connect,#credentials) [data-about-replay-target] {
+    opacity:1!important;translate:none!important;animation:none!important;
+  }
+}
