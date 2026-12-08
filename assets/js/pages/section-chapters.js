@@ -16,7 +16,10 @@
   // also works on hybrid/touchscreen laptops. Touch swipes stay native.
   const servicesPage = page === 'services' && main.classList.contains('sp-four');
   const servicesDesktop = matchMedia('(min-width: 1200px)');
-  const enabled = () => !reduced.matches && (desktop.matches || (servicesPage && servicesDesktop.matches));
+  // IDEARE_ABOUT_WHEEL_20261208: same shared wheel motion on About,
+  // including mouse input on hybrid desktop-size devices. Touch stays native.
+  const aboutPage = page === 'about' && main.classList.contains('ae-page');
+  const enabled = () => !reduced.matches && (desktop.matches || ((servicesPage || aboutPage) && servicesDesktop.matches));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const maxY = () => Math.max(0, root.scrollHeight - window.innerHeight);
   const headerHeight = () => header ? Math.ceil(header.getBoundingClientRect().height) : 0;
@@ -32,7 +35,9 @@
     // Only the four outer Services chapters are wheel destinations. The
     // embedded designer, cards and other nested elements are not chapters.
     const serviceChapters = '#services-hero,#services-overview,#services-guidance,#services-contact';
-    let sections = [...main.children].filter(el => el.matches(servicesPage ? `section:is(${serviceChapters})` : 'section'));
+    const aboutChapters = '#about,#our-story,#our-values,#credentials,#portfolio,#connect';
+    const chapterSelector = servicesPage ? `section:is(${serviceChapters})` : aboutPage ? `section:is(${aboutChapters})` : 'section';
+    let sections = [...main.children].filter(el => el.matches(chapterSelector));
     // Inspiration detail is mounted inside #ci-app after the initial response.
     if (!sections.length) sections = [...main.querySelectorAll(':scope > #ci-app > section')];
     sections = sections.filter(el => !el.hidden && el.getClientRects().length && el.getBoundingClientRect().height > 1);
@@ -46,7 +51,7 @@
       points.push(start);
       // Small responsive height differences should not create an extra
       // near-identical wheel landing. Longer chapters still get interior stops.
-      const extra = servicesPage && servicesDesktop.matches ? Math.min(60,Math.max(24,view*.08)) : 24;
+      const extra = (servicesPage || aboutPage) && servicesDesktop.matches ? Math.min(60,Math.max(24,view*.08)) : 24;
       if (end - start > extra) {
         const n = Math.ceil((end - start) / (view * .84));
         for (let i = 1; i <= n; i++) points.push(start + (end - start) * i / n);
@@ -71,13 +76,19 @@
   function nativeArea(target) {
     let el = target instanceof Element ? target : target?.parentElement;
     while (el && el !== document.body && el !== root) {
-      if (el.matches(exclusions)) return true;
+      // The About gallery is horizontal. A vertical wheel gesture must still
+      // navigate chapters, even over project photos or the server fallback.
+      // Do not bypass native scrolling for any other explicitly exempt widget.
+      const aboutGallery = aboutPage && el.matches('#portfolio .ae-fallback-track[data-scroll-native], #portfolio [data-portfolio-viewport][data-scroll-native]');
+      if (el.matches(exclusions) && !aboutGallery) return true;
       const style = getComputedStyle(el);
       // These Services wrappers are presentation surfaces, not independently
       // scrollable widgets. Decorative hover/animation overflow must not
       // steal the wheel from the page. Explicit data-scroll-native, form
       // controls, dialogs and real inner scrollers above/below remain exempt.
       const presentation = servicesPage && (el === main || el.matches('.service-card,.service-card-media,.service-card-body,.hc-home-card,.hc-home-art'));
+      // Keep any genuine vertical scroller native, including a gallery that
+      // becomes vertically scrollable at an unusual viewport or zoom level.
       if (!presentation && /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 4) return true;
       el = el.parentElement;
     }
@@ -130,7 +141,9 @@
   }
   window.addEventListener('wheel', event => {
     if (!enabled() || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented || !event.cancelable ||
-        !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)*1.15 || blocked() || nativeArea(event.target)) {
+        !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)*1.15 ||
+        (aboutPage && event.target instanceof Element && event.target.closest('#portfolio .ae-fallback-track, #portfolio [data-portfolio-viewport]') && Math.abs(event.deltaX) >= Math.abs(event.deltaY)) ||
+        blocked() || nativeArea(event.target)) {
       cancel(); return;
     }
     const limit = maxY();
