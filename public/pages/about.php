@@ -22,7 +22,8 @@ $pageStyles[] = 'assets/css/pages/about-credentials-reference.css?v=20261208-tra
 $pageStyles[] = 'assets/css/pages/about-connect-reference.css?v=d8bf3ced55a0';
 $pageStyles[] = 'assets/css/pages/about-backgrounds.css?v=a7e0f70049c5';
 $pageStyles[] = 'assets/css/pages/about-story-values-backgrounds.css?v=1cca6bb9cb17';
-$pageStyles[] = 'assets/css/pages/about-story-timeline.css?v=20261208-story-timeline1';
+$pageStyles[] = 'assets/css/pages/about-story-revamp.css?v=20261208-heritage1';
+$pageScripts[] = 'assets/js/pages/about-story-revamp.js?v=20261208-heritage1';
 require __DIR__ . '/../../includes/customer/header.php';
 $aeRoot = htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8');
 $aeImage = static function (string $name) use ($customerRoot): string {
@@ -51,26 +52,37 @@ foreach (['Design & Build', 'Property'] as $group) {
             <p class="ae-reference-paragraph" data-ae-reveal>At IDEARE, we bring together architecture, interior design and construction in one seamless journey, with a focus on spaces that truly belong to the people who live, work and grow in them.</p>
         </div>
     </section>
-    <section id="our-story" class="ae-chapter ae-story ae-reference-story ae-story-timeline" aria-labelledby="ae-story-title">
+    <section id="our-story" class="ae-chapter ae-story ae-reference-story ae-story-revamp" aria-labelledby="ae-story-title">
+        <?php
+        $storyEstablished = new DateTimeImmutable('2007-09-27', new DateTimeZone('Asia/Kuala_Lumpur'));
+        $storyYears = max(0, $storyEstablished->diff(new DateTimeImmutable('today', $storyEstablished->getTimezone()))->y);
+        ?>
         <div class="ae-wrap ae-reference-story-wrap">
-            <div class="ae-story-timeline-copy">
-                <p class="ae-kicker" data-ae-reveal>Our story</p>
-                <h2 id="ae-story-title" class="ae-display" data-ae-reveal>From small beginnings,<br><em>To bigger possibilities.</em></h2>
-                <div class="ae-reference-story-prose" data-ae-reveal>
-                    <p>IDEARE began as a construction and interior design company and has grown steadily into medium and large-scale contracts.</p>
-                    <p>Our design expertise, project management and in-house manufacturing connect every detail from planning through to execution.</p>
+            <div class="ae-story-revamp-main">
+                <div class="ae-story-revamp-copy">
+                    <p class="ae-kicker" data-story-reveal>Our story</p>
+                    <h2 id="ae-story-title" class="ae-display"><span data-story-reveal>Rooted in craftsmanship.</span><em data-story-reveal>Driven by possibilities.</em></h2>
+                    <div class="ae-reference-story-prose">
+                        <p data-story-reveal>What began in 2007 with a passion for building and design has grown into a studio that brings ideas, craftsmanship and expertise together under one roof.</p>
+                        <p data-story-reveal>From the first sketch to the final finishing touch, we believe that creating a space should be as meaningful as living in it.</p>
+                        <p class="ae-story-revamp-signoff" data-story-reveal>Because every space we create is more than a project. It's part of someone's story.</p>
+                    </div>
+                </div>
+                <div class="ae-story-experience" data-story-reveal>
+                    <span class="ae-story-sr-only"><?= $storyYears ?> years of creating, since 2007.</span>
+                    <div class="ae-story-experience-visual" aria-hidden="true">
+                        <span class="ae-story-experience-number" data-story-counter data-years="<?= $storyYears ?>"><?= $storyYears ?></span>
+                        <span class="ae-story-experience-label">Years of creating</span>
+                        <span class="ae-story-experience-rule"></span>
+                        <span class="ae-story-experience-since">Since 2007</span>
+                    </div>
                 </div>
             </div>
-            <ol class="ae-story-milestones" aria-label="Our story timeline" data-ae-reveal>
-                <li>
-                    <h3><time datetime="2007-09-27">2007</time></h3>
-                    <p>IDEARE Creation<br class="ae-story-desktop-break"> was established.</p>
-                </li>
-                <li>
-                    <h3><em>Present</em></h3>
-                    <p>Continuing to design,<br class="ae-story-desktop-break"> build and create.</p>
-                </li>
-            </ol>
+            <ul class="ae-story-promises" aria-label="Our approach">
+                <li data-story-reveal><strong>Thoughtfully designed</strong><span>Ideas with purpose.</span></li>
+                <li data-story-reveal><strong>Expertly built</strong><span>Craftsmanship in every detail.</span></li>
+                <li data-story-reveal><strong>Made for you</strong><span>Spaces that feel personal.</span></li>
+            </ul>
         </div>
     </section>
     <section id="our-values" class="ae-chapter ae-values ae-reference-values" aria-labelledby="ae-values-title">

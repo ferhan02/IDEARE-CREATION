@@ -1,0 +1,134 @@
+/* IDEARE — Our Story heritage chapter. Scope all layout and motion to this chapter. */
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-revamp {
+  --story-ink:#f4ece0;
+  --story-copy:#f1e5d7;
+  --story-accent:#e1c2a2;
+  --story-line:rgba(217,185,154,.45);
+  --story-serif:var(--ideare-editorial-serif,'Bodoni Moda',Georgia,serif);
+  position:relative;isolation:isolate;box-sizing:border-box;
+  display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+  min-height:calc(100vh - var(--ideare-chapter-header,115px));
+  min-height:calc(100svh - var(--ideare-chapter-header,115px));
+  height:auto;gap:0;border:0;padding:clamp(30px,5svh,70px) 0;
+  background-color:#30241b;
+  background-image:linear-gradient(90deg,rgba(20,13,8,.24),rgba(20,13,8,.30) 54%,rgba(20,13,8,.48) 82%,rgba(20,13,8,.25)),url('../../images/editorial-optimized/about-story-paneled-wall.webp');
+  background-position:center;background-size:cover;background-repeat:no-repeat;background-attachment:scroll;
+  color:var(--story-ink);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-revamp::after {content:none;display:none!important;animation:none!important;}
+/* Gentle light variation over the existing photo, not a second moving wall. */
+#our-story.ae-story-revamp::before {
+  content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 91% 24%,rgba(226,171,104,.13),transparent 55%);
+  opacity:0;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp .ae-reference-story-wrap {
+  position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);
+  gap:clamp(28px,5svh,58px);width:min(84%,1650px);max-width:none;margin:0 auto;padding:0;min-width:0;
+}
+#our-story.ae-story-revamp .ae-story-revamp-main {
+  display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,.95fr);
+  gap:clamp(28px,5vw,100px);align-items:center;min-width:0;
+}
+#our-story.ae-story-revamp .ae-story-revamp-copy {min-width:0;}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp .ae-kicker {
+  color:var(--story-accent);font-size:clamp(11px,1vw,17px);letter-spacing:.26em;
+  line-height:1.4;font-weight:600;margin:0 0 clamp(14px,2.1svh,24px);
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp #ae-story-title {
+  margin:0 0 clamp(17px,3svh,32px);padding:0;min-width:0;
+  font-size:clamp(35px,min(3.95vw,9.5svh),77px);line-height:1.08;text-wrap:initial;overflow-wrap:normal;
+  color:var(--story-ink);
+}
+#our-story.ae-story-revamp #ae-story-title > :is(span,em) {display:block;}
+#our-story.ae-story-revamp #ae-story-title > em {margin-top:.05em;}
+@layer ideare-reference-titles {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp #ae-story-title,
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp #ae-story-title > span {
+    font-family:var(--story-serif)!important;font-weight:400!important;font-style:normal!important;
+    letter-spacing:-.035em!important;background-image:none!important;color:var(--story-ink)!important;
+    -webkit-text-fill-color:currentColor!important;text-shadow:0 1px 12px #150d0850!important;
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp #ae-story-title > em {
+    font-family:var(--story-serif)!important;font-style:italic!important;font-weight:400!important;
+    letter-spacing:inherit!important;line-height:inherit!important;background-image:none!important;
+    color:var(--story-accent)!important;-webkit-text-fill-color:currentColor!important;
+  }
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp .ae-reference-story-prose {max-width:76ch;padding:0;min-width:0;}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp .ae-reference-story-prose p {
+  color:var(--story-copy);font-size:clamp(15px,min(1.17vw,2.65svh),22px);line-height:1.58;
+  font-weight:400;margin:0;max-width:none;overflow-wrap:break-word;
+  text-shadow:0 1px 8px #150d0866;
+}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp .ae-reference-story-prose p+p {margin-top:clamp(10px,1.8svh,19px);}
+html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp .ae-reference-story-prose .ae-story-revamp-signoff {color:var(--story-ink);font-weight:500;}
+#our-story.ae-story-revamp .ae-story-experience {min-width:0;text-align:center;align-self:center;}
+#our-story.ae-story-revamp .ae-story-experience-visual {display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.5svh,18px);}
+#our-story.ae-story-revamp .ae-story-experience-number {
+  display:block;color:var(--story-accent);font-family:var(--story-serif);font-weight:400;
+  font-size:clamp(100px,min(13vw,29svh),255px);line-height:.88;letter-spacing:-.065em;
+  font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;
+  text-shadow:0 2px 24px #1c120b40;
+}
+@supports ((background-clip:text) or (-webkit-background-clip:text)) {
+  #our-story.ae-story-revamp .ae-story-experience-number {
+    background-image:linear-gradient(160deg,#f5e2cc 12%,#e5c3a0 48%,#bd946f 95%);
+    background-clip:text;-webkit-background-clip:text;color:transparent;
+    -webkit-text-fill-color:transparent;text-shadow:none;
+  }
+}
+#our-story.ae-story-revamp .ae-story-experience-label {color:var(--story-ink);font-size:clamp(11px,1.1vw,18px);font-weight:600;letter-spacing:.22em;text-transform:uppercase;line-height:1.5;}
+#our-story.ae-story-revamp .ae-story-experience-rule {width:clamp(58px,8vw,148px);height:1px;background:var(--story-line);margin:3px 0;}
+#our-story.ae-story-revamp .ae-story-experience-since {font-family:var(--story-serif);font-size:clamp(19px,1.7vw,32px);font-style:italic;color:var(--story-accent);line-height:1.2;}
+#our-story.ae-story-revamp .ae-story-sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+#our-story.ae-story-revamp .ae-story-promises {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0;padding:clamp(21px,3.5svh,40px) 0 0;
+  border-top:1px solid var(--story-line);min-width:0;
+}
+#our-story.ae-story-revamp .ae-story-promises li {
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;min-width:0;
+  padding:0 clamp(12px,2.3vw,40px);margin:0;
+}
+#our-story.ae-story-revamp .ae-story-promises li+li {border-left:1px solid var(--story-line);}
+#our-story.ae-story-revamp .ae-story-promises strong {font:400 clamp(19px,1.75vw,32px)/1.18 var(--story-serif);color:var(--story-ink);}
+#our-story.ae-story-revamp .ae-story-promises li > span {font-size:clamp(13px,.95vw,17px);line-height:1.45;color:var(--story-copy);}
+/* Independent replay controller: no changes to shared About or wheel JS. */
+@media (prefers-reduced-motion:no-preference) {
+  #our-story.ae-story-revamp[data-story-motion] [data-story-reveal] {
+    opacity:var(--story-reveal-opacity,1);transform:translate3d(0,var(--story-reveal-y,0px),0);
+    transition:opacity .48s cubic-bezier(.22,.8,.22,1),transform .58s cubic-bezier(.22,.8,.22,1);
+  }
+  #our-story.ae-story-revamp[data-story-motion][data-story-in-view]::before {animation:ideare-story-light 9s ease-in-out infinite alternate;}
+  @keyframes ideare-story-light {from{opacity:.15;}to{opacity:.85;}}
+}
+@media (max-width:1100px) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-revamp {
+    background-image:linear-gradient(90deg,rgba(20,13,8,.38),rgba(20,13,8,.54)),url('../../images/editorial-optimized/about-story-paneled-wall.webp');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp .ae-reference-story-wrap {width:88%;}
+  #our-story.ae-story-revamp .ae-story-revamp-main {gap:32px;}
+}
+@media (max-width:767px), (max-width:1100px) and (orientation:portrait) {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-revamp {
+    min-height:0;padding:clamp(42px,7vw,76px) 0;background-position:62% center;
+    background-image:linear-gradient(rgba(20,13,8,.57),rgba(20,13,8,.61)),url('../../images/editorial-optimized/about-story-paneled-wall.webp');
+  }
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp .ae-reference-story-wrap {width:calc(100% - 44px);gap:34px;}
+  #our-story.ae-story-revamp .ae-story-revamp-main {grid-template-columns:minmax(0,1fr);gap:clamp(32px,6vw,56px);}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp #ae-story-title {font-size:clamp(35px,7.2vw,65px);overflow-wrap:break-word;}
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page #our-story.ae-story-revamp .ae-reference-story-prose p {font-size:clamp(15px,3.4vw,19px);line-height:1.6;}
+  #our-story.ae-story-revamp .ae-story-experience-number {font-size:clamp(112px,24vw,190px);}
+  #our-story.ae-story-revamp .ae-story-experience-label {font-size:13px;}
+}
+@media (max-width:560px) {
+  #our-story.ae-story-revamp .ae-story-promises {grid-template-columns:minmax(0,1fr);padding-top:0;}
+  #our-story.ae-story-revamp .ae-story-promises li {padding:18px 8px;gap:5px;}
+  #our-story.ae-story-revamp .ae-story-promises li+li {border-left:0;border-top:1px solid var(--story-line);}
+}
+@media (forced-colors:active), print {
+  html[data-theme][data-ideare-page="about"] body main.ae-page.ideare-about-page > #our-story.ae-story-revamp {background:Canvas;--story-ink:CanvasText;--story-copy:CanvasText;--story-accent:CanvasText;--story-line:CanvasText;}
+  #our-story.ae-story-revamp::before {display:none;}
+  #our-story.ae-story-revamp .ae-story-experience-number {color:CanvasText;background:none;-webkit-text-fill-color:currentColor;text-shadow:none;}
+  #our-story.ae-story-revamp [data-story-reveal] {opacity:1!important;transform:none!important;transition:none!important;}
+}
