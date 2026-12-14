@@ -4,7 +4,7 @@ import { publicPages } from "./public-pages.mjs";
 import { localHome } from "./home-local.mjs";
 import { localDesign } from "./design-local.mjs";
 import { publicCatalogue } from "./catalogue.mjs";
-// Read-only migration preview. Do not attach idearecd.com until backend parity.
+// Preview and separate production-read-only candidate. Public writes remain disabled.
 const pages = new Set([
   "/index.php", "/public/pages/about.php", "/public/pages/services.php",
   "/pages/where-we-are.php", "/pages/inspiration.php", "/home-configurator/build.php",
@@ -50,8 +50,13 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const p = url.pathname;
-    // Refuse production hostnames even if accidentally attached to this preview.
-    if (["idearecd.com", "www.idearecd.com"].includes(url.hostname)) {
+    // Keep the preview and production candidate separated; local test flags
+    // can never activate on the production candidate.
+    const productionHost = ["idearecd.com", "www.idearecd.com"].includes(url.hostname);
+    if (env.IDEARE_PRODUCTION_READONLY === "1") {
+      if (!productionHost || url.protocol !== "https:") return reply("Production hostname required.", 404);
+      if (request.method !== "GET" && request.method !== "HEAD") return reply("Online submissions are not enabled yet. Contact IDEARE directly.", 503);
+    } else if (productionHost) {
       return reply("Production migration is not complete.", 503);
     }
     const blocked = await guardWrite(request, env, url);

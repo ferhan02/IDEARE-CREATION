@@ -55,3 +55,16 @@ test("designer preview handshake has no persistent session or write permissions"
 test("legacy lowercase material URLs resolve to the existing public folder",async()=>{
  assert.equal(await (await fetch("/public/uploads/materials/topmix/TPX-0086.jpg")).text(),"/public/uploads/materials/Topmix/TPX-0086.jpg");
 });
+
+test("separate production candidate serves public pages only on HTTPS IDEARE hostnames",async()=>{
+ const production={...env,IDEARE_PRODUCTION_READONLY:"1",IDEARE_LOCAL_DESIGN_TEST:"1",IDEARE_LOCAL_GUARDS_TEST:"1"};
+ const get=(host,path="/",init={})=>worker.fetch(new Request(host+path,init),production);
+ assert.equal(await (await get("https://idearecd.com")).text(),"/_ideare-rendered/index.php.html");
+ assert.equal(await (await get("https://www.idearecd.com")).text(),"/_ideare-rendered/index.php.html");
+ for(const host of ["https://preview.example.test","http://localhost:8787","http://idearecd.com"])assert.equal((await get(host)).status,404);
+ for(const path of ["/api/designer3d/save.php","/api/designer3d/upload-pdf.php","/home-configurator/submit.php"])assert.equal((await get("https://idearecd.com",path,{method:"POST"})).status,503);
+ assert.equal((await get("https://idearecd.com","/api/designer3d/load.php")).status,503);
+ assert.equal((await get("https://idearecd.com","/private/example.pdf")).status,404);
+ assert.equal((await get("https://idearecd.com","/_ideare-rendered/index.php.html")).status,404);
+ assert.equal((await get("https://idearecd.com")).headers.get("x-robots-tag"),"noindex, nofollow");
+});

@@ -1,0 +1,31 @@
+{
+  "name": "ideare-creation-production",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-14",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ideare_db",
+      "database_id": "f3b7a9f0-b2a7-4f59-bc82-bb2aa80cd2d9",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "STORAGE",
+      "bucket_name": "ideare-storage"
+    }
+  ],
+  "vars": {
+    "IDEARE_PRODUCTION_READONLY": "1"
+  }
+}
