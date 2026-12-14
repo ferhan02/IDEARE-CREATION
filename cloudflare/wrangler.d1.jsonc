@@ -1,0 +1,12 @@
+{
+  "name": "ideare-database-migration",
+  "compatibility_date": "2026-12-14",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ideare_db",
+      "database_id": "f3b7a9f0-b2a7-4f59-bc82-bb2aa80cd2d9",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

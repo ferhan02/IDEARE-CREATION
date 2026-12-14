@@ -1,0 +1,17 @@
+name: Validate D1 database migration
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check SQLite schema and public seeds
+        run: python3 cloudflare/test_d1.py
+      - name: Apply migrations to local D1 emulator only
+        run: npx --yes wrangler d1 migrations apply ideare_db --local --config cloudflare/wrangler.d1.jsonc
