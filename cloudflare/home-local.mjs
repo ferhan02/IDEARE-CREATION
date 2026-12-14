@@ -1,3 +1,4 @@
+import { reserveStorage } from "./usage-guard.mjs";
 // Local-only home configurator submission port. Production abuse controls and staff access pending.
 const MAX=500000, enc=new TextEncoder();
 const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
@@ -70,7 +71,9 @@ export async function localHome(request,env,url){
   check(env.STORAGE,"Lead storage unavailable",503);
   const reference=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
   d.received_at=new Date().toISOString();d.reference=reference;
-  const result=await env.STORAGE.put("home-leads/"+reference+".json",JSON.stringify(d),{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store"}});
+  const serialized=JSON.stringify(d);
+  check(await reserveStorage(env,url,enc.encode(serialized).byteLength),"Private storage allowance reached",507);
+  const result=await env.STORAGE.put("home-leads/"+reference+".json",serialized,{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store"}});
   check(result,"Unable to store concept",503);
   return json({reference});
  }catch(e){return e instanceof Invalid?json({error:e.message},e.status):json({error:"Unable to store concept"},503);}

@@ -1,3 +1,4 @@
+import { guardWrite } from "./usage-guard.mjs";
 import { publicPages } from "./public-pages.mjs";
 import { localHome } from "./home-local.mjs";
 import { localDesign } from "./design-local.mjs";
@@ -41,6 +42,7 @@ async function asset(request, env, url, path) {
   const headers = new Headers(result.headers);
   headers.set("X-Robots-Tag", "noindex, nofollow");
   headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "no-referrer");
   return new Response(result.body, {status: result.status, headers});
 }
 export default {
@@ -51,6 +53,8 @@ export default {
     if (["idearecd.com", "www.idearecd.com"].includes(url.hostname)) {
       return reply("Production migration is not complete.", 503);
     }
+    const blocked = await guardWrite(request, env, url);
+    if (blocked) return blocked;
     const local = await localDesign(request, env, url);
     if (local) return local;
     const home = await localHome(request, env, url);

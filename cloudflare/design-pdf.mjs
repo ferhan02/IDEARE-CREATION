@@ -1,3 +1,4 @@
+import { reserveStorage } from "./usage-guard.mjs";
 // Private concept PDF attachments, local test mode only until production controls are ready.
 export const MAX_PDF=5_000_000;
 export async function uploadPdf(req,env,url,{checkCsrf,requireValue,text,owner,hash,prep,json}){
@@ -23,6 +24,7 @@ export async function uploadPdf(req,env,url,{checkCsrf,requireValue,text,owner,h
  requireValue(!prior,"A PDF is already attached to this revision.",409);
  requireValue(env.STORAGE,"Private storage unavailable.",503);
  const key="designer-pdfs/"+d.id+"/"+d.current_revision_no+"/"+crypto.randomUUID()+".pdf";
+ requireValue(await reserveStorage(env,url,file.size),"Private storage allowance reached.",507);
  const result=await env.STORAGE.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:"application/pdf",contentDisposition:"attachment",cacheControl:"private, no-store"}});
  requireValue(result,"PDF upload failed.",503);
  let recorded;
