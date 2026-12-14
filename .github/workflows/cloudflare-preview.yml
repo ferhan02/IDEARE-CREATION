@@ -1,0 +1,23 @@
+name: Validate Cloudflare migration preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install PHP build runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-mbstring
+      - name: Build public preview assets
+        run: python3 cloudflare/build.py
+      - name: Validate preview Worker
+        run: node --test cloudflare/worker.test.mjs
+      - name: Check Wrangler packaging (no deployment)
+        run: npx --yes wrangler deploy --config cloudflare/wrangler.jsonc --dry-run --outdir /tmp/ideare-worker-dry-run

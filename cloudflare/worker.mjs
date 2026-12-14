@@ -1,0 +1,64 @@
+// Read-only migration preview. Do not attach idearecd.com until backend parity.
+const pages = new Set([
+  "/index.php", "/public/pages/about.php", "/public/pages/services.php",
+  "/pages/where-we-are.php", "/pages/inspiration.php", "/home-configurator/build.php",
+]);
+const feeds = new Set(["/api/concepts.php", "/api/portfolio.php"]);
+const redirects = new Map([
+  ["/pages/about.php", "/public/pages/about.php"],
+  ["/pages/services.php", "/public/pages/services.php"],
+  ["/pages/portfolio.php", "/public/pages/about.php#portfolio"],
+  ["/public/pages/portfolio.php", "/public/pages/about.php#portfolio"],
+  ["/home-configurator/index.php", "/home-configurator/build.php"],
+  ["/home-configurator/", "/home-configurator/build.php"],
+]);
+function reply(message, status) {
+  return new Response(message, {status, headers: {
+    "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow",
+  }});
+}
+function redirect(url, path, preserveQuery = false) {
+  const target = new URL(path, url);
+  if (preserveQuery) target.search = url.search;
+  return Response.redirect(target, 302);
+}
+async function asset(request, env, url, path) {
+  const target = new URL(url);
+  target.pathname = path;
+  target.search = "";
+  const result = await env.ASSETS.fetch(new Request(target, {
+    method: request.method, headers: request.headers,
+  }));
+  const headers = new Headers(result.headers);
+  headers.set("X-Robots-Tag", "noindex, nofollow");
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(result.body, {status: result.status, headers});
+}
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const p = url.pathname;
+    // Refuse production hostnames even if accidentally attached to this preview.
+    if (["idearecd.com", "www.idearecd.com"].includes(url.hostname)) {
+      return reply("Production migration is not complete.", 503);
+    }
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return reply("Writes are disabled until the D1/R2 migration is verified.", 503);
+    }
+    if (p === "/") return asset(request, env, url, "/_ideare-rendered/index.php.html");
+    if (redirects.has(p)) return redirect(url, redirects.get(p), true);
+    if (p === "/pages/inspiration.php" && !url.searchParams.get("style")?.trim()) {
+      return redirect(url, "/index.php#inspiration");
+    }
+    if (pages.has(p)) return asset(request, env, url, "/_ideare-rendered" + p + ".html");
+    if (feeds.has(p)) return asset(request, env, url, "/_ideare-rendered" + p + ".json");
+    if (p.startsWith("/assets/") || p.startsWith("/public/uploads/materials/")) {
+      return asset(request, env, url, p);
+    }
+    if (p.endsWith(".php") && !p.startsWith("/config/") && !p.startsWith("/includes/")) {
+      return reply("This IDEARE feature is not yet migrated.", 503);
+    }
+    return reply("Not found", 404);
+  },
+};
