@@ -1,3 +1,4 @@
+import { uploadPdf } from "./design-pdf.mjs";
 import { detailStatements } from "./design-details.mjs";
 // Local-only development milestone: private revision snapshots, room and item records.
 // Never enable on public previews or against real customer data.
@@ -101,13 +102,14 @@ async function load(env,url){
 export async function localDesign(request,env,url){
  if(env.IDEARE_LOCAL_DESIGN_TEST!=="1"||!["localhost","127.0.0.1"].includes(url.hostname))return null;
  const p=url.pathname;
- if(!["/api/designer3d/csrf.php","/api/designer3d/save.php","/api/designer3d/load.php"].includes(p))return null;
+ if(!["/api/designer3d/csrf.php","/api/designer3d/save.php","/api/designer3d/load.php","/api/designer3d/upload-pdf.php"].includes(p))return null;
  try{
   if(p.endsWith("/csrf.php")){
    requireValue(request.method==="GET","GET required.",405);requireValue(originOK(request,url),"Invalid request origin.",403);
    const t=tokenOK(cookie(request))?cookie(request):hex(32);
    return json({ok:true,csrf:t,local_test:true},200,{"Set-Cookie":"ideare_local_csrf="+t+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=1800"+(url.protocol==="https:"?"; Secure":"")});
   }
+  if(p.endsWith("/upload-pdf.php")){requireValue(request.method==="POST","POST required.",405);return await uploadPdf(request,env,url,{checkCsrf,requireValue,text,owner,hash,prep,json});}
   if(p.endsWith("/save.php")){requireValue(request.method==="POST","POST required.",405);return await save(request,env,url);}
   requireValue(request.method==="GET","GET required.",405);return await load(env,url);
  }catch(e){return e instanceof Invalid?json({ok:false,error:e.message},e.status):json({ok:false,error:"Unable to process local design. Check database or retry the revision."},503);}
