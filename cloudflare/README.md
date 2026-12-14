@@ -33,3 +33,6 @@ Local cabinet save now derives provisional carcass/partition/shelf/door/drawer r
 
 ## Local private PDF milestone
 The existing upload-pdf.php route now has a local-only R2 implementation. It requires CSRF, a valid unrevoked edit token and a submitted design; caps uploads at 5 MB with a bounded multipart read; checks PDF signature; uses random private object keys and stores document metadata linked to the current revision. One attachment per revision is allowed. Integration tests use an in-memory R2 mock and SQLite, not live resources. PDF signature checking is not malware scanning. Production abuse controls, aggregate quotas, orphan cleanup/reconciliation, authorized staff retrieval, actual D1/R2 emulator tests and public enablement remain pending. Never enable the local test flag against live resources.
+
+## Local home submissions milestone
+The native home configurator submission endpoint now validates plan version, geometry, roof details, vehicles, openings, consent and contact fields with the existing response contract. Local-only writes store private JSON under home-leads/ in R2. Tests use synthetic plans and a mock bucket. Session-based throttling has not been ported; production rate limits, storage quotas, staff retrieval, real emulator and browser testing remain mandatory. No public writes or live resource changes are enabled.

@@ -1,3 +1,4 @@
+import { localHome } from "./home-local.mjs";
 import { localDesign } from "./design-local.mjs";
 import { publicCatalogue } from "./catalogue.mjs";
 // Read-only migration preview. Do not attach idearecd.com until backend parity.
@@ -51,6 +52,8 @@ export default {
     }
     const local = await localDesign(request, env, url);
     if (local) return local;
+    const home = await localHome(request, env, url);
+    if (home) return home;
     if (request.method !== "GET" && request.method !== "HEAD") {
       return reply("Writes are disabled until the D1/R2 migration is verified.", 503);
     }

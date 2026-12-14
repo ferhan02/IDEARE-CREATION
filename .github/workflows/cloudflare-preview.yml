@@ -21,6 +21,6 @@ jobs:
         with:
           node-version: '24'
       - name: Validate preview Worker and local design persistence
-        run: node --test cloudflare/worker.test.mjs cloudflare/design-local.test.mjs
+        run: node --test cloudflare/worker.test.mjs cloudflare/design-local.test.mjs cloudflare/home-local.test.mjs
       - name: Check Wrangler packaging (no deployment)
         run: npx --yes wrangler deploy --config cloudflare/wrangler.jsonc --dry-run --outdir /tmp/ideare-worker-dry-run
