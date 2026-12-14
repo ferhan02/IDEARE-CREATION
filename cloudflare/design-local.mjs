@@ -1,3 +1,4 @@
+import { detailStatements } from "./design-details.mjs";
 // Local-only development milestone: private revision snapshots, room and item records.
 // Never enable on public previews or against real customer data.
 const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2,"0")).join("");
@@ -86,6 +87,7 @@ async function save(req,env,url){
  // Insert individually to avoid large JSON parameters and preserve exact configuration.
  for(const i of items)statements.push(prep(db,"INSERT INTO design_items (design_id,object_uuid,cabinet_template_id,position_order,pos_x_mm,pos_y_mm,pos_z_mm,rotation_y_deg,width,height,depth,carcass_thickness_mm,config_json,validation_state) SELECT id,?,?,?,?,?,?,?,?,?,?,?,?,? FROM designs WHERE design_code=?",i.uuid,i.template,i.n,i.x,i.y,i.z,i.rotation,i.width,i.height,i.depth,i.thickness,JSON.stringify(i.config),"review",code));
  statements.push(prep(db,"INSERT INTO designer_validation_findings (design_id,design_item_id,finding_code,severity,message) SELECT i.design_id,i.id,'workshop_verification_pending','review','Final structure, hardware selection, component clearances and site measurements must be verified by IDEARE staff.' FROM design_items i JOIN designs d ON d.id=i.design_id WHERE d.design_code=?",code));
+ statements.push(...detailStatements(db,v,items,templates,code,{num,requireValue,text}));
  await db.batch(statements);
  const d=await prep(db,"SELECT id FROM designs WHERE design_code=?",code).first();
  return json({ok:true,design_id:d.id,design_code:code,edit_token:token,revision_no:rev,status});
