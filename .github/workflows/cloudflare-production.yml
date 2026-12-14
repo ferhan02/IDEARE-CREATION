@@ -1,0 +1,114 @@
+name: Deploy IDEARE to Cloudflare
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Validate and check credentials only (uncheck to deploy to idearecd.com)"
+        type: boolean
+        required: true
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: ideare-cloudflare-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install PHP build runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php-cli php-mbstring
+      - name: Build public preview assets
+        run: python3 cloudflare/build.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate preview Worker and local design persistence
+        run: node --test cloudflare/worker.test.mjs cloudflare/design-local.test.mjs cloudflare/home-local.test.mjs cloudflare/public-pages.test.mjs cloudflare/usage-guard.test.mjs cloudflare/turnstile.test.mjs cloudflare/production-admission.test.mjs cloudflare/staff-dashboard.test.mjs
+      - name: Validate complete database schema
+        run: python3 cloudflare/test_d1.py
+      - name: Check Wrangler packaging (no deployment)
+        run: npx --yes wrangler@4.173.1 deploy --config cloudflare/wrangler.jsonc --dry-run --outdir /tmp/ideare-worker-dry-run
+      - name: Check separate production candidate packaging (no deployment)
+        run: npx --yes wrangler@4.173.1 deploy --config cloudflare/wrangler.production.jsonc --dry-run --outdir /tmp/ideare-production-dry-run
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ideare-browser-deps" --no-save --no-package-lock playwright@1.56.1
+          ln -s "$RUNNER_TEMP/ideare-browser-deps/node_modules" cloudflare/node_modules
+          "$RUNNER_TEMP/ideare-browser-deps/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test actual Workers runtime with isolated local D1 and R2
+        shell: bash
+        run: |
+          set -euo pipefail
+          state="$(mktemp -d)"
+          log="$RUNNER_TEMP/ideare-workerd.log"
+          npx --yes wrangler@4.173.1 d1 migrations apply ideare-local-test-db --local --config cloudflare/wrangler.local-test.jsonc --persist-to "$state"
+          npx --yes wrangler@4.173.1 dev --local --config cloudflare/wrangler.local-test.jsonc --ip 127.0.0.1 --port 8787 --persist-to "$state" >"$log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; rm -rf "$state"' EXIT
+          if ! node cloudflare/runtime-smoke.mjs || ! IDEARE_BROWSER_ARTIFACTS="$RUNNER_TEMP/ideare-browser" node cloudflare/browser-smoke.mjs; then
+            cat "$log"
+            exit 1
+          fi
+      - name: Save browser test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ideare-browser-smoke
+          path: ${{ runner.temp }}/ideare-browser
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Check production deployment safeguards
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          c = json.loads(Path("cloudflare/wrangler.production.jsonc").read_text())
+          assert c["name"] == "ideare-creation-production", "Wrong Worker"
+          assert c["vars"]["IDEARE_CUSTOMER_WRITES"] == "0", "Customer writes must remain disabled"
+          assert c["vars"]["IDEARE_PRODUCTION_READONLY"] == "1", "Production must remain read-only"
+          assert c["vars"]["IDEARE_PUBLIC_INDEXING"] == "1", "Public indexing must remain enabled"
+          assert c["workers_dev"] is False and c["preview_urls"] is False
+          assert "route" not in c and "routes" not in c, "Manage domains in Cloudflare dashboard"
+          assert c["d1_databases"][0]["database_name"] == "ideare_db"
+          assert c["r2_buckets"][0]["bucket_name"] == "ideare-storage"
+          PY
+      - name: Check Cloudflare access (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4.173.1 deployments list --config cloudflare/wrangler.production.jsonc
+      - name: Dry run summary
+        if: inputs.dry_run
+        run: |
+          echo '## Dry run passed — no production deployment performed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'The build, tests, packaging and read-only credential check passed. Write permission is not tested until a live deployment.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Deploy to existing production Worker
+        if: ${{ !inputs.dry_run }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.173.1 deploy --config cloudflare/wrangler.production.jsonc
+      - name: Verify public production routes
+        if: ${{ !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://idearecd.com/ -o "$RUNNER_TEMP/ideare-home.html"
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://idearecd.com/sitemap.xml -o "$RUNNER_TEMP/ideare-sitemap.xml"
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://idearecd.com/robots.txt -o "$RUNNER_TEMP/ideare-robots.txt"
+          grep -Fq 'https://idearecd.com/' "$RUNNER_TEMP/ideare-sitemap.xml"
+          grep -Fq 'Disallow: /staff' "$RUNNER_TEMP/ideare-robots.txt"
+          echo '## Production deployed — public smoke checks passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'https://idearecd.com/' >> "$GITHUB_STEP_SUMMARY"
