@@ -1,7 +1,9 @@
+import { publicCatalogue } from "./catalogue.mjs";
 // Read-only migration preview. Do not attach idearecd.com until backend parity.
 const pages = new Set([
   "/index.php", "/public/pages/about.php", "/public/pages/services.php",
   "/pages/where-we-are.php", "/pages/inspiration.php", "/home-configurator/build.php",
+  "/cabinet-designer/cabinet-designer.php",
 ]);
 const feeds = new Set(["/api/concepts.php", "/api/portfolio.php"]);
 const redirects = new Map([
@@ -11,6 +13,9 @@ const redirects = new Map([
   ["/public/pages/portfolio.php", "/public/pages/about.php#portfolio"],
   ["/home-configurator/index.php", "/home-configurator/build.php"],
   ["/home-configurator/", "/home-configurator/build.php"],
+  ["/designer.php", "/cabinet-designer/cabinet-designer.php"],
+  ["/designer/index.php", "/cabinet-designer/cabinet-designer.php"],
+  ["/designer/", "/cabinet-designer/cabinet-designer.php"],
 ]);
 function reply(message, status) {
   return new Response(message, {status, headers: {
@@ -46,6 +51,8 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return reply("Writes are disabled until the D1/R2 migration is verified.", 503);
     }
+    const catalogue = await publicCatalogue(request, env, url);
+    if (catalogue) return catalogue;
     if (p === "/") return asset(request, env, url, "/_ideare-rendered/index.php.html");
     if (redirects.has(p)) return redirect(url, redirects.get(p), true);
     if (p === "/pages/inspiration.php" && !url.searchParams.get("style")?.trim()) {

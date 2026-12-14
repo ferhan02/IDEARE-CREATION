@@ -16,6 +16,7 @@ PAGES = {
     "pages/where-we-are.php": "",
     "pages/inspiration.php": "style=preview",
     "home-configurator/build.php": "engine=native",
+    "cabinet-designer/cabinet-designer.php": "",
 }
 PUBLIC_JSON = ("api/concepts.php", "api/portfolio.php")
 EXTENSIONS = {".css", ".js", ".mjs", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".svg",

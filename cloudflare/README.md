@@ -21,3 +21,6 @@ Only tracked public assets are copied. PHP is used at build time, not by Workers
 6. Create production D1/R2 resources in the account, configure bindings and a separate production Wrangler configuration. Use manual GitHub deployment with Wrangler. Attach idearecd.com (and optionally www) as Worker Custom Domains only after the production tests pass, then retire the old FTP workflow. Never deploy the repository root as static assets.
 
 See Cloudflare docs: https://developers.cloudflare.com/workers/static-assets/ and https://developers.cloudflare.com/d1/best-practices/import-export-data/ and https://developers.cloudflare.com/workers/configuration/routing/custom-domains/.
+
+## Read-only catalogue milestone
+The preview configuration binds DB to ideare_db and STORAGE to ideare-storage. Only public catalogue queries use D1; R2 is configured but unused. The cabinet designer shell and catalogue endpoints are available for preview validation. CSRF handshake is a preview compatibility response, not production authorization. Save/load, PDF upload, home submission, other database-backed pages and production domain remain blocked or unmigrated. Run the existing preview validation workflow again after this commit. No remote migrations or deployment are performed by validation.
