@@ -9,7 +9,12 @@
     "binding": "ASSETS",
     "html_handling": "none",
     "not_found_handling": "none",
-    "run_worker_first": true
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/public/uploads/materials/Topmix/*",
+      "!/public/uploads/materials/dgtango/*"
+    ]
   },
   "d1_databases": [
     {

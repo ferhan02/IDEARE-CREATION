@@ -45,6 +45,7 @@ async function asset(request, env, url, path) {
   headers.set("X-Robots-Tag", "noindex, nofollow");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "no-referrer");
+  headers.set("X-IDEARE-Delivery", "worker");
   return new Response(result.body, {status: result.status, headers});
 }
 export default {
