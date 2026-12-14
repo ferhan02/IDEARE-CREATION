@@ -1,3 +1,4 @@
+import { publicPages } from "./public-pages.mjs";
 import { localHome } from "./home-local.mjs";
 import { localDesign } from "./design-local.mjs";
 import { publicCatalogue } from "./catalogue.mjs";
@@ -59,6 +60,8 @@ export default {
     }
     const catalogue = await publicCatalogue(request, env, url);
     if (catalogue) return catalogue;
+    const dynamic = await publicPages(request, env, url);
+    if (dynamic) return dynamic;
     if (p === "/") return asset(request, env, url, "/_ideare-rendered/index.php.html");
     if (redirects.has(p)) return redirect(url, redirects.get(p), true);
     if (p === "/pages/inspiration.php" && !url.searchParams.get("style")?.trim()) {
