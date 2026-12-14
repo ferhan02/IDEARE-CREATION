@@ -26,6 +26,11 @@ jobs:
         run: python3 cloudflare/test_d1.py
       - name: Check Wrangler packaging (no deployment)
         run: npx --yes wrangler deploy --config cloudflare/wrangler.jsonc --dry-run --outdir /tmp/ideare-worker-dry-run
+      - name: Install browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ideare-browser-deps" --no-save --no-package-lock playwright@1.56.1
+          ln -s "$RUNNER_TEMP/ideare-browser-deps/node_modules" cloudflare/node_modules
+          "$RUNNER_TEMP/ideare-browser-deps/node_modules/.bin/playwright" install --with-deps chromium
       - name: Test actual Workers runtime with isolated local D1 and R2
         shell: bash
         run: |
@@ -36,7 +41,15 @@ jobs:
           npx --yes wrangler@4.173.1 dev --local --config cloudflare/wrangler.local-test.jsonc --ip 127.0.0.1 --port 8787 --persist-to "$state" >"$log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; rm -rf "$state"' EXIT
-          if ! node cloudflare/runtime-smoke.mjs; then
+          if ! node cloudflare/runtime-smoke.mjs || ! IDEARE_BROWSER_ARTIFACTS="$RUNNER_TEMP/ideare-browser" node cloudflare/browser-smoke.mjs; then
             cat "$log"
             exit 1
           fi
+      - name: Save browser test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ideare-browser-smoke
+          path: ${{ runner.temp }}/ideare-browser
+          if-no-files-found: ignore
+          retention-days: 7
