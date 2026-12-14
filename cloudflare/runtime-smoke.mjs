@@ -1,0 +1,57 @@
+// HTTP tests through real local workerd, D1 and R2 bindings; synthetic data only.
+import assert from "node:assert/strict";
+const origin="http://127.0.0.1:8787";
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function request(path,init={}){
+ return fetch(origin+path,{redirect:"manual",signal:AbortSignal.timeout(25000),...init});
+}
+let ready=false;
+for(let n=0;n<45;n++){
+ try{const r=await request("/");if(r.ok){ready=true;break;}}catch{}
+ await sleep(1000);
+}
+assert.ok(ready,"Local Wrangler server did not start");
+async function expect(path,status=200,init={}){
+ const r=await request(path,init);
+ assert.equal(r.status,status,path+": "+(await r.clone().text()).slice(0,300));
+ return r;
+}
+for(const path of ["/","/public/pages/about.php","/public/pages/services.php","/pages/where-we-are.php","/home-configurator/build.php?engine=native","/cabinet-designer/cabinet-designer.php","/hpl-catalogue.php","/stone-catalogue.php","/material-catalogue.php","/pages/projects.php","/pages/inspiration.php?style=preview"]){
+ const r=await expect(path);const body=await r.text();
+ assert.match(body,/<\/html>/i,path);assert.doesNotMatch(body,/<\?php|__IDEARE_[A-Z_]+__/i,path);
+}
+for(const path of ["/api/concepts.php","/api/portfolio.php","/api/inspiration.php"])await (await expect(path)).json();
+const cat=await (await expect("/api/designer3d/catalog.php")).json();
+assert.equal(cat.ok,true);assert.ok(cat.templates.length>100);
+const category=cat.categories.find(c=>c.slug!=="wall-cabinets"&&cat.templates.some(t=>Number(t.category_id)===Number(c.id)));
+assert.ok(category,"No suitable cabinet template");
+const template=cat.templates.find(t=>Number(t.category_id)===Number(category.id));
+const mats=await (await expect("/api/designer3d/materials.php?source=topmix")).json();
+assert.ok(mats.ok&&mats.items.length>0);
+const page=await (await expect("/hpl-catalogue.php?page=2")).text();
+assert.match(page,/catalogue-pagination/);assert.match(page,/material-view-btn/);
+for(const path of ["/ideare_db.sql","/config/database-connection.php","/_ideare-rendered/index.php.html","/private/example.pdf"])await expect(path,404);
+console.log("Public routes, real D1 catalogue and private-path checks passed.");
+const sec=await expect("/api/designer3d/csrf.php");
+const {csrf}=await sec.json(),cookie=sec.headers.get("set-cookie").split(";")[0];
+const client={"Origin":origin,"CF-Connecting-IP":"192.0.2.1"};
+const headers={...client,"Content-Type":"application/json","X-CSRF-Token":csrf,Cookie:cookie};
+const scene={room:{shape:"rectangle",width:4000,depth:4000,height:2700},vertices:[{x:0,z:0},{x:4000,z:0},{x:4000,z:4000},{x:0,z:4000}],cabinets:[{uid:"runtime-cabinet",templateId:template.id,width:600,height:850,depth:600}]};
+const payload={scene,contact:{customer_name:"Synthetic runtime test",customer_phone:"0123456789",customer_email:"test@example.invalid",consent:true},mode:"save"};
+const save=async(p)=>expect("/api/designer3d/save.php",200,{method:"POST",headers,body:JSON.stringify(p)});
+const saved=await (await save(payload)).json();assert.ok(saved.ok);assert.match(saved.edit_token,/^[a-f0-9]{64}$/);
+const link="/api/designer3d/load.php?code="+encodeURIComponent(saved.design_code)+"&token=";
+await expect(link+"0".repeat(64),403);
+const loaded=await (await expect(link+saved.edit_token)).json();assert.deepEqual(loaded.scene,scene);
+const revised=await (await save({...payload,mode:"submit",design_code:saved.design_code,edit_token:saved.edit_token})).json();assert.equal(revised.revision_no,2);
+const form=new FormData();
+form.append("design_code",saved.design_code);form.append("edit_token",saved.edit_token);
+form.append("pdf",new Blob(["%PDF-1.7\nsynthetic runtime fixture only\n%%EOF"],{type:"application/pdf"}),"fixture.pdf");
+await expect("/api/designer3d/upload-pdf.php",200,{method:"POST",headers:{...client,"X-CSRF-Token":csrf,Cookie:cookie},body:form});
+const lead={contact:{name:"Synthetic",phone:"0123456789",location:"Test",consent:"on"},plan:{version:2,level:0,settings:{},floors:[[{type:"Room",x:0,y:0,w:4,h:5}]]}};
+const submit=()=>({method:"POST",headers:{...client,"Content-Type":"application/json"},body:JSON.stringify(lead)});
+const result=await (await expect("/home-configurator/submit.php",200,submit())).json();assert.match(result.reference,/^[a-f0-9]{24}$/);
+await expect("/home-leads/"+result.reference+".json",404);
+await expect("/home-configurator/submit.php",200,submit());
+await expect("/home-configurator/submit.php",429,submit());
+console.log("Real local D1/R2 save, load, revision, PDF, home submission and throttle checks passed.");
