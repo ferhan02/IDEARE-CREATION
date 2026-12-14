@@ -1,3 +1,4 @@
+import { canonicalMaterialPath } from "./material-path.mjs";
 // D1-backed public pages. Preserve the build-time header, hero, dialog and footer.
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=v=>Number(v||0).toLocaleString("en-US");
@@ -18,7 +19,7 @@ export function publicImage(value){
  if(!/^(assets\/|public\/uploads\/materials\/)/.test(p))return "";
  try{if(decodeURIComponent(p).split("/").some(x=>x===".."||x==="."))return "";}catch{return "";}
  if(!/\.(?:png|jpe?g|webp|gif|avif|svg)$/i.test(p))return "";
- return "/"+p;
+ return canonicalMaterialPath("/"+p);
 }
 export async function catalogueData(db,kind,url){
  const c=config[kind], params={q:(url.searchParams.get("q")||"").trim().slice(0,150)};

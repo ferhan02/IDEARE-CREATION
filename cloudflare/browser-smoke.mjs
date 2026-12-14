@@ -67,9 +67,9 @@ try{
  await session("cabinet-studio",{width:1440,height:900},async(page,visit)=>{
   await visit("/cabinet-designer/cabinet-designer.php");
   await page.locator('[data-panel="1"]').waitFor();
-  await page.locator('[data-next="2"]').click();
+  await page.locator('[data-panel="1"] [data-next="2"]').click();
   await page.locator('[data-panel="2"]').waitFor();
-  await page.locator('[data-next="3"]').click();
+  await page.locator('[data-panel="2"] [data-next="3"]').click();
   await page.locator('[data-panel="3"]').waitFor();
   await page.waitForFunction(()=>document.querySelector("#canvas-loader")?.hidden===true,{},{timeout:60000});
   assert.ok(await page.locator("#designer-canvas").isVisible());

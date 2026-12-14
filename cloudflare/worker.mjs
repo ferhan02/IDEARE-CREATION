@@ -1,3 +1,4 @@
+import { canonicalMaterialPath } from "./material-path.mjs";
 import { guardWrite } from "./usage-guard.mjs";
 import { publicPages } from "./public-pages.mjs";
 import { localHome } from "./home-local.mjs";
@@ -74,7 +75,7 @@ export default {
     if (pages.has(p)) return asset(request, env, url, "/_ideare-rendered" + p + ".html");
     if (feeds.has(p)) return asset(request, env, url, "/_ideare-rendered" + p + ".json");
     if (p.startsWith("/assets/") || p.startsWith("/public/uploads/materials/")) {
-      return asset(request, env, url, p);
+      return asset(request, env, url, canonicalMaterialPath(p));
     }
     if (p.endsWith(".php") && !p.startsWith("/config/") && !p.startsWith("/includes/")) {
       return reply("This IDEARE feature is not yet migrated.", 503);

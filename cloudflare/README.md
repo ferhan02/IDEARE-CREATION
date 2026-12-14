@@ -48,3 +48,6 @@ The manual preview workflow now additionally starts Wrangler/workerd with isolat
 
 ## Browser smoke validation
 CI now installs pinned Playwright/Chromium and tests the actual local Workers runtime at desktop and phone viewports. Checks cover core public pages, the dark theme, missing local assets, uncaught JS errors, mobile horizontal overflow, HPL search and dialog, and both 3D editors' startup and stage transitions. External CDN dependencies and software WebGL must be available; failures are reported, not suppressed. Synthetic-only screenshots are retained as CI artifacts for seven days. This is smoke coverage, not complete visual parity or browser interaction coverage. Production access, staff retrieval, historical data review, deployment and domain attachment are still outstanding.
+
+## Case-sensitive catalogue assets
+The browser run on Ubuntu 24.04 exposed legacy lowercase topmix references. Repository audit found 929 distinct material image references, all present after correcting the Topmix directory case (520 mismatches). Normalize generated image URLs and legacy public asset requests without changing D1 or duplicating files. CI now verifies all seeded HPL image paths against the built static assets. Scope cabinet navigation selectors to their current panels. Browser checks remain strict; no failure suppression.

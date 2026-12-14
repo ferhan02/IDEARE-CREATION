@@ -1,3 +1,4 @@
+import { publicImage } from "./public-pages.mjs";
 // Public catalogue endpoints only. No access to customer data or private objects.
 const selections = {
   categories: "SELECT id,name,slug FROM cabinet_categories WHERE is_active=1 AND slug<>'demo-cabinets' ORDER BY sort_order",
@@ -31,7 +32,7 @@ export async function publicCatalogue(request,env,url){
       if(!Object.hasOwn(materials,source))return json({ok:false,error:"Invalid catalogue."},400,head);
       const q=(url.searchParams.get("q")||"").trim().slice(0,100);
       const data=await rows(env.DB,materials[source],["%"+q+"%","%"+q+"%"]);
-      const items=data.map(r=>({...r,source,image:String(r.image||"").replace(/^\/+/,"")}));
+      const items=data.map(r=>({...r,source,image:publicImage(r.image).replace(/^\/+/,"")}));
       return json({ok:true,items,message:items.length?null:"No matching materials. The supplier catalogue may not be populated yet."},200,head);
     }
     const queries=legacyPaths.has(path)?legacy:selections;

@@ -30,14 +30,14 @@ test("assets retain path and preview is not indexable", async () => {
 
 test("catalogue routes use only bound D1 queries and preserve the client response shape", async () => {
   const queries=[];
-  const db={prepare(sql){const entry={sql,args:[]};queries.push(entry);return {bind(...args){entry.args=args;return this},async all(){return {results:[{id:1,name:"Sample",image:"/public/uploads/materials/sample.jpg"}]}}}}};
+  const db={prepare(sql){const entry={sql,args:[]};queries.push(entry);return {bind(...args){entry.args=args;return this},async all(){return {results:[{id:1,name:"Sample",image:"/public/uploads/materials/topmix/sample.jpg"}]}}}}};
   const get=path=>worker.fetch(new Request(origin+path),{...env,DB:db});
   const cat=await (await get("/api/designer3d/catalog.php")).json();
   assert.equal(cat.ok,true);assert.equal(cat.templates.length,1);assert.equal(queries.length,5);
   const materials=await (await get("/api/designer3d/materials.php?source=topmix&q=Oak")).json();
   assert.deepEqual(queries.at(-1).args,["%Oak%","%Oak%"]);
   assert.equal(materials.items[0].source,"topmix");
-  assert.equal(materials.items[0].image,"public/uploads/materials/sample.jpg");
+  assert.equal(materials.items[0].image,"public/uploads/materials/Topmix/sample.jpg");
   const before=queries.length;
   assert.equal((await get("/api/designer3d/materials.php?source=customers")).status,400);
   assert.equal(queries.length,before);
@@ -50,4 +50,8 @@ test("designer preview handshake has no persistent session or write permissions"
   assert.equal((await fetch("/api/designer3d/csrf.php",{headers:{Origin:"https://evil.example"}})).status,403);
   assert.equal((await fetch("/api/designer3d/save.php",{method:"POST"})).status,503);
   assert.equal(await (await fetch("/cabinet-designer/cabinet-designer.php")).text(),"/_ideare-rendered/cabinet-designer/cabinet-designer.php.html");
+});
+
+test("legacy lowercase material URLs resolve to the existing public folder",async()=>{
+ assert.equal(await (await fetch("/public/uploads/materials/topmix/TPX-0086.jpg")).text(),"/public/uploads/materials/Topmix/TPX-0086.jpg");
 });

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
-import {readFileSync} from "node:fs";
+import {readFileSync,existsSync} from "node:fs";
 import worker from "./worker.mjs";
 import {catalogueData,publicImage} from "./public-pages.mjs";
 test("public material and project pages render D1 data with real build templates",async()=>{
@@ -13,6 +13,20 @@ test("public material and project pages render D1 data with real build templates
  const call=path=>worker.fetch(new Request(origin+path),env);
  const data=await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?page=2"));
  assert.ok(data.total>=900);assert.equal(data.products.length,24);assert.equal(data.page,2);
+ const imageRows=sqlite.prepare("SELECT DISTINCT image_path FROM topmix UNION SELECT DISTINCT image_path FROM dgtango").all();
+ let checked=0;
+ for(const row of imageRows){
+  if(!row.image_path)continue;
+  const path=publicImage(row.image_path);
+  assert.ok(path,"Invalid public material path: "+row.image_path);
+  assert.ok(existsSync(new URL("./dist"+path,import.meta.url)),"Missing case-sensitive built image: "+path);
+  checked++;
+ }
+ assert.ok(checked>=900,"Expected full catalogue image audit");
+ const material=(await (await call("/api/designer3d/materials.php?source=topmix")).json()).items[0];
+ assert.match(material.image,/^public\/uploads\/materials\/Topmix\//);
+ assert.equal((await call("/"+material.image)).status,200);
+ assert.equal((await call("/"+material.image.replace("/Topmix/","/topmix/"))).status,200);
  const first=await call("/hpl-catalogue.php");const text=await first.text();assert.equal(first.status,200,text.slice(0,200));assert.match(text,/material-view-btn/);assert.match(text,/catalogue-pagination/);assert.match(text,/materialDialog/);assert.doesNotMatch(text,/__IDEARE_/);
  const search=await call("/hpl-catalogue.php?q="+encodeURIComponent('<script>alert(1)</script>'));const searchText=await search.text();assert.equal(search.status,200);assert.match(searchText,/No HPL finishes found/);assert.doesNotMatch(searchText,/<script>alert\(1\)<\/script>/);
  const stone=await call("/stone-catalogue.php");assert.equal(stone.status,200);assert.match(await stone.text(),/No stone products found/);
