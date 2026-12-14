@@ -9,8 +9,10 @@ const parse=s=>JSON.parse(dec.decode(bytes(s)));
 let cached=null,expires=0;
 async function keys(fetcher,force=false){
  if(!force&&cached&&Date.now()<expires)return cached;
- const r=await fetcher(issuer+"/cdn-cgi/access/certs",{redirect:"error",signal:AbortSignal.timeout(5000)});
- if(!r.ok)throw Error("Keys unavailable");
+ // Older Workers compatibility dates do not support redirect:"error".
+ // Manual mode plus an exact 200 check rejects redirects without following them.
+ const r=await fetcher(issuer+"/cdn-cgi/access/certs",{redirect:"manual",signal:AbortSignal.timeout(5000)});
+ if(r.status!==200)throw Error("Keys unavailable");
  const data=await r.json();
  if(!Array.isArray(data.keys)||data.keys.length>20)throw Error("Invalid keys");
  cached=data.keys;expires=Date.now()+300000;return cached;

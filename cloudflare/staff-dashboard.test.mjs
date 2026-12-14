@@ -9,11 +9,12 @@ const b64=b=>Buffer.from(b).toString("base64url");
 test("validates signed Access token, rejects spoofing, wrong audience, expired and wrong issuer",async()=>{
  const kp=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
  const jwk={...await crypto.subtle.exportKey("jwk",kp.publicKey),kid:"test-key",alg:"RS256",use:"sig"};
- const fetcher=async url=>{assert.equal(url,issuer+"/cdn-cgi/access/certs");return Response.json({keys:[jwk]})};
+ let fetchCalls=0;
+ const fetcher=async (url,options)=>{assert.equal(url,issuer+"/cdn-cgi/access/certs");assert.equal(options.redirect,"manual");fetchCalls++;return fetchCalls===1?new Response(null,{status:302,headers:{Location:"https://untrusted.example/keys"}}):Response.json({keys:[jwk]})};
  const now=Math.floor(Date.now()/1000),claims={iss:issuer,aud:[aud],exp:now+60,iat:now-1,type:"app",sub:"test-user",email:"staff@example.test"};
  async function sign(overrides={},header={}){const part=b64(JSON.stringify({alg:"RS256",kid:"test-key",...header}))+"."+b64(JSON.stringify({...claims,...overrides}));return part+"."+b64(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",kp.privateKey,new TextEncoder().encode(part)))}
  const verify=token=>staffIdentity(new Request(origin+"/staff/",{headers:{"Cf-Access-Jwt-Assertion":token}}),env,fetcher);
- const valid=await sign();assert.equal((await verify(valid)).email,claims.email);
+ const valid=await sign();assert.equal(await verify(valid),null,"redirected key endpoint must fail closed");assert.equal((await verify(valid)).email,claims.email);assert.equal(fetchCalls,2);
  for(const override of [{aud:["wrong"]},{iss:"https://evil.test"},{exp:now-1},{nbf:now+30},{email:""},{type:"service"}])assert.equal(await verify(await sign(override)),null);
  assert.equal(await verify(await sign({},{alg:"none"})),null);
  assert.equal(await verify(valid.split(".").slice(0,2).join(".")+".AAAA"),null);
