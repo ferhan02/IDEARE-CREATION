@@ -68,3 +68,27 @@ test("separate production candidate serves public pages only on HTTPS IDEARE hos
  assert.equal((await get("https://idearecd.com","/_ideare-rendered/index.php.html")).status,404);
  assert.equal((await get("https://idearecd.com")).headers.get("x-robots-tag"),"noindex, nofollow");
 });
+
+
+test("public search launch is production-only and restricted to reviewed HTML routes",async()=>{
+ const base={...env,ASSETS:{fetch:async req=>new Response(req.method==="HEAD"?null:"<!doctype html><html><head></head></html>",{headers:{"Content-Type":"text/html; charset=utf-8","X-Robots-Tag":"noindex, nofollow"}})}};
+ const prod={...base,IDEARE_PRODUCTION_READONLY:"1",IDEARE_CUSTOMER_WRITES:"0",IDEARE_PUBLIC_INDEXING:"1"};
+ const get=(p,e=prod,host="https://idearecd.com",init={})=>worker.fetch(new Request(host+p,init),e);
+ for(const [path,canonical] of [["/","/"],["/index.php","/"],["/public/pages/about.php","/public/pages/about.php"],["/public/pages/services.php","/public/pages/services.php"],["/pages/where-we-are.php","/pages/where-we-are.php"]]){
+  const r=await get(path);assert.equal(r.status,200);assert.equal(r.headers.get("X-Robots-Tag"),null);assert.equal(r.headers.get("Link"),'<https://idearecd.com'+canonical+'>; rel="canonical"');
+ }
+ const www=await get("/?utm_source=test",prod,"https://www.idearecd.com");assert.equal(www.headers.get("Link"),'<https://idearecd.com/>; rel="canonical"');
+ assert.equal((await get("/",{...prod,IDEARE_PUBLIC_INDEXING:"0"})).headers.get("X-Robots-Tag"),"noindex, nofollow");
+ assert.equal((await get("/",{...base,IDEARE_PUBLIC_INDEXING:"1"},"https://preview.example.test")).headers.get("X-Robots-Tag"),"noindex, nofollow");
+ for(const path of ["/staff/","/staff/pdf/1","/api/customer-security.json","/api/portfolio.php","/home-configurator/build.php","/cabinet-designer/cabinet-designer.php","/assets/test.css","/_ideare-rendered/index.php.html","/private/test.pdf"]){
+  const r=await get(path);assert.match(r.headers.get("X-Robots-Tag")||"",/noindex/,path);assert.equal(r.headers.get("Link"),null,path);
+ }
+ assert.equal((await get("/staff/")).status,403);
+ assert.equal((await get("/home-configurator/submit.php",prod,"https://idearecd.com",{method:"POST"})).status,503);
+ const missing=await get("/",{...prod,ASSETS:{fetch:async()=>new Response("missing",{status:404,headers:{"Content-Type":"text/html"}})}});assert.equal(missing.headers.get("X-Robots-Tag"),"noindex, nofollow");
+ const nonHtml=await get("/",{...prod,ASSETS:{fetch:async()=>new Response("not html")}});assert.equal(nonHtml.headers.get("X-Robots-Tag"),"noindex, nofollow");
+ const robots=await get("/robots.txt");assert.equal(robots.status,200);assert.match(await robots.text(),/Sitemap: https:\/\/idearecd\.com\/sitemap\.xml/);
+ const sitemap=await get("/sitemap.xml");assert.equal(sitemap.status,200);assert.match(sitemap.headers.get("Content-Type"),/application\/xml/);
+ const xml=await sitemap.text();assert.equal((xml.match(/<loc>/g)||[]).length,4);assert.match(xml,/<loc>https:\/\/idearecd\.com\/<\/loc>/);assert.doesNotMatch(xml,/staff|api\/|index\.php|configurator|designer|workers\.dev/);
+ for(const path of ["/robots.txt","/sitemap.xml"]){assert.equal((await get(path,{...base,IDEARE_PUBLIC_INDEXING:"1"},"https://preview.example.test")).status,404);assert.equal(await (await get(path,prod,"https://idearecd.com",{method:"HEAD"})).text(),"");}
+});

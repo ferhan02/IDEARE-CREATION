@@ -1,3 +1,4 @@
+import { publicCanonical, searchDiscovery } from "./search-discovery.mjs";
 import { staffRoute } from "./staff-dashboard.mjs";
 import { productionHost, productionWritesReady, customerConfig, admitProductionWrite } from "./production-admission.mjs";
 import { canonicalMaterialPath } from "./material-path.mjs";
@@ -43,7 +44,13 @@ async function asset(request, env, url, path) {
     method: request.method, headers: request.headers,
   }));
   const headers = new Headers(result.headers);
-  headers.set("X-Robots-Tag", "noindex, nofollow");
+  const canonical = publicCanonical(env,url,result);
+  if (canonical) {
+    headers.delete("X-Robots-Tag");
+    headers.set("Link", '<' + canonical + '>; rel="canonical"');
+  } else {
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+  }
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "no-referrer");
   headers.set("X-IDEARE-Delivery", "worker");
@@ -68,6 +75,8 @@ export default {
     } else if (onProductionHost) {
       return reply("Production migration is not complete.", 503);
     }
+    const discovery = searchDiscovery(request,env,url);
+    if (discovery) return discovery;
     const blocked = await guardWrite(request, env, url);
     if (blocked) return blocked;
     const local = await localDesign(request, env, url);
