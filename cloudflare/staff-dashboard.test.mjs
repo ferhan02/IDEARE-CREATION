@@ -21,7 +21,7 @@ test("validates signed Access token, rejects spoofing, wrong audience, expired a
 });
 test("staff routes deny access before storage calls and block preview, writes and spoofed identity",async()=>{
  const noAccess={...env,DB:{prepare(){throw Error("unexpected query")}},STORAGE:{list(){throw Error("unexpected read")}}};
- for(const path of ["/staff","/staff/","/staff/cabinet/1","/staff/pdf/1","/staff/home/"+"a".repeat(48)])assert.equal((await worker.fetch(new Request(origin+path),noAccess)).status,403);
+ for(const path of ["/staff","/staff/","/staff/cabinet/1","/staff/pdf/1","/staff/home/"+"a".repeat(24)])assert.equal((await worker.fetch(new Request(origin+path),noAccess)).status,403);
  assert.equal((await staffRoute(new Request("https://preview.example/staff/"),noAccess,new URL("https://preview.example/staff/"),async()=>({email:"staff@example.test"}))).status,404);
  assert.equal((await worker.fetch(new Request(origin+"/staff/",{method:"POST"}),noAccess)).status,405);
 });
@@ -30,4 +30,15 @@ test("dashboard escapes customer data, excludes drafts and serves no-store prote
  const r=await staffRoute(new Request(origin+"/staff/"),e,new URL(origin+"/staff/"),async()=>({email:"staff@example.test"}));
  assert.equal(r.status,200);assert.equal(r.headers.get("cache-control"),"private, no-store");
  const body=await r.text();assert.match(body,/IDR3D-TEST/);assert.match(body,/&lt;script&gt;/);assert.doesNotMatch(body,/<script>/);
+});
+
+test("home references match the actual 12-byte generator and resolve only within the private lead prefix",async()=>{
+ const ref="ab".repeat(12),key="home-leads/"+ref+".json";
+ const data={reference:ref,received_at:"2026-12-14",contact:{name:"Synthetic",phone:"0000000",location:"Test"},plan:{floors:[[]]}};
+ const e={...env,DB:{prepare(){return {all:async()=>({results:[]})}}},STORAGE:{list:async()=>({objects:[{key,uploaded:new Date("2026-12-14")},{key:"home-leads/private.json"}],truncated:false}),get:async k=>{assert.equal(k,key);return {size:200,json:async()=>data}}}};
+ const get=path=>staffRoute(new Request(origin+path),e,new URL(origin+path),async()=>({email:"staff@example.test"}));
+ assert.match(await (await get("/staff/")).text(),new RegExp("/staff/home/"+ref));
+ assert.match(await (await get("/staff/home/"+ref)).text(),/Synthetic/);
+ assert.equal((await get("/staff/home/"+ref+"/download")).headers.get("content-disposition"),'attachment; filename="home-'+ref+'.json"');
+ assert.equal((await get("/staff/home/"+"ab".repeat(24))).status,404);
 });

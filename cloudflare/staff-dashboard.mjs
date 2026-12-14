@@ -5,7 +5,7 @@ const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nos
 const reply=(message,status=200,type="text/plain; charset=utf-8",extra={})=>new Response(message,{status,headers:{...headers,"Content-Type":type,...extra}});
 const prep=(db,sql,...args)=>db.prepare(sql).bind(...args);
 const idOK=s=>/^[1-9][0-9]{0,14}$/.test(s);
-const refOK=s=>/^[a-f0-9]{48}$/.test(s);
+const refOK=s=>/^[a-f0-9]{24}$/.test(s);
 const layout=(email,title,body)=>'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | IDEARE</title><style> *{box-sizing:border-box}body{margin:0;background:#191613;color:#eee4d7;font:15px system-ui,sans-serif;line-height:1.5}header{border-bottom:1px solid #55483c;padding:22px 5vw;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}header strong{letter-spacing:.25em}main{max-width:1280px;margin:auto;padding:42px 5vw}h1{font:italic 44px Georgia,serif;margin:12px 0 24px}h2{font:26px Georgia,serif;margin-top:38px}a{color:#e2c4a3}small,.muted{color:#baa99a}.panel{border:1px solid #55483c;background:#231e19;padding:20px;border-radius:10px;margin-bottom:20px;overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px}td,th{padding:12px;text-align:left;border-bottom:1px solid #514438;vertical-align:top;overflow-wrap:anywhere}th{color:#baa99a;font-size:12px;text-transform:uppercase}dl{display:grid;grid-template-columns:minmax(100px,180px) 1fr;gap:10px}dt{color:#baa99a}dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere}nav{display:flex;gap:18px;flex-wrap:wrap}footer{margin-top:40px;color:#baa99a}</style><header><strong>IDEARE / STAFF</strong><small>'+esc(email)+' · <a href="/cdn-cgi/access/logout">Sign out</a></small></header><main><nav><a href="/staff/">Overview</a><a href="/">Public website</a></nav><h1>'+esc(title)+'</h1>'+body+'<footer>Private customer information · Authorized personnel only</footer></main></html>';
 const html=(identity,title,body)=>reply(layout(identity.email,title,body),200,"text/html; charset=utf-8");
 const fields=o=>'<dl>'+Object.entries(o).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join("")+'</dl>';
@@ -30,7 +30,7 @@ export async function staffRoute(request,env,url,authenticate=staffIdentity){
    const cursor=url.searchParams.get("home_cursor");
    if(cursor&&cursor.length>2048)return reply("Invalid page",400);
    const listed=await env.STORAGE.list({prefix:"home-leads/",limit:25,...(cursor?{cursor}:{})});
-   const homes=listed.objects.filter(o=>/^home-leads\/[a-f0-9]{48}\.json$/.test(o.key)).map(o=>{const ref=o.key.slice(11,-5);return '<tr><td><a href="/staff/home/'+ref+'">'+ref+'</a></td><td>'+esc(o.uploaded?.toISOString())+'</td></tr>'}).join("");
+   const homes=listed.objects.filter(o=>/^home-leads\/[a-f0-9]{24}\.json$/.test(o.key)).map(o=>{const ref=o.key.slice(11,-5);return '<tr><td><a href="/staff/home/'+ref+'">'+ref+'</a></td><td>'+esc(o.uploaded?.toISOString())+'</td></tr>'}).join("");
    return html(identity,"Customer submissions",'<p class="muted">Read-only staff workspace. Only submitted cabinet concepts are listed. Home references are ordered by storage key.</p><h2>Cabinet designs</h2><div class="panel">'+(cabinet?'<table><thead><tr><th>Design</th><th>Customer</th><th>Review status</th><th>Submitted</th></tr></thead><tbody>'+cabinet+'</tbody></table>':'No cabinet submissions.')+(rows.length>25?'<p><a href="/staff/?before='+Number(rows[24].id)+'">Next cabinet page</a></p>':'')+'</div><h2>Home concepts</h2><div class="panel">'+(homes?'<table><thead><tr><th>Reference</th><th>Received</th></tr></thead><tbody>'+homes+'</tbody></table>':'No home submissions.')+(listed.truncated&&listed.cursor?'<p><a href="/staff/?home_cursor='+esc(encodeURIComponent(listed.cursor))+'">Next home page</a></p>':'')+'</div>');
   }
   const cabinet=p.match(/^\/staff\/cabinet\/([1-9][0-9]{0,14})(\/scene)?$/);
@@ -55,7 +55,7 @@ export async function staffRoute(request,env,url,authenticate=staffIdentity){
    if(!file||file.size>5000000)return reply("Not found",404);
    return download(file.body,"cabinet-"+id+".pdf","application/pdf");
   }
-  const home=p.match(/^\/staff\/home\/([a-f0-9]{48})(\/download)?$/);
+  const home=p.match(/^\/staff\/home\/([a-f0-9]{24})(\/download)?$/);
   if(home&&refOK(home[1])){
    const ref=home[1],file=await env.STORAGE.get("home-leads/"+ref+".json");
    if(!file||file.size>600000)return reply("Not found",404);
