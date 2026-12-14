@@ -17,7 +17,10 @@ jobs:
           sudo apt-get install -y php-cli php-mbstring
       - name: Build public preview assets
         run: python3 cloudflare/build.py
-      - name: Validate preview Worker
-        run: node --test cloudflare/worker.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Validate preview Worker and local design persistence
+        run: node --test cloudflare/worker.test.mjs cloudflare/design-local.test.mjs
       - name: Check Wrangler packaging (no deployment)
         run: npx --yes wrangler deploy --config cloudflare/wrangler.jsonc --dry-run --outdir /tmp/ideare-worker-dry-run

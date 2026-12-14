@@ -1,3 +1,4 @@
+import { localDesign } from "./design-local.mjs";
 import { publicCatalogue } from "./catalogue.mjs";
 // Read-only migration preview. Do not attach idearecd.com until backend parity.
 const pages = new Set([
@@ -48,6 +49,8 @@ export default {
     if (["idearecd.com", "www.idearecd.com"].includes(url.hostname)) {
       return reply("Production migration is not complete.", 503);
     }
+    const local = await localDesign(request, env, url);
+    if (local) return local;
     if (request.method !== "GET" && request.method !== "HEAD") {
       return reply("Writes are disabled until the D1/R2 migration is verified.", 503);
     }
