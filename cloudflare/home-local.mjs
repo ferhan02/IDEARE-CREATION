@@ -1,3 +1,4 @@
+import { productionWritesReady } from "./production-admission.mjs";
 import { reserveStorage } from "./usage-guard.mjs";
 // Local-only home configurator submission port. Production abuse controls and staff access pending.
 const MAX=500000, enc=new TextEncoder();
@@ -63,7 +64,7 @@ export function validateHome(d){
  return d;
 }
 export async function localHome(request,env,url){
- if(url.pathname!=="/home-configurator/submit.php"||env.IDEARE_LOCAL_DESIGN_TEST!=="1"||!["localhost","127.0.0.1"].includes(url.hostname))return null;
+ if(url.pathname!=="/home-configurator/submit.php"||(!productionWritesReady(env,url)&&(env.IDEARE_LOCAL_DESIGN_TEST!=="1"||!["localhost","127.0.0.1"].includes(url.hostname))))return null;
  try{
   check(request.method==="POST","POST required",405);
   check((!request.headers.has("Origin")||request.headers.get("Origin")===url.origin)&&!["cross-site","same-site"].includes(request.headers.get("Sec-Fetch-Site")),"Invalid request origin",403);

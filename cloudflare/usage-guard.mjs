@@ -1,3 +1,4 @@
+import { productionWritesReady } from "./production-admission.mjs";
 // Production guard candidate: exercised only in explicitly guarded localhost tests.
 const enc=new TextEncoder();
 export const LIMITS=Object.freeze({dailyAttempts:100,clientAttempts:5,clientWindowSeconds:600,storageBytes:8_000_000_000});
@@ -16,7 +17,7 @@ async function clientKey(secret,ip,day){
 }
 export function guardedLocal(env,url){return env.IDEARE_LOCAL_DESIGN_TEST==="1"&&env.IDEARE_LOCAL_GUARDS_TEST==="1"&&["localhost","127.0.0.1"].includes(url.hostname);}
 export async function guardWrite(req,env,url,now=Math.floor(Date.now()/1000)){
- if(!guardedLocal(env,url)||req.method!=="POST"||!routes.has(url.pathname))return null;
+ if(!(guardedLocal(env,url)||productionWritesReady(env,url))||req.method!=="POST"||!routes.has(url.pathname))return null;
  // A real deployment must source the client address from trusted Cloudflare ingress.
  if(req.headers.get("Origin")!==url.origin||["cross-site","same-site"].includes(req.headers.get("Sec-Fetch-Site")))return reply("Invalid request origin.",403);
  const ip=req.headers.get("CF-Connecting-IP"),secret=env.IDEARE_RATE_SECRET;
@@ -33,6 +34,6 @@ export async function guardWrite(req,env,url,now=Math.floor(Date.now()/1000)){
 // Cumulative reservation, not an estimate of actual R2 usage. Intentionally do not
 // refund failed uploads automatically: uncertainty must not permit over-allocation.
 export async function reserveStorage(env,url,bytes){
- if(!guardedLocal(env,url))return true;
+ if(!(guardedLocal(env,url)||productionWritesReady(env,url)))return true;
  return reserve(env.DB,"r2:allocated",bytes,LIMITS.storageBytes);
 }

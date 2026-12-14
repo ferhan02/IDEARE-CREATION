@@ -26,6 +26,8 @@
     }
   ],
   "vars": {
-    "IDEARE_PRODUCTION_READONLY": "1"
+    "IDEARE_PRODUCTION_READONLY": "1",
+    "IDEARE_CUSTOMER_WRITES": "0",
+    "IDEARE_TURNSTILE_SITE_KEY": "0x4AAAAAAGuq1uwXmu4RVv-F"
   }
 }

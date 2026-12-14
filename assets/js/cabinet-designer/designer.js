@@ -1,3 +1,4 @@
+import { customerChallenge } from "../studio/customer-challenge.js?v=1";
 /* IDEARE Phase 4: explicit, independently maintained modules. */
 import { safe, n, clamp, uuid, deep, roomShapes } from './designer-utils.js?v=3c2c84b21cb187e5';
 import { ideareRoomTypes, ideareRoomFamilies, ideareRoomRows, ideareRoomMeta, ideareNormalizeRoom, ideareRoomMenus, ideareRoomMenu, ideareRoomIcon } from './designer-room-catalogue.js?v=20261208-variety1';
@@ -82,7 +83,7 @@ const mm=v=>Math.round(n(v))+' mm';
 const template=id=>catalog.templates.find(t=>Number(t.id)===Number(id));
 const category=t=>catalog.categories.find(c=>Number(c.id)===Number(t.category_id))?.slug||'base-cabinets';
 function notify(msg,err=false){const el=$('#designer-message');el.hidden=false;el.textContent=msg;el.classList.toggle('id3-error',err);clearTimeout(notify.t);notify.t=setTimeout(()=>{el.hidden=true},7000);}
-async function request(path,options={}){let r=await fetch(API+path,{credentials:'same-origin',cache:'no-store',...options});let j=await r.json().catch(()=>({ok:false,error:'Server returned an invalid response.'}));if(!r.ok||!j.ok)throw Error(j.error||`Request failed (${r.status})`);return j;}
+async function request(path,options={}){if(options.method==='POST'&&['save.php','upload-pdf.php'].includes(path)){const challenge=await customerChallenge(path==='save.php'?'cabinet-save':'cabinet-pdf',document.getElementById('customer-form'));options={...options,headers:{...options.headers,...challenge}};}let r=await fetch(API+path,{credentials:'same-origin',cache:'no-store',...options});let j=await r.json().catch(()=>({ok:false,error:'Server returned an invalid response.'}));if(!r.ok||!j.ok)throw Error(j.error||`Request failed (${r.status})`);return j;}
 const send=(path,obj)=>request(path,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify(obj)});
 function history(){undo.push(JSON.stringify(sceneData()));if(undo.length>55)undo.shift();redo.length=0;refreshUndo();}
 function refreshUndo(){$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;}

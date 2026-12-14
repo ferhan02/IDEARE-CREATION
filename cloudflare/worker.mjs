@@ -1,3 +1,4 @@
+import { productionHost, productionWritesReady, customerConfig, admitProductionWrite } from "./production-admission.mjs";
 import { canonicalMaterialPath } from "./material-path.mjs";
 import { guardWrite } from "./usage-guard.mjs";
 import { publicPages } from "./public-pages.mjs";
@@ -52,11 +53,15 @@ export default {
     const p = url.pathname;
     // Keep the preview and production candidate separated; local test flags
     // can never activate on the production candidate.
-    const productionHost = ["idearecd.com", "www.idearecd.com"].includes(url.hostname);
+    const onProductionHost = ["idearecd.com", "www.idearecd.com"].includes(url.hostname);
     if (env.IDEARE_PRODUCTION_READONLY === "1") {
-      if (!productionHost || url.protocol !== "https:") return reply("Production hostname required.", 404);
-      if (request.method !== "GET" && request.method !== "HEAD") return reply("Online submissions are not enabled yet. Contact IDEARE directly.", 503);
-    } else if (productionHost) {
+      if (!productionHost(url)) return reply("Production hostname required.", 404);
+      if (p === "/api/customer-security.json" && request.method === "GET") return customerConfig(env,url);
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        const denied = await admitProductionWrite(request,env,url);
+        if (denied) return denied;
+      }
+    } else if (onProductionHost) {
       return reply("Production migration is not complete.", 503);
     }
     const blocked = await guardWrite(request, env, url);
