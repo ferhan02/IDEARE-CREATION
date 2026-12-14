@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {staffIdentity} from "./staff-auth.mjs";
+import {staffRoute} from "./staff-dashboard.mjs";
+import worker from "./worker.mjs";
+const origin="https://idearecd.com",issuer="https://red-limit-cdde.cloudflareaccess.com",aud="a".repeat(64);
+const env={IDEARE_PRODUCTION_READONLY:"1",IDEARE_STAFF_AUD:aud};
+const b64=b=>Buffer.from(b).toString("base64url");
+test("validates signed Access token, rejects spoofing, wrong audience, expired and wrong issuer",async()=>{
+ const kp=await crypto.subtle.generateKey({name:"RSASSA-PKCS1-v1_5",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},true,["sign","verify"]);
+ const jwk={...await crypto.subtle.exportKey("jwk",kp.publicKey),kid:"test-key",alg:"RS256",use:"sig"};
+ const fetcher=async url=>{assert.equal(url,issuer+"/cdn-cgi/access/certs");return Response.json({keys:[jwk]})};
+ const now=Math.floor(Date.now()/1000),claims={iss:issuer,aud:[aud],exp:now+60,iat:now-1,type:"app",sub:"test-user",email:"staff@example.test"};
+ async function sign(overrides={},header={}){const part=b64(JSON.stringify({alg:"RS256",kid:"test-key",...header}))+"."+b64(JSON.stringify({...claims,...overrides}));return part+"."+b64(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",kp.privateKey,new TextEncoder().encode(part)))}
+ const verify=token=>staffIdentity(new Request(origin+"/staff/",{headers:{"Cf-Access-Jwt-Assertion":token}}),env,fetcher);
+ const valid=await sign();assert.equal((await verify(valid)).email,claims.email);
+ for(const override of [{aud:["wrong"]},{iss:"https://evil.test"},{exp:now-1},{nbf:now+30},{email:""},{type:"service"}])assert.equal(await verify(await sign(override)),null);
+ assert.equal(await verify(await sign({},{alg:"none"})),null);
+ assert.equal(await verify(valid.split(".").slice(0,2).join(".")+".AAAA"),null);
+ assert.equal(await staffIdentity(new Request(origin+"/staff/",{headers:{"Cf-Access-Authenticated-User-Email":claims.email}}),env,fetcher),null);
+});
+test("staff routes deny access before storage calls and block preview, writes and spoofed identity",async()=>{
+ const noAccess={...env,DB:{prepare(){throw Error("unexpected query")}},STORAGE:{list(){throw Error("unexpected read")}}};
+ for(const path of ["/staff","/staff/","/staff/cabinet/1","/staff/pdf/1","/staff/home/"+"a".repeat(48)])assert.equal((await worker.fetch(new Request(origin+path),noAccess)).status,403);
+ assert.equal((await staffRoute(new Request("https://preview.example/staff/"),noAccess,new URL("https://preview.example/staff/"),async()=>({email:"staff@example.test"}))).status,404);
+ assert.equal((await worker.fetch(new Request(origin+"/staff/",{method:"POST"}),noAccess)).status,405);
+});
+test("dashboard escapes customer data, excludes drafts and serves no-store protected pages",async()=>{
+ const e={...env,DB:{prepare(sql){assert.match(sql,/status IN \('submitted','quoted'\)/);return {all:async()=>({results:[{id:1,design_code:"IDR3D-TEST",customer_name:"<script>alert(1)</script>"}]})}}},STORAGE:{list:async options=>{assert.equal(options.prefix,"home-leads/");return {objects:[],truncated:false}}}};
+ const r=await staffRoute(new Request(origin+"/staff/"),e,new URL(origin+"/staff/"),async()=>({email:"staff@example.test"}));
+ assert.equal(r.status,200);assert.equal(r.headers.get("cache-control"),"private, no-store");
+ const body=await r.text();assert.match(body,/IDR3D-TEST/);assert.match(body,/&lt;script&gt;/);assert.doesNotMatch(body,/<script>/);
+});

@@ -1,3 +1,4 @@
+import { staffRoute } from "./staff-dashboard.mjs";
 import { productionHost, productionWritesReady, customerConfig, admitProductionWrite } from "./production-admission.mjs";
 import { canonicalMaterialPath } from "./material-path.mjs";
 import { guardWrite } from "./usage-guard.mjs";
@@ -52,6 +53,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const p = url.pathname;
+    const staff = await staffRoute(request,env,url);
+    if (staff) return staff;
     // Keep the preview and production candidate separated; local test flags
     // can never activate on the production candidate.
     const onProductionHost = ["idearecd.com", "www.idearecd.com"].includes(url.hostname);
