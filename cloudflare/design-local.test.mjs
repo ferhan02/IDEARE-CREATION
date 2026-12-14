@@ -7,7 +7,7 @@ const root = new URL("./migrations/",import.meta.url);
 test("local save/load and revision authorization use real SQLite schema",async()=>{
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
  for(const f of ["0001_initial_schema.sql","0002_public_catalogues.sql"])sqlite.exec(readFileSync(new URL(f,root),"utf8"));
- const db={prepare(sql){return {sql,args:[],bind(...args){this.args=args;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}}}},async batch(stmts){sqlite.exec("BEGIN");try{for(const s of stmts)sqlite.prepare(s.sql).run(...s.args);sqlite.exec("COMMIT");}catch(e){sqlite.exec("ROLLBACK");throw e;}}};
+ const db={prepare(sql){return {sql,args:[],bind(...args){this.args=args;return this},async first(){return sqlite.prepare(sql).get(...this.args)||null},async all(){return {results:sqlite.prepare(sql).all(...this.args)}}}},async batch(stmts){sqlite.exec("BEGIN");try{for(const s of stmts){assert.equal((s.sql.match(/\?/g)||[]).length,s.args.length,"SQL placeholder count mismatch");try{sqlite.prepare(s.sql).run(...s.args);}catch(e){console.error("Synthetic SQLite test statement failed:",s.sql,e.message);throw e;}}sqlite.exec("COMMIT");}catch(e){sqlite.exec("ROLLBACK");throw e;}}};
  const env={DB:db,IDEARE_LOCAL_DESIGN_TEST:"1"};
  const origin="http://localhost:8787", call=(path,init={})=>worker.fetch(new Request(origin+path,init),env);
  const sec=await call("/api/designer3d/csrf.php"),t=(await sec.json()).csrf,cookie=sec.headers.get("set-cookie").split(";")[0];
