@@ -13,16 +13,17 @@ test("public material and project pages render D1 data with real build templates
  const call=path=>worker.fetch(new Request(origin+path),env);
  const data=await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?page=2"));
  assert.ok(data.total>=900);assert.equal(data.products.length,24);assert.equal(data.page,2);
- const imageRows=sqlite.prepare("SELECT DISTINCT image_path FROM topmix UNION SELECT DISTINCT image_path FROM dgtango").all();
+ const imageRows=sqlite.prepare("SELECT DISTINCT image_path FROM topmix WHERE is_active=1 UNION SELECT DISTINCT image_path FROM dgtango WHERE is_active=1").all();
  let checked=0;
  for(const row of imageRows){
-  if(!row.image_path)continue;
   const path=publicImage(row.image_path);
   assert.ok(path,"Invalid public material path: "+row.image_path);
   assert.ok(existsSync(new URL("./dist"+path,import.meta.url)),"Missing case-sensitive built image: "+path);
   checked++;
  }
- assert.ok(checked>=900,"Expected full catalogue image audit");
+ assert.equal(checked,imageRows.length,"Every distinct active catalogue image must be audited");
+ assert.ok(checked>=900,"Expected full active catalogue image audit");
+ assert.equal(sqlite.prepare("SELECT is_active FROM dgtango WHERE id=1").get().is_active,0,"Legacy CSV header record must remain inactive");
  const material=(await (await call("/api/designer3d/materials.php?source=topmix")).json()).items[0];
  assert.match(material.image,/^public\/uploads\/materials\/Topmix\//);
  assert.equal((await call("/"+material.image)).status,200);
