@@ -60,3 +60,10 @@ Before public customer writes, provide a clear customer-facing notice in Bahasa 
 References: Malaysia Personal Data Protection Act 2010 (Act 709), sections 7 and 10; https://www.pdp.gov.my/en/principles-of-personal-data-protection/ and https://www.pdp.gov.my/en/faq/.
 
 Public customer writes remain disabled. This policy commit does not alter application behavior, database contents, R2 objects or deployment settings.
+
+
+## Maintenance cleanup implementation (staged, not activated)
+
+Migration 0006 adds a durable queue. cloudflare/retention-cleanup.mjs contains single-record preview, approval/queue and retry functions. The module is not wired to an HTTP route, cron trigger or production operator entry point. No automated deletion is enabled. Do not enable the maintenance flag on the live Worker simply to try this feature.
+
+Before activation: run the combined CI suite and synthetic D1/R2 runtime tests, apply migrations through the approved process, implement an authenticated maintenance-only invocation with explicit approval, and establish a maintenance window with customer writes disabled, all outstanding uploads drained and other D1/R2 writers paused. Check the restricted retention register, legal holds, related enquiries and any off-platform project linkage. Retention periods are measured from last draft update or explicit unsuccessful closure, not creation date alone. A reviewed preview is revalidated before the atomic D1 transaction. Unknown/shared PDF keys, cross-design relationships, linked customer/project records and stale classifications are excluded for manual review. On successful D1 removal, the queue retains the exact R2 keys; retry the same job after a storage failure, verify object absence, and record completion. The cumulative R2 allocation counter is deliberately not refunded. Review backups, exports and the audit-reference retention period separately. No live customer data was modified by this change.
