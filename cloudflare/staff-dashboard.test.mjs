@@ -36,7 +36,7 @@ test("dashboard escapes customer data, excludes drafts and serves no-store prote
 test("home references match the actual 12-byte generator and resolve only within the private lead prefix",async()=>{
  const ref="ab".repeat(12),key="home-leads/"+ref+".json";
  const data={reference:ref,received_at:"2026-12-14",contact:{name:"Synthetic",phone:"0000000",location:"Test"},plan:{floors:[[]]}};
- const e={...env,DB:{prepare(){return {all:async()=>({results:[]})}}},STORAGE:{list:async()=>({objects:[{key,uploaded:new Date("2026-12-14")},{key:"home-leads/private.json"}],truncated:false}),get:async k=>{assert.equal(k,key);return {size:200,json:async()=>data}}}};
+ const e={...env,DB:{prepare(){return {bind(){return this},all:async()=>({results:[]})}}},STORAGE:{list:async()=>({objects:[{key,uploaded:new Date("2026-12-14")},{key:"home-leads/private.json"}],truncated:false}),get:async k=>{assert.equal(k,key);return {size:200,json:async()=>data}}}};
  const get=path=>staffRoute(new Request(origin+path),e,new URL(origin+path),async()=>({email:"staff@example.test"}));
  assert.match(await (await get("/staff/")).text(),new RegExp("/staff/home/"+ref));
  assert.match(await (await get("/staff/home/"+ref)).text(),/Synthetic/);
@@ -177,4 +177,43 @@ test("maintenance preview is read-only and stale preview cannot queue deletion",
  const post=new Request(origin+"/staff/retention/maintenance",{method:"POST",headers:{Origin:origin},body:new URLSearchParams({action:"queue",kind:"home",reference:ref,fingerprint:"0".repeat(64),confirmation:"DELETE "+ref})});
  assert.equal((await call(post)).status,409);
  assert.equal(writes,0);
+});
+
+test("staff redesign shows clear enquiry cards, real statuses and safe contact actions",async()=>{
+ const {contactActions,dateMY,statusTag,layout}=await import("./staff-ui.mjs");
+ const links=contactActions("012-3456789","example@example.test");
+ assert.match(links,/href="https:\/\/wa.me\/60123456789"/);
+ assert.match(links,/href="tel:0123456789"/);
+ assert.match(links,/href="mailto:example@example.test"/);
+ assert.match(links,/rel="noopener noreferrer"/);
+ assert.equal(contactActions("javascript:alert(1)","x@example.test?body=bad"),"");
+ assert.match(dateMY("2026-12-15 03:00:00"),/15 Dec 2026.*11:00.*MYT/);
+ assert.match(statusTag("confirmed",true),/class="status open".*Needs review/);
+ assert.match(statusTag("confirmed"),/Confirmed project/);
+ assert.match(layout("<staff>","Customer submissions",""),/&lt;staff&gt;/);
+ const e={...env,DB:{prepare(sql){
+  assert.match(sql,/LEFT JOIN ideare_enquiry_status/);
+  return {all:async()=>({results:[{id:4,customer_name:"Example Customer",design_name:"Kitchen",design_code:"IDR3D-TEST",submitted_at:"2026-12-15 03:00:00",current_revision_no:2,disposition:"in_review",source_version:"2"}]})};
+ }},STORAGE:{list:async()=>({objects:[],truncated:false})}};
+ const u=new URL(origin+"/staff/");
+ const response=await staffRoute(new Request(u),e,u,async()=>({email:"staff@example.test"}));
+ assert.equal(response.status,200);
+ const body=await response.text();
+ assert.match(body,/data-theme="dark"/);
+ assert.match(body,/Example Customer/);
+ assert.match(body,/In review/);
+ assert.match(body,/View enquiry/);
+ assert.match(body,/No home submissions yet/);
+ assert.match(body,/href="\/staff\/cabinet\/4"/);
+ assert.match(response.headers.get("content-security-policy"),/default-src 'none'/);
+ assert.equal(response.headers.get("cache-control"),"private, no-store");
+});
+test("cabinet detail makes PDF and customer contact prominent while retaining technical access",async()=>{
+ const design={id:7,design_code:"IDR3D-SYNTHETIC",design_name:"Kitchen",customer_name:"Example Customer",customer_phone:"0123456789",customer_email:"example@example.test",current_revision_no:2};
+ const e={...env,STORAGE:{},DB:{prepare(sql){return {bind(){return this},first:async()=>design,all:async()=>({results:sql.includes("designer_documents")?[{id:8,revision_no:2,file_size:2048}]:sql.includes("ideare_enquiry_status")?[{disposition:"confirmed",source_version:"2"}]:[]})}}}};
+ const u=new URL(origin+"/staff/cabinet/7");
+ const response=await staffRoute(new Request(u),e,u,async()=>({email:"staff@example.test"}));
+ assert.equal(response.status,200);
+ const body=await response.text();
+ for(const expected of ["Customer details","Project details","Confirmed project","Update enquiry status","Download latest PDF","Technical files (for designers)","WhatsApp customer","/staff/pdf/8","/staff/cabinet/7/scene"])assert.ok(body.includes(expected),expected);
 });
