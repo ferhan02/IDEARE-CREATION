@@ -16,6 +16,7 @@ PAGES = {
     "public/pages/about.php": "",
     "public/pages/services.php": "",
     "pages/where-we-are.php": "",
+    "pages/privacy.php": "",
     "pages/inspiration.php": "style=preview",
     "home-configurator/build.php": "engine=native",
     "cabinet-designer/cabinet-designer.php": "",
