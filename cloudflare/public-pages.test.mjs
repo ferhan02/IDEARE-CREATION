@@ -20,11 +20,14 @@ test("public material and project pages render D1 data with real build templates
  queryLog.length=0;
  const repeat=await catalogueData(countedDb,"hpl",new URL(origin+"/hpl-catalogue.php?page=3"),cache);
  assert.equal(queryLog.length,1,"Warm unfiltered request only selects products");
- assert.deepEqual(repeat,await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?page=3")));
+ // SQLite returns null-prototype rows; JSON cache round-trips return plain objects.
+ // Compare all serialized values while retaining the exact SQL count assertions.
+ const jsonData=value=>JSON.parse(JSON.stringify(value));
+ assert.deepEqual(jsonData(repeat),jsonData(await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?page=3"))));
  queryLog.length=0;
  const filtered=await catalogueData(countedDb,"hpl",new URL(origin+"/hpl-catalogue.php?supplier=Topmix"),cache);
  assert.equal(queryLog.length,2,"Warm filtered request counts matching rows and selects products");
- assert.deepEqual(filtered,await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?supplier=Topmix")));
+ assert.deepEqual(jsonData(filtered),jsonData(await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?supplier=Topmix"))));
  assert.ok(data.total>=900);assert.equal(data.products.length,24);assert.equal(data.page,2);
  const imageRows=sqlite.prepare("SELECT DISTINCT image_path FROM topmix WHERE is_active=1 UNION SELECT DISTINCT image_path FROM dgtango WHERE is_active=1").all();
  let checked=0;
