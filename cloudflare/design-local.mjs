@@ -101,9 +101,9 @@ async function load(env,url){
  return json({ok:true,design_code:code,status:d.status,revision_no:r.revision_no,scene:JSON.parse(r.scene_json),contact:Object.fromEntries(contactKeys.filter(k=>k!=="room_type").map(k=>[k,d[k]]))});
 }
 export async function localDesign(request,env,url){
- if(!productionWritesReady(env,url)&&(env.IDEARE_LOCAL_DESIGN_TEST!=="1"||!["localhost","127.0.0.1"].includes(url.hostname)))return null;
  const p=url.pathname;
  if(!["/api/designer3d/csrf.php","/api/designer3d/save.php","/api/designer3d/load.php","/api/designer3d/upload-pdf.php"].includes(p))return null;
+ if(!productionWritesReady(env,url)&&(env.IDEARE_LOCAL_DESIGN_TEST!=="1"||!["localhost","127.0.0.1"].includes(url.hostname)))return null;
  try{
   if(p.endsWith("/csrf.php")){
    requireValue(request.method==="GET","GET required.",405);requireValue(originOK(request,url),"Invalid request origin.",403);

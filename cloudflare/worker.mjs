@@ -1,6 +1,6 @@
 import { publicCanonical, searchDiscovery } from "./search-discovery.mjs";
 import { staffRoute } from "./staff-dashboard.mjs";
-import { productionHost, productionWritesReady, customerConfig, admitProductionWrite } from "./production-admission.mjs";
+import { productionHost, customerConfig, admitProductionWrite } from "./production-admission.mjs";
 import { canonicalMaterialPath } from "./material-path.mjs";
 import { guardWrite } from "./usage-guard.mjs";
 import { publicPages } from "./public-pages.mjs";
@@ -61,15 +61,19 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
-    const staff = await staffRoute(request,env,url);
-    if (staff) return staff;
+    // Staff routes retain their original fail-closed authentication path.
+    if (p === "/staff" || p.startsWith("/staff/")) {
+      const staff = await staffRoute(request,env,url);
+      return staff || reply("Not found", 404);
+    }
+    const isRead = request.method === "GET" || request.method === "HEAD";
     // Keep the preview and production candidate separated; local test flags
     // can never activate on the production candidate.
-    const onProductionHost = ["idearecd.com", "www.idearecd.com"].includes(url.hostname);
+    const onProductionHost = url.hostname === "idearecd.com" || url.hostname === "www.idearecd.com";
     if (env.IDEARE_PRODUCTION_READONLY === "1") {
       if (!productionHost(url)) return reply("Production hostname required.", 404);
       if (p === "/api/customer-security.json" && request.method === "GET") return customerConfig(env,url);
-      if (request.method !== "GET" && request.method !== "HEAD") {
+      if (!isRead) {
         const denied = await admitProductionWrite(request,env,url);
         if (denied) return denied;
       }
@@ -78,13 +82,29 @@ export default {
     }
     const discovery = searchDiscovery(request,env,url);
     if (discovery) return discovery;
-    const blocked = await guardWrite(request, env, url);
-    if (blocked) return blocked;
+    // Known public build assets never need a database or a write guard.
+    // Only GET/HEAD take this path, after hostname and discovery checks.
+    if (isRead) {
+      if (p === "/") return asset(request, env, url, "/_ideare-rendered/index.php.html");
+      if (redirects.has(p)) return redirect(url, redirects.get(p), true);
+      if (p === "/pages/inspiration.php" && !url.searchParams.get("style")?.trim()) {
+        return redirect(url, "/index.php#inspiration");
+      }
+      if (pages.has(p)) return asset(request, env, url, "/_ideare-rendered" + p + ".html");
+      if (feeds.has(p)) return asset(request, env, url, "/_ideare-rendered" + p + ".json");
+      if (p.startsWith("/assets/") || p.startsWith("/public/uploads/materials/")) {
+        return asset(request, env, url, canonicalMaterialPath(p));
+      }
+    }
+    if (request.method === "POST") {
+      const blocked = await guardWrite(request, env, url);
+      if (blocked) return blocked;
+    }
     const local = await localDesign(request, env, url);
     if (local) return local;
     const home = await localHome(request, env, url);
     if (home) return home;
-    if (request.method !== "GET" && request.method !== "HEAD") {
+    if (!isRead) {
       return reply("Writes are disabled until the D1/R2 migration is verified.", 503);
     }
     const dynamic = await publicResponseCache(request,url,productionCache(env,url),ctx,async()=>{
@@ -92,16 +112,6 @@ export default {
       return catalogue || await publicPages(request,env,url,ctx);
     });
     if (dynamic) return dynamic;
-    if (p === "/") return asset(request, env, url, "/_ideare-rendered/index.php.html");
-    if (redirects.has(p)) return redirect(url, redirects.get(p), true);
-    if (p === "/pages/inspiration.php" && !url.searchParams.get("style")?.trim()) {
-      return redirect(url, "/index.php#inspiration");
-    }
-    if (pages.has(p)) return asset(request, env, url, "/_ideare-rendered" + p + ".html");
-    if (feeds.has(p)) return asset(request, env, url, "/_ideare-rendered" + p + ".json");
-    if (p.startsWith("/assets/") || p.startsWith("/public/uploads/materials/")) {
-      return asset(request, env, url, canonicalMaterialPath(p));
-    }
     if (p.endsWith(".php") && !p.startsWith("/config/") && !p.startsWith("/includes/")) {
       return reply("This IDEARE feature is not yet migrated.", 503);
     }

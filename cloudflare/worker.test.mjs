@@ -139,3 +139,28 @@ test("catalogue metadata is shared across pages and filters, separated by catalo
  await get("/stone-catalogue.php","stone");assert.equal(calls,2);
  await get("/hpl-catalogue.php","hpl","https://www.idearecd.com");assert.equal(calls,3);
 });
+
+
+test("public static reads bypass customer write configuration and database bindings",async()=>{
+ const prod={
+  ...env,IDEARE_PRODUCTION_READONLY:"1",IDEARE_PUBLIC_INDEXING:"1",
+  get IDEARE_CUSTOMER_WRITES(){throw Error("Static read evaluated customer write configuration")},
+  get DB(){throw Error("Static read accessed D1")},
+  get STORAGE(){throw Error("Static read accessed R2")},
+  ASSETS:{async fetch(req){return new Response(req.method==="HEAD"?null:new URL(req.url).pathname,{headers:{"Content-Type":"text/html; charset=utf-8"}})}}
+ };
+ const get=(path,method="GET")=>worker.fetch(new Request("https://idearecd.com"+path,{method}),prod);
+ for(const [path,assetPath] of [["/","/_ideare-rendered/index.php.html"],["/public/pages/about.php","/_ideare-rendered/public/pages/about.php.html"],["/cabinet-designer/cabinet-designer.php","/_ideare-rendered/cabinet-designer/cabinet-designer.php.html"],["/api/portfolio.php","/_ideare-rendered/api/portfolio.php.json"],["/assets/test.css","/assets/test.css"],["/public/uploads/materials/topmix/sample.jpg","/public/uploads/materials/Topmix/sample.jpg"]]){
+  const r=await get(path);assert.equal(r.status,200,path);assert.equal(await r.text(),assetPath);
+  assert.equal(await (await get(path,"HEAD")).text(),"");
+ }
+ assert.equal((await get("/pages/about.php")).status,302);
+ assert.equal((await get("/pages/inspiration.php")).status,302);
+ assert.equal((await get("/")).headers.get("Link"),'<https://idearecd.com/>; rel="canonical"');
+ assert.equal((await get("/staff/")).status,403);
+ assert.equal((await get("/_ideare-rendered/index.php.html")).status,404);
+ const disabled={...env,IDEARE_PRODUCTION_READONLY:"1",IDEARE_CUSTOMER_WRITES:"0"};
+ for(const path of ["/","/assets/test.css","/api/portfolio.php","/api/designer3d/save.php","/home-configurator/submit.php"]){
+  assert.equal((await worker.fetch(new Request("https://idearecd.com"+path,{method:"POST"}),disabled)).status,503,path);
+ }
+});
