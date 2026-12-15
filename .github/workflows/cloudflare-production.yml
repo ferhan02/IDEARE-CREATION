@@ -74,6 +74,7 @@ jobs:
           c = json.loads(Path("cloudflare/wrangler.production.jsonc").read_text())
           assert c["name"] == "ideare-creation-production", "Wrong Worker"
           assert c["vars"]["IDEARE_CUSTOMER_WRITES"] == "0", "Customer writes must remain disabled"
+          assert c["vars"].get("IDEARE_RETENTION_MAINTENANCE") == "0", "Normal deployment must not enable retention maintenance"
           assert c["vars"]["IDEARE_PRODUCTION_READONLY"] == "1", "Production must remain read-only"
           assert c["vars"]["IDEARE_PUBLIC_INDEXING"] == "1", "Public indexing must remain enabled"
           assert c["workers_dev"] is False and c["preview_urls"] is False
