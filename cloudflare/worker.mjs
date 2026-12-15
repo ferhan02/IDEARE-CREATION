@@ -11,7 +11,7 @@ import { productionCache, publicResponseCache } from "./public-cache.mjs";
 // Preview and separate production-read-only candidate. Public writes remain disabled.
 const pages = new Set([
   "/index.php", "/public/pages/about.php", "/public/pages/services.php",
-  "/pages/where-we-are.php", "/pages/inspiration.php", "/home-configurator/build.php",
+  "/pages/where-we-are.php", "/pages/privacy.php", "/pages/inspiration.php", "/home-configurator/build.php",
   "/cabinet-designer/cabinet-designer.php",
 ]);
 const feeds = new Set(["/api/concepts.php", "/api/portfolio.php"]);
