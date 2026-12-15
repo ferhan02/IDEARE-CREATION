@@ -1,3 +1,4 @@
+import {notifySubmission} from "./submission-notifications.mjs";
 import { productionWritesReady } from "./production-admission.mjs";
 import { uploadPdf } from "./design-pdf.mjs";
 import { detailStatements } from "./design-details.mjs";
@@ -54,7 +55,7 @@ async function owner(db,code,token){
  if(!code||!tokenOK(token))return null;
  return prep(db,"SELECT d.* FROM designs d JOIN designer_access_tokens t ON t.design_id=d.id WHERE d.design_code=? AND t.token_hash=? AND t.revoked_at IS NULL AND (t.expires_at IS NULL OR t.expires_at>CURRENT_TIMESTAMP) LIMIT 1",code,await hash(token)).first();
 }
-async function save(req,env,url){
+async function save(req,env,url,ctx){
  checkCsrf(req,url);const p=await body(req);const v=validate(p),db=env.DB;
  const oldCode=text(p.design_code,50);
  const existing=oldCode?await owner(db,oldCode,p.edit_token):null;
@@ -92,6 +93,7 @@ async function save(req,env,url){
  statements.push(...detailStatements(db,v,items,templates,code,{num,requireValue,text}));
  await db.batch(statements);
  const d=await prep(db,"SELECT id FROM designs WHERE design_code=?",code).first();
+ if(v.mode==="submit")notifySubmission(env,url,ctx,"cabinet",code);
  return json({ok:true,design_id:d.id,design_code:code,edit_token:token,revision_no:rev,status});
 }
 async function load(env,url){
@@ -100,7 +102,7 @@ async function load(env,url){
  const r=await prep(env.DB,"SELECT scene_json,revision_no FROM designer_revisions WHERE design_id=? ORDER BY revision_no DESC LIMIT 1",d.id).first();requireValue(r,"The saved design has no 3D scene.",404);
  return json({ok:true,design_code:code,status:d.status,revision_no:r.revision_no,scene:JSON.parse(r.scene_json),contact:Object.fromEntries(contactKeys.filter(k=>k!=="room_type").map(k=>[k,d[k]]))});
 }
-export async function localDesign(request,env,url){
+export async function localDesign(request,env,url,ctx){
  const p=url.pathname;
  if(!["/api/designer3d/csrf.php","/api/designer3d/save.php","/api/designer3d/load.php","/api/designer3d/upload-pdf.php"].includes(p))return null;
  if(!productionWritesReady(env,url)&&(env.IDEARE_LOCAL_DESIGN_TEST!=="1"||!["localhost","127.0.0.1"].includes(url.hostname)))return null;
@@ -111,7 +113,7 @@ export async function localDesign(request,env,url){
    return json({ok:true,csrf:t,local_test:!productionWritesReady(env,url)},200,{"Set-Cookie":"ideare_local_csrf="+t+"; Path=/; HttpOnly; SameSite=Strict; Max-Age=1800"+(url.protocol==="https:"?"; Secure":"")});
   }
   if(p.endsWith("/upload-pdf.php")){requireValue(request.method==="POST","POST required.",405);return await uploadPdf(request,env,url,{checkCsrf,requireValue,text,owner,hash,prep,json});}
-  if(p.endsWith("/save.php")){requireValue(request.method==="POST","POST required.",405);return await save(request,env,url);}
+  if(p.endsWith("/save.php")){requireValue(request.method==="POST","POST required.",405);return await save(request,env,url,ctx);}
   requireValue(request.method==="GET","GET required.",405);return await load(env,url);
  }catch(e){return e instanceof Invalid?json({ok:false,error:e.message},e.status):json({ok:false,error:"Unable to process local design. Check database or retry the revision."},503);}
 }
