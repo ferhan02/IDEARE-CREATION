@@ -94,6 +94,7 @@ function applyHistory(s){const a=JSON.parse(s);model.room=a.room;model.roomType=
 $('#undo').onclick=()=>{if(!undo.length)return;redo.push(snapshot());applyHistory(undo.pop());refreshUndo();changed(false)};
 $('#redo').onclick=()=>{if(!redo.length)return;undo.push(snapshot());applyHistory(redo.pop());refreshUndo();changed(false)};
 // IDEARE STUDIO RESUME 20261202: phases belong to a design, not the global theme.
+const staffCabinetRef=new URL(location.href).searchParams.get('staff_design');
 let autoTimer=null,cabinetBootReady=false,cabinetDirty=false;
 function cabinetRestoreStep(data,fallback){
  const step=data?.studioStep;
@@ -114,7 +115,7 @@ function cabinetServerStep(data,code,revision){
 }
 function flushCabinetDraft(){
  clearTimeout(autoTimer);autoTimer=null;
- if(!cabinetBootReady||!cabinetDirty)return;
+ if(staffCabinetRef!==null||!cabinetBootReady||!cabinetDirty)return;
  rememberCabinetPhase();
  try{localStorage.setItem('ideare3d_draft_v1',JSON.stringify({scene:sceneData()}));cabinetDirty=false;$('#autosave-status').textContent='Draft backed up in this browser';}
  catch(e){$('#autosave-status').textContent='Local draft unavailable';}
@@ -403,7 +404,7 @@ async function generatePdf(){if(!window.jspdf?.jsPDF){notify('PDF library could 
  return doc;
 }
 $('#download-pdf').onclick=async()=>{try{const doc=await generatePdf();if(doc)doc.save(`IDEARE-${(formContact(false).design_name||'cabinet-design').replace(/[^a-z0-9_-]/gi,'-').slice(0,60)}.pdf`);}catch(e){notify('PDF creation failed: '+e.message,true)}};
-async function save(mode){if(busy)return;const form=$('#customer-form');if(!form.reportValidity())return;if(!$('input[name="consent"]',form).checked){notify('Please consent to being contacted.',true);return;}if(!model.cabinets.length){notify('Please add at least one cabinet before saving.',true);showStep(3);return;}
+async function save(mode){if(staffCabinetRef!==null){notify('Staff preview only. Customer submission is unchanged.',true);return;}if(busy)return;const form=$('#customer-form');if(!form.reportValidity())return;if(!$('input[name="consent"]',form).checked){notify('Please consent to being contacted.',true);return;}if(!model.cabinets.length){notify('Please add at least one cabinet before saving.',true);showStep(3);return;}
  busy=true;$('#save-design').disabled=$('#submit-design').disabled=true;$('#save-result').textContent='Saving editable design…';
  try{
    const info=formContact();const result=await send('save.php',{scene:sceneData(),contact:info,mode,design_code:model.designCode,edit_token:model.editToken});
@@ -421,10 +422,17 @@ async function save(mode){if(busy)return;const form=$('#customer-form');if(!form
 $('#save-design').onclick=()=>save('save');$('#submit-design').onclick=()=>save('submit');
 function setContact(data){if(!data)return;for(let [k,v] of Object.entries(data)){let el=$(`[name="${k}"]`,$('#customer-form'));if(el&&v!=null&&el.type!=='checkbox')el.value=v;}}
 async function boot(){try{
-  let sec=await request('csrf.php');csrf=sec.csrf;
+  if(staffCabinetRef===null){let sec=await request('csrf.php');csrf=sec.csrf;}
   const cat=await request('catalog.php');catalog=cat;
   const link=new URL(location.href),code=link.searchParams.get('code'),token=link.searchParams.get('token');
-  if(code&&token){const data=await request(`load.php?code=${encodeURIComponent(code)}&token=${encodeURIComponent(token)}`);applyHistory(JSON.stringify(data.scene));setContact(data.contact);model.designCode=code;model.editToken=token;model.revision=data.revision_no;showStep(cabinetServerStep(data.scene,code,data.revision_no));notify(`Loaded ${code} · revision ${model.revision}.`);}
+  if(staffCabinetRef!==null){
+   if(!/^[1-9][0-9]{0,14}$/.test(staffCabinetRef))throw Error('Invalid staff design reference.');
+   const response=await fetch('/staff/cabinet/'+staffCabinetRef+'/viewer-data',{credentials:'same-origin',cache:'no-store',redirect:'error'});
+   if(!response.ok)throw Error('Unable to open this private design. Return to the staff dashboard and sign in.');
+   const data=await response.json();if(!data.scene?.room||!Array.isArray(data.scene.cabinets))throw Error('Saved design could not be read.');
+   applyHistory(JSON.stringify(data.scene));showStep(3);
+   notify('Staff preview · '+data.reference+' · changes are temporary.');
+  }else if(code&&token){const data=await request(`load.php?code=${encodeURIComponent(code)}&token=${encodeURIComponent(token)}`);applyHistory(JSON.stringify(data.scene));setContact(data.contact);model.designCode=code;model.editToken=token;model.revision=data.revision_no;showStep(cabinetServerStep(data.scene,code,data.revision_no));notify(`Loaded ${code} · revision ${model.revision}.`);}
   else{try{let local=localStorage.getItem('ideare3d_draft_v1');if(local&&confirm('Restore your locally saved unfinished 3D design?')){let draft=JSON.parse(local);applyHistory(JSON.stringify(draft.scene));showStep(cabinetRestoreStep(draft.scene));notify('Local draft restored.');}}catch(e){}}
   renderAll();init3D();if(model.step===3)setTimeout(resize,60);
  }catch(e){console.error(e);$('#canvas-loader').textContent='Unable to start designer: '+e.message;notify(e.message,true);}
@@ -1243,16 +1251,20 @@ function optionValue(key,c){
 const optionShell=document.createElement('div');optionShell.id='ideare-option-shell';
 optionShell.innerHTML='<div id="ideare-options-list"></div><div id="ideare-option-toolbar" hidden><button id="ideare-option-back" type="button">← All cabinet options</button><strong id="ideare-option-title"></strong></div>';
 accordion?.parentNode?.insertBefore(optionShell,accordion);
+// Move the navigation outside the short options wrapper so sticky positioning spans the editor.
+const optionToolbar=optionShell.querySelector('#ideare-option-toolbar');accordion?.before(optionToolbar);
+const inspectorScroll=selectedInspector?.closest('.id3-inspector');
+function collapseFinishPicker(){if(!inspectorScroll)return;inspectorScroll.classList.remove('ideare-finishes-expanded');const b=inspectorScroll.querySelector('[data-ideare-finish-expand]');if(b){b.setAttribute('aria-expanded','false');b.textContent='↗ Expand finishes';}}
 function renderOptions(){
  if(!selectedInspector)return;
- const c=selected();if(!c)return;
- if(c.uid!==previousUid){previousUid=c.uid;activeEditor=null;}
+ const c=selected();if(!c){previousUid=null;activeEditor=null;collapseFinishPicker();return;}
+ if(c.uid!==previousUid){previousUid=c.uid;activeEditor=null;collapseFinishPicker();}
  const l=document.querySelector('#ideare-options-list');
  if(l){l.innerHTML=`<p class="ideare-modify-eyebrow">MODIFY CABINET</p><h4 class="ideare-modify-title">Options</h4><div class="ideare-option-rows">${optionSections.filter(([,key])=>key!=='worktop'||c.category!=='wall-cabinets').filter(([,key])=>key!=='handle'||c.front!=='open').map(([title,key,index])=>`<button type="button" class="ideare-option-row" data-option-editor="${index}" data-option-title="${escV3(title)}" data-option-focus="${key}"><span class="ideare-option-glyph" aria-hidden="true">${optionIcon[key]}</span><span class="ideare-option-body"><strong>${escV3(title)}</strong><small>${escV3(optionValue(key,c))}</small></span><span class="ideare-option-chevron" aria-hidden="true">›</span></button>`).join('')}</div><p class="ideare-modify-footnote">Concept measurements and fittings are reviewed by IDEARE before manufacture.</p>`;}
  selectedInspector.classList.toggle('ideare-editor-open',activeEditor!==null);
  selectedInspector.dataset.optionFocus=activeEditor?.focus||'';
  const t=document.querySelector('#ideare-option-toolbar');if(t){t.hidden=activeEditor===null;document.querySelector('#ideare-option-title').textContent=activeEditor?.title||'';}
- [...accordion.querySelectorAll(':scope > details')].forEach((d,i)=>{d.classList.toggle('ideare-active-detail',activeEditor?.index===String(i));if(activeEditor?.index===String(i))d.open=true;});
+ [...accordion.querySelectorAll(':scope > details')].forEach((d,i)=>{d.classList.toggle('ideare-active-detail',activeEditor?.index===String(i));d.open=activeEditor?.index===String(i);});
  const ratioLabel=document.querySelector('[data-property="drawerLayout"]')?.closest('label');if(ratioLabel)ratioLabel.hidden=true;
  const drawerEditor=document.querySelector('#drawer-editor');if(drawerEditor){drawerEditor.innerHTML='';drawerEditor.hidden=true;}
  const shelfEditor=document.querySelector('#shelf-editor');if(shelfEditor)shelfEditor.hidden=true;
@@ -1268,8 +1280,8 @@ renderInspector=()=>{oldRenderInspectorV3();renderOptions();const extra=extraSel
  }
 }};
 selectedInspector?.addEventListener('click',e=>{
- const action=e.target.closest('[data-option-editor]');if(action){activeEditor={index:action.dataset.optionEditor,title:action.dataset.optionTitle,focus:action.dataset.optionFocus};renderOptions();accordion?.scrollIntoView({block:'nearest',behavior:'smooth'});return;}
- if(e.target.closest('#ideare-option-back')){activeEditor=null;renderOptions();selectedInspector?.scrollTo?.({top:0,behavior:'smooth'});}
+ const action=e.target.closest('[data-option-editor]');if(action){collapseFinishPicker();activeEditor={index:action.dataset.optionEditor,title:action.dataset.optionTitle,focus:action.dataset.optionFocus};renderOptions();inspectorScroll?.scrollTo({top:0,behavior:'auto'});return;}
+ if(e.target.closest('#ideare-option-back')){e.preventDefault();collapseFinishPicker();activeEditor=null;renderOptions();inspectorScroll?.scrollTo({top:0,behavior:'auto'});}
 });
 // The original extra editor has a 100 mm minimum, which is too high for
 // real thin objects such as shelves, light bars and safety latches.
@@ -1292,7 +1304,7 @@ document.querySelector('#extra-inspector')?.addEventListener('click',e=>{if(!e.t
  const obj=extraSelected();if(!obj)return;history();obj.rotation=(Number(obj.rotation||0)+90)%360;renderAll();changed(false);});
 // The selected object's compact options remain usable after changing panels.
 const oldShowStep=showStep;
-showStep=n=>{if(Number(n)!==3)activeEditor=null;oldShowStep(n);};
+showStep=n=>{if(Number(n)!==3){activeEditor=null;collapseFinishPicker();}oldShowStep(n);};
 renderInspector();
 })();
 
@@ -2999,6 +3011,14 @@ renderInspector=(...args)=>{ideareRoomInspector(...args);const c=selected(),r=id
 function ideareRoomFridgeCards(){const block=$('#catalog-menu .ideare-fridge-catalog');if(!block)return;for(const b of block.querySelectorAll('[data-fridge-add]')){if(b.classList.contains('ideare-fridge-uniform'))continue;const wide=b.dataset.fridgeAdd==='wide',name=wide?'Side-by-side fridge surround':'Matching tall storage cabinet',r={width:wide?986:900,height:2200,depth:750,layout:wide?'fridge':'standard',doors:2,extras:[]};b.classList.add('ideare-fridge-uniform');b.innerHTML=`<span class="ideare-cabinet-art"><img alt="" src="${ideareRoomArt(r)}"></span><span class="ideare-cabinet-words"><b>${name}</b><small>${wide?'900 mm appliance · customizable':'Matches the latest surround dimensions'}</small></span>`;}}
 (()=>{const panel=$('#catalog-menu');if(panel)new MutationObserver(ideareRoomFridgeCards).observe(panel,{childList:true,subtree:true});const kind=$('#room-kind');if(kind){kind.replaceChildren(...ideareRoomTypes.map(v=>new Option(v,v)));kind.value=model.roomType;const old=kind.onchange;kind.onchange=e=>{closeMenu();old?.(e);ideareRoomSyncMenu();};}const oldStep=showStep;showStep=i=>{const res=oldStep(i);ideareRoomSyncMenu();return res;};const oldHistory=applyHistory;applyHistory=(...args)=>{const res=oldHistory(...args);closeMenu();ideareRoomSyncMenu();return res;};ideareRoomSyncMenu();})();
 
-Promise.resolve().then(async()=>{await boot();cabinetBootReady=loaded;}).catch(ideareStartupError);
+if(staffCabinetRef!==null){
+ const app=$('#id3-app');app.classList.add('ideare-staff-preview');
+ const note=$('#autosave-status');note.textContent='Staff preview · changes not saved';
+ const exit=app.querySelector('.studio-exit');if(exit)exit.href='/staff/cabinet/'+encodeURIComponent(staffCabinetRef);
+ for(const id of ['save-design','submit-design']){const b=$('#'+id);if(b){b.disabled=true;b.hidden=true;}}
+ const form=$('#customer-form');form.addEventListener('submit',e=>e.preventDefault());form.hidden=true;
+ const back=document.createElement('a');back.className='id3-btn id3-secondary ideare-staff-return';back.href='/staff/';back.textContent='Staff · Back to enquiries';app.querySelector('.id3-top-actions')?.prepend(back);
+}
+Promise.resolve().then(async()=>{await boot();cabinetBootReady=loaded&&staffCabinetRef===null;}).catch(ideareStartupError);
 
 // IDEARE_FLUSH_APPLIANCES_20261208
