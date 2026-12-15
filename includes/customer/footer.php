@@ -129,7 +129,32 @@ html body a.ideare-whatsapp-float:focus-visible { outline: 3px solid #fff; outli
 <!-- IDEARE PREMIUM HOMEPAGE PHASE 2 END -->
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/customer-nav-hover.css?v=20261207-nav-hover1">
 <?php if (!in_array(($idearePage ?? ''), ['designer', 'home-configurator'], true)): ?>
-<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/expanded-footer.css?v=20261215-compact1">
+<link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/expanded-footer.css?v=20261215-single-row1">
+<script>
+(() => {
+  const footer = document.querySelector('.ideare-expanded-footer');
+  const shortcut = document.querySelector('.ideare-whatsapp-float');
+  if (!footer || !shortcut) return;
+  let frame = 0;
+  function update() {
+    frame = 0;
+    const rect = footer.getBoundingClientRect();
+    const bottom = window.innerHeight;
+    const overlap = rect.bottom > 0 && rect.top < bottom
+      ? Math.max(0, bottom - rect.top + 12) : 0;
+    // When the footer is visible, move the existing shortcut above it.
+    // Do not change the shortcut's normal position elsewhere on the page.
+    shortcut.style.setProperty('--ief-whatsapp-offset', Math.min(bottom / 2, overlap) + 'px');
+  }
+  function schedule() { if (!frame) frame = requestAnimationFrame(update); }
+  window.addEventListener('scroll', schedule, {passive:true, capture:true});
+  window.addEventListener('resize', schedule, {passive:true});
+  window.addEventListener('pageshow', schedule);
+  if ('IntersectionObserver' in window) new IntersectionObserver(schedule, {threshold:[0,.25,.5,.75,1]}).observe(footer);
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(footer);
+  schedule();
+})();
+</script>
 <?php endif; ?>
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/section-labels.css?v=20261208-label-colour2">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot, ENT_QUOTES, 'UTF-8') ?>assets/css/core/customer-header-gradient.css?v=20261208-header-gradient1">
