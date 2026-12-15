@@ -969,3 +969,30 @@ html[data-ideare-page="designer"] .id3-studio #catalog-bar.ideare-catalog-v5 > b
 }
 html[data-ideare-page="designer"] .id3-studio #catalog-bar [data-category-v5][hidden] {display:none!important;}
 #catalog-menu .ideare-room-browser {grid-template-columns:minmax(0,1fr);}
+
+/* Touch inspector: keep Back and collapse accessible instead of scrolling them away. */
+html[data-ideare-page="designer"] .id3-studio #ideare-option-toolbar:not([hidden]){
+ position:sticky;top:0;z-index:7;background:var(--studio-paper);padding:8px 14px 10px;
+ gap:5px;box-shadow:0 4px 8px #0002;pointer-events:auto;touch-action:pan-y;
+}
+html[data-ideare-page="designer"] .id3-studio #ideare-option-back{
+ min-height:44px;min-width:44px;padding:8px 12px!important;border:1px solid var(--studio-line)!important;
+ border-radius:7px!important;background:var(--studio-paper)!important;color:var(--studio-ink)!important;
+ font-size:13px;touch-action:manipulation;pointer-events:auto;
+}
+html[data-ideare-page="designer"] .id3-studio .ideare-finish-expand{min-height:44px;touch-action:manipulation;pointer-events:auto;}
+html[data-ideare-page="designer"] .id3-studio .ideare-staff-return{font-size:12px;text-decoration:none;white-space:nowrap}
+@media (pointer:coarse),(max-width:1024px){
+ html.studio-fullscreen[data-ideare-page="designer"] .id3-studio .id3-inspector{
+  max-height:calc(100% - 64px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+  -webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-y:contain;
+ }
+ html[data-ideare-page="designer"] .id3-studio #selected-inspector{min-width:0;overflow:visible;}
+ html[data-ideare-page="designer"] .id3-studio :is(#studio-finish-results,.studio-finish-grid,.v10-gallery){
+  max-height: none!important;overflow-y:visible!important;overflow-x:clip!important;touch-action:pan-y;
+ }
+ html[data-ideare-page="designer"] .id3-studio .ideare-option-row{min-height:56px;touch-action:manipulation;}
+ html[data-ideare-page="designer"] .id3-studio #deselect{min-width:44px;min-height:44px;touch-action:manipulation;}
+ html[data-ideare-page="designer"] .id3-studio .ideare-finish-expand{position:sticky;top:94px;z-index:5;}
+ html.studio-fullscreen[data-ideare-page="designer"] .id3-studio .id3-inspector.ideare-finishes-expanded:has(#studio-finish-library){width:min(560px,calc(100% - 12px))!important;}
+}
