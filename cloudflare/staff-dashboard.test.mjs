@@ -69,3 +69,32 @@ test("retention review remains authenticated, read-only and excludes contact fie
  assert.match(body,/180 days after explicit closure/);
  assert.match(body,/No records are deleted here/);
 });
+
+test("staff enquiry classification requires authentication, same origin and current version",async()=>{
+ const ref="ab".repeat(12),url=new URL(origin+"/staff/home/"+ref+"/status"),staff={email:"staff@example.test"};
+ let reads=0,writes=0,stored=null;
+ const e={...env,STORAGE:{head:async k=>{assert.equal(k,"home-leads/"+ref+".json");reads++;return {size:100,etag:"source-v1"}}},DB:{prepare(sql){return {bind(...args){return {first:async()=>stored,run:async()=>{
+  assert.match(sql,/INSERT INTO ideare_enquiry_status/);assert.equal(args[0],"home");assert.equal(args[1],ref);assert.equal(args[2],"unsuccessful");assert.equal(args[3],1);assert.ok(Number.isFinite(Date.parse(args[4])));assert.equal(args[5],"source-v1");assert.equal(args[6],staff.email);
+  writes++;stored={disposition:args[2],legal_hold:args[3],closed_at:args[4],source_version:args[5],version:1};return {meta:{changes:1}};
+ }}}}}}};
+ const call=(req,who=staff)=>staffRoute(req,e,new URL(req.url),async()=>who);
+ const post=(from=origin,version="0",sourceVersion="source-v1",disposition="unsuccessful")=>new Request(url,{method:"POST",headers:{Origin:from},body:new URLSearchParams({disposition,legal_hold:"1",version,source_version:sourceVersion})});
+ assert.equal((await call(post(),null)).status,403);
+ assert.equal((await call(post("https://evil.example"))).status,403);
+ assert.equal(reads,0);assert.equal(writes,0);
+ const page=await call(new Request(url));assert.equal(page.status,200);
+ assert.match(await page.text(),/Manage|Save status/);
+ assert.match(page.headers.get("content-security-policy"),/form-action 'self'/);
+ assert.equal((await call(post(origin,"0","old"))).status,409);
+ assert.equal((await call(post(origin,"0","source-v1","delete"))).status,400);
+ assert.equal(writes,0);
+ const saved=await call(post());assert.equal(saved.status,303);assert.equal(saved.headers.get("location"),url.pathname);assert.equal(writes,1);
+ assert.equal((await call(post())).status,409);assert.equal(writes,1);
+ assert.match(await (await call(new Request(url))).text(),/Closed unsuccessful/);
+});
+test("project-linked cabinet cannot be closed unsuccessful",async()=>{
+ const url=new URL(origin+"/staff/cabinet/1/status");
+ const e={...env,STORAGE:{},DB:{prepare(sql){return {bind(){return {first:async()=>sql.includes("FROM designs")?{current_revision_no:3,project_id:2,approved_at:null,approved_by_customer:0}:null,run:async()=>{throw Error("must not write")}}}}}}};
+ const req=new Request(url,{method:"POST",headers:{Origin:origin},body:new URLSearchParams({disposition:"unsuccessful",legal_hold:"0",version:"0",source_version:"3"})});
+ assert.equal((await staffRoute(req,e,url,async()=>({email:"staff@example.test"}))).status,409);
+});
