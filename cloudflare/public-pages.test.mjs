@@ -43,7 +43,7 @@ test("public material and project pages render D1 data with real build templates
  assert.equal(containsLike("ABC","A_D"),false);
  const noD1={...env,DB:{prepare(){throw Error("Unexpected D1 read")}}};
  for(const path of ["/hpl-catalogue.php","/hpl-catalogue.php?q=Oak&page=2","/stone-catalogue.php","/material-catalogue.php","/api/designer3d/catalog.php","/api/designer3d/materials.php?source=dgtango&q=Oak","/api/designer3d/materials.php?source=casero_stone_quartz"]){
-  const res=await worker.fetch(new Request(origin+path),noD1);assert.equal(res.status,200,path);
+  const res=await worker.fetch(new Request(origin+path),noD1);assert.equal(res.status,200,path);assert.equal(res.headers.get("X-IDEARE-Catalogue-Source"),"deployment-snapshot",path);
  }
  const missing=await worker.fetch(new Request(origin+"/api/designer3d/catalog.php"),{...noD1,ASSETS:{fetch:async()=>new Response("missing",{status:404})}});
  assert.equal(missing.status,503);
