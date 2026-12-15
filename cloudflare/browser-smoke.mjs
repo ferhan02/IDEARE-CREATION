@@ -64,6 +64,28 @@ try{
    assert.ok(sizes.body<=sizes.viewport+5,path+" horizontal overflow: "+JSON.stringify(sizes));
   }
  });
+ // Footer layout at phone, tablet and large iPad landscape sizes.
+ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:820,height:1180},{width:1366,height:1024}]){
+  await session("touch-public-footer-"+viewport.width,viewport,async(page,visit)=>{
+   await visit("/public/pages/about.php");
+   const credentials=page.locator("#credentials .ae-credentials-company");
+   assert.match(await credentials.textContent(),/IDEARE CREATION DESIGN AND BUILD/);
+   assert.match(await credentials.textContent(),/202403196389\s*\(PG0559039-W\)/);
+   const footer=page.locator(".ideare-expanded-footer");
+   await footer.waitFor({state:"visible"});
+   const metrics=await footer.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const links=[...el.querySelectorAll(".ief-socials a")];
+    return {width:rect.width,scrollWidth:el.scrollWidth,viewport:innerWidth,
+     links:links.map(link=>{const box=link.getBoundingClientRect();return {x:box.x,y:box.y,width:box.width,height:box.height,label:link.getAttribute("aria-label"),hidden:getComputedStyle(link.querySelector("span:not(.ief-social-icon)")).display==="none"};})};
+   });
+   assert.ok(metrics.scrollWidth<=metrics.width+2&&metrics.width<=metrics.viewport+2,"Footer overflow: "+JSON.stringify(metrics));
+   assert.equal(metrics.links.length,3);
+   assert.ok(metrics.links.every(x=>x.hidden&&x.label&&x.width>=44&&x.height>=44),"Icons must have accessible labels and touch targets");
+   assert.ok(metrics.links.every(x=>Math.abs(x.y-metrics.links[0].y)<2),"Social icons must stay on one row");
+   assert.ok(metrics.links[0].x<metrics.links[1].x&&metrics.links[1].x<metrics.links[2].x);
+  });
+ }
  await session("cabinet-studio",{width:1440,height:900},async(page,visit)=>{
   await visit("/cabinet-designer/cabinet-designer.php");
   await page.locator('[data-panel="1"]').waitFor();
