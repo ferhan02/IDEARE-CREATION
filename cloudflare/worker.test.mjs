@@ -185,3 +185,26 @@ test("legacy public entry points redirect to existing assets and pages without h
   assert.equal((await fetch(path)).status,404,path);
  }
 });
+
+
+import {createCatalogueRequest} from "../assets/js/cabinet-designer/designer-catalogue-request.mjs";
+test("browser catalogue cache deduplicates only public reads, expires and isolates responses",async()=>{
+ let now=0,calls=0;
+ const request=createCatalogueRequest(async(path,options)=>{
+  calls++;return {ok:true,items:[{name:path,n:calls}]};
+ },{ttl:100,maxEntries:2,now:()=>now});
+ const [a,b]=await Promise.all([request("catalog.php"),request("catalog.php")]);
+ assert.equal(calls,1);assert.deepEqual(a,b);a.items[0].n=999;
+ assert.equal((await request("catalog.php")).items[0].n,1);
+ now=101;await request("catalog.php");assert.equal(calls,2);
+ await request("materials.php?source=topmix&q=Oak");await request("materials.php?source=dgtango&q=Oak");
+ await request("catalog.php");assert.equal(calls,5,"least recently used entry was evicted");
+ for(const path of ["csrf.php","load.php?code=x&token=y","save.php","upload-pdf.php","materials.php?source=private&q="]){
+  const before=calls;await request(path);await request(path);assert.equal(calls,before+2,path);
+ }
+ const before=calls;await request("catalog.php",{method:"POST"});assert.equal(calls,before+1);
+ let attempts=0;
+ const retry=createCatalogueRequest(async()=>{if(++attempts===1)throw Error("temporary error");return {ok:true,items:[]}});
+ await assert.rejects(retry("catalog.php"),/temporary error/);
+ assert.equal((await retry("catalog.php")).ok,true);assert.equal(attempts,2);
+});
