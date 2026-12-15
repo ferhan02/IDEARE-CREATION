@@ -65,7 +65,7 @@ try{
   }
  });
  // Footer layout at phone, tablet and large iPad landscape sizes.
- for(const viewport of [{width:320,height:740},{width:390,height:844},{width:820,height:1180},{width:1366,height:1024}]){
+ for(const viewport of [{width:320,height:740},{width:390,height:844},{width:820,height:1180},{width:1366,height:1024},{width:1440,height:900}]){
   await session("touch-public-footer-"+viewport.width,viewport,async(page,visit)=>{
    await visit("/public/pages/about.php");
    const credentials=page.locator("#credentials .ae-credentials-company");
@@ -75,15 +75,22 @@ try{
    await footer.waitFor({state:"visible"});
    const metrics=await footer.evaluate(el=>{
     const rect=el.getBoundingClientRect();
-    const links=[...el.querySelectorAll(".ief-socials a")];
-    return {width:rect.width,scrollWidth:el.scrollWidth,viewport:innerWidth,
-     links:links.map(link=>{const box=link.getBoundingClientRect();return {x:box.x,y:box.y,width:box.width,height:box.height,label:link.getAttribute("aria-label"),hidden:getComputedStyle(link.querySelector("span:not(.ief-social-icon)")).display==="none"};})};
+    const links=[...el.querySelectorAll(".ief-shell a")];
+    const socials=[...el.querySelectorAll(".ief-socials a")];
+    const measure=link=>{const box=link.getBoundingClientRect();return {x:box.x,y:box.y,width:box.width,height:box.height,label:link.getAttribute("aria-label")};};
+    return {width:rect.width,height:rect.height,scrollWidth:el.scrollWidth,viewport:innerWidth,
+     links:links.map(measure),socials:socials.map(measure),
+     lppsa:!!el.querySelector('img[src*="lppsa"]'),cidb:!!el.querySelector('img[src*="cidb"]'),
+     cta:!!el.querySelector(".ief-cta"),privacy:!!el.querySelector(".ief-privacy")};
    });
    assert.ok(metrics.scrollWidth<=metrics.width+2&&metrics.width<=metrics.viewport+2,"Footer overflow: "+JSON.stringify(metrics));
-   assert.equal(metrics.links.length,3);
-   assert.ok(metrics.links.every(x=>x.hidden&&x.label&&x.width>=44&&x.height>=44),"Icons must have accessible labels and touch targets");
-   assert.ok(metrics.links.every(x=>Math.abs(x.y-metrics.links[0].y)<2),"Social icons must stay on one row");
-   assert.ok(metrics.links[0].x<metrics.links[1].x&&metrics.links[1].x<metrics.links[2].x);
+   assert.ok(metrics.height<=75,"Footer must stay slim: "+JSON.stringify(metrics));
+   assert.equal(metrics.socials.length,3);
+   assert.ok(metrics.cidb&&!metrics.lppsa&&!metrics.cta&&metrics.privacy);
+   assert.equal(metrics.links.length,8);
+   assert.ok(metrics.links.every(x=>x.label&&x.width>=30&&x.height>=44),"Footer links must retain accessible labels and usable touch targets");
+   assert.ok(metrics.links.every(x=>Math.abs(x.y-metrics.links[0].y)<3),"All footer links must stay on one row");
+   assert.ok(metrics.socials[0].x<metrics.socials[1].x&&metrics.socials[1].x<metrics.socials[2].x);
   });
  }
  await session("cabinet-studio",{width:1440,height:900},async(page,visit)=>{
