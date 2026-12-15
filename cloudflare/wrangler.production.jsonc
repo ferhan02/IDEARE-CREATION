@@ -30,6 +30,9 @@
       "bucket_name": "ideare-storage"
     }
   ],
+  "send_email": [
+    {"name": "IDEARE_NOTIFICATIONS", "destination_address": "idearecreation27@gmail.com", "allowed_sender_addresses": ["notifications@idearecd.com"]}
+  ],
   "vars": {
     "IDEARE_PRODUCTION_READONLY": "1",
     "IDEARE_CUSTOMER_WRITES": "0",
