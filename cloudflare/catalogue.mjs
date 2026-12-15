@@ -1,3 +1,4 @@
+import { readCatalogueSnapshot, containsLike, orderRows } from "./catalogue-snapshot.mjs";
 import { publicImage } from "./public-pages.mjs";
 // Public catalogue endpoints only. No access to customer data or private objects.
 const selections = {
@@ -31,11 +32,16 @@ export async function publicCatalogue(request,env,url){
       const source=url.searchParams.get("source")||"";
       if(!Object.hasOwn(materials,source))return json({ok:false,error:"Invalid catalogue."},400,head);
       const q=(url.searchParams.get("q")||"").trim().slice(0,100);
-      const data=await rows(env.DB,materials[source],["%"+q+"%","%"+q+"%"]);
+      const snapshot=await readCatalogueSnapshot(env,url,source.startsWith("casero_")?"stone":"hpl");
+      const data=orderRows(snapshot.products.filter(r=>r.source_table===source&&(containsLike(r.product_code,q)||containsLike(r.product_name,q))),["product_name","id"]).slice(0,48).map(r=>({id:r.id,product_code:r.product_code,product_name:r.product_name,image:r.image_path,category:source.startsWith("casero_")?r.series:r.category,series:source.startsWith("casero_")?r.surface:r.series}));
       const items=data.map(r=>({...r,source,image:publicImage(r.image).replace(/^\/+/,"")}));
       return json({ok:true,items,message:items.length?null:"No matching materials. The supplier catalogue may not be populated yet."},200,head);
     }
-    const queries=legacyPaths.has(path)?legacy:selections;
+    if(!legacyPaths.has(path)){
+      const {version,...data}=await readCatalogueSnapshot(env,url,"cabinet");
+      return json({ok:true,...Object.fromEntries(Object.keys(selections).map(k=>[k,data[k]]))},200,head);
+    }
+    const queries=legacy;
     const data=await Promise.all(Object.entries(queries).map(async ([key,sql])=>[key,await rows(env.DB,sql)]));
     return json({ok:true,...Object.fromEntries(data)},200,head);
   }catch{return json({ok:false,error:"Catalogue could not be loaded."},503,head);}
