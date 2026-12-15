@@ -20,6 +20,35 @@ for(const path of ["/","/public/pages/about.php","/public/pages/services.php","/
  const r=await expect(path);const body=await r.text();
  assert.match(body,/<\/html>/i,path);assert.doesNotMatch(body,/<\?php|__IDEARE_[A-Z_]+__/i,path);
 }
+// Confirm real built public HTML contains unique SEO metadata and valid business JSON-LD.
+const seoPages=[{"path":"/","title":"Interior Design & Renovation in Seremban | IDEARE","business":true,"website":true,"image":"/assets/images/editorial-optimized/Homepage%20Hero.webp"},{"path":"/public/pages/about.php","title":"About IDEARE | Design & Build Studio in Seremban","business":false,"website":false,"image":"/assets/images/editorial-optimized/Homepage%20Hero.webp"},{"path":"/public/pages/services.php","title":"Renovation, Construction & Custom Cabinets | IDEARE","business":false,"website":false,"image":"/assets/images/editorial-optimized/Services/Interior.webp"},{"path":"/pages/where-we-are.php","title":"Visit IDEARE | Seremban Office & Cabinetry Workshop","business":true,"website":false,"image":"/assets/images/ideare-logo.png"}];
+const seenDescriptions=new Set();
+for(const item of seoPages){
+ const r=await expect(item.path),html=await r.text();
+ const title=html.match(/<title>([^<]+)<\/title>/i)?.[1]?.replaceAll("&amp;","&");
+ assert.equal(title,item.title);
+ const description=html.match(/<meta name="description" content="([^"]+)">/)?.[1];
+ assert.ok(description&&description.length>50,item.path+" description");
+ assert.ok(!seenDescriptions.has(description),"Duplicate page description");seenDescriptions.add(description);
+ assert.ok(html.includes('<link rel="canonical" href="https://idearecd.com'+item.path+'">'));
+ assert.ok(html.includes('<meta property="og:url" content="https://idearecd.com'+item.path+'">'));
+ assert.ok(html.includes('<meta property="og:image" content="https://idearecd.com'+item.image+'">'));
+ await expect(item.image,200);
+ if(item.business){
+  const json=html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];assert.ok(json);
+  const graph=JSON.parse(json)["@graph"];
+  const business=graph.find(x=>x["@type"]==="LocalBusiness");
+  assert.equal(business.name,"IDEARE Creation Design & Build");
+  assert.equal(business.address.postalCode,"70300");
+  assert.equal(business.address.addressLocality,"Seremban");
+  assert.equal(business.telephone,"+60122267004");
+  assert.equal(graph.some(x=>x["@type"]==="WebSite"),item.website);
+ }
+}
+for(const path of ["/cabinet-designer/cabinet-designer.php","/home-configurator/build.php","/hpl-catalogue.php"]){
+ const r=await expect(path);assert.match(r.headers.get("X-Robots-Tag")||"",/noindex/);
+ assert.doesNotMatch(await r.text(),/<link rel="canonical"/);
+}
 for(const path of ["/api/concepts.php","/api/portfolio.php","/api/inspiration.php"])await (await expect(path)).json();
 const cat=await (await expect("/api/designer3d/catalog.php")).json();
 assert.equal(cat.ok,true);assert.ok(cat.templates.length>100);

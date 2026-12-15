@@ -1,5 +1,11 @@
 <?php
-$pageTitle = 'Where We Are | IDEARE';
+$pageTitle = 'Visit IDEARE | Seremban Office & Cabinetry Workshop';
+$pageSeo = [
+    'description' => 'Visit IDEARE Creation Design & Build at 16520 Jalan Kuala Sawah, Kampung Puchong, 70300 Seremban, Negeri Sembilan. Get directions to our office and workshop.',
+    'path' => '/pages/where-we-are.php',
+    'image' => '/assets/images/ideare-logo.png',
+    'business' => true,
+];
 require __DIR__ . '/../includes/customer/header.php';
 ?>
 <main class="visit-page" aria-labelledby="visit-title">

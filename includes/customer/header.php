@@ -35,6 +35,62 @@ $customerRoot = $customerRoot ?? (
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
+<?php if (!empty($pageSeo)): ?>
+<?php
+$seoOrigin = 'https://idearecd.com';
+$seoEscape = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+$seoUrl = $seoOrigin . $pageSeo['path'];
+$seoImage = $seoOrigin . $pageSeo['image'];
+$seoGraph = [];
+if (!empty($pageSeo['business'])) {
+    $seoGraph[] = [
+        '@type' => 'LocalBusiness',
+        '@id' => $seoOrigin . '/#business',
+        'name' => 'IDEARE Creation Design & Build',
+        'url' => $seoOrigin . '/',
+        'logo' => $seoOrigin . '/assets/images/ideare-logo.png',
+        'image' => $seoOrigin . '/assets/images/editorial-optimized/Homepage%20Hero.webp',
+        'telephone' => '+60122267004',
+        'email' => 'idearecreation27@gmail.com',
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => '16520 Jalan Kuala Sawah, Kampung Puchong',
+            'addressLocality' => 'Seremban',
+            'addressRegion' => 'Negeri Sembilan',
+            'postalCode' => '70300',
+            'addressCountry' => 'MY',
+        ],
+        'sameAs' => ['https://www.instagram.com/ideare.cd/', 'https://www.tiktok.com/@ideare.cd'],
+    ];
+}
+if (!empty($pageSeo['website'])) {
+    $seoGraph[] = [
+        '@type' => 'WebSite',
+        '@id' => $seoOrigin . '/#website',
+        'name' => 'IDEARE Creation Design & Build',
+        'alternateName' => 'IDEARE',
+        'url' => $seoOrigin . '/',
+        'publisher' => ['@id' => $seoOrigin . '/#business'],
+    ];
+}
+?>
+<meta name="description" content="<?= $seoEscape($pageSeo['description']) ?>">
+<link rel="canonical" href="<?= $seoEscape($seoUrl) ?>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IDEARE Creation Design &amp; Build">
+<meta property="og:locale" content="en_MY">
+<meta property="og:title" content="<?= $seoEscape($pageTitle) ?>">
+<meta property="og:description" content="<?= $seoEscape($pageSeo['description']) ?>">
+<meta property="og:url" content="<?= $seoEscape($seoUrl) ?>">
+<meta property="og:image" content="<?= $seoEscape($seoImage) ?>">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= $seoEscape($pageTitle) ?>">
+<meta name="twitter:description" content="<?= $seoEscape($pageSeo['description']) ?>">
+<meta name="twitter:image" content="<?= $seoEscape($seoImage) ?>">
+<?php if ($seoGraph): ?>
+<script type="application/ld+json"><?= json_encode(['@context' => 'https://schema.org', '@graph' => $seoGraph], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) ?></script>
+<?php endif; ?>
+<?php endif; ?>
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/site.css">
 <link rel="stylesheet" href="<?= htmlspecialchars($customerRoot) ?>assets/css/core/ui-polish.css">

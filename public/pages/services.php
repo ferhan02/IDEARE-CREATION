@@ -1,6 +1,11 @@
 <?php
 /** IDEARE | Services: four customer-facing chapters. */
-$pageTitle = 'Services | IDEARE Creation';
+$pageTitle = 'Renovation, Construction & Custom Cabinets | IDEARE';
+$pageSeo = [
+    'description' => 'Explore IDEARE\'s interior design, construction, renovation, kitchen cabinets, wardrobes and finishing services. Plan your next project with our Seremban team.',
+    'path' => '/public/pages/services.php',
+    'image' => '/assets/images/editorial-optimized/Services/Interior.webp',
+];
 $pageStyles = ['assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/section-chapters.css?v=20261204-chapters1', 'assets/css/pages/services-swap.css?v=20261207-swap1', 'assets/css/pages/services-premium.css?v=20261208-hero-tint1', 'assets/css/homepage/premium-cinematic.css?v=20261208-studio-share1', 'assets/css/homepage/premium-architecture.css?v=20261208-studio-share1', 'assets/css/pages/services-studio.css?v=20261208-studio-share1', 'assets/css/pages/services-contact-reference.css?v=20261208-contact1'];
 $pageStyles[] = 'assets/css/pages/services-refinement.css?v=20261208-phase1';
 $pageScripts = ['assets/js/pages/section-chapters.js?v=20261204-chapters1', 'assets/js/pages/services-four.js?v=20261208-four1', 'assets/js/pages/homepage.js?v=20261208-studio-share1'];
@@ -54,7 +59,7 @@ $choice = $choices[$selected];
     <div class="sp-wrap sp-hero-copy" data-sp-reveal>
       <p class="sp-kicker">IDEARE Creation / Our services</p>
       <h1 id="sp-title">From vision<br>to <em>reality.</em></h1>
-      <p>Thoughtful design, practical construction and carefully considered finishes. Bring your ideas together with one team.</p>
+      <p>From interior design and renovation to custom kitchen cabinets and construction, bring your ideas together with one team.</p>
       <div class="sp-actions"><a class="sp-button sp-primary" href="#services-overview">Explore our expertise <span aria-hidden="true">↓</span></a><a class="sp-button" href="<?= $h($contactUrl) ?>">Discuss your project ↗</a></div>
     </div>
     <div class="sp-hero-foot sp-wrap"><span>Design · Build · Refine</span></div>

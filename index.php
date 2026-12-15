@@ -1,5 +1,12 @@
 <?php
-$pageTitle = 'IDEARE | Architecture, Interior Design & Build';
+$pageTitle = 'Interior Design & Renovation in Seremban | IDEARE';
+$pageSeo = [
+    'description' => 'IDEARE is a Seremban design and build studio offering interior design, home renovation, construction and custom cabinetry. Discuss your project with our team.',
+    'path' => '/',
+    'image' => '/assets/images/editorial-optimized/Homepage%20Hero.webp',
+    'business' => true,
+    'website' => true,
+];
 $pageStyles = ['assets/css/homepage/homepage.css?v=phase6-1', 'assets/css/pages/services.css?v=20261203-ui-cleanup', 'assets/css/pages/services-swap.css?v=20261207-label-cleanup', 'assets/css/homepage/hero-exit.css?v=20261204-exit1', 'assets/css/homepage/home-motion.css?v=20261207-premium-p1', 'assets/css/homepage/premium-cinematic.css?v=20261208-studio-share1', 'assets/css/homepage/premium-architecture.css?v=20261208-studio-share1'];
 $pageScripts = ['assets/js/pages/homepage.js?v=20261208-journey-scroll1']; // One homepage presentation controller.
 require_once __DIR__ . '/includes/customer/public-tools.php';
@@ -37,7 +44,7 @@ require __DIR__ . '/includes/customer/header.php';
             <div class="home-hero-copy">
                 <p class="home-hero-kicker">Creation Design &amp; Build</p>
                 <h1 id="home-hero-title">Spaces that inspire.<br><span>Built to belong.</span></h1>
-                <p class="home-hero-lead">Architecture, interiors and build solutions that bring design, function and life together.</p>
+                <p class="home-hero-lead">Based in Seremban, we bring interior design, architecture and construction together to create spaces that belong to you.</p>
                 <div class="actions home-hero-actions">
                     <a class="btn primary" href="public/pages/about.php#portfolio">Explore Our Projects</a>
                     <a class="btn home-hero-ghost" href="public/pages/about.php">Discover IDEARE <span aria-hidden="true">↗</span></a>

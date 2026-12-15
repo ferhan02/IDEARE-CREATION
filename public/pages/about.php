@@ -1,6 +1,11 @@
 <?php
 /* IDEARE ABOUT REDESIGN V1 */
-$pageTitle = 'About Us & Selected Works | IDEARE Creation Design & Build';
+$pageTitle = 'About IDEARE | Design & Build Studio in Seremban';
+$pageSeo = [
+    'description' => 'Meet IDEARE Creation Design & Build, explore our selected works and discover our approach to architecture, interior design and craftsmanship since 2007.',
+    'path' => '/public/pages/about.php',
+    'image' => '/assets/images/editorial-optimized/Homepage%20Hero.webp',
+];
 $pageStyles = [
     'assets/css/pages/section-chapters.css?v=20261204-chapters1',
     'assets/css/portfolio/portfolio-showcase.css',
@@ -118,7 +123,7 @@ foreach (['Design & Build', 'Property'] as $group) {
             <p>Explore our project collection.</p>
             <div class="ae-fallback-track" aria-label="Project photographs" data-scroll-native>
                 <?php foreach ($aeFallback as $item): ?>
-                    <a href="<?= $aeImage($item['image']) ?>" target="_blank" rel="noopener"><img src="<?= $aeImage($item['image']) ?>" alt="" loading="lazy" decoding="async"><span><?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?></span></a>
+                    <a href="<?= $aeImage($item['image']) ?>" target="_blank" rel="noopener"><img src="<?= $aeImage($item['image']) ?>" alt="<?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?>" loading="lazy" decoding="async"><span><?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?></span></a>
                 <?php endforeach; ?>
             </div>
             <?php if (!$aeFallback): ?><p>Project photographs are being prepared.</p><?php endif; ?>
