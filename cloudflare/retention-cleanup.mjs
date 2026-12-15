@@ -1,4 +1,4 @@
-// Maintenance-only single-record cleanup; deliberately not wired to a public or staff HTTP route.
+// Maintenance-only single-record cleanup, invoked by the separately authorized staff maintenance route.
 // Before invocation: disable customer writes, drain in-flight requests and prevent other DB/R2 writers.
 // D1 batch is atomic; R2 work is durable and retryable after that commit.
 const prep=(db,sql,...args)=>db.prepare(sql).bind(...args);
