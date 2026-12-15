@@ -23,7 +23,7 @@ $pageStyles[] = 'assets/css/core/ideare-credentials.css?v=20261208-transparent1'
 $pageStyles[] = 'assets/css/pages/about-reference.css?v=sticky-nav1';
 $pageStyles[] = 'assets/css/pages/about-story-reference.css?v=story-reference1';
 $pageStyles[] = 'assets/css/pages/about-values-reference.css?v=20261208-values-photo1';
-$pageStyles[] = 'assets/css/pages/about-credentials-reference.css?v=20261208-transparent1';
+$pageStyles[] = 'assets/css/pages/about-credentials-reference.css?v=20261215-ssm1';
 $pageStyles[] = 'assets/css/pages/about-connect-reference.css?v=d8bf3ced55a0';
 $pageStyles[] = 'assets/css/pages/about-backgrounds.css?v=a7e0f70049c5';
 $pageStyles[] = 'assets/css/pages/about-story-values-backgrounds.css?v=1cca6bb9cb17';
@@ -144,8 +144,8 @@ foreach (['Design & Build', 'Property'] as $group) {
                 <h2 id="ae-credentials-title" class="ae-display">Build with<br><em>confidence.</em></h2>
                 <p class="ae-lead">Professional credentials and financing information for your next project.</p>
                 <dl class="ae-credentials-company" aria-label="Company profile">
-                    <div class="ae-credentials-company-wide"><dt>Company</dt><dd>IDEARE Creation Design and Build</dd></div>
-                    <div><dt>Registration</dt><dd>PG0559039-W</dd></div>
+                    <div class="ae-credentials-company-wide"><dt>Registered name</dt><dd>IDEARE CREATION DESIGN AND BUILD</dd></div>
+                    <div class="ae-credentials-registration"><dt>SSM registration number</dt><dd><span>202403196389</span> <span>(PG0559039-W)</span></dd></div>
                     <div class="ae-credentials-established"><dt>Established</dt><dd>27 September 2007</dd></div>
                     <div class="ae-credentials-company-wide"><dt>Contact</dt><dd><a href="tel:+60122267004">012-226 7004</a><br><a href="mailto:idearecreation27@gmail.com">idearecreation27@gmail.com</a></dd></div>
                 </dl>
