@@ -33,7 +33,8 @@ export async function publicCatalogue(request,env,url){
       if(!Object.hasOwn(materials,source))return json({ok:false,error:"Invalid catalogue."},400,head);
       const q=(url.searchParams.get("q")||"").trim().slice(0,100);
       const snapshot=await readCatalogueSnapshot(env,url,source.startsWith("casero_")?"stone":"hpl");
-      const data=orderRows(snapshot.products.filter(r=>r.source_table===source&&(containsLike(r.product_code,q)||containsLike(r.product_name,q))),["product_name","id"]).slice(0,48).map(r=>({id:r.id,product_code:r.product_code,product_name:r.product_name,image:r.image_path,category:source.startsWith("casero_")?r.series:r.category,series:source.startsWith("casero_")?r.surface:r.series}));
+      const ordered=Array.isArray(snapshot.orders?.material_api)?snapshot.orders.material_api.map(i=>snapshot.products[i]):orderRows([...snapshot.products],["product_name","product_code","source_table","id"]);
+      const data=ordered.filter(r=>r.source_table===source&&(containsLike(r.product_code,q)||containsLike(r.product_name,q))).slice(0,48).map(r=>({id:r.id,product_code:r.product_code,product_name:r.product_name,image:r.image_path,category:source.startsWith("casero_")?r.series:r.category,series:source.startsWith("casero_")?r.surface:r.series}));
       const items=data.map(r=>({...r,source,image:publicImage(r.image).replace(/^\/+/,"")}));
       return json({ok:true,items,message:items.length?null:"No matching materials. The supplier catalogue may not be populated yet."},200,head);
     }
