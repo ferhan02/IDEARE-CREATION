@@ -135,3 +135,46 @@ test("maintenance retention uses real SQLite, preserves protected designs and re
  assert.equal(sqlite.prepare("PRAGMA foreign_key_check").all().length,0);
  sqlite.close();
 });
+
+test("retention maintenance denies ordinary staff, disabled mode and concurrent customer writes before storage access",async()=>{
+ const path="/staff/retention/maintenance",url=new URL(origin+path);
+ const operator={email:"operator@example.test"},other={email:"other@example.test"};
+ const e={...env,IDEARE_CUSTOMER_WRITES:"0",IDEARE_RETENTION_MAINTENANCE:"1",IDEARE_RETENTION_OPERATORS:operator.email,
+ DB:{prepare(){throw Error("unexpected database query")}},STORAGE:{head(){throw Error("unexpected object read")}}};
+ const get=(config,who,method="GET")=>staffRoute(new Request(url,{method}),config,url,async()=>who);
+ assert.equal((await get(e,null)).status,403);
+ assert.equal((await get(e,other)).status,403);
+ assert.equal((await get(e,other,"HEAD")).status,403);
+ assert.equal((await get({...e,IDEARE_RETENTION_MAINTENANCE:"0"},operator)).status,403);
+ assert.equal((await get({...e,IDEARE_CUSTOMER_WRITES:"1"},operator)).status,403);
+ assert.equal((await get({...e,IDEARE_RETENTION_OPERATORS:""},operator)).status,403);
+ const form=new URLSearchParams({action:"queue",kind:"cabinet",reference:"1",fingerprint:"wrong",confirmation:"wrong"});
+ const post=(from)=>staffRoute(new Request(url,{method:"POST",headers:{Origin:from},body:form}),e,url,async()=>operator);
+ assert.equal((await post("https://evil.example")).status,403);
+ assert.equal((await post(origin)).status,400);
+ const statusURL=new URL(origin+"/staff/cabinet/1/status");
+ assert.equal((await staffRoute(new Request(statusURL,{method:"POST"}),e,statusURL,async()=>operator)).status,409);
+});
+test("maintenance preview is read-only and stale preview cannot queue deletion",async()=>{
+ const ref="ab".repeat(12),url=new URL(origin+"/staff/retention/maintenance?kind=home&reference="+ref);
+ const operator={email:"operator@example.test"};
+ let writes=0;
+ const e={...env,IDEARE_CUSTOMER_WRITES:"0",IDEARE_RETENTION_MAINTENANCE:"1",IDEARE_RETENTION_OPERATORS:operator.email,
+ STORAGE:{head:async()=>({etag:"v1"})},
+ DB:{prepare(sql){return {
+ bind(){return this},
+ first:async()=>sql.includes("ideare_retention_jobs")?null:{source_version:"v1",version:1},
+ all:async()=>({results:[]}),
+ run:async()=>{writes++;throw Error("unexpected write")}
+ }},batch:async()=>{writes++;throw Error("unexpected batch")}}};
+ const call=req=>staffRoute(req,e,new URL(req.url),async()=>operator);
+ const page=await call(new Request(url));
+ assert.equal(page.status,200);
+ const body=await page.text();
+ assert.match(body,/Approve database cleanup/);
+ assert.ok(body.includes("home-leads/"+ref+".json"));
+ assert.match(body,/name="fingerprint" value="[a-f0-9]{64}"/);
+ const post=new Request(origin+"/staff/retention/maintenance",{method:"POST",headers:{Origin:origin},body:new URLSearchParams({action:"queue",kind:"home",reference:ref,fingerprint:"0".repeat(64),confirmation:"DELETE "+ref})});
+ assert.equal((await call(post)).status,409);
+ assert.equal(writes,0);
+});
