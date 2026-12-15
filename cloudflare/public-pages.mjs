@@ -1,4 +1,5 @@
 import { canonicalMaterialPath } from "./material-path.mjs";
+import { catalogueMetadata, productionCache } from "./public-cache.mjs";
 // D1-backed public pages. Preserve the build-time header, hero, dialog and footer.
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=v=>Number(v||0).toLocaleString("en-US");
@@ -21,7 +22,7 @@ export function publicImage(value){
  if(!/\.(?:png|jpe?g|webp|gif|avif|svg)$/i.test(p))return "";
  return canonicalMaterialPath("/"+p);
 }
-export async function catalogueData(db,kind,url){
+export async function catalogueData(db,kind,url,cache=null,ctx=null){
  const c=config[kind], params={q:(url.searchParams.get("q")||"").trim().slice(0,150)};
  for(const [k] of c.filters)params[k]=(url.searchParams.get(k)||"").trim().slice(0,150);
  params.sort=url.searchParams.get("sort")||"name";if(!Object.hasOwn(c.sort,params.sort))params.sort="name";
@@ -30,14 +31,22 @@ export async function catalogueData(db,kind,url){
  for(const [k] of c.filters)if(params[k]){where.push(k+" = ? COLLATE NOCASE");args.push(params[k]);}
  const clause=where.length?"WHERE "+where.join(" AND "):"";
  const group=c.filters[0][0];
- const [counts,facets,filtered]=await Promise.all([
-  all(db,"SELECT "+group+" name,COUNT(*) n FROM ("+c.base+") catalogue GROUP BY "+group+" ORDER BY "+group),
-  Promise.all(c.filters.map(([k])=>all(db,"SELECT DISTINCT "+k+" value FROM ("+c.base+") catalogue WHERE "+k+" IS NOT NULL AND "+k+" <> '' ORDER BY "+k))),
-  total(db,c.base,clause,args)
+ const [metadata,filteredCount]=await Promise.all([
+  catalogueMetadata(cache,url,kind,ctx,async()=>{
+   const [counts,facets]=await Promise.all([
+    all(db,"SELECT "+group+" name,COUNT(*) n FROM ("+c.base+") catalogue GROUP BY "+group+" ORDER BY "+group),
+    Promise.all(c.filters.map(([k])=>all(db,"SELECT DISTINCT "+k+" value FROM ("+c.base+") catalogue WHERE "+k+" IS NOT NULL AND "+k+" <> '' ORDER BY "+k)))
+   ]);
+   return {counts,facets};
+  }),
+  where.length?total(db,c.base,clause,args):Promise.resolve(null)
  ]);
+ const {counts,facets}=metadata;
+ const catalogueTotal=counts.reduce((s,r)=>s+Number(r.n),0);
+ const filtered=filteredCount??catalogueTotal;
  const pages=Math.max(1,Math.ceil(filtered/24)),page=Math.min(pages,Math.max(1,Math.floor(Number(url.searchParams.get("page"))||1)));
  const products=await all(db,"SELECT * FROM ("+c.base+") catalogue "+clause+" ORDER BY "+c.sort[params.sort][1]+", source_table, id LIMIT ? OFFSET ?",[...args,24,(page-1)*24]);
- return {params,counts,facets,total:counts.reduce((s,r)=>s+Number(r.n),0),filtered,pages,page,products};
+ return {params,counts,facets,total:catalogueTotal,filtered,pages,page,products};
 }
 function option(v,label,selected){return '<option value="'+esc(v)+'"'+(selected?' selected':'')+'>'+esc(label)+'</option>';}
 function pageUrl(params,page){const p=new URLSearchParams();for(const [k,v] of Object.entries(params))if(v)p.set(k,v);p.set("page",String(page));return "?"+p.toString();}
@@ -71,7 +80,7 @@ async function assetText(env,url,path){const target=new URL(path,url);const r=aw
 function substitute(s,values){for(const k of Object.keys(values))if(s.split(k).length!==2)throw Error("Invalid template marker "+k);return s.replace(/__IDEARE_[A-Z_]+__/g,k=>Object.hasOwn(values,k)?values[k]:k);}
 const headers={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer"};
 const html=(req,body,status=200)=>new Response(req.method==="HEAD"?null:body,{status,headers});
-export async function publicPages(req,env,url){
+export async function publicPages(req,env,url,ctx){
  const p=url.pathname;
  if(!["/hpl-catalogue.php","/stone-catalogue.php","/material-catalogue.php","/pages/projects.php","/api/inspiration.php"].includes(p))return null;
  try{
@@ -95,7 +104,7 @@ export async function publicPages(req,env,url){
   }else if(p==="/pages/projects.php"){
    const rows=await all(env.DB,"SELECT title,category,short_description,cover_image,location_label,completion_date FROM project_gallery_entries WHERE is_published=1 ORDER BY is_featured DESC,sort_order,completion_date DESC LIMIT 150");
    values={"__IDEARE_PROJECTS__":rows.length?'<div class="customer-projects-grid">'+rows.map(r=>{const image=publicImage(r.cover_image);return '<article class="customer-project-card">'+(image?'<img src="'+esc(image)+'" alt="'+esc(r.title)+'" loading="lazy">':"")+'<div class="customer-project-copy"><small>'+esc(r.category||"Project")+'</small><h2>'+esc(r.title)+'</h2><p>'+esc(r.short_description)+'</p><small>'+esc(r.location_label)+' '+esc(r.completion_date)+'</small></div></article>';}).join("")+'</div>':'<p>Explore our curated portfolio on the homepage.</p>'};
-  }else{const kind=p==="/hpl-catalogue.php"?"hpl":"stone";values=renderCatalogue(kind,await catalogueData(env.DB,kind,url));}
+  }else{const kind=p==="/hpl-catalogue.php"?"hpl":"stone";values=renderCatalogue(kind,await catalogueData(env.DB,kind,url,productionCache(env,url),ctx));}
   return html(req,substitute(template,values));
  }catch{
   if(p==="/api/inspiration.php")return new Response(req.method==="HEAD"?null:JSON.stringify({error:"Inspirations are temporarily unavailable."}),{status:503,headers:{...headers,"Content-Type":"application/json; charset=utf-8"}});

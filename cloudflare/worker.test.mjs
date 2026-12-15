@@ -92,3 +92,50 @@ test("public search launch is production-only and restricted to reviewed HTML ro
  const xml=await sitemap.text();assert.equal((xml.match(/<loc>/g)||[]).length,4);assert.match(xml,/<loc>https:\/\/idearecd\.com\/<\/loc>/);assert.doesNotMatch(xml,/staff|api\/|index\.php|configurator|designer|workers\.dev/);
  for(const path of ["/robots.txt","/sitemap.xml"]){assert.equal((await get(path,{...base,IDEARE_PUBLIC_INDEXING:"1"},"https://preview.example.test")).status,404);assert.equal(await (await get(path,prod,"https://idearecd.com",{method:"HEAD"})).text(),"");}
 });
+
+
+import { publicResponseCache, catalogueMetadata, productionCache } from "./public-cache.mjs";
+function fakeEdgeCache(){
+ const entries=new Map();
+ return {entries,async match(k){return entries.get(k.url)?.clone()},async put(k,r){entries.set(k.url,r.clone())}};
+}
+test("public catalogue cache reuses responses without caching private, failed or personalized requests",async()=>{
+ const cache=fakeEdgeCache();let calls=0;
+ const call=(p,init={},status=200,extra={})=>{
+  const url=new URL("https://idearecd.com"+p);
+  return publicResponseCache(new Request(url,init),url,cache,null,async()=>{
+   calls++;return new Response(init.method==="HEAD"?null:"response "+calls,{status,headers:{"Cache-Control":"no-store",...extra}});
+  });
+ };
+ const first=await call("/hpl-catalogue.php?page=2&sort=name");
+ assert.equal(first.headers.get("X-IDEARE-Public-Cache"),"MISS");
+ const hit=await call("/hpl-catalogue.php?sort=name&page=2");
+ assert.equal(hit.headers.get("X-IDEARE-Public-Cache"),"HIT");assert.equal(await hit.text(),"response 1");
+ assert.equal(hit.headers.get("Cache-Control"),"no-store");assert.equal(calls,1);
+ assert.equal((await call("/hpl-catalogue.php?page=3")).headers.get("X-IDEARE-Public-Cache"),"MISS");
+ assert.equal((await call("/hpl-catalogue.php?page=2&sort=name",{method:"HEAD"})).headers.get("X-IDEARE-Public-Cache"),null);
+ const before=cache.entries.size;
+ for(const path of ["/staff/","/staff/cabinet/1","/api/designer3d/csrf.php","/api/customer-security.json","/api/designer3d/load.php","/hpl-catalogue.php?q=Oak","/hpl-catalogue.php?page=1&page=2","/hpl-catalogue.php?unknown=1"]){
+  assert.equal((await call(path)).headers.get("X-IDEARE-Public-Cache"),null,path);
+ }
+ assert.equal((await call("/hpl-catalogue.php",{headers:{Authorization:"test"}})).headers.get("X-IDEARE-Public-Cache"),null);
+ assert.equal((await call("/hpl-catalogue.php",{headers:{"Cf-Access-Jwt-Assertion":"test"}})).headers.get("X-IDEARE-Public-Cache"),null);
+ assert.equal((await call("/stone-catalogue.php",{},503)).status,503);
+ assert.equal((await call("/stone-catalogue.php",{},200,{"Set-Cookie":"test=1"})).headers.get("X-IDEARE-Public-Cache"),null);
+ assert.equal(cache.entries.size,before);
+ assert.equal((await call("/stone-catalogue.php")).headers.get("X-IDEARE-Public-Cache"),"MISS");
+ const unavailable={async match(){throw Error("cache unavailable")},async put(){throw Error("cache unavailable")}};
+ const url=new URL("https://idearecd.com/hpl-catalogue.php");
+ assert.equal(await (await publicResponseCache(new Request(url),url,unavailable,null,async()=>new Response("fallback"))).text(),"fallback");
+ assert.equal(productionCache({},url),null);
+ assert.equal(productionCache({IDEARE_PRODUCTION_READONLY:"1"},new URL("https://preview.example.test")),null);
+});
+test("catalogue metadata is shared across pages and filters, separated by catalogue and host",async()=>{
+ const cache=fakeEdgeCache();let calls=0;
+ const load=async()=>({counts:[{name:"supplier",n:++calls}],facets:[]});
+ const get=(path,kind="hpl",host="https://idearecd.com")=>catalogueMetadata(cache,new URL(host+path),kind,null,load);
+ assert.deepEqual(await get("/hpl-catalogue.php?page=1"),await get("/hpl-catalogue.php?page=2&supplier=Topmix"));
+ assert.equal(calls,1);
+ await get("/stone-catalogue.php","stone");assert.equal(calls,2);
+ await get("/hpl-catalogue.php","hpl","https://www.idearecd.com");assert.equal(calls,3);
+});

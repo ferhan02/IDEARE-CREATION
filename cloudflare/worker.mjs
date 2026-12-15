@@ -7,6 +7,7 @@ import { publicPages } from "./public-pages.mjs";
 import { localHome } from "./home-local.mjs";
 import { localDesign } from "./design-local.mjs";
 import { publicCatalogue } from "./catalogue.mjs";
+import { productionCache, publicResponseCache } from "./public-cache.mjs";
 // Preview and separate production-read-only candidate. Public writes remain disabled.
 const pages = new Set([
   "/index.php", "/public/pages/about.php", "/public/pages/services.php",
@@ -57,7 +58,7 @@ async function asset(request, env, url, path) {
   return new Response(result.body, {status: result.status, headers});
 }
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
     const staff = await staffRoute(request,env,url);
@@ -86,9 +87,10 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") {
       return reply("Writes are disabled until the D1/R2 migration is verified.", 503);
     }
-    const catalogue = await publicCatalogue(request, env, url);
-    if (catalogue) return catalogue;
-    const dynamic = await publicPages(request, env, url);
+    const dynamic = await publicResponseCache(request,url,productionCache(env,url),ctx,async()=>{
+      const catalogue=await publicCatalogue(request,env,url);
+      return catalogue || await publicPages(request,env,url,ctx);
+    });
     if (dynamic) return dynamic;
     if (p === "/") return asset(request, env, url, "/_ideare-rendered/index.php.html");
     if (redirects.has(p)) return redirect(url, redirects.get(p), true);
