@@ -28,20 +28,22 @@ test("assets retain path and preview is not indexable", async () => {
   assert.equal(r.headers.get("x-robots-tag"), "noindex, nofollow");
 });
 
-test("catalogue routes use only bound D1 queries and preserve the client response shape", async () => {
+test("public catalogue routes preserve client shape without D1 queries", async () => {
   const queries=[];
-  const db={prepare(sql){const entry={sql,args:[]};queries.push(entry);return {bind(...args){entry.args=args;return this},async all(){return {results:[{id:1,name:"Sample",image:"/public/uploads/materials/topmix/sample.jpg"}]}}}}};
-  const get=path=>worker.fetch(new Request(origin+path),{...env,DB:db});
+  const db={prepare(sql){queries.push(sql);return {async all(){return {results:[{id:1,name:"Sample"}]}}}}};
+  const snapshot={version:1,products:[{id:1,source_table:"topmix",product_code:"OAK-1",product_name:"Oak",image_path:"/public/uploads/materials/topmix/sample.jpg",category:"Wood",series:"A"}],counts:[],facets:[[],[],[]]};
+  const cabinet={version:1,categories:[{id:1,name:"Sample"}],templates:[{id:1,name:"Sample"}],doors:[],handles:[],finishes:[]};
+  const assets={fetch:async req=>new Response(JSON.stringify(new URL(req.url).pathname.endsWith("catalogue-cabinet.json")?cabinet:snapshot))};
+  const get=path=>worker.fetch(new Request(origin+path),{...env,DB:db,ASSETS:assets});
   const cat=await (await get("/api/designer3d/catalog.php")).json();
-  assert.equal(cat.ok,true);assert.equal(cat.templates.length,1);assert.equal(queries.length,5);
+  assert.equal(cat.ok,true);assert.equal(cat.templates.length,1);
   const materials=await (await get("/api/designer3d/materials.php?source=topmix&q=Oak")).json();
-  assert.deepEqual(queries.at(-1).args,["%Oak%","%Oak%"]);
   assert.equal(materials.items[0].source,"topmix");
   assert.equal(materials.items[0].image,"public/uploads/materials/Topmix/sample.jpg");
-  const before=queries.length;
   assert.equal((await get("/api/designer3d/materials.php?source=customers")).status,400);
-  assert.equal(queries.length,before);
+  assert.equal(queries.length,0);
   assert.equal((await get("/designer/api/catalog.php")).status,200);
+  assert.equal(queries.length,5);
   assert.equal((await get("/api/designer3d/save.php")).status,503);
 });
 test("designer preview handshake has no persistent session or write permissions",async()=>{
