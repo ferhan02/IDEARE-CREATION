@@ -1,3 +1,4 @@
+import {notifySubmission} from "./submission-notifications.mjs";
 import { productionWritesReady } from "./production-admission.mjs";
 import { reserveStorage } from "./usage-guard.mjs";
 // Local-only home configurator submission port. Production abuse controls and staff access pending.
@@ -63,7 +64,7 @@ export function validateHome(d){
  delete d.estimate;delete plan.settings.budget;delete plan.settings.tier;
  return d;
 }
-export async function localHome(request,env,url){
+export async function localHome(request,env,url,ctx){
  if(url.pathname!=="/home-configurator/submit.php"||(!productionWritesReady(env,url)&&(env.IDEARE_LOCAL_DESIGN_TEST!=="1"||!["localhost","127.0.0.1"].includes(url.hostname))))return null;
  try{
   check(request.method==="POST","POST required",405);
@@ -76,6 +77,7 @@ export async function localHome(request,env,url){
   check(await reserveStorage(env,url,enc.encode(serialized).byteLength),"Private storage allowance reached",507);
   const result=await env.STORAGE.put("home-leads/"+reference+".json",serialized,{httpMetadata:{contentType:"application/json",cacheControl:"private, no-store"}});
   check(result,"Unable to store concept",503);
+  notifySubmission(env,url,ctx,"home",reference);
   return json({reference});
  }catch(e){return e instanceof Invalid?json({error:e.message},e.status):json({error:"Unable to store concept"},503);}
 }
