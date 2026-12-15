@@ -45,6 +45,8 @@ export async function previewCleanup(env,kind,reference){
  const keys=docs.map(x=>x.storage_path);
  if(keys.length>100||new Set(keys).size!==keys.length||keys.some(k=>!safeKey(kind,reference,k)))failure("Document inventory requires manual reconciliation");
  for(const key of keys)if(await prep(db,"SELECT id FROM designer_documents WHERE storage_path=? AND design_id<>? LIMIT 1",key,Number(reference)).first())failure("Shared document requires manual reconciliation");
+ const listed=await env.STORAGE.list({prefix:"designer-pdfs/"+reference+"/",limit:101});
+ if(listed.truncated||listed.objects.some(x=>!keys.includes(x.key)))failure("Untracked R2 objects require manual reconciliation");
  return {kind,reference,sourceVersion:String(row.current_revision_no),updatedAt:row.updated_at,statusVersion:row.status_version??null,keys};
 }
 // Approval must be an exact reviewed preview, not simply a record ID.
