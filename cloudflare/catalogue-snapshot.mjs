@@ -28,7 +28,9 @@ export async function readCatalogueSnapshot(env,url,kind){
 export const fold=value=>String(value??"").replace(/[A-Z]/g,c=>c.toLowerCase());
 export function containsLike(value,query){
  if(value===null||value===undefined)return false;
- const text=Array.from(fold(value)), pattern=Array.from("%"+fold(query)+"%");
+ const folded=fold(value),needle=fold(query);
+ if(!/[%_]/.test(needle))return folded.includes(needle);
+ const text=Array.from(folded), pattern=Array.from("%"+needle+"%");
  let i=0,j=0,star=-1,mark=0;
  while(i<text.length){
   if(j<pattern.length&&(pattern[j]==="_"||pattern[j]===text[i]&&pattern[j]!=="%")){i++;j++;}
@@ -39,14 +41,13 @@ export function containsLike(value,query){
  while(pattern[j]==="%")j++;
  return j===pattern.length;
 }
-const encoder=new TextEncoder();
 export function sqlCompare(a,b){
  if(a===b)return 0;
  if(a==null)return -1;if(b==null)return 1;
  if(typeof a==="number"&&typeof b==="number")return a-b;
  if(typeof a==="number")return -1;if(typeof b==="number")return 1;
- const x=encoder.encode(String(a)),y=encoder.encode(String(b));
- for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]-y[i];
+ const x=Array.from(String(a)),y=Array.from(String(b));
+ for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i].codePointAt(0)-y[i].codePointAt(0);
  return x.length-y.length;
 }
 export function orderRows(rows,keys){
@@ -56,8 +57,9 @@ export function snapshotCatalogueData(snapshot,c,url){
  const params={q:(url.searchParams.get("q")||"").trim().slice(0,150)};
  for(const [k] of c.filters)params[k]=(url.searchParams.get(k)||"").trim().slice(0,150);
  params.sort=url.searchParams.get("sort")||"name";if(!Object.hasOwn(c.sort,params.sort))params.sort="name";
- const matching=snapshot.products.filter(row=>(!params.q||c.search.some(k=>containsLike(row[k],params.q)))&&c.filters.every(([k])=>!params[k]||(row[k]!=null&&fold(row[k])===fold(params[k]))));
+ const order=snapshot.orders?.[params.sort];
+ const ordered=Array.isArray(order)?order.map(i=>snapshot.products[i]):orderRows([...snapshot.products],[...c.sort[params.sort][1].split(",").map(k=>k.trim()),"source_table","id"]);
+ const matching=ordered.filter(row=>(!params.q||c.search.some(k=>containsLike(row[k],params.q)))&&c.filters.every(([k])=>!params[k]||(row[k]!=null&&fold(row[k])===fold(params[k]))));
  const filtered=matching.length,pages=Math.max(1,Math.ceil(filtered/24)),page=Math.min(pages,Math.max(1,Math.floor(Number(url.searchParams.get("page"))||1)));
- orderRows(matching,[...c.sort[params.sort][1].split(",").map(k=>k.trim()),"source_table","id"]);
  return {params,counts:snapshot.counts,facets:snapshot.facets,total:snapshot.products.length,filtered,pages,page,products:matching.slice((page-1)*24,page*24)};
 }
