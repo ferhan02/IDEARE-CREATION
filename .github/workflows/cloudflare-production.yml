@@ -151,7 +151,19 @@ jobs:
           curl --fail --silent --show-error --retry 3 --max-time 30 https://idearecd.com/pages/privacy.php -o "$RUNNER_TEMP/ideare-privacy.html"
           grep -Fq 'id="bahasa-melayu"' "$RUNNER_TEMP/ideare-privacy.html"
           for host in idearecd.com www.idearecd.com; do
-            curl --fail --silent --show-error --retry 3 --max-time 30 "https://$host/api/customer-security.json" | python3 -c 'import json,os,sys; x=json.load(sys.stdin); enabled=os.environ["ENABLE_CUSTOMER_SUBMISSIONS"]=="true"; assert x["enabled"] is enabled; assert (isinstance(x["siteKey"],str) and len(x["siteKey"])>10) if enabled else x["siteKey"] is None'
+            ready=false
+            for attempt in 1 2 3 4 5 6; do
+              echo "Checking customer readiness on $host (attempt $attempt)"
+              if curl --fail --silent --show-error --max-time 20 -H 'Cache-Control: no-cache' "https://$host/api/customer-security.json" | python3 -c 'import json,os,sys; x=json.load(sys.stdin); expected=os.environ["ENABLE_CUSTOMER_SUBMISSIONS"]=="true"; key=x.get("siteKey"); valid=isinstance(key,str) and len(key)>10; print("Expected enabled:",expected,"Reported enabled:",x.get("enabled"),"Public site key present:",valid); sys.exit(0 if x.get("ok") is True and x.get("enabled") is expected and (valid if expected else key is None) else 1)'; then
+                ready=true
+                break
+              fi
+              if [ "$attempt" -lt 6 ]; then sleep 5; fi
+            done
+            if [ "$ready" != true ]; then
+              echo "::error::Customer readiness mismatch on $host. Check active Worker version, required secrets and bindings; do not treat activation as verified."
+              exit 1
+            fi
             expected=503
             if [ "$ENABLE_CUSTOMER_SUBMISSIONS" = true ]; then expected=403; fi
             for route in /api/designer3d/save.php /api/designer3d/upload-pdf.php /home-configurator/submit.php; do
