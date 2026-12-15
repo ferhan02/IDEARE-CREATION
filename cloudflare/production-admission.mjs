@@ -2,7 +2,7 @@ import {verifyCustomerChallenge} from "./turnstile.mjs";
 export const productionHost=url=>url.protocol==="https:"&&["idearecd.com","www.idearecd.com"].includes(url.hostname);
 const routes=new Map([["/api/designer3d/save.php","cabinet-save"],["/api/designer3d/upload-pdf.php","cabinet-pdf"],["/home-configurator/submit.php","home-submit"]]);
 export function productionWritesReady(env,url){
- return productionHost(url)&&env.IDEARE_PRODUCTION_READONLY==="1"&&env.IDEARE_CUSTOMER_WRITES==="1"&&typeof env.IDEARE_TURNSTILE_SITE_KEY==="string"&&env.IDEARE_TURNSTILE_SITE_KEY.length>10&&typeof env.IDEARE_TURNSTILE_SECRET==="string"&&env.IDEARE_TURNSTILE_SECRET.length>10&&typeof env.IDEARE_RATE_SECRET==="string"&&env.IDEARE_RATE_SECRET.length>=32&&!!env.DB&&!!env.STORAGE;
+ return productionHost(url)&&env.IDEARE_PRODUCTION_READONLY==="1"&&env.IDEARE_CUSTOMER_WRITES==="1"&&env.IDEARE_RETENTION_MAINTENANCE!=="1"&&typeof env.IDEARE_TURNSTILE_SITE_KEY==="string"&&env.IDEARE_TURNSTILE_SITE_KEY.length>10&&typeof env.IDEARE_TURNSTILE_SECRET==="string"&&env.IDEARE_TURNSTILE_SECRET.length>10&&typeof env.IDEARE_RATE_SECRET==="string"&&env.IDEARE_RATE_SECRET.length>=32&&!!env.DB&&!!env.STORAGE;
 }
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow"}});
 export function customerConfig(env,url){
