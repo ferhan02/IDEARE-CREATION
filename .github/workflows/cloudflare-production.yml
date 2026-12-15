@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Validate and check credentials only (uncheck to deploy to idearecd.com)"
+        description: "Validate only (uncheck to apply reviewed D1 migrations and deploy read-only)"
         type: boolean
         required: true
         default: true
@@ -91,6 +91,17 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           npx --yes wrangler@4.173.1 deployments list --config cloudflare/wrangler.production.jsonc
+      - name: Check pending production D1 migrations (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.173.1 d1 migrations list ideare_db --remote --config cloudflare/wrangler.production.jsonc
+      - name: Apply reviewed additive D1 migrations before deployment
+        if: ${{ !inputs.dry_run }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.173.1 d1 migrations apply ideare_db --remote --config cloudflare/wrangler.production.jsonc
       - name: Dry run summary
         if: inputs.dry_run
         run: |
@@ -111,5 +122,10 @@ jobs:
           curl --fail --silent --show-error --retry 3 --max-time 30 https://idearecd.com/robots.txt -o "$RUNNER_TEMP/ideare-robots.txt"
           grep -Fq 'https://idearecd.com/' "$RUNNER_TEMP/ideare-sitemap.xml"
           grep -Fq 'Disallow: /staff' "$RUNNER_TEMP/ideare-robots.txt"
+          curl --fail --silent --show-error --retry 3 --max-time 30 https://idearecd.com/pages/privacy.php -o "$RUNNER_TEMP/ideare-privacy.html"
+          grep -Fq 'id="bahasa-melayu"' "$RUNNER_TEMP/ideare-privacy.html"
+          for host in idearecd.com www.idearecd.com; do
+            curl --fail --silent --show-error --retry 3 --max-time 30 "https://$host/api/customer-security.json" | python3 -c 'import json,sys; x=json.load(sys.stdin); assert x["enabled"] is False and x["siteKey"] is None'
+          done
           echo '## Production deployed — public smoke checks passed.' >> "$GITHUB_STEP_SUMMARY"
           echo 'https://idearecd.com/' >> "$GITHUB_STEP_SUMMARY"
