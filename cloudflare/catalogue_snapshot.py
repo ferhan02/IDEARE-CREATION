@@ -41,6 +41,17 @@ def remote_reader():
         return result["results"]
     return query
 
+# SQLite BINARY ordering: NULL, numeric values, then UTF-8 text.
+def sort_value(value):
+    if value is None:
+        return (0, 0)
+    if isinstance(value, (int, float)):
+        return (1, value)
+    return (2, str(value).encode("utf-8"))
+
+def order_indices(products, keys):
+    return sorted(range(len(products)), key=lambda i: tuple(sort_value(products[i].get(k)) for k in keys))
+
 def generate(remote=False):
     if remote:
         query = remote_reader()
@@ -61,7 +72,11 @@ def generate(remote=False):
         facets = [query("SELECT DISTINCT " + key + " value FROM (" + base + ") catalogue WHERE " + key + " IS NOT NULL AND " + key + " <> '' ORDER BY " + key) for key in fields]
         if sum(int(row["n"]) for row in counts) != expected:
             raise RuntimeError("Inconsistent catalogue counts")
-        snapshots[kind] = {"version": 1, "products": products, "counts": counts, "facets": facets}
+        sorts = {"name": ["product_name", "product_code"], "code": ["product_code", "product_name"]}
+        sorts.update({"supplier": ["supplier", "product_name"], "category": ["category", "series", "product_name"]} if kind == "hpl" else {"type": ["stone_type", "product_name"], "surface": ["surface", "product_name"]})
+        orders = {key: order_indices(products, cols + ["source_table", "id"]) for key, cols in sorts.items()}
+        orders["material_api"] = order_indices(products, ["product_name", "product_code", "source_table", "id"])
+        snapshots[kind] = {"version": 1, "products": products, "counts": counts, "facets": facets, "orders": orders}
     cabinet = {key: query(sql) for key, sql in CABINET.items()}
     if len(cabinet["templates"]) < 100 or not cabinet["categories"]:
         raise RuntimeError("Incomplete cabinet catalogue")
