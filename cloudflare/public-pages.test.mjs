@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import {readFileSync,existsSync} from "node:fs";
 import worker from "./worker.mjs";
-import {catalogueData,publicImage} from "./public-pages.mjs";
+import {snapshotCatalogueData,containsLike} from "./catalogue-snapshot.mjs";
+import {catalogueData,publicImage,config} from "./public-pages.mjs";
 test("public material and project pages render D1 data with real build templates",async()=>{
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
  for(const f of ["0001_initial_schema.sql","0002_public_catalogues.sql","0004_hpl_catalogue_indexes.sql"])sqlite.exec(readFileSync(new URL("./migrations/"+f,import.meta.url),"utf8"));
@@ -29,6 +30,24 @@ test("public material and project pages render D1 data with real build templates
  assert.equal(queryLog.length,2,"Warm filtered request counts matching rows and selects products");
  assert.deepEqual(jsonData(filtered),jsonData(await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?supplier=Topmix"))));
  assert.ok(data.total>=900);assert.equal(data.products.length,24);assert.equal(data.page,2);
+ // Compare snapshot search, sorting, filters and pagination to the original SQL.
+ for(const kind of ["hpl","stone"]){
+  const snapshot=JSON.parse(readFileSync(new URL("./dist/_ideare-rendered/catalogue-"+kind+".json",import.meta.url),"utf8"));
+  for(const qs of ["","?page=2","?page=9999","?q=Oak","?q=%25","?q=_","?q=NO-MATCH-987654321","?sort=code","?sort=category","?sort=supplier","?supplier=TOPMIX","?supplier=Topmix&sort=code&page=3","?category=Wood&series=missing"]){
+   const url=new URL(origin+"/"+kind+"-catalogue.php"+qs);
+   assert.deepEqual(jsonData(snapshotCatalogueData(snapshot,config[kind],url)),jsonData(await catalogueData(db,kind,url)),kind+qs);
+  }
+ }
+ assert.equal(containsLike("Oak","O_K"),true);
+ assert.equal(containsLike("ABC","A%C"),true);
+ assert.equal(containsLike("ABC","A_D"),false);
+ const noD1={...env,DB:{prepare(){throw Error("Unexpected D1 read")}}};
+ for(const path of ["/hpl-catalogue.php","/hpl-catalogue.php?q=Oak&page=2","/stone-catalogue.php","/material-catalogue.php","/api/designer3d/catalog.php","/api/designer3d/materials.php?source=dgtango&q=Oak","/api/designer3d/materials.php?source=casero_stone_quartz"]){
+  const res=await worker.fetch(new Request(origin+path),noD1);assert.equal(res.status,200,path);
+ }
+ const missing=await worker.fetch(new Request(origin+"/api/designer3d/catalog.php"),{...noD1,ASSETS:{fetch:async()=>new Response("missing",{status:404})}});
+ assert.equal(missing.status,503);
+ assert.equal((await call("/_ideare-rendered/catalogue-hpl.json")).status,404);
  const imageRows=sqlite.prepare("SELECT DISTINCT image_path FROM topmix WHERE is_active=1 UNION SELECT DISTINCT image_path FROM dgtango WHERE is_active=1").all();
  let checked=0;
  for(const row of imageRows){
