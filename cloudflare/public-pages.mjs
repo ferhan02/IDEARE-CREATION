@@ -107,7 +107,9 @@ export async function publicPages(req,env,url,ctx){
    const rows=await all(env.DB,"SELECT title,category,short_description,cover_image,location_label,completion_date FROM project_gallery_entries WHERE is_published=1 ORDER BY is_featured DESC,sort_order,completion_date DESC LIMIT 150");
    values={"__IDEARE_PROJECTS__":rows.length?'<div class="customer-projects-grid">'+rows.map(r=>{const image=publicImage(r.cover_image);return '<article class="customer-project-card">'+(image?'<img src="'+esc(image)+'" alt="'+esc(r.title)+'" loading="lazy">':"")+'<div class="customer-project-copy"><small>'+esc(r.category||"Project")+'</small><h2>'+esc(r.title)+'</h2><p>'+esc(r.short_description)+'</p><small>'+esc(r.location_label)+' '+esc(r.completion_date)+'</small></div></article>';}).join("")+'</div>':'<p>Explore our curated portfolio on the homepage.</p>'};
   }else{const kind=p==="/hpl-catalogue.php"?"hpl":"stone";values=renderCatalogue(kind,snapshotCatalogueData(await readCatalogueSnapshot(env,url,kind),config[kind],url));}
-  return html(req,substitute(template,values));
+  const response=html(req,substitute(template,values));
+  if(["/hpl-catalogue.php","/stone-catalogue.php","/material-catalogue.php"].includes(p))response.headers.set("X-IDEARE-Catalogue-Source","deployment-snapshot");
+  return response;
  }catch{
   if(p==="/api/inspiration.php")return new Response(req.method==="HEAD"?null:JSON.stringify({error:"Inspirations are temporarily unavailable."}),{status:503,headers:{...headers,"Content-Type":"application/json; charset=utf-8"}});
   return html(req,'<!doctype html><html lang="en"><meta charset="utf-8"><title>Catalogue unavailable | IDEARE</title><body><h1>Temporarily unavailable</h1><p>Please try again later.</p><a href="/">Return to IDEARE</a></body></html>',503);
