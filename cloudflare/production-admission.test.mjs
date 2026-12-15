@@ -41,3 +41,32 @@ test("browser helper skips preview, fails closed on disabled config and removes 
  assert.deepEqual(await customerChallenge("cabinet-pdf",container,win,doc),{"X-IDEARE-Challenge":"token-2"});assert.equal(callbacks.action,"cabinet-pdf");
  assert.equal(mounts,2);assert.equal(removed,2);
 });
+
+test("staff email notifications are production-only, fixed-recipient and failure-isolated",async()=>{
+ const {notifySubmission}=await import("./submission-notifications.mjs");
+ const sent=[],pending=[];
+ const e={...env,IDEARE_NOTIFICATIONS:{send:async msg=>{sent.push(msg);return {messageId:"synthetic"}}}};
+ const ctx={waitUntil:p=>pending.push(p)};
+ const cabinet="IDR3D-261215-0123456789ABCDEF",home="ab".repeat(12);
+ notifySubmission(e,url,ctx,"cabinet",cabinet);
+ notifySubmission(e,url,ctx,"home",home);
+ notifySubmission({...e,IDEARE_CUSTOMER_WRITES:"0"},url,ctx,"cabinet",cabinet);
+ notifySubmission(e,new URL("http://localhost"),ctx,"cabinet",cabinet);
+ notifySubmission(e,url,ctx,"draft",cabinet);
+ notifySubmission(e,url,ctx,"cabinet","invalid\nBcc: unwanted@example.test");
+ await Promise.all(pending);
+ assert.equal(sent.length,2);
+ for(const [i,msg] of sent.entries()){
+  assert.equal(msg.from.email,"notifications@idearecd.com");
+  assert.equal(msg.to,"idearecreation27@gmail.com");
+  assert.ok(msg.text.includes(i===0?cabinet:home));
+  assert.ok(msg.text.includes("https://idearecd.com/staff/"));
+  assert.equal(msg.attachments,undefined);
+  assert.equal(msg.cc,undefined);
+  assert.equal(msg.bcc,undefined);
+  assert.doesNotMatch(msg.text,/token=|edit_token|synthetic-private-secret/);
+ }
+ const failing={...e,IDEARE_NOTIFICATIONS:{send:async()=>{throw Error("synthetic email outage")}}};
+ notifySubmission(failing,url,ctx,"cabinet",cabinet);
+ await pending.at(-1);
+});
