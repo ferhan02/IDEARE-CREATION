@@ -3,10 +3,15 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Validate only (uncheck to apply reviewed D1 migrations and deploy read-only)"
+        description: "Validate only (uncheck to deploy the selected submission mode)"
         type: boolean
         required: true
         default: true
+      enable_customer_submissions:
+        description: "Enable live submissions only after management privacy/retention approval; leave unchecked to disable"
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -36,6 +41,23 @@ jobs:
         run: python3 cloudflare/test_d1.py
       - name: Check Wrangler packaging (no deployment)
         run: npx --yes wrangler@4.173.1 deploy --config cloudflare/wrangler.jsonc --dry-run --outdir /tmp/ideare-worker-dry-run
+      - name: Select explicitly requested production submission mode
+        env:
+          ENABLE_CUSTOMER_SUBMISSIONS: ${{ inputs.enable_customer_submissions }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path("cloudflare/wrangler.production.jsonc")
+          c = json.loads(path.read_text())
+          assert c["vars"]["IDEARE_CUSTOMER_WRITES"] == "0", "Repository must default to disabled"
+          assert c["vars"].get("IDEARE_RETENTION_MAINTENANCE") == "0"
+          selected = os.environ["ENABLE_CUSTOMER_SUBMISSIONS"]
+          assert selected in ("true", "false")
+          c["vars"]["IDEARE_CUSTOMER_WRITES"] = "1" if selected == "true" else "0"
+          path.write_text(json.dumps(c, indent=2) + "\n")
+          print("Selected customer submissions:", selected)
+          PY
       - name: Check separate production candidate packaging (no deployment)
         run: npx --yes wrangler@4.173.1 deploy --config cloudflare/wrangler.production.jsonc --dry-run --outdir /tmp/ideare-production-dry-run
       - name: Install browser test dependencies
@@ -67,13 +89,15 @@ jobs:
           retention-days: 7
 
       - name: Check production deployment safeguards
+        env:
+          ENABLE_CUSTOMER_SUBMISSIONS: ${{ inputs.enable_customer_submissions }}
         run: |
           python3 - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           c = json.loads(Path("cloudflare/wrangler.production.jsonc").read_text())
           assert c["name"] == "ideare-creation-production", "Wrong Worker"
-          assert c["vars"]["IDEARE_CUSTOMER_WRITES"] == "0", "Customer writes must remain disabled"
+          assert c["vars"]["IDEARE_CUSTOMER_WRITES"] == ("1" if os.environ["ENABLE_CUSTOMER_SUBMISSIONS"] == "true" else "0"), "Unexpected submission mode"
           assert c["vars"].get("IDEARE_RETENTION_MAINTENANCE") == "0", "Normal deployment must not enable retention maintenance"
           assert c["vars"]["IDEARE_PRODUCTION_READONLY"] == "1", "Production must remain read-only"
           assert c["vars"]["IDEARE_PUBLIC_INDEXING"] == "1", "Public indexing must remain enabled"
@@ -115,6 +139,8 @@ jobs:
         run: npx --yes wrangler@4.173.1 deploy --config cloudflare/wrangler.production.jsonc
       - name: Verify public production routes
         if: ${{ !inputs.dry_run }}
+        env:
+          ENABLE_CUSTOMER_SUBMISSIONS: ${{ inputs.enable_customer_submissions }}
         run: |
           set -euo pipefail
           curl --fail --silent --show-error --retry 3 --max-time 30 https://idearecd.com/ -o "$RUNNER_TEMP/ideare-home.html"
@@ -125,7 +151,14 @@ jobs:
           curl --fail --silent --show-error --retry 3 --max-time 30 https://idearecd.com/pages/privacy.php -o "$RUNNER_TEMP/ideare-privacy.html"
           grep -Fq 'id="bahasa-melayu"' "$RUNNER_TEMP/ideare-privacy.html"
           for host in idearecd.com www.idearecd.com; do
-            curl --fail --silent --show-error --retry 3 --max-time 30 "https://$host/api/customer-security.json" | python3 -c 'import json,sys; x=json.load(sys.stdin); assert x["enabled"] is False and x["siteKey"] is None'
+            curl --fail --silent --show-error --retry 3 --max-time 30 "https://$host/api/customer-security.json" | python3 -c 'import json,os,sys; x=json.load(sys.stdin); enabled=os.environ["ENABLE_CUSTOMER_SUBMISSIONS"]=="true"; assert x["enabled"] is enabled; assert (isinstance(x["siteKey"],str) and len(x["siteKey"])>10) if enabled else x["siteKey"] is None'
+            expected=503
+            if [ "$ENABLE_CUSTOMER_SUBMISSIONS" = true ]; then expected=403; fi
+            for route in /api/designer3d/save.php /api/designer3d/upload-pdf.php /home-configurator/submit.php; do
+              actual=$(curl --silent --show-error --max-time 30 -o /dev/null -w '%{http_code}' -X POST -H "Origin: https://$host" -H 'Content-Type: application/json' --data '{}' "https://$host$route")
+              test "$actual" = "$expected" || { echo "Unexpected challenge-free response $actual from $host$route (expected $expected)"; exit 1; }
+            done
           done
           echo '## Production deployed — public smoke checks passed.' >> "$GITHUB_STEP_SUMMARY"
+          echo "Customer submissions requested: $ENABLE_CUSTOMER_SUBMISSIONS" >> "$GITHUB_STEP_SUMMARY"
           echo 'https://idearecd.com/' >> "$GITHUB_STEP_SUMMARY"
