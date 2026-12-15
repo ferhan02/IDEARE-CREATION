@@ -601,7 +601,7 @@ const loader=$('hc-load'),studio=$('hc');loader.dataset.started='1';
   for(const id of ['save','share','hc-library','report']){const b=$(id);if(b){b.disabled=true;b.hidden=true;}}
   $('lead').hidden=true;
   const back=document.createElement('a');back.href='/staff/';back.className='ideare-staff-return';back.textContent='Staff · Back to enquiries';studio.querySelector('.hc-head-actions')?.prepend(back);
-  const exit=studio.querySelector('.studio-exit');if(exit)exit.href='/staff/home/'+encodeURIComponent(staffHomeRef);
+  const exit=studio.querySelector('.hc-studio-exit');if(exit)exit.href='/staff/home/'+encodeURIComponent(staffHomeRef);
  }
  boot().catch(loadError);})();
 
