@@ -316,3 +316,7 @@ html[data-ideare-page="home-configurator"] body:has(> #hc:not(.hc-partner)[data-
 #hc .hc-roof-cap-controls input[type=color]{width:46px;padding:2px;}
 #hc #hc-context.hc-dimensions:has(#roof-options:not([hidden])){max-width:min(760px,calc(100% - 20px));max-height:48%;overflow:auto;}
 @media print{#hc .hc-draw-measure{display:none!important;}}
+
+#hc.ideare-staff-preview :is(#save,#share,#hc-library,#report,#lead){display:none!important}
+#hc .ideare-staff-return{display:inline-flex;align-items:center;min-height:34px;padding:6px 10px;border:1px solid var(--hc-line);border-radius:7px;color:var(--hc-text);font-size:12px;text-decoration:none;white-space:nowrap}
+@media(max-width:1024px){#hc.ideare-staff-preview[data-stage="build"] .hc-head-actions{flex-wrap:wrap!important}}
