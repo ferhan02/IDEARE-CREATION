@@ -8,6 +8,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from catalogue_snapshot import generate as generate_catalogue_snapshot
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "cloudflare" / "dist"
@@ -130,6 +131,7 @@ def main():
             json.loads(data)
             put(OUT / "_ideare-rendered" / (name + ".json"), data)
     put(OUT / "_ideare-rendered/inspiration-assets.json", json.dumps(inspiration_manifest(tracked), ensure_ascii=False).encode("utf-8"))
+    generate_catalogue_snapshot()
     # Cloudflare consumes this as static response metadata, not a public page.
     put(OUT / "_headers", "/assets/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex, nofollow\n  X-IDEARE-Delivery: static\n\n/public/uploads/materials/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  X-Robots-Tag: noindex, nofollow\n  X-IDEARE-Delivery: static\n".encode("utf-8"))
     files = [p for p in OUT.rglob("*") if p.is_file()]
