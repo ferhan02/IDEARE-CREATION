@@ -1,12 +1,13 @@
+import { readCatalogueSnapshot, snapshotCatalogueData } from "./catalogue-snapshot.mjs";
 import { canonicalMaterialPath } from "./material-path.mjs";
-import { catalogueMetadata, productionCache } from "./public-cache.mjs";
+import { catalogueMetadata } from "./public-cache.mjs";
 // D1-backed public pages. Preserve the build-time header, hero, dialog and footer.
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=v=>Number(v||0).toLocaleString("en-US");
 const str=v=>String(v??"");
 const hpl=["topmix","dgtango"].map(t=>"SELECT id,'"+t+"' source_table,supplier,brand,product_code,product_name,finish_code,category,series,image_path FROM "+t+" WHERE is_active=1").join(" UNION ALL ");
 const stone="SELECT id,'casero_stone_sintered' source_table,'Sintered Stone' stone_type,'Casero Stone' brand,product_code,product_name,surface_finish surface,thickness_mm thickness,slab_size_display slab_size,collection series,'Sintered Stone' category,primary_image image_path FROM casero_stone_sintered WHERE is_active=1 UNION ALL SELECT quartz_id id,'casero_stone_quartz' source_table,'Quartz Stone' stone_type,'Casero Stone' brand,sku product_code,quartz_name product_name,finish surface,available_thickness thickness,'' slab_size,series_name series,'Quartz Stone' category,image_file image_path FROM casero_stone_quartz WHERE available=1";
-const config={
+export const config={
  hpl:{base:hpl,filters:[["supplier","Supplier","All suppliers"],["category","Category","All categories"],["series","Series","All series"]],search:["product_code","product_name","finish_code","brand","supplier","category","series"],sort:{name:["Name A–Z","product_name, product_code"],code:["Product code","product_code, product_name"],supplier:["Supplier","supplier, product_name"],category:["Category","category, series, product_name"]},label:"HPL",singular:"finish",plural:"finishes",placeholder:"Code, name, finish, brand...",empty:"No HPL finishes found"},
  stone:{base:stone,filters:[["stone_type","Stone type","All stone"],["surface","Surface","All surfaces"],["thickness","Thickness","All thicknesses"]],search:["product_code","product_name","surface","thickness","slab_size","series","category","brand"],sort:{name:["Name A–Z","product_name, product_code"],code:["Product code","product_code, product_name"],type:["Stone type","stone_type, product_name"],surface:["Surface","surface, product_name"]},label:"stone",singular:"product",plural:"products",placeholder:"Code, name, surface, size...",empty:"No stone products found"}
 };
@@ -99,12 +100,13 @@ export async function publicPages(req,env,url,ctx){
   const template=await assetText(env,url,"/_ideare-rendered"+p+".html");
   let values;
   if(p==="/material-catalogue.php"){
-   const [a,b]=await Promise.all([total(env.DB,hpl),total(env.DB,stone)]);
+   const [h,s]=await Promise.all([readCatalogueSnapshot(env,url,"hpl"),readCatalogueSnapshot(env,url,"stone")]);
+   const a=h.products.length,b=s.products.length;
    values={"__IDEARE_HPL_COUNT__":fmt(a)+" finishes","__IDEARE_STONE_COUNT__":fmt(b)+" products"};
   }else if(p==="/pages/projects.php"){
    const rows=await all(env.DB,"SELECT title,category,short_description,cover_image,location_label,completion_date FROM project_gallery_entries WHERE is_published=1 ORDER BY is_featured DESC,sort_order,completion_date DESC LIMIT 150");
    values={"__IDEARE_PROJECTS__":rows.length?'<div class="customer-projects-grid">'+rows.map(r=>{const image=publicImage(r.cover_image);return '<article class="customer-project-card">'+(image?'<img src="'+esc(image)+'" alt="'+esc(r.title)+'" loading="lazy">':"")+'<div class="customer-project-copy"><small>'+esc(r.category||"Project")+'</small><h2>'+esc(r.title)+'</h2><p>'+esc(r.short_description)+'</p><small>'+esc(r.location_label)+' '+esc(r.completion_date)+'</small></div></article>';}).join("")+'</div>':'<p>Explore our curated portfolio on the homepage.</p>'};
-  }else{const kind=p==="/hpl-catalogue.php"?"hpl":"stone";values=renderCatalogue(kind,await catalogueData(env.DB,kind,url,productionCache(env,url),ctx));}
+  }else{const kind=p==="/hpl-catalogue.php"?"hpl":"stone";values=renderCatalogue(kind,snapshotCatalogueData(await readCatalogueSnapshot(env,url,kind),config[kind],url));}
   return html(req,substitute(template,values));
  }catch{
   if(p==="/api/inspiration.php")return new Response(req.method==="HEAD"?null:JSON.stringify({error:"Inspirations are temporarily unavailable."}),{status:503,headers:{...headers,"Content-Type":"application/json; charset=utf-8"}});
