@@ -1,0 +1,18 @@
+/* Scoped, dark-only editorial notice; no JS or third-party dependency. */
+.ideare-privacy{min-height:100vh;background:#191613;color:#eee4d7;padding:clamp(110px,15vh,170px) 0 80px;line-height:1.75}
+.ideare-privacy .privacy-wrap{width:min(860px,calc(100% - 48px));margin-inline:auto;overflow-wrap:anywhere}
+.ideare-privacy .privacy-heading{border-bottom:1px solid #51463c;padding-bottom:32px;margin-bottom:44px}
+.ideare-privacy .privacy-kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#baa99a}
+.ideare-privacy h1{font:italic clamp(40px,7vw,76px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:16px 0 20px}
+.ideare-privacy h1 span{display:block;color:#baa99a;font-size:.55em;letter-spacing:0;margin-top:8px}
+.ideare-privacy .privacy-heading p:not(.privacy-kicker){color:#cfbfb0}
+.ideare-privacy .privacy-heading nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:22px}
+.ideare-privacy a{color:#e5c6a5;text-decoration:underline;text-underline-offset:4px}
+.ideare-privacy a:focus-visible{outline:2px solid #e5c6a5;outline-offset:4px}
+.ideare-privacy .privacy-language{margin:0 0 56px;scroll-margin-top:110px}
+.ideare-privacy h2{font:normal 32px/1.2 Georgia,serif;margin:0 0 20px;color:#f1e9df}
+.ideare-privacy h3{font-size:17px;color:#f1e9df;margin:0 0 8px}
+.ideare-privacy p{margin:0 0 12px;font-size:15px;line-height:1.75}
+.ideare-privacy .privacy-topic{padding:22px 0;border-bottom:1px solid #51463c}
+.ideare-privacy .privacy-contact{border:1px solid #51463c;background:#231e19;padding:clamp(20px,4vw,36px)}
+@media(max-width:600px){.ideare-privacy{padding-top:96px;padding-bottom:72px}.ideare-privacy .privacy-wrap{width:calc(100% - 32px)}.ideare-privacy h2{font-size:27px}}
