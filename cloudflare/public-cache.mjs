@@ -1,6 +1,6 @@
 // Edge-only cache for explicitly public, non-personal catalogue content.
 // Bump this revision when catalogue data, response shapes or templates change.
-const REVISION = "catalogue-v1";
+const REVISION = "catalogue-snapshot-v2";
 const routes = new Map([
   ["/hpl-catalogue.php", {ttl:900, keys:["supplier","category","series","sort","page","q"]}],
   ["/stone-catalogue.php", {ttl:900, keys:["stone_type","surface","thickness","sort","page","q"]}],
