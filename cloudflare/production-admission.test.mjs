@@ -8,7 +8,7 @@ const env={IDEARE_PRODUCTION_READONLY:"1",IDEARE_CUSTOMER_WRITES:"1",IDEARE_TURN
 const req=(headers={},target=url)=>new Request(target,{method:"POST",headers:{Origin:origin,"CF-Connecting-IP":"192.0.2.2","X-IDEARE-Challenge":"synthetic-token",...headers}});
 test("production activation requires configuration, secrets and correct HTTPS host",async()=>{
  assert.equal(productionWritesReady(env,url),true);
- for(const override of [{IDEARE_CUSTOMER_WRITES:"0"},{IDEARE_TURNSTILE_SECRET:""},{IDEARE_RATE_SECRET:""},{DB:null},{STORAGE:null}])assert.equal(productionWritesReady({...env,...override},url),false);
+ for(const override of [{IDEARE_CUSTOMER_WRITES:"0"},{IDEARE_RETENTION_MAINTENANCE:"1"},{IDEARE_TURNSTILE_SECRET:""},{IDEARE_RATE_SECRET:""},{DB:null},{STORAGE:null}])assert.equal(productionWritesReady({...env,...override},url),false);
  assert.equal(productionWritesReady(env,new URL("https://preview.example.test")),false);
  const off={...env,IDEARE_CUSTOMER_WRITES:"0"};
  const config=await worker.fetch(new Request(origin+"/api/customer-security.json"),off);
