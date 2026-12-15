@@ -1,5 +1,6 @@
 import {staffIdentity} from "./staff-auth.mjs";
 import {productionHost} from "./production-admission.mjs";
+import {previewCleanup,queueCleanup,finishCleanup} from "./retention-cleanup.mjs";
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const headers={"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer","X-Frame-Options":"DENY","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"};
 const reply=(message,status=200,type="text/plain; charset=utf-8",extra={})=>new Response(message,{status,headers:{...headers,"Content-Type":type,...extra}});
@@ -50,17 +51,63 @@ async function enquiryStatus(request,env,url,identity,match){
  const back="/staff/"+kind+"/"+ref;
  return html(identity,"Enquiry status",'<div class="panel"><p><a href="'+back+'">Return to submission</a></p>'+fields({"Type":kind,"Reference":ref,"Recorded status":row?dispositions[row.disposition]:"Not classified","Retention hold":row?.legal_hold?"Yes":"No","Closed":row?.closed_at??"Not closed","Last status update":row?.updated_at??"Not recorded"})+(stale?'<p>Submission changed since classification. Review again before treating it as closed.</p>':'')+(source.protected?'<p>Approved or linked to a project. Do not mark unsuccessful.</p>':'')+'<form method="post" action="'+path+'"><input type="hidden" name="version" value="'+Number(row?.version??0)+'"><input type="hidden" name="source_version" value="'+esc(source.version)+'"><p><label>Status <select name="disposition">'+options+'</select></label></p><p><label>Legal / retention hold <select name="legal_hold"><option value="0"'+(!row?.legal_hold?' selected':'')+'>No</option><option value="1"'+(row?.legal_hold?' selected':'')+'>Yes</option></select></label></p><p>Mark unsuccessful only after explicit closure. This saves a classification; no records are deleted.</p><button type="submit">Save status</button></form></div>',{"Content-Security-Policy":headers["Content-Security-Policy"].replace("form-action 'none'","form-action 'self'")});
 }
+const maintenancePath="/staff/retention/maintenance";
+const maintenanceAllowed=(env,identity)=>env.IDEARE_RETENTION_MAINTENANCE==="1"&&env.IDEARE_CUSTOMER_WRITES==="0"&&typeof env.IDEARE_RETENTION_OPERATORS==="string"&&env.IDEARE_RETENTION_OPERATORS.split(",").map(x=>x.trim().toLowerCase()).filter(Boolean).includes(identity.email.toLowerCase());
+const formCsp={"Content-Security-Policy":headers["Content-Security-Policy"].replace("form-action 'none'","form-action 'self'")};
+const fingerprint=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(value)))),x=>x.toString(16).padStart(2,"0")).join("");
+function exactForm(form,keys){return !!form&&[...form.keys()].every(k=>keys.includes(k))&&keys.every(k=>form.getAll(k).length===1)}
+async function maintenanceRoute(request,env,url,identity){
+ if(!maintenanceAllowed(env,identity))return reply("Retention maintenance unavailable.",403);
+ if(request.method==="HEAD")return reply(null);
+ if(request.method==="POST"){
+  if(request.headers.get("Origin")!==url.origin||!["","same-origin"].includes(request.headers.get("Sec-Fetch-Site")||""))return reply("Invalid request origin",403);
+  const form=await smallForm(request);
+  if(form?.get("action")==="queue"){
+   if(!exactForm(form,["action","kind","reference","fingerprint","confirmation"])||form.get("confirmation")!=="DELETE "+form.get("reference"))return reply("Explicit matching confirmation required.",400);
+   const reviewed=await previewCleanup(env,form.get("kind"),form.get("reference"));
+   if(await fingerprint(reviewed)!==form.get("fingerprint"))return reply("Record changed. Preview again.",409);
+   const job=await queueCleanup(env,reviewed,identity.email);
+   // Deliberately separate database deletion from the retryable object phase.
+   return reply(null,303,"text/plain; charset=utf-8",{"Location":maintenancePath+"?job="+encodeURIComponent(job)});
+  }
+  if(form?.get("action")==="finish"){
+   if(!exactForm(form,["action","job","confirmation"])||form.get("confirmation")!=="FINISH "+form.get("job"))return reply("Explicit matching confirmation required.",400);
+   await finishCleanup(env,form.get("job"));
+   return reply(null,303,"text/plain; charset=utf-8",{"Location":maintenancePath+"?job="+encodeURIComponent(form.get("job"))});
+  }
+  return reply("Invalid maintenance action",400);
+ }
+ const job=url.searchParams.get("job"),kind=url.searchParams.get("kind"),ref=url.searchParams.get("reference");
+ let detail="";
+ if(job!==null){
+  if(!/^[a-f0-9-]{36}$/.test(job))return reply("Invalid job",400);
+  const row=await prep(env.DB,"SELECT job_id,kind,reference,state,created_at,completed_at FROM ideare_retention_jobs WHERE job_id=?",job).first();
+  if(!row)return reply("Job not found",404);
+  detail='<h2>Cleanup job</h2><div class="panel">'+fields(row)+(row.state==="pending"?'<p>Database removal has been committed. Verify the maintenance window is still active before removing the queued private objects.</p><form method="post" action="'+maintenancePath+'"><input type="hidden" name="action" value="finish"><input type="hidden" name="job" value="'+esc(job)+'"><label>Type FINISH '+esc(job)+' <input name="confirmation" required autocomplete="off"></label><button type="submit">Finish / retry storage cleanup</button></form>':'<p>Storage cleanup verified complete.</p>')+'</div>';
+ }else if(kind!==null||ref!==null){
+  if(!kind||!ref)return reply("Missing record reference",400);
+  const reviewed=await previewCleanup(env,kind,ref),digest=await fingerprint(reviewed);
+  detail='<h2>Review exact record</h2><div class="panel">'+fields({"Type":reviewed.kind,"Reference":reviewed.reference,"Source version":reviewed.sourceVersion,"Private objects":reviewed.keys.length})+'<pre>'+esc(reviewed.keys.join("\n")||"No associated private objects")+'</pre><p>Confirm off-platform project status, linked enquiries, retention register, legal holds, backup requirements and that all other writers are paused. This action permanently removes the eligible database record and queues its files for removal.</p><form method="post" action="'+maintenancePath+'"><input type="hidden" name="action" value="queue"><input type="hidden" name="kind" value="'+esc(kind)+'"><input type="hidden" name="reference" value="'+esc(ref)+'"><input type="hidden" name="fingerprint" value="'+digest+'"><label>Type DELETE '+esc(ref)+' <input name="confirmation" required autocomplete="off"></label><button type="submit">Approve database cleanup</button></form></div>';
+ }
+ const jobs=(await env.DB.prepare("SELECT job_id,kind,reference,created_at FROM ideare_retention_jobs WHERE state='pending' ORDER BY created_at,job_id LIMIT 25").all()).results;
+ const pending=jobs.map(j=>'<p><a href="'+maintenancePath+'?job='+esc(encodeURIComponent(j.job_id))+'">'+esc(j.kind)+' '+esc(j.reference)+'</a> · '+esc(j.created_at)+'</p>').join("");
+ return html(identity,"Retention maintenance",'<p class="muted">Restricted maintenance only. Customer writes must be disabled, outstanding requests drained, and all other D1/R2 writers paused. Review one record at a time. No scheduled deletion runs.</p><div class="panel"><form method="get" action="'+maintenancePath+'"><label>Type <select name="kind"><option value="cabinet">Cabinet</option><option value="home">Home</option></select></label> <label>Database design ID / home reference <input name="reference" required maxlength="24"></label> <button type="submit">Preview eligibility</button></form></div>'+detail+'<h2>Pending storage cleanup</h2><div class="panel">'+(pending||"No pending jobs.")+'</div>',formCsp);
+}
 export async function staffRoute(request,env,url,authenticate=staffIdentity){
  const p=url.pathname;
  if(p!=="/staff"&&!p.startsWith("/staff/"))return null;
  if(env.IDEARE_PRODUCTION_READONLY!=="1"||!productionHost(url))return reply("Not found",404);
  const statusMatch=p.match(/^\/staff\/(cabinet)\/([1-9][0-9]{0,14})\/status$/)||p.match(/^\/staff\/(home)\/([a-f0-9]{24})\/status$/);
- if(!["GET","HEAD"].includes(request.method)&&!(request.method==="POST"&&statusMatch))return reply("Method not allowed",405);
+ const isMaintenance=p===maintenancePath;
+ if(!["GET","HEAD"].includes(request.method)&&!(request.method==="POST"&&(statusMatch||isMaintenance)))return reply("Method not allowed",405);
  const identity=await authenticate(request,env);
  if(!identity)return reply("Staff authentication required.",403);
+ if(isMaintenance&&!maintenanceAllowed(env,identity))return reply("Retention maintenance unavailable.",403);
  if(request.method==="HEAD")return reply(null);
  if(!env.DB||!env.STORAGE)return reply("Staff services unavailable.",503);
+ if(statusMatch&&request.method==="POST"&&env.IDEARE_RETENTION_MAINTENANCE==="1")return reply("Classification paused during retention maintenance.",409);
  try{
+  if(isMaintenance){try{return await maintenanceRoute(request,env,url,identity)}catch{return reply("Cleanup could not proceed. Review eligibility or check pending jobs before retrying.",409)}}
   if(statusMatch)return await enquiryStatus(request,env,url,identity,statusMatch);
   if(p==="/staff/retention"){
    // Review only: age is not permission to delete. Never return contact data.
@@ -69,8 +116,8 @@ export async function staffRoute(request,env,url,authenticate=staffIdentity){
    const where=" WHERE d.status IN ('draft','saved') AND d.submitted_at IS NULL AND d.project_id IS NULL AND d.created_by_staff_id IS NULL AND d.approved_at IS NULL AND d.approved_by_customer=0 AND datetime(d.updated_at)<=datetime('now','-30 days') AND NOT EXISTS (SELECT 1 FROM inspiration_designs i WHERE i.base_design_id=d.id)"+(before?" AND d.id<?":"");
    const q=env.DB.prepare("SELECT d.id,d.design_code,d.status,d.updated_at FROM designs d"+where+" ORDER BY d.id DESC LIMIT 26");
    const rows=(await (before?q.bind(Number(before)):q).all()).results;
-   const entries=rows.slice(0,25).map(d=>'<tr><td>'+esc(d.design_code)+'</td><td>'+esc(d.status)+'</td><td>'+esc(d.updated_at)+'</td></tr>').join("");
-   return html(identity,"Retention review",'<p class="muted">Read-only review. No records are deleted here. Verify customer activity, linked records and legal holds before authorizing removal.</p><h2>Potential abandoned cabinet drafts</h2><div class="panel">'+(entries?'<table><thead><tr><th>Reference</th><th>Status</th><th>Last update (UTC)</th></tr></thead><tbody>'+entries+'</tbody></table>':'No potential abandoned drafts on this page.')+(rows.length>25?'<p><a href="/staff/retention?before='+Number(rows[24].id)+'">Next page</a></p>':'')+'</div><h2>Submitted cabinet and home enquiries</h2><div class="panel"><p>Review closed unsuccessful enquiries 180 days after explicit closure. Active and confirmed projects and records under a hold must be excluded. PDFs and revisions follow their parent record. Use the restricted retention register until disposition and coordinated deletion are implemented. Submission age alone does not establish expiry.</p></div>');
+   const entries=rows.slice(0,25).map(d=>'<tr><td>'+esc(d.design_code)+' · ID '+Number(d.id)+'</td><td>'+esc(d.status)+'</td><td>'+esc(d.updated_at)+'</td></tr>').join("");
+   return html(identity,"Retention review",(maintenanceAllowed(env,identity)?'<p><a href="'+maintenancePath+'">Open restricted maintenance</a></p>':'')+'<p class="muted">Read-only review. No records are deleted here. Verify customer activity, linked records and legal holds before authorizing removal.</p><h2>Potential abandoned cabinet drafts</h2><div class="panel">'+(entries?'<table><thead><tr><th>Reference</th><th>Status</th><th>Last update (UTC)</th></tr></thead><tbody>'+entries+'</tbody></table>':'No potential abandoned drafts on this page.')+(rows.length>25?'<p><a href="/staff/retention?before='+Number(rows[24].id)+'">Next page</a></p>':'')+'</div><h2>Submitted cabinet and home enquiries</h2><div class="panel"><p>Review closed unsuccessful enquiries 180 days after explicit closure. Active and confirmed projects and records under a hold must be excluded. PDFs and revisions follow their parent record. Use the restricted retention register until disposition and coordinated deletion are implemented. Submission age alone does not establish expiry.</p></div>');
   }
   if(p==="/staff"||p==="/staff/"){
    const before=url.searchParams.get("before");
