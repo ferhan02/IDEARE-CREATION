@@ -1249,12 +1249,12 @@ function optionValue(key,c){
  return [c.led?'LED lights':null,c.basket?'Pull-out basket':null].filter(Boolean).join(', ')||'Optional accessories';
 }
 const optionShell=document.createElement('div');optionShell.id='ideare-option-shell';
-optionShell.innerHTML='<div id="ideare-options-list"></div><div id="ideare-option-toolbar" hidden><button id="ideare-option-back" type="button">← All cabinet options</button><strong id="ideare-option-title"></strong></div>';
+optionShell.innerHTML='<div id="ideare-options-list"></div><div id="ideare-option-toolbar" hidden><div class="ideare-option-nav"><button id="ideare-option-back" type="button">← All cabinet options</button><button id="ideare-option-collapse" type="button" hidden>Collapse finishes</button></div><strong id="ideare-option-title"></strong></div>';
 accordion?.parentNode?.insertBefore(optionShell,accordion);
 // Move the navigation outside the short options wrapper so sticky positioning spans the editor.
 const optionToolbar=optionShell.querySelector('#ideare-option-toolbar');accordion?.before(optionToolbar);
 const inspectorScroll=selectedInspector?.closest('.id3-inspector');
-function collapseFinishPicker(){if(!inspectorScroll)return;inspectorScroll.classList.remove('ideare-finishes-expanded');const b=inspectorScroll.querySelector('[data-ideare-finish-expand]');if(b){b.setAttribute('aria-expanded','false');b.textContent='↗ Expand finishes';}}
+function collapseFinishPicker(){if(!inspectorScroll)return;inspectorScroll.classList.remove('ideare-finishes-expanded');const b=inspectorScroll.querySelector('[data-ideare-finish-expand]');if(b){b.setAttribute('aria-expanded','false');b.textContent='↗ Expand finishes';}const collapse=optionToolbar.querySelector('#ideare-option-collapse');if(collapse)collapse.hidden=true;}
 function renderOptions(){
  if(!selectedInspector)return;
  const c=selected();if(!c){previousUid=null;activeEditor=null;collapseFinishPicker();return;}
@@ -1281,6 +1281,7 @@ renderInspector=()=>{oldRenderInspectorV3();renderOptions();const extra=extraSel
 }};
 selectedInspector?.addEventListener('click',e=>{
  const action=e.target.closest('[data-option-editor]');if(action){collapseFinishPicker();activeEditor={index:action.dataset.optionEditor,title:action.dataset.optionTitle,focus:action.dataset.optionFocus};renderOptions();inspectorScroll?.scrollTo({top:0,behavior:'auto'});return;}
+ if(e.target.closest('#ideare-option-collapse')){e.preventDefault();collapseFinishPicker();inspectorScroll?.scrollTo({top:0,behavior:'auto'});return;}
  if(e.target.closest('#ideare-option-back')){e.preventDefault();collapseFinishPicker();activeEditor=null;renderOptions();inspectorScroll?.scrollTo({top:0,behavior:'auto'});}
 });
 // The original extra editor has a 100 mm minimum, which is too high for
@@ -2749,6 +2750,7 @@ function ideareCeilingLabel(mm){return ideareCeilingFeet?ideareFeetText(mm):`${M
   grid.before(button);
   button.addEventListener('click',()=>{
    const active=container.classList.toggle('ideare-finishes-expanded');button.setAttribute('aria-expanded',String(active));button.textContent=active?'↙ Collapse finishes':'↗ Expand finishes';
+   if(container.matches('.id3-inspector')){const collapse=$('#ideare-option-collapse');if(collapse)collapse.hidden=!active;}
   });
  }
  installExpand($('#studio-finish-library'),$('#studio-finish-results'),'.id3-inspector');
