@@ -101,3 +101,21 @@ await expect("/home-leads/"+result.reference+".json",404);
 await expect("/home-configurator/submit.php",200,submit());
 await expect("/home-configurator/submit.php",429,submit());
 console.log("Real local D1/R2 save, load, revision, PDF, home submission and throttle checks passed.");
+
+const notice=await (await expect("/pages/privacy.php")).text();
+assert.match(notice,/id="english"/);
+assert.match(notice,/id="bahasa-melayu"/);
+assert.match(notice,/idearecreation27@gmail\.com/);
+assert.match(notice,/30 days/);
+assert.match(notice,/180 days/);
+await expect("/assets/css/pages/privacy.css");
+for(const path of ["/","/cabinet-designer/cabinet-designer.php","/home-configurator/build.php"]){
+ const html=await (await expect(path)).text();
+ assert.match(html,/href="(?:\.\.\/)*pages\/privacy\.php"/,path);
+ if(path!=="/"){
+  assert.match(html,/name="consent"/,path);
+  assert.match(html,/I have read the Privacy Notice/,path);
+ }
+}
+await expect("/_ideare-rendered/pages/privacy.php.html",404);
+console.log("Bilingual privacy notice and consent links verified.");
