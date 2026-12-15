@@ -11,7 +11,23 @@ test("public material and project pages render D1 data with real build templates
  const origin="https://preview.example.test";
  const env={DB:db,ASSETS:{async fetch(req){try{return new Response(readFileSync(new URL("./dist"+new URL(req.url).pathname,import.meta.url)))}catch{return new Response("missing",{status:404})}}}};
  const call=path=>worker.fetch(new Request(origin+path),env);
- const data=await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?page=2"));
+ const queryLog=[];
+ const countedDb={prepare(sql){queryLog.push(sql);return db.prepare(sql)}};
+ const edgeEntries=new Map();
+ const cache={async match(k){return edgeEntries.get(k.url)?.clone()},async put(k,r){edgeEntries.set(k.url,r.clone())}};
+ const data=await catalogueData(countedDb,"hpl",new URL(origin+"/hpl-catalogue.php?page=2"),cache);
+ assert.equal(queryLog.length,5,"Cold unfiltered request skips redundant total count");
+ queryLog.length=0;
+ const repeat=await catalogueData(countedDb,"hpl",new URL(origin+"/hpl-catalogue.php?page=3"),cache);
+ assert.equal(queryLog.length,1,"Warm unfiltered request only selects products");
+ // SQLite returns null-prototype rows; JSON cache round-trips return plain objects.
+ // Compare all serialized values while retaining the exact SQL count assertions.
+ const jsonData=value=>JSON.parse(JSON.stringify(value));
+ assert.deepEqual(jsonData(repeat),jsonData(await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?page=3"))));
+ queryLog.length=0;
+ const filtered=await catalogueData(countedDb,"hpl",new URL(origin+"/hpl-catalogue.php?supplier=Topmix"),cache);
+ assert.equal(queryLog.length,2,"Warm filtered request counts matching rows and selects products");
+ assert.deepEqual(jsonData(filtered),jsonData(await catalogueData(db,"hpl",new URL(origin+"/hpl-catalogue.php?supplier=Topmix"))));
  assert.ok(data.total>=900);assert.equal(data.products.length,24);assert.equal(data.page,2);
  const imageRows=sqlite.prepare("SELECT DISTINCT image_path FROM topmix WHERE is_active=1 UNION SELECT DISTINCT image_path FROM dgtango WHERE is_active=1").all();
  let checked=0;
