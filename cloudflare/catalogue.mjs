@@ -15,7 +15,7 @@ const materials = {
   casero_stone_sintered: "SELECT id,product_code,product_name,primary_image AS image,collection AS category,surface_finish AS series FROM casero_stone_sintered WHERE is_active=1 AND (product_code LIKE ? OR product_name LIKE ?) ORDER BY product_name LIMIT 48",
   casero_stone_quartz: "SELECT quartz_id AS id,sku AS product_code,quartz_name AS product_name,image_file AS image,series_name AS category,finish AS series FROM casero_stone_quartz WHERE available=1 AND (sku LIKE ? OR quartz_name LIKE ?) ORDER BY quartz_name LIMIT 48"
 };
-const json=(data,status=200,head=false)=>new Response(head?null:JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer"}});
+const json=(data,status=200,head=false,snapshot=false)=>new Response(head?null:JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow","Referrer-Policy":"no-referrer",...(snapshot?{"X-IDEARE-Catalogue-Source":"deployment-snapshot"}:{})}});
 async function rows(db,sql,args=[]){let statement=db.prepare(sql);if(args.length)statement=statement.bind(...args);const result=await statement.all();return result.results;}
 const legacyPaths=new Set(["/api/catalog.php","/cabinet-designer/api/catalog.php","/designer/api/catalog.php"]);
 export async function publicCatalogue(request,env,url){
@@ -36,11 +36,11 @@ export async function publicCatalogue(request,env,url){
       const ordered=Array.isArray(snapshot.orders?.material_api)?snapshot.orders.material_api.map(i=>snapshot.products[i]):orderRows([...snapshot.products],["product_name","product_code","source_table","id"]);
       const data=ordered.filter(r=>r.source_table===source&&(containsLike(r.product_code,q)||containsLike(r.product_name,q))).slice(0,48).map(r=>({id:r.id,product_code:r.product_code,product_name:r.product_name,image:r.image_path,category:source.startsWith("casero_")?r.series:r.category,series:source.startsWith("casero_")?r.surface:r.series}));
       const items=data.map(r=>({...r,source,image:publicImage(r.image).replace(/^\/+/,"")}));
-      return json({ok:true,items,message:items.length?null:"No matching materials. The supplier catalogue may not be populated yet."},200,head);
+      return json({ok:true,items,message:items.length?null:"No matching materials. The supplier catalogue may not be populated yet."},200,head,true);
     }
     if(!legacyPaths.has(path)){
       const {version,...data}=await readCatalogueSnapshot(env,url,"cabinet");
-      return json({ok:true,...Object.fromEntries(Object.keys(selections).map(k=>[k,data[k]]))},200,head);
+      return json({ok:true,...Object.fromEntries(Object.keys(selections).map(k=>[k,data[k]]))},200,head,true);
     }
     const queries=legacy;
     const data=await Promise.all(Object.entries(queries).map(async ([key,sql])=>[key,await rows(env.DB,sql)]));
