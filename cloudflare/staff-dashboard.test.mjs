@@ -43,3 +43,29 @@ test("home references match the actual 12-byte generator and resolve only within
  assert.equal((await get("/staff/home/"+ref+"/download")).headers.get("content-disposition"),'attachment; filename="home-'+ref+'.json"');
  assert.equal((await get("/staff/home/"+"ab".repeat(24))).status,404);
 });
+
+test("retention review remains authenticated, read-only and excludes contact fields",async()=>{
+ const e={...env,DB:{prepare(sql){
+  assert.match(sql,/status IN \('draft','saved'\)/);
+  assert.match(sql,/submitted_at IS NULL/);
+  assert.match(sql,/project_id IS NULL/);
+  assert.match(sql,/approved_by_customer=0/);
+  assert.match(sql,/-30 days/);
+  assert.match(sql,/NOT EXISTS/);
+  assert.doesNotMatch(sql,/customer_name|customer_email|customer_phone|DELETE|UPDATE /);
+  return {all:async()=>({results:[{id:1,design_code:"<draft>",status:"saved",updated_at:"2026-10-01 00:00:00",customer_email:"private@example.test"}]})};
+ }},STORAGE:{}};
+ const url=new URL(origin+"/staff/retention");
+ const get=async (request,identity)=>staffRoute(request,e,new URL(request.url),async()=>identity);
+ assert.equal((await get(new Request(url),null)).status,403);
+ assert.equal((await get(new Request(url,{method:"POST"}),{email:"staff@example.test"})).status,405);
+ assert.equal((await get(new Request(origin+"/staff/retention?before=invalid"),{email:"staff@example.test"})).status,400);
+ const r=await get(new Request(url),{email:"staff@example.test"});
+ assert.equal(r.status,200);
+ assert.equal(r.headers.get("cache-control"),"private, no-store");
+ const body=await r.text();
+ assert.match(body,/&lt;draft&gt;/);
+ assert.doesNotMatch(body,/private@example.test/);
+ assert.match(body,/180 days after explicit closure/);
+ assert.match(body,/No records are deleted here/);
+});
