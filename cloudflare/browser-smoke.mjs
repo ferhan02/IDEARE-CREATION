@@ -8,7 +8,7 @@ await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--enable-webgl","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 const failures=[];
 async function session(name,viewport,run){
- const context=await browser.newContext({viewport,deviceScaleFactor:1,reducedMotion:"reduce"});
+ const context=await browser.newContext({viewport,deviceScaleFactor:1,reducedMotion:"reduce",hasTouch:name.startsWith("touch-")});
  const page=await context.newPage();
  page.setDefaultTimeout(25000);
  const errors=[],network=[];
@@ -80,6 +80,46 @@ try{
   await page.locator("#stage-next").click();
   await page.locator('#hc[data-stage="build"]').waitFor();
   await page.locator("#hc-build-open").waitFor();
+ });
+
+ // Staff-only HTTP access is tested in staff-dashboard.test.mjs. Here intercept
+ // just the authorized response with synthetic geometry to exercise the real studios.
+ for(const viewport of [{width:390,height:844},{width:820,height:1180}]){
+  await session("touch-cabinet-staff-"+viewport.width,viewport,async(page,visit)=>{
+   const catalog=await (await page.request.get(origin+"/api/designer3d/catalog.php")).json();
+   const category=catalog.categories.find(c=>c.slug==="base-cabinets")||catalog.categories.find(c=>c.slug!=="wall-cabinets");
+   const t=catalog.templates.find(x=>Number(x.category_id)===Number(category.id));
+   assert.ok(t);
+   const scene={schemaVersion:1,studioStep:3,room:{shape:"rectangle",width:4000,depth:4000,height:2700},roomType:"Wet kitchen",features:[],extras:[],shared:[],cabinets:[{uid:"staff-synthetic",templateId:Number(t.id),name:"Synthetic cabinet",category:category.slug,width:600,height:850,depth:600,x:2000,z:800,rotation:0,thickness:18,partitions:0,shelves:2,bayShelves:[],shelfPositions:[],drawers:0,drawerLayout:"equal",drawerRatios:[],front:"doors",doorCount:2,hingeSide:"left",opening:"swing",doorStyle:Number(catalog.doors[0]?.id)||null,handle:Number(catalog.handles[0]?.id)||null,color:"#907053",material:null,carcass:"plywood",softClose:true,pushOpen:false,led:false,basket:false,worktop:false,worktopType:"sintered",worktopMaterial:null,plinth:true,plinthHeight:100,backsplash:false}]};
+   await page.route("**/staff/cabinet/7/viewer-data",route=>route.fulfill({json:{scene,reference:"SYNTHETIC"}}));
+   await visit("/cabinet-designer/cabinet-designer.php?staff_design=7");
+   await page.locator('[data-panel="3"]').waitFor();
+   await page.waitForFunction(()=>document.querySelector("#canvas-loader")?.hidden===true,{},{timeout:60000});
+   await page.locator("#list-toggle").tap();
+   await page.locator('[data-select="staff-synthetic"]').tap();
+   if(await page.locator("#studio-items").isVisible())await page.locator("#list-toggle").tap();
+   await page.locator('[data-option-focus="frame"]').tap();
+   await page.locator("#studio-finish-library [data-ideare-finish-expand]").tap();
+   await page.locator("#ideare-option-collapse").waitFor();
+   await page.locator("#inspector").evaluate(el=>{el.scrollTop=el.scrollHeight});
+   await page.locator("#ideare-option-collapse").tap();
+   assert.equal(await page.locator("#inspector").evaluate(el=>el.classList.contains("ideare-finishes-expanded")),false);
+   await page.locator("#studio-finish-library [data-ideare-finish-expand]").tap();
+   await page.locator("#ideare-option-back").tap();
+   await page.locator('[data-option-focus="frame"]').waitFor();
+   assert.equal(await page.locator("#inspector").evaluate(el=>el.classList.contains("ideare-finishes-expanded")),false);
+   assert.equal(await page.evaluate(()=>localStorage.getItem("ideare3d_draft_v1")),null);
+  });
+ }
+ await session("home-staff-preview",{width:1440,height:900},async(page,visit)=>{
+  const ref="ab".repeat(12);
+  await page.route("**/staff/home/"+ref+"/viewer-data",route=>route.fulfill({json:{reference:ref,plan:{version:2,level:0,settings:{},floors:[[{type:"Room",x:0,y:0,w:4,h:5,color:"#d9c7ac",label:"Synthetic home room"}]]}}}));
+  await visit("/home-configurator/build.php?staff_design="+ref);
+  await page.waitForFunction(()=>document.querySelector("#hc-load")?.hidden===true&&!document.querySelector("#hc")?.inert,{},{timeout:90000});
+  assert.equal(await page.locator("#hc").getAttribute("data-stage"),"build");
+  assert.match(await page.locator("#status").textContent(),/Staff preview/);
+  assert.equal(await page.locator("#share").isVisible(),false);
+  assert.equal(await page.evaluate(()=>localStorage.getItem("ideare-home-plan")),null);
  });
 }finally{await browser.close();}
 assert.deepEqual(failures,[],"Browser smoke checks failed; inspect screenshots and logs.");
