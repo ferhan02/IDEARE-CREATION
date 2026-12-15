@@ -16,6 +16,12 @@ const pages = new Set([
 ]);
 const feeds = new Set(["/api/concepts.php", "/api/portfolio.php"]);
 const redirects = new Map([
+  // Exact legacy entry points only; never redirect unknown or private paths.
+  ["/favicon.ico", "/assets/images/ideare-favicon.png"],
+  ["/home-configurator", "/home-configurator/build.php"],
+  ["/designer", "/cabinet-designer/cabinet-designer.php"],
+  ["/cabinet-designer", "/cabinet-designer/cabinet-designer.php"],
+  ["/cabinet-designer/", "/cabinet-designer/cabinet-designer.php"],
   ["/pages/about.php", "/public/pages/about.php"],
   ["/pages/services.php", "/public/pages/services.php"],
   ["/pages/portfolio.php", "/public/pages/about.php#portfolio"],

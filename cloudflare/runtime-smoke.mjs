@@ -32,6 +32,11 @@ const page=await (await expect("/hpl-catalogue.php?page=2")).text();
 assert.match(page,/catalogue-pagination/);assert.match(page,/material-view-btn/);
 for(const path of ["/ideare_db.sql","/config/database-connection.php","/_ideare-rendered/index.php.html","/private/example.pdf"])await expect(path,404);
 // The local config exercises the exact same selective asset routing as production.
+for(const [path,target] of [["/favicon.ico","/assets/images/ideare-favicon.png"],["/home-configurator","/home-configurator/build.php"],["/designer","/cabinet-designer/cabinet-designer.php"],["/cabinet-designer/","/cabinet-designer/cabinet-designer.php"]]){
+ const r=await expect(path,302);
+ assert.equal(r.headers.get("Location"),origin+target);
+ await expect(target,200);
+}
 const directCss=await expect("/assets/css/core/logo-theme.css");
 assert.equal(directCss.headers.get("x-ideare-delivery"),"static");
 assert.equal(directCss.headers.get("x-content-type-options"),"nosniff");

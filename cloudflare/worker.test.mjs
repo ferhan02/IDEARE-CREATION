@@ -164,3 +164,24 @@ test("public static reads bypass customer write configuration and database bindi
   assert.equal((await worker.fetch(new Request("https://idearecd.com"+path,{method:"POST"}),disabled)).status,503,path);
  }
 });
+
+
+test("legacy public entry points redirect to existing assets and pages without hiding real 404s",async()=>{
+ for(const [path,target] of [
+  ["/favicon.ico","/assets/images/ideare-favicon.png"],
+  ["/home-configurator","/home-configurator/build.php"],
+  ["/designer","/cabinet-designer/cabinet-designer.php"],
+  ["/cabinet-designer","/cabinet-designer/cabinet-designer.php"],
+  ["/cabinet-designer/","/cabinet-designer/cabinet-designer.php"]
+ ]){
+  for(const method of ["GET","HEAD"]){
+   const r=await fetch(path+"?v=1",{method});
+   assert.equal(r.status,302,path);
+   assert.equal(r.headers.get("Location"),origin+target+"?v=1");
+  }
+  assert.equal((await fetch(path,{method:"POST"})).status,503,path);
+ }
+ for(const path of ["/designer/missing","/cabinet-designer/private.json","/wp-admin/","/.env","/private/example.pdf","/_ideare-rendered/index.php.html"]){
+  assert.equal((await fetch(path)).status,404,path);
+ }
+});
