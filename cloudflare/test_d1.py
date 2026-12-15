@@ -21,3 +21,31 @@ for table in sorted(tables):
         assert count == 0, table
 assert db.execute("SELECT COUNT(*) FROM cabinet_templates").fetchone()[0] >= 100
 print("37 tables; catalogue seeds only; integrity and foreign key checks passed.")
+
+# Catalogue index regression checks on the actual seeded SQLite database.
+# The material API should use the ordered active-product index and avoid a
+# full sort before LIMIT 48. Supplier filtering should use the NOCASE index.
+for table in ("topmix", "dgtango"):
+    material_sql = (
+        f"SELECT id,product_code,product_name,image_path AS image,category,series FROM {table} "
+        "WHERE is_active=1 AND (product_code LIKE ? OR product_name LIKE ?) "
+        "ORDER BY product_name LIMIT 48"
+    )
+    plan = [r[3] for r in db.execute("EXPLAIN QUERY PLAN " + material_sql, ("%%", "%%"))]
+    assert any(f"{table}_active_name_code" in detail for detail in plan), plan
+    assert not any("TEMP B-TREE FOR ORDER BY" in detail for detail in plan), plan
+    rows = db.execute(material_sql, ("%%", "%%")).fetchall()
+    assert len(rows) == min(48, db.execute(f"SELECT COUNT(*) FROM {table} WHERE is_active=1").fetchone()[0])
+    assert [r[2] for r in rows] == sorted(r[2] for r in rows)
+    print(table, "material query plan:", plan)
+
+hpl_base = " UNION ALL ".join(
+    f"SELECT id,'{table}' source_table,supplier,brand,product_code,product_name,finish_code,category,series,image_path FROM {table} WHERE is_active=1"
+    for table in ("topmix", "dgtango")
+)
+supplier_sql = f"SELECT COUNT(*) n FROM ({hpl_base}) catalogue WHERE supplier = ? COLLATE NOCASE"
+plan = [r[3] for r in db.execute("EXPLAIN QUERY PLAN " + supplier_sql, ("Topmix",))]
+for table in ("topmix", "dgtango"):
+    assert any("SEARCH" in detail and f"{table}_active_supplier_nocase" in detail for detail in plan), plan
+assert db.execute(supplier_sql, ("Topmix",)).fetchone() == db.execute(supplier_sql, ("TOPMIX",)).fetchone()
+print("HPL supplier query plan:", plan)

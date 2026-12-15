@@ -6,7 +6,7 @@ import worker from "./worker.mjs";
 import {catalogueData,publicImage} from "./public-pages.mjs";
 test("public material and project pages render D1 data with real build templates",async()=>{
  const sqlite=new DatabaseSync(":memory:");sqlite.exec("PRAGMA foreign_keys=ON");
- for(const f of ["0001_initial_schema.sql","0002_public_catalogues.sql"])sqlite.exec(readFileSync(new URL("./migrations/"+f,import.meta.url),"utf8"));
+ for(const f of ["0001_initial_schema.sql","0002_public_catalogues.sql","0004_hpl_catalogue_indexes.sql"])sqlite.exec(readFileSync(new URL("./migrations/"+f,import.meta.url),"utf8"));
  const db={prepare(sql){return {args:[],bind(...args){this.args=args;return this},async all(){return {results:sqlite.prepare(sql).all(...this.args)}}}}};
  const origin="https://preview.example.test";
  const env={DB:db,ASSETS:{async fetch(req){try{return new Response(readFileSync(new URL("./dist"+new URL(req.url).pathname,import.meta.url)))}catch{return new Response("missing",{status:404})}}}};
