@@ -31,7 +31,7 @@ export function layout(email,title,body){
 }
 export function fields(o){return '<dl>'+Object.entries(o).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v===null||v===undefined||v===""?"Not provided":v)+'</dd>').join("")+'</dl>'}
 export const labels={open:"New / open",in_review:"In review",confirmed:"Confirmed project",unsuccessful:"Closed unsuccessful"};
-export function statusTag(value,stale=false){const key=Object.hasOwn(labels,value)?value:"open";return '<span class="status '+key+'">'+esc(stale?"Needs review (design updated)":value?labels[key]:"New enquiry")+'</span>'}
+export function statusTag(value,stale=false){const key=!stale&&Object.hasOwn(labels,value)?value:"open";return '<span class="status '+key+'">'+esc(stale?"Needs review (design updated)":value?labels[key]:"New enquiry")+'</span>'}
 export function dateMY(value){
  if(!value)return "Date unavailable";
  const raw=String(value),s=/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(raw)?raw.replace(" ","T")+"Z":raw;
@@ -51,7 +51,7 @@ export function contactActions(phone,email){
    if(/^601[0-9]{8,9}$/.test(my))out+=button("https://wa.me/"+my,"WhatsApp customer","phone");
   }
  }
- if(/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}$/.test(e)&&e.length<=180)out+=button("mailto:"+encodeURIComponent(e),"Email customer","mail",true);
+ if(/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}$/.test(e)&&e.length<=180)out+=button("mailto:"+encodeURIComponent(e).replace("%40","@"),"Email customer","mail",true);
  return out?'<div class="actions">'+out+'</div>':'';
 }
 export function fileRow(href,title,caption,label="Download PDF"){return '<div class="file-row"><div class="file-copy">'+icon("file")+'<span><strong>'+esc(title)+'</strong><small>'+esc(caption)+'</small></span></div>'+button(href,label,"file",true)+'</div>'}
