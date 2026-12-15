@@ -106,9 +106,9 @@ export default {
       const blocked = await guardWrite(request, env, url);
       if (blocked) return blocked;
     }
-    const local = await localDesign(request, env, url);
+    const local = await localDesign(request, env, url, ctx);
     if (local) return local;
-    const home = await localHome(request, env, url);
+    const home = await localHome(request, env, url, ctx);
     if (home) return home;
     if (!isRead) {
       return reply("Writes are disabled until the D1/R2 migration is verified.", 503);
