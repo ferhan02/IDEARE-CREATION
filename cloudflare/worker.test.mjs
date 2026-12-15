@@ -208,3 +208,14 @@ test("browser catalogue cache deduplicates only public reads, expires and isolat
  await assert.rejects(retry("catalog.php"),/temporary error/);
  assert.equal((await retry("catalog.php")).ok,true);assert.equal(attempts,2);
 });
+
+test("privacy notice is publicly readable without customer write activation",async()=>{
+ const prod={...env,IDEARE_PRODUCTION_READONLY:"1",IDEARE_CUSTOMER_WRITES:"0",IDEARE_PUBLIC_INDEXING:"1"};
+ for(const host of ["https://idearecd.com","https://www.idearecd.com"]){
+  const response=await worker.fetch(new Request(host+"/pages/privacy.php"),prod);
+  assert.equal(response.status,200);
+  assert.equal(await response.text(),"/_ideare-rendered/pages/privacy.php.html");
+  assert.equal(response.headers.get("X-Robots-Tag"),"noindex, nofollow");
+  assert.equal((await worker.fetch(new Request(host+"/_ideare-rendered/pages/privacy.php.html"),prod)).status,404);
+ }
+});
