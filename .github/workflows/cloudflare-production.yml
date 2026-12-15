@@ -178,6 +178,10 @@ jobs:
               test "$actual" = "$expected" || { echo "Unexpected challenge-free response $actual from $host$route (expected $expected)"; exit 1; }
             done
           done
+          for route in /hpl-catalogue.php /stone-catalogue.php /material-catalogue.php /api/designer3d/catalog.php "/api/designer3d/materials.php?source=topmix&q=Oak"; do
+            curl --fail --silent --show-error --retry 3 --max-time 30 -D "$RUNNER_TEMP/ideare-catalogue-headers" -o /dev/null "https://idearecd.com$route"
+            grep -iq '^x-ideare-catalogue-source: deployment-snapshot' "$RUNNER_TEMP/ideare-catalogue-headers"
+          done
           echo '## Production deployed — public smoke checks passed.' >> "$GITHUB_STEP_SUMMARY"
           echo "Customer submissions requested: $ENABLE_CUSTOMER_SUBMISSIONS" >> "$GITHUB_STEP_SUMMARY"
           echo 'https://idearecd.com/' >> "$GITHUB_STEP_SUMMARY"
