@@ -105,6 +105,7 @@ jobs:
           assert "route" not in c and "routes" not in c, "Manage domains in Cloudflare dashboard"
           assert c["d1_databases"][0]["database_name"] == "ideare_db"
           assert c["r2_buckets"][0]["bucket_name"] == "ideare-storage"
+          assert c.get("send_email") == [{"name":"IDEARE_NOTIFICATIONS","destination_address":"idearecreation27@gmail.com","allowed_sender_addresses":["notifications@idearecd.com"]}], "Unexpected notification binding or address"
           PY
       - name: Check Cloudflare access (read-only)
         env:
