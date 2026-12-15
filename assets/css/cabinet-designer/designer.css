@@ -996,3 +996,6 @@ html[data-ideare-page="designer"] .id3-studio .ideare-staff-return{font-size:12p
  html[data-ideare-page="designer"] .id3-studio .ideare-finish-expand{position:sticky;top:94px;z-index:5;}
  html.studio-fullscreen[data-ideare-page="designer"] .id3-studio .id3-inspector.ideare-finishes-expanded:has(#studio-finish-library){width:min(560px,calc(100% - 12px))!important;}
 }
+
+html[data-ideare-page="designer"] .id3-studio .ideare-option-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;}
+html[data-ideare-page="designer"] .id3-studio #ideare-option-collapse{min-height:44px;padding:8px 12px;border:1px solid var(--studio-line);border-radius:7px;background:var(--studio-paper);color:var(--studio-ink);font-size:13px;touch-action:manipulation;pointer-events:auto;}
