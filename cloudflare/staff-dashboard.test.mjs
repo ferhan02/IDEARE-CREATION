@@ -217,3 +217,20 @@ test("cabinet detail makes PDF and customer contact prominent while retaining te
  const body=await response.text();
  for(const expected of ["Customer details","Project details","Confirmed project","Update enquiry status","Download latest PDF","Technical files (for designers)","WhatsApp customer","/staff/pdf/8","/staff/cabinet/7/scene"])assert.ok(body.includes(expected),expected);
 });
+
+test("staff viewer data requires authentication and exposes only design geometry",async()=>{
+ const ref="ab".repeat(12);
+ const design={id:7,design_code:"IDR3D-SYNTHETIC",current_revision_no:2,customer_email:"private@example.test"};
+ const scene={room:{width:4000,depth:4000,height:2700},cabinets:[]},plan={version:2,floors:[[]]};
+ const e={...env,DB:{prepare(sql){return {bind(){return this},first:async()=>sql.includes("designer_revisions")?{scene_json:JSON.stringify(scene)}:design}}},STORAGE:{get:async()=>({size:100,json:async()=>({reference:ref,contact:{name:"Private",phone:"0123456789"},plan})})}};
+ const call=(path,who)=>staffRoute(new Request(origin+path),e,new URL(origin+path),async()=>who);
+ for(const path of ["/staff/cabinet/7/viewer-data","/staff/home/"+ref+"/viewer-data"]){
+  assert.equal((await call(path,null)).status,403);
+  const response=await call(path,{email:"staff@example.test"});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("cache-control"),"private, no-store");
+  assert.equal(response.headers.get("content-disposition"),null);
+  const body=await response.json();
+  assert.deepEqual(body,path.includes("/cabinet/")?{scene,reference:design.design_code}:{plan,reference:ref});
+ }
+});
