@@ -40,7 +40,7 @@ $footerRoot = htmlspecialchars($customerRoot ?? '', ENT_QUOTES, 'UTF-8');
         <a class="ief-cta" href="https://wa.me/60122267004?text=Hi%20IDEARE%21%20I%20have%20a%20project%20in%20mind." target="_blank" rel="noopener noreferrer">Contact us <span aria-hidden="true">↗</span></a>
       </div>
     </div>
-    <div class="ief-bottom"><span>Copyright &copy; <?= date('Y') ?> IDEARE</span><span>Design &amp; Build · Seremban, Malaysia</span></div>
+    <div class="ief-bottom"><span>Copyright &copy; <?= date('Y') ?> IDEARE</span><a href="<?= $footerRoot ?>pages/privacy.php">Privacy Notice / Notis Privasi</a><span>Design &amp; Build · Seremban, Malaysia</span></div>
   </div>
 </footer>
 <?php unset($footerRoot); ?>
