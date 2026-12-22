@@ -21,7 +21,7 @@ for(const path of ["/","/public/pages/about.php","/public/pages/services.php","/
  assert.match(body,/<\/html>/i,path);assert.doesNotMatch(body,/<\?php|__IDEARE_[A-Z_]+__/i,path);
 }
 // Confirm real built public HTML contains unique SEO metadata and valid business JSON-LD.
-const seoPages=[{"path":"/","title":"Interior Design & Renovation in Seremban | IDEARE","business":true,"website":true,"image":"/assets/images/editorial-optimized/Homepage%20Hero.webp"},{"path":"/public/pages/about.php","title":"About IDEARE | Design & Build Studio in Seremban","business":false,"website":false,"image":"/assets/images/editorial-optimized/Homepage%20Hero.webp"},{"path":"/public/pages/services.php","title":"Renovation, Construction & Custom Cabinets | IDEARE","business":false,"website":false,"image":"/assets/images/editorial-optimized/Services/Interior.webp"},{"path":"/pages/where-we-are.php","title":"Visit IDEARE | Seremban Office & Cabinetry Workshop","business":true,"website":false,"image":"/assets/images/ideare-logo.png"}];
+const seoPages=[{"path":"/","title":"Interior Design & Renovation in Seremban | IDEARE","business":true,"website":true,"image":"/assets/images/editorial-optimized/Homepage%20Hero.webp"},{"path":"/public/pages/about.php","title":"About IDEARE | Design & Build Studio in Seremban","business":false,"website":false,"image":"/assets/images/editorial-optimized/Homepage%20Hero.webp"},{"path":"/public/pages/services.php","title":"Renovation, Construction & Custom Cabinets | IDEARE","business":false,"website":false,"image":"/assets/images/editorial-optimized/Services/Interior.webp"},{"path":"/pages/where-we-are.php","title":"Where We Are | IDEARE in Seremban 2","business":true,"website":false,"image":"/assets/images/ideare-logo.png"}];
 const seenDescriptions=new Set();
 for(const item of seoPages){
  const r=await expect(item.path),html=await r.text();
@@ -39,12 +39,24 @@ for(const item of seoPages){
   const graph=JSON.parse(json)["@graph"];
   const business=graph.find(x=>x["@type"]==="LocalBusiness");
   assert.equal(business.name,"IDEARE Creation Design & Build");
-  assert.equal(business.address.postalCode,"70300");
-  assert.equal(business.address.addressLocality,"Seremban");
+  assert.equal(business.address.addressLocality,"Seremban 2");
+  assert.equal(business.address.addressRegion,"Negeri Sembilan");
+  assert.ok(!("streetAddress" in business.address),"Public business schema must omit the street address");
+  assert.ok(!("postalCode" in business.address),"Public business schema must omit the postal code");
   assert.equal(business.telephone,"+60122267004");
   assert.equal(graph.some(x=>x["@type"]==="WebSite"),item.website);
  }
 }
+// Public location links must show the general area, not directions to business premises.
+const locationHtml=await (await expect("/pages/where-we-are.php")).text();
+assert.match(locationHtml,/<address>Seremban 2, Negeri Sembilan<\/address>/);
+const mapQuery="Seremban%202%2C%20Negeri%20Sembilan%2C%20Malaysia";
+const mapSrc=locationHtml.match(/<iframe[^>]*src="([^"]+)"/)?.[1];
+assert.ok(mapSrc?.includes("q="+mapQuery)&&mapSrc.includes("output=embed"),"Map must show the Seremban 2 area");
+assert.equal(locationHtml.split("https://www.google.com/maps/search/?api=1&amp;query="+mapQuery).length-1,2,"Page and footer map links must open the general area");
+assert.doesNotMatch(locationHtml,/google\.com\/maps\/dir\//);
+const privacyHtml=await (await expect("/pages/privacy.php")).text();
+assert.match(privacyHtml,/<p>Seremban 2, Negeri Sembilan\.<\/p>/);
 for(const path of ["/cabinet-designer/cabinet-designer.php","/home-configurator/build.php","/hpl-catalogue.php"]){
  const r=await expect(path);assert.match(r.headers.get("X-Robots-Tag")||"",/noindex/);
  assert.doesNotMatch(await r.text(),/<link rel="canonical"/);

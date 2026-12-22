@@ -54,10 +54,8 @@ if (!empty($pageSeo['business'])) {
         'email' => 'idearecreation27@gmail.com',
         'address' => [
             '@type' => 'PostalAddress',
-            'streetAddress' => '16520 Jalan Kuala Sawah, Kampung Puchong',
-            'addressLocality' => 'Seremban',
+            'addressLocality' => 'Seremban 2',
             'addressRegion' => 'Negeri Sembilan',
-            'postalCode' => '70300',
             'addressCountry' => 'MY',
         ],
         'sameAs' => ['https://www.instagram.com/ideare.cd/', 'https://www.tiktok.com/@ideare.cd'],

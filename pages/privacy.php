@@ -36,7 +36,7 @@ require __DIR__ . '/../includes/customer/header.php';
       <h2>Privacy enquiries / Pertanyaan privasi</h2>
       <p><a href="mailto:idearecreation27@gmail.com">idearecreation27@gmail.com</a></p>
       <p>IDEARE Creation Design and Build · PG0559039-W</p>
-      <p>16520 Jalan Kuala Sawah, Kampung Puchong, 70300 Seremban, Negeri Sembilan.</p>
+      <p>Seremban 2, Negeri Sembilan.</p>
       <a href="../index.php">Return to IDEARE / Kembali ke IDEARE</a>
     </aside>
   </div>
