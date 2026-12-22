@@ -1,7 +1,7 @@
 <?php
-$pageTitle = 'Where We Are | IDEARE in Seremban 2';
+$pageTitle = 'IDEARE Location | Seremban 2, Negeri Sembilan';
 $pageSeo = [
-    'description' => 'IDEARE Creation Design & Build is based in Seremban 2, Negeri Sembilan. View our general location on the map.',
+    'description' => 'Based in Seremban 2, IDEARE serves Negeri Sembilan, Kuala Lumpur and Selangor. View our general location and contact our team to discuss your project.',
     'path' => '/pages/where-we-are.php',
     'image' => '/assets/images/ideare-logo.png',
     'business' => true,
@@ -12,7 +12,7 @@ require __DIR__ . '/../includes/customer/header.php';
   <section class="visit-info">
     <p class="eyebrow">OUR LOCATION</p>
     <h1 id="visit-title">Where we are<span>.</span></h1>
-    <p class="visit-intro">We are based in Seremban 2, Negeri Sembilan.</p>
+    <p class="visit-intro">Based in Seremban 2, we serve projects across Negeri Sembilan, Kuala Lumpur and Selangor.</p>
     <div class="visit-address">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
       <div><strong>IDEARE Creation Design &amp; Build</strong><address>Seremban 2, Negeri Sembilan</address></div>

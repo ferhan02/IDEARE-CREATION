@@ -1,8 +1,8 @@
 <?php
 /* IDEARE ABOUT REDESIGN V1 */
-$pageTitle = 'About IDEARE | Design & Build Studio in Seremban';
+$pageTitle = 'About IDEARE Creation Design & Build | Since 2007';
 $pageSeo = [
-    'description' => 'Meet IDEARE Creation Design & Build, explore our selected works and discover our approach to architecture, interior design and craftsmanship since 2007.',
+    'description' => 'Established in 2007, IDEARE combines architecture, interior design, construction and in-house cabinetry. Explore our craftsmanship and selected projects.',
     'path' => '/public/pages/about.php',
     'image' => '/assets/images/editorial-optimized/Homepage%20Hero.webp',
 ];

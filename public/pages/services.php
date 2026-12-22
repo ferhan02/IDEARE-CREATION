@@ -1,8 +1,8 @@
 <?php
 /** IDEARE | Services: four customer-facing chapters. */
-$pageTitle = 'Renovation, Construction & Custom Cabinets | IDEARE';
+$pageTitle = 'Renovation, Construction & Kitchen Cabinets | IDEARE';
 $pageSeo = [
-    'description' => 'Explore IDEARE\'s interior design, construction, renovation, kitchen cabinets, wardrobes and finishing services. Plan your next project with our Seremban team.',
+    'description' => 'Home and commercial renovation, construction, kitchen cabinets and custom wardrobes. Serving Negeri Sembilan, Kuala Lumpur and Selangor.',
     'path' => '/public/pages/services.php',
     'image' => '/assets/images/editorial-optimized/Services/Interior.webp',
 ];
@@ -35,7 +35,7 @@ $offerings = [
 $serviceDetails = [
     '3D Design & Consultation' => ['preview'=>'See your ideas take shape.', 'description'=>'Explore layouts, materials and the direction of your space before work begins. A design conversation helps turn your ideas into a clearer plan.', 'topics'=>['Space planning and layout ideas','3D visualization and design direction','Material and finish preferences','Project requirements and next steps'], 'secondaryLabel'=>'Open Home Designer','secondaryUrl'=>$customerRoot.'home-configurator/build.php'],
     'Construction' => ['preview'=>'Build with a clearer vision.', 'description'=>'From a proposed new build to a renovation, discuss your site, requirements and the scope of construction with our team.', 'topics'=>['New builds and renovations','Site requirements and feasibility','Construction scope and sequencing','Project planning and coordination'], 'secondaryLabel'=>'Open Home Designer','secondaryUrl'=>$customerRoot.'home-configurator/build.php'],
-    'Custom Cabinetry' => ['preview'=>'Storage made for your space.', 'description'=>'Make everyday spaces work better with cabinetry planned around your layout, storage needs and preferred finishes.', 'topics'=>['Kitchen cabinets','Wardrobes and built-in storage','TV consoles and living spaces','Materials, finishes and hardware'], 'secondaryLabel'=>'Open Cabinet Designer','secondaryUrl'=>$designerUrl],
+    'Custom Cabinetry' => ['preview'=>'Storage made for your space.', 'description'=>'Make everyday spaces work better with kitchen cabinets and custom wardrobes produced in our own woodworking workshop, planned around your layout and preferred finishes.', 'topics'=>['Kitchen cabinets','Wardrobes and built-in storage','TV consoles and living spaces','Materials, finishes and hardware'], 'secondaryLabel'=>'Open Cabinet Designer','secondaryUrl'=>$designerUrl],
     'Aluminium, Glass & Metal' => ['preview'=>'Details that define a space.', 'description'=>'Explore how aluminium, glass and metal can complement the architecture, functionality and finishing details of your project.', 'topics'=>['Frames and profiles','Glazing and partitions','Metal detailing','Material and finish choices']],
     'Flooring' => ['preview'=>'A foundation for everyday living.', 'description'=>'Choose a floor direction that complements your interior and the way you use each room. Discuss suitable materials, finishes and installation requirements.', 'topics'=>['Flooring material preferences','Surface textures and colours','Room-specific requirements','Preparation and installation scope']],
     'Wall Finishes' => ['preview'=>'Give your walls character.', 'description'=>'Bring texture, colour and depth to your interior through carefully considered wall finishes that complement the surrounding space.', 'topics'=>['Paint and colour direction','Decorative textures','Feature wall ideas','Surface preparation and finishing']],
@@ -67,7 +67,7 @@ $choice = $choices[$selected];
 
   <section class="service-story ideare-services-grid" id="services-overview" data-services-cards aria-labelledby="service-story-heading">
     <div class="site-wrap service-story-header" data-sp-reveal>
-      <div><p class="service-story-eyebrow">Our services</p><h2 id="service-story-heading">Everything you need.<br><em>One team.</em></h2><p class="sp-intro">From the first conversation to the finishing touches, explore the expertise that shapes your space.</p></div>
+      <div><p class="service-story-eyebrow">Our services</p><h2 id="service-story-heading">Everything you need.<br><em>One team.</em></h2><p class="sp-intro">From home and commercial renovation to custom cabinetry, our team serves Negeri Sembilan, Kuala Lumpur and Selangor.</p></div>
     </div>
     <div class="site-wrap service-story-grid" aria-label="Our ten services">
       <?php foreach ($offerings as [$file,$alt,$title]): ?>

@@ -47,6 +47,8 @@ if (!empty($pageSeo['business'])) {
         '@type' => 'LocalBusiness',
         '@id' => $seoOrigin . '/#business',
         'name' => 'IDEARE Creation Design & Build',
+        'alternateName' => 'IDEARE',
+        'description' => 'One-stop architecture, interior design, renovation, construction and custom cabinetry company serving Negeri Sembilan, Kuala Lumpur and Selangor.',
         'url' => $seoOrigin . '/',
         'logo' => $seoOrigin . '/assets/images/ideare-logo.png',
         'image' => $seoOrigin . '/assets/images/editorial-optimized/Homepage%20Hero.webp',
@@ -57,6 +59,12 @@ if (!empty($pageSeo['business'])) {
             'addressLocality' => 'Seremban 2',
             'addressRegion' => 'Negeri Sembilan',
             'addressCountry' => 'MY',
+        ],
+        // Service areas are not office addresses; only the general locality is public.
+        'areaServed' => [
+            ['@type' => 'AdministrativeArea', 'name' => 'Negeri Sembilan'],
+            ['@type' => 'AdministrativeArea', 'name' => 'Kuala Lumpur'],
+            ['@type' => 'AdministrativeArea', 'name' => 'Selangor'],
         ],
         'sameAs' => ['https://www.instagram.com/ideare.cd/', 'https://www.tiktok.com/@ideare.cd'],
     ];

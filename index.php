@@ -1,7 +1,7 @@
 <?php
-$pageTitle = 'Interior Design & Renovation in Seremban | IDEARE';
+$pageTitle = 'Interior Design & Renovation | IDEARE Design & Build';
 $pageSeo = [
-    'description' => 'IDEARE is a Seremban design and build studio offering interior design, home renovation, construction and custom cabinetry. Discuss your project with our team.',
+    'description' => 'IDEARE Creation Design & Build offers architecture, interior design, renovation and construction across Negeri Sembilan, Kuala Lumpur and Selangor.',
     'path' => '/',
     'image' => '/assets/images/editorial-optimized/Homepage%20Hero.webp',
     'business' => true,
@@ -44,7 +44,7 @@ require __DIR__ . '/includes/customer/header.php';
             <div class="home-hero-copy">
                 <p class="home-hero-kicker">Creation Design &amp; Build</p>
                 <h1 id="home-hero-title">Spaces that inspire.<br><span>Built to belong.</span></h1>
-                <p class="home-hero-lead">Based in Seremban, we bring interior design, architecture and construction together to create spaces that belong to you.</p>
+                <p class="home-hero-lead">Based in Seremban 2, we bring interior design, architecture and construction together across Negeri Sembilan, Kuala Lumpur and Selangor.</p>
                 <div class="actions home-hero-actions">
                     <a class="btn primary" href="public/pages/about.php#portfolio">Explore Our Projects</a>
                     <a class="btn home-hero-ghost" href="public/pages/about.php">Discover IDEARE <span aria-hidden="true">↗</span></a>

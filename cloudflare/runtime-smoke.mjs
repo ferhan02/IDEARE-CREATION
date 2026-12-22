@@ -21,14 +21,52 @@ for(const path of ["/","/public/pages/about.php","/public/pages/services.php","/
  assert.match(body,/<\/html>/i,path);assert.doesNotMatch(body,/<\?php|__IDEARE_[A-Z_]+__/i,path);
 }
 // Confirm real built public HTML contains unique SEO metadata and valid business JSON-LD.
-const seoPages=[{"path":"/","title":"Interior Design & Renovation in Seremban | IDEARE","business":true,"website":true,"image":"/assets/images/editorial-optimized/Homepage%20Hero.webp"},{"path":"/public/pages/about.php","title":"About IDEARE | Design & Build Studio in Seremban","business":false,"website":false,"image":"/assets/images/editorial-optimized/Homepage%20Hero.webp"},{"path":"/public/pages/services.php","title":"Renovation, Construction & Custom Cabinets | IDEARE","business":false,"website":false,"image":"/assets/images/editorial-optimized/Services/Interior.webp"},{"path":"/pages/where-we-are.php","title":"Where We Are | IDEARE in Seremban 2","business":true,"website":false,"image":"/assets/images/ideare-logo.png"}];
+const seoPages=[
+ {
+  "path": "/",
+  "title": "Interior Design & Renovation | IDEARE Design & Build",
+  "description": "IDEARE Creation Design & Build offers architecture, interior design, renovation and construction across Negeri Sembilan, Kuala Lumpur and Selangor.",
+  "business": true,
+  "website": true,
+  "image": "/assets/images/editorial-optimized/Homepage%20Hero.webp"
+ },
+ {
+  "path": "/public/pages/services.php",
+  "title": "Renovation, Construction & Kitchen Cabinets | IDEARE",
+  "description": "Home and commercial renovation, construction, kitchen cabinets and custom wardrobes. Serving Negeri Sembilan, Kuala Lumpur and Selangor.",
+  "business": false,
+  "website": false,
+  "image": "/assets/images/editorial-optimized/Services/Interior.webp"
+ },
+ {
+  "path": "/public/pages/about.php",
+  "title": "About IDEARE Creation Design & Build | Since 2007",
+  "description": "Established in 2007, IDEARE combines architecture, interior design, construction and in-house cabinetry. Explore our craftsmanship and selected projects.",
+  "business": false,
+  "website": false,
+  "image": "/assets/images/editorial-optimized/Homepage%20Hero.webp"
+ },
+ {
+  "path": "/pages/where-we-are.php",
+  "title": "IDEARE Location | Seremban 2, Negeri Sembilan",
+  "description": "Based in Seremban 2, IDEARE serves Negeri Sembilan, Kuala Lumpur and Selangor. View our general location and contact our team to discuss your project.",
+  "business": true,
+  "website": false,
+  "image": "/assets/images/ideare-logo.png"
+ }
+];
 const seenDescriptions=new Set();
 for(const item of seoPages){
  const r=await expect(item.path),html=await r.text();
  const title=html.match(/<title>([^<]+)<\/title>/i)?.[1]?.replaceAll("&amp;","&");
  assert.equal(title,item.title);
  const description=html.match(/<meta name="description" content="([^"]+)">/)?.[1];
- assert.ok(description&&description.length>50,item.path+" description");
+ assert.equal(description,item.description,item.path+" description");
+ const encodedTitle=item.title.replaceAll("&","&amp;");
+ assert.ok(html.includes('<meta property="og:title" content="'+encodedTitle+'">'));
+ assert.ok(html.includes('<meta property="og:description" content="'+description+'">'));
+ assert.ok(html.includes('<meta name="twitter:title" content="'+encodedTitle+'">'));
+ assert.ok(html.includes('<meta name="twitter:description" content="'+description+'">'));
  assert.ok(!seenDescriptions.has(description),"Duplicate page description");seenDescriptions.add(description);
  assert.ok(html.includes('<link rel="canonical" href="https://idearecd.com'+item.path+'">'));
  assert.ok(html.includes('<meta property="og:url" content="https://idearecd.com'+item.path+'">'));
@@ -43,6 +81,13 @@ for(const item of seoPages){
   assert.equal(business.address.addressRegion,"Negeri Sembilan");
   assert.ok(!("streetAddress" in business.address),"Public business schema must omit the street address");
   assert.ok(!("postalCode" in business.address),"Public business schema must omit the postal code");
+  assert.ok(!("geo" in business),"Public business schema must not reveal exact coordinates");
+  assert.ok(!("hasMap" in business),"Public business schema must not reveal an exact premises map");
+  assert.deepEqual(business.areaServed,[
+   {"@type":"AdministrativeArea","name":"Negeri Sembilan"},
+   {"@type":"AdministrativeArea","name":"Kuala Lumpur"},
+   {"@type":"AdministrativeArea","name":"Selangor"}
+  ]);
   assert.equal(business.telephone,"+60122267004");
   assert.equal(graph.some(x=>x["@type"]==="WebSite"),item.website);
  }
@@ -50,6 +95,7 @@ for(const item of seoPages){
 // Public location links must show the general area, not directions to business premises.
 const locationHtml=await (await expect("/pages/where-we-are.php")).text();
 assert.match(locationHtml,/<address>Seremban 2, Negeri Sembilan<\/address>/);
+assert.match(locationHtml,/serve projects across Negeri Sembilan, Kuala Lumpur and Selangor/);
 const mapQuery="Seremban%202%2C%20Negeri%20Sembilan%2C%20Malaysia";
 const mapSrc=locationHtml.match(/<iframe[^>]*src="([^"]+)"/)?.[1];
 assert.ok(mapSrc?.includes("q="+mapQuery)&&mapSrc.includes("output=embed"),"Map must show the Seremban 2 area");
