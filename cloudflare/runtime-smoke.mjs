@@ -55,14 +55,18 @@ const seoPages=[
   "image": "/assets/images/ideare-logo.png"
  }
 ];
+// PHP uses htmlspecialchars(..., ENT_QUOTES) for all public SEO tags.
+// Compare raw markup with escaped expectations rather than comparing HTML entities to plain text.
+const escapeHtml=value=>value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
 const seenDescriptions=new Set();
 for(const item of seoPages){
  const r=await expect(item.path),html=await r.text();
- const title=html.match(/<title>([^<]+)<\/title>/i)?.[1]?.replaceAll("&amp;","&");
- assert.equal(title,item.title);
+ const encodedTitle=escapeHtml(item.title);
+ const encodedDescription=escapeHtml(item.description);
+ const title=html.match(/<title>([^<]+)<\/title>/i)?.[1];
+ assert.equal(title,encodedTitle,item.path+" title");
  const description=html.match(/<meta name="description" content="([^"]+)">/)?.[1];
- assert.equal(description,item.description,item.path+" description");
- const encodedTitle=item.title.replaceAll("&","&amp;");
+ assert.equal(description,encodedDescription,item.path+" description");
  assert.ok(html.includes('<meta property="og:title" content="'+encodedTitle+'">'));
  assert.ok(html.includes('<meta property="og:description" content="'+description+'">'));
  assert.ok(html.includes('<meta name="twitter:title" content="'+encodedTitle+'">'));
